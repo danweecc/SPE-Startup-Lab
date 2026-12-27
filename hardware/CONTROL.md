@@ -1,5 +1,7 @@
 # Warnings, control signals and peripheral ICs
 
+[Remote shutdown arming, ADC timing and power control](ARMING.md) · [Per-build wiring](wiring.csv)
+
 [USB DTR/RTS, wake sources and PA supply control across 37 builds](SUPPLY.md)
 
 [Hardware index and drawing references](README.md) · [Pin inventory](../gpio.csv) · [Relay inventory](RELAYS.md)

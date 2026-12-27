@@ -1,5 +1,7 @@
 # SPE Startup Lab
 
+[Remote shutdown arming, ADC timing and power control](hardware/ARMING.md) · [Per-build wiring](hardware/wiring.csv)
+
 [USB DTR/RTS, wake sources and PA supply control across 37 builds](hardware/SUPPLY.md)
 
 [RF0, supply control, protection and thermal decisions](hardware/INTERLOCKS.md) · [Original versus replacement I/O](hardware/io-gaps.csv)

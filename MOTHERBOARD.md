@@ -1,5 +1,7 @@
 # Startup Lab 0.7.0 | Power, protection and board signals
 
+[Remote shutdown arming, ADC timing and power control](hardware/ARMING.md) · [Per-build wiring](hardware/wiring.csv)
+
 [USB DTR/RTS, wake sources and PA supply control across 37 builds](hardware/SUPPLY.md)
 
 [Native LCD benchmarks on four CPUs, distributed testing, ATU replay and analog trips](LCD-FLEET.md)

@@ -4,6 +4,7 @@ from pathlib import Path
 import json, math, csv
 from functools import lru_cache
 from supply_logic import signals
+from wiring import selector_2011
 
 @lru_cache(maxsize=1)
 def profiles():
@@ -49,6 +50,7 @@ class Settings:
     sensor: float=1
     voltage_sensor: float=1
     require_rf_sample: bool=False
+    reference_2011: bool=False
     def __post_init__(self):
         if len(self.volts)!=3 or not 0<self.volts[0]<=self.volts[1]<=self.volts[2]<=79:
             raise ValueError('Specify three ordered simulation voltages above 0 and up to 79 V')
@@ -83,6 +85,8 @@ class Supply:
         if self.info['two']:
             sel=r.p.lines.get(6,0)&3
             self.command=f'RG1:0 {sel:02b}'
+            if self.cfg.reference_2011:
+                return volts[selector_2011(sel)[0]]
             if sel==2:
                 self.command+=' unknown, hold'
                 return self.target

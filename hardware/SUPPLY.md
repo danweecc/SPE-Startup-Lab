@@ -1,5 +1,7 @@
 # Logic power, PA supply and bias requests
 
+[Remote shutdown arming, ADC timing and power control](ARMING.md) · [Per-build wiring](wiring.csv)
+
 [Hardware index](README.md) · [RF0 holds and protection](INTERLOCKS.md) · [Motherboard](../MOTHERBOARD.md) · [SPI fields](../SPI2.md)
 
 **The wake circuit can keep the processors alive while the PA supply is disabled. Conversely, power can disappear while the last RF0 sample still requests supply.** Keep these states separate when implementing replacement firmware. Every test here is offline, using 37 original application pairs and synthetic storage. No physical rails, RF, relay contacts or shutdown safety margins were measured.
@@ -29,7 +31,7 @@ The harness starts cold. It applies DTR only, both, then RTS only. Next it hands
 
 **Release timing changed the outcome.** At 6.55 s from USB wake assertion, removing the last source produced shutdown on 23 builds within 5.5 s. The other 14 reported the release but stayed powered. They were the 1.3K builds from September 2022 onward, standard 1.5K from January 2024 onward, and all five Taurus builds in this collection. This set coincides with the RA7 pulse group. It does not show that RA7 causes this behaviour.
 
-At 14.55 s, all 37 shut down. Type 0x07 bit 4 was observed low after 51 ms in this run. ON_ALIM released 2,886–3,517 ms after removal. There were 93–134 virtual EEPROM operations affecting 88–119 distinct final bytes. The June 2026 V3 1.3K still showed the CAT NONE startup notice at the earlier release time in a separate check. The exact arming condition needs further tracing. These times are two experiments, not minimum pulse specifications. **A remote disconnect can trigger storage writes.**
+At 14.55 s, all 37 shut down. Type 0x07 bit 4 was observed low after 51 ms in this run. ON_ALIM released 2,886–3,517 ms after removal. There were 93–134 virtual EEPROM operations affecting 88–119 distinct final bytes. The June 2026 V3 1.3K still showed the CAT NONE startup notice at the earlier release time in a separate check. [The qualification trace](ARMING.md) now identifies the startup delay and four-state logic. These times are two experiments, not minimum pulse specifications. **A remote disconnect can trigger storage writes.**
 
 ### OFF versus removing the last source
 
@@ -53,9 +55,9 @@ For each build we executed boot, OPERATE, PTT, independent ADC steps, release, s
 | 00 | 11 | LOW index |
 | 01 | 01 | MID index |
 | 10 | 00 | MAX index |
-| 11 | 10 | Fourth table entry, physical meaning unknown |
+| 11 | 10 | Fourth table entry, [direct path on AZ000011](ARMING.md) |
 
-All six 2Ks produced the same permutation even with the supply request removed. The June 2026 peer clears both bits at +458C and applies the table value at +45A4. A transient 00 between stores cannot identify a settled MAX selection. The 31 smaller units held the two bits at zero and used CPU1 P1 instead. No measured voltage is assigned to the fourth entry. The rail model retains the previous target in that case.
+All six 2Ks produced the same permutation even with the supply request removed. The June 2026 peer clears both bits at +458C and applies the table value at +45A4. A transient 00 between stores cannot identify a settled MAX selection. The 31 smaller units held the two bits at zero and used CPU1 P1 instead. No measured voltage is assigned to the fourth entry. The default rail model retains the previous target in that case. The optional AZ000011 model selects the direct path.
 
 ## Voltage and current feedback
 

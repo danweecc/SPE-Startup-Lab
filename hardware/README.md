@@ -1,5 +1,7 @@
 # SPE Expert hardware reference
 
+[Remote shutdown arming, ADC timing and power control](ARMING.md) · [Per-build wiring](wiring.csv)
+
 [USB DTR/RTS, wake sources and PA supply control across 37 builds](SUPPLY.md)
 
 [RF0, supply control, protection and thermal decisions](INTERLOCKS.md) · [Original versus replacement I/O](io-gaps.csv)

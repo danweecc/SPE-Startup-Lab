@@ -1,5 +1,7 @@
 # CPU pin comparison by model
 
+[Remote shutdown arming, ADC timing and power control](ARMING.md) · [Per-build wiring](wiring.csv)
+
 [Hardware index](README.md) · [All models CSV](pins.csv) · [One column per firmware](pin-builds.csv) · [Download interactive filter](pins.html) · [Raw SFR evidence](io.jsonl)
 
 [CPU1](#cpu1) · [CPU2](#cpu2) · [Expander directions](#expanders) · [Peripheral counts](#peripheral-counts)
