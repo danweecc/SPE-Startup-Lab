@@ -22,6 +22,10 @@ def inventory():
             "unknown": "Unknown",
         }[ev]
         detail = ev
+        if bus == "CPU1" and pad in ("RA14", "RA15"):
+            detail = "Core timer polls active-low protection • four reads per build"
+        if bus == "CPU2" and pad == "RA14":
+            detail = "No matching PORT read in fault survey"
         if bus == "CPU2" and pad == "RD12" and not n.endswith("pk1"):
             grade = "Partial"
             detail = "IC5 serviced • source unresolved"
@@ -90,6 +94,9 @@ def inventory():
                                 grade = (
                                     "Partial" if "unresolved" in note else "Confirmed"
                                 )
+                            if cpu == "P" and item == "AN5" and n.endswith("pk1"):
+                                grade = "Confirmed"
+                                note = "SPI 04 • auxiliary voltage display"
                             if cpu == "P" and item in ("AN1", "AN2"):
                                 grade = "Confirmed"
                                 note = "PA voltage" if item == "AN1" else "PA current"

@@ -72,7 +72,7 @@ The new replay supplies high, low, high RD12 samples with TMR2 counts 100, 350 a
 |---|---|
 | 2015 and 2018 1.3K | IC5CON 0x8286. SPI type 04 carried 0, 2500, 7500 and 10000. |
 | Other 29 smaller builds | Same configuration and 420 serviced interrupts per pulse trial. No type 04 report observed. |
-| Six 2K | IC5 disabled. No servicing. Type 04 payload remained zero. |
+| Six 2K | IC5 disabled. No servicing. Type 04 stayed zero with AN5 held at zero. [AN5 drives the auxiliary voltage field](PORTS.md#spi-message-04). |
 
 In July 2018 pk2 the first edge must be high. CPU2 +41CC…+4248 uses 10000 × (second − first) // (third − first) for a valid ordered triplet and resets the accumulator. With too few samples it uses RD12 to choose 0 or 10000. +4270…+4280 sends the field. In a paired comparison the CPU1 word at RAM 0x2DC changed from 2500 to 7500. +2144 stores it. No downstream GP-relative load was identified. June 2026 V3 CPU2 +1D58…+1DDC instead leaves the first three samples in RAM in this test. Every smaller build finished the pulse trials with its sample count at three. That endpoint alone cannot show whether the buffer was reset during the run. The edge source and its intended load on the smaller board are unknown. Keep this distinct from the four tachometer bits in type 07.
 

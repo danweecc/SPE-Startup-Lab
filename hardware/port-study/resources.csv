@@ -1,0 +1,845 @@
+build,cpu,stock_kind,resource,mask_or_vector,sites,outside_baseline,candidate_bank_phases
+01_07_21_A.pk3,M,port_read,A,RA14,4,3,antenna boot cat drive_trip operate ptt release
+01_07_21_A.pk3,M,port_read,A,RA15,4,3,antenna boot cat drive_trip operate ptt release
+01_07_21_A.pk3,M,port_read,B,RB10 RB11 RB12 RB13 RB14,1,0,
+01_07_21_A.pk3,P,port_read,D,RD12,1,0,
+01_07_21_A.pk3,P,port_read,D,RD14,3,0,
+01_07_21_A.pk3,P,port_read,E,RE0 RE1 RE2 RE3,2,2,
+01_07_21_A.pk3,P,port_read,E,RE4 RE5 RE6 RE7,2,2,
+01_07_21_A.pk3,P,port_read,F,RF12,3,0,antenna boot cat drive_trip operate ptt release
+01_07_21_A.pk3,P,port_read,G,RG15,1,0,
+02_05_24_A_T.pk4,M,port_read,A,RA14,4,3,antenna boot cat drive_trip operate ptt release
+02_05_24_A_T.pk4,M,port_read,A,RA15,4,3,antenna boot cat drive_trip operate ptt release
+02_05_24_A_T.pk4,M,port_read,B,RB10 RB11 RB12 RB13 RB14,1,0,
+02_05_24_A_T.pk4,P,port_read,D,RD12,1,0,
+02_05_24_A_T.pk4,P,port_read,D,RD14,6,0,
+02_05_24_A_T.pk4,P,port_read,E,RE0 RE1 RE2 RE3,2,2,
+02_05_24_A_T.pk4,P,port_read,E,RE4 RE5 RE6 RE7,2,2,
+02_05_24_A_T.pk4,P,port_read,F,RF12,6,0,antenna boot cat drive_trip operate ptt release
+02_05_24_A_T.pk4,P,port_read,G,RG15,1,0,
+02_12_20_C.pk2,M,port_read,A,RA14,4,3,antenna boot cat drive_trip operate ptt release
+02_12_20_C.pk2,M,port_read,A,RA15,4,3,antenna boot cat drive_trip operate ptt release
+02_12_20_C.pk2,M,port_read,B,RB10 RB11 RB12 RB13 RB14,1,0,
+02_12_20_C.pk2,M,port_read,C,RC3,1,0,
+02_12_20_C.pk2,P,port_read,D,RD12,1,0,
+02_12_20_C.pk2,P,port_read,D,RD14,3,0,
+02_12_20_C.pk2,P,port_read,E,RE0 RE1 RE2 RE3,2,2,
+02_12_20_C.pk2,P,port_read,E,RE4 RE5 RE6 RE7,2,2,
+02_12_20_C.pk2,P,port_read,F,RF12,3,0,antenna boot cat drive_trip operate ptt release
+02_12_20_C.pk2,P,port_read,G,RG15,1,0,
+02_12_20_C.pk3,M,port_read,A,RA14,4,3,antenna boot cat drive_trip operate ptt release
+02_12_20_C.pk3,M,port_read,A,RA15,4,3,antenna boot cat drive_trip operate ptt release
+02_12_20_C.pk3,M,port_read,B,RB10 RB11 RB12 RB13 RB14,1,0,
+02_12_20_C.pk3,M,port_read,C,RC3,1,0,
+02_12_20_C.pk3,P,port_read,D,RD12,1,0,
+02_12_20_C.pk3,P,port_read,D,RD14,3,0,
+02_12_20_C.pk3,P,port_read,E,RE0 RE1 RE2 RE3,2,2,
+02_12_20_C.pk3,P,port_read,E,RE4 RE5 RE6 RE7,2,2,
+02_12_20_C.pk3,P,port_read,F,RF12,3,0,antenna boot cat drive_trip operate ptt release
+02_12_20_C.pk3,P,port_read,G,RG15,1,0,
+08_06_26_A.pk1,M,port_read,A,RA14,4,3,antenna boot cat drive_trip operate ptt release
+08_06_26_A.pk1,M,port_read,A,RA15,4,3,antenna boot cat drive_trip operate ptt release
+08_06_26_A.pk1,M,port_read,B,RB10 RB11 RB12 RB13 RB14,1,0,
+08_06_26_A.pk1,P,port_read,D,RD14,3,0,
+08_06_26_A.pk1,P,port_read,E,RE0 RE1 RE2 RE3,2,2,
+08_06_26_A.pk1,P,port_read,E,RE4 RE5 RE6 RE7,2,2,
+08_06_26_A.pk1,P,port_read,F,RF12,3,0,antenna boot cat drive_trip operate ptt release
+08_06_26_A.pk1,P,port_read,G,RG15,1,0,
+08_06_26_A_T.pk4,M,port_read,A,RA14,4,3,antenna boot cat drive_trip operate ptt release
+08_06_26_A_T.pk4,M,port_read,A,RA15,4,3,antenna boot cat drive_trip operate ptt release
+08_06_26_A_T.pk4,M,port_read,B,RB10 RB11 RB12 RB13 RB14,1,0,
+08_06_26_A_T.pk4,P,port_read,D,RD12,1,0,
+08_06_26_A_T.pk4,P,port_read,D,RD14,8,1,
+08_06_26_A_T.pk4,P,port_read,E,RE0 RE1 RE2 RE3,2,2,
+08_06_26_A_T.pk4,P,port_read,E,RE4 RE5 RE6 RE7,2,2,
+08_06_26_A_T.pk4,P,port_read,F,RF12,8,1,antenna boot cat drive_trip operate ptt release
+08_06_26_A_T.pk4,P,port_read,G,RG15,1,0,
+08_06_26_A_T.pk5,M,port_read,A,RA14,4,3,antenna boot cat drive_trip operate ptt release
+08_06_26_A_T.pk5,M,port_read,A,RA15,4,3,antenna boot cat drive_trip operate ptt release
+08_06_26_A_T.pk5,M,port_read,B,RB10 RB11 RB12 RB13 RB14,1,0,
+08_06_26_A_T.pk5,P,port_read,D,RD12,1,0,
+08_06_26_A_T.pk5,P,port_read,D,RD14,8,1,
+08_06_26_A_T.pk5,P,port_read,E,RE0 RE1 RE2 RE3,2,2,
+08_06_26_A_T.pk5,P,port_read,E,RE4 RE5 RE6 RE7,2,2,
+08_06_26_A_T.pk5,P,port_read,F,RF12,8,1,antenna boot cat drive_trip operate ptt release
+08_06_26_A_T.pk5,P,port_read,G,RG15,1,0,
+08_06_26_A_V3.pk2,M,port_read,A,RA14,4,3,antenna boot cat drive_trip operate ptt release
+08_06_26_A_V3.pk2,M,port_read,A,RA15,4,3,antenna boot cat drive_trip operate ptt release
+08_06_26_A_V3.pk2,M,port_read,B,RB10 RB11 RB12 RB13 RB14,1,0,
+08_06_26_A_V3.pk2,P,port_read,D,RD12,1,0,
+08_06_26_A_V3.pk2,P,port_read,D,RD14,8,1,
+08_06_26_A_V3.pk2,P,port_read,E,RE0 RE1 RE2 RE3,2,2,
+08_06_26_A_V3.pk2,P,port_read,E,RE4 RE5 RE6 RE7,2,2,
+08_06_26_A_V3.pk2,P,port_read,F,RF12,8,1,antenna boot cat drive_trip operate ptt release
+08_06_26_A_V3.pk2,P,port_read,G,RG15,1,0,
+08_06_26_A_V3.pk3,M,port_read,A,RA14,4,3,antenna boot cat drive_trip operate ptt release
+08_06_26_A_V3.pk3,M,port_read,A,RA15,4,3,antenna boot cat drive_trip operate ptt release
+08_06_26_A_V3.pk3,M,port_read,B,RB10 RB11 RB12 RB13 RB14,1,0,
+08_06_26_A_V3.pk3,P,port_read,D,RD12,1,0,
+08_06_26_A_V3.pk3,P,port_read,D,RD14,8,1,
+08_06_26_A_V3.pk3,P,port_read,E,RE0 RE1 RE2 RE3,2,2,
+08_06_26_A_V3.pk3,P,port_read,E,RE4 RE5 RE6 RE7,2,2,
+08_06_26_A_V3.pk3,P,port_read,F,RF12,8,1,antenna boot cat drive_trip operate ptt release
+08_06_26_A_V3.pk3,P,port_read,G,RG15,1,0,
+09_03_21_A.pk2,M,port_read,A,RA14,4,3,antenna boot cat drive_trip operate ptt release
+09_03_21_A.pk2,M,port_read,A,RA15,4,3,antenna boot cat drive_trip operate ptt release
+09_03_21_A.pk2,M,port_read,B,RB10 RB11 RB12 RB13 RB14,1,0,
+09_03_21_A.pk2,M,port_read,C,RC3,1,0,
+09_03_21_A.pk2,P,port_read,D,RD12,1,0,
+09_03_21_A.pk2,P,port_read,D,RD14,3,0,
+09_03_21_A.pk2,P,port_read,E,RE0 RE1 RE2 RE3,2,2,
+09_03_21_A.pk2,P,port_read,E,RE4 RE5 RE6 RE7,2,2,
+09_03_21_A.pk2,P,port_read,F,RF12,3,0,antenna boot cat drive_trip operate ptt release
+09_03_21_A.pk2,P,port_read,G,RG15,1,0,
+09_04_21_B.pk3,M,port_read,A,RA14,4,3,antenna boot cat drive_trip operate ptt release
+09_04_21_B.pk3,M,port_read,A,RA15,4,3,antenna boot cat drive_trip operate ptt release
+09_04_21_B.pk3,M,port_read,B,RB10 RB11 RB12 RB13 RB14,1,0,
+09_04_21_B.pk3,P,port_read,D,RD12,1,0,
+09_04_21_B.pk3,P,port_read,D,RD14,3,0,
+09_04_21_B.pk3,P,port_read,E,RE0 RE1 RE2 RE3,2,2,
+09_04_21_B.pk3,P,port_read,E,RE4 RE5 RE6 RE7,2,2,
+09_04_21_B.pk3,P,port_read,F,RF12,3,0,antenna boot cat drive_trip operate ptt release
+09_04_21_B.pk3,P,port_read,G,RG15,1,0,
+09_11_21_B_V3.pk2,M,port_read,A,RA14,4,3,antenna boot cat drive_trip operate ptt release
+09_11_21_B_V3.pk2,M,port_read,A,RA15,4,3,antenna boot cat drive_trip operate ptt release
+09_11_21_B_V3.pk2,M,port_read,B,RB10 RB11 RB12 RB13 RB14,1,0,
+09_11_21_B_V3.pk2,P,port_read,D,RD12,1,0,
+09_11_21_B_V3.pk2,P,port_read,D,RD14,3,0,
+09_11_21_B_V3.pk2,P,port_read,E,RE0 RE1 RE2 RE3,2,2,
+09_11_21_B_V3.pk2,P,port_read,E,RE4 RE5 RE6 RE7,2,2,
+09_11_21_B_V3.pk2,P,port_read,F,RF12,3,0,antenna boot cat drive_trip operate ptt release
+09_11_21_B_V3.pk2,P,port_read,G,RG15,1,0,
+09_11_21_C_V3.pk2,M,port_read,A,RA14,4,3,antenna boot cat drive_trip operate ptt release
+09_11_21_C_V3.pk2,M,port_read,A,RA15,4,3,antenna boot cat drive_trip operate ptt release
+09_11_21_C_V3.pk2,M,port_read,B,RB10 RB11 RB12 RB13 RB14,1,0,
+09_11_21_C_V3.pk2,P,port_read,D,RD12,1,0,
+09_11_21_C_V3.pk2,P,port_read,D,RD14,3,0,
+09_11_21_C_V3.pk2,P,port_read,E,RE0 RE1 RE2 RE3,2,2,
+09_11_21_C_V3.pk2,P,port_read,E,RE4 RE5 RE6 RE7,2,2,
+09_11_21_C_V3.pk2,P,port_read,F,RF12,3,0,antenna boot cat drive_trip operate ptt release
+09_11_21_C_V3.pk2,P,port_read,G,RG15,1,0,
+11_10_17_C_3s.pk1,M,port_read,A,RA14,4,3,antenna boot cat drive_trip operate ptt release
+11_10_17_C_3s.pk1,M,port_read,A,RA15,4,3,antenna boot cat drive_trip operate ptt release
+11_10_17_C_3s.pk1,M,port_read,B,RB10 RB11 RB12 RB13 RB14,1,0,
+11_10_17_C_3s.pk1,P,port_read,D,RD14,3,0,
+11_10_17_C_3s.pk1,P,port_read,E,RE0 RE1 RE2 RE3,2,2,
+11_10_17_C_3s.pk1,P,port_read,E,RE4 RE5 RE6 RE7,2,2,
+11_10_17_C_3s.pk1,P,port_read,F,RF12,3,0,antenna boot cat drive_trip operate ptt release
+11_10_17_C_3s.pk1,P,port_read,G,RG15,1,0,
+13_05_21_A.pk3,M,port_read,A,RA14,4,3,antenna boot cat drive_trip operate ptt release
+13_05_21_A.pk3,M,port_read,A,RA15,4,3,antenna boot cat drive_trip operate ptt release
+13_05_21_A.pk3,M,port_read,B,RB10 RB11 RB12 RB13 RB14,1,0,
+13_05_21_A.pk3,P,port_read,D,RD12,1,0,
+13_05_21_A.pk3,P,port_read,D,RD14,3,0,
+13_05_21_A.pk3,P,port_read,E,RE0 RE1 RE2 RE3,2,2,
+13_05_21_A.pk3,P,port_read,E,RE4 RE5 RE6 RE7,2,2,
+13_05_21_A.pk3,P,port_read,F,RF12,3,0,antenna boot cat drive_trip operate ptt release
+13_05_21_A.pk3,P,port_read,G,RG15,1,0,
+13_08_20_A.pk1,M,port_read,A,RA14,4,3,antenna boot cat drive_trip operate ptt release
+13_08_20_A.pk1,M,port_read,A,RA15,4,3,antenna boot cat drive_trip operate ptt release
+13_08_20_A.pk1,M,port_read,B,RB10 RB11 RB12 RB13 RB14,1,0,
+13_08_20_A.pk1,P,port_read,D,RD14,3,0,
+13_08_20_A.pk1,P,port_read,E,RE0 RE1 RE2 RE3,2,2,
+13_08_20_A.pk1,P,port_read,E,RE4 RE5 RE6 RE7,2,2,
+13_08_20_A.pk1,P,port_read,F,RF12,3,0,antenna boot cat drive_trip operate ptt release
+13_08_20_A.pk1,P,port_read,G,RG15,1,0,
+13_08_20_D.pk1,M,port_read,A,RA14,4,3,antenna boot cat drive_trip operate ptt release
+13_08_20_D.pk1,M,port_read,A,RA15,4,3,antenna boot cat drive_trip operate ptt release
+13_08_20_D.pk1,M,port_read,B,RB10 RB11 RB12 RB13 RB14,1,0,
+13_08_20_D.pk1,P,port_read,D,RD14,3,0,
+13_08_20_D.pk1,P,port_read,E,RE0 RE1 RE2 RE3,2,2,
+13_08_20_D.pk1,P,port_read,E,RE4 RE5 RE6 RE7,2,2,
+13_08_20_D.pk1,P,port_read,F,RF12,3,0,antenna boot cat drive_trip operate ptt release
+13_08_20_D.pk1,P,port_read,G,RG15,1,0,
+14_10_15_A_15s.pk2,M,port_read,A,RA14,4,3,antenna boot cat drive_trip operate ptt release
+14_10_15_A_15s.pk2,M,port_read,A,RA15,4,3,antenna boot cat drive_trip operate ptt release
+14_10_15_A_15s.pk2,M,port_read,B,RB10 RB11 RB12 RB13 RB14,1,0,
+14_10_15_A_15s.pk2,M,port_read,D,RD9,7,6,
+14_10_15_A_15s.pk2,P,port_read,D,RD12,2,0,
+14_10_15_A_15s.pk2,P,port_read,D,RD14,3,0,
+14_10_15_A_15s.pk2,P,port_read,E,RE0 RE1 RE2 RE3,2,2,
+14_10_15_A_15s.pk2,P,port_read,E,RE4 RE5 RE6 RE7,2,2,
+14_10_15_A_15s.pk2,P,port_read,F,RF12,3,0,antenna boot cat drive_trip operate ptt release
+14_10_15_A_15s.pk2,P,port_read,G,RG15,1,0,
+15_04_26_A_V3.pk2,M,port_read,A,RA14,4,3,antenna boot cat drive_trip operate ptt release
+15_04_26_A_V3.pk2,M,port_read,A,RA15,4,3,antenna boot cat drive_trip operate ptt release
+15_04_26_A_V3.pk2,M,port_read,B,RB10 RB11 RB12 RB13 RB14,1,0,
+15_04_26_A_V3.pk2,P,port_read,D,RD12,1,0,
+15_04_26_A_V3.pk2,P,port_read,D,RD14,8,1,
+15_04_26_A_V3.pk2,P,port_read,E,RE0 RE1 RE2 RE3,2,2,
+15_04_26_A_V3.pk2,P,port_read,E,RE4 RE5 RE6 RE7,2,2,
+15_04_26_A_V3.pk2,P,port_read,F,RF12,8,1,antenna boot cat drive_trip operate ptt release
+15_04_26_A_V3.pk2,P,port_read,G,RG15,1,0,
+16_03_16_A_3s.pk1,M,port_read,A,RA14,4,3,antenna boot cat drive_trip operate ptt release
+16_03_16_A_3s.pk1,M,port_read,A,RA15,4,3,antenna boot cat drive_trip operate ptt release
+16_03_16_A_3s.pk1,M,port_read,B,RB10 RB11 RB12 RB13 RB14,1,0,
+16_03_16_A_3s.pk1,P,port_read,D,RD14,3,0,
+16_03_16_A_3s.pk1,P,port_read,E,RE0 RE1 RE2 RE3,2,2,
+16_03_16_A_3s.pk1,P,port_read,E,RE4 RE5 RE6 RE7,2,2,
+16_03_16_A_3s.pk1,P,port_read,F,RF12,3,0,antenna boot cat drive_trip operate ptt release
+16_03_16_A_3s.pk1,P,port_read,G,RG15,1,0,
+17_04_20_A.pk3,M,port_read,A,RA14,4,3,antenna boot cat drive_trip operate ptt release
+17_04_20_A.pk3,M,port_read,A,RA15,4,3,antenna boot cat drive_trip operate ptt release
+17_04_20_A.pk3,M,port_read,B,RB10 RB11 RB12 RB13 RB14,1,0,
+17_04_20_A.pk3,P,port_read,D,RD12,1,0,
+17_04_20_A.pk3,P,port_read,D,RD14,3,0,
+17_04_20_A.pk3,P,port_read,E,RE0 RE1 RE2 RE3,2,2,
+17_04_20_A.pk3,P,port_read,E,RE4 RE5 RE6 RE7,2,2,
+17_04_20_A.pk3,P,port_read,F,RF12,3,0,antenna boot cat drive_trip operate ptt release
+17_04_20_A.pk3,P,port_read,G,RG15,1,0,
+17_04_20_E.pk3,M,port_read,A,RA14,4,3,antenna boot cat drive_trip operate ptt release
+17_04_20_E.pk3,M,port_read,A,RA15,4,3,antenna boot cat drive_trip operate ptt release
+17_04_20_E.pk3,M,port_read,B,RB10 RB11 RB12 RB13 RB14,1,0,
+17_04_20_E.pk3,P,port_read,D,RD12,1,0,
+17_04_20_E.pk3,P,port_read,D,RD14,3,0,
+17_04_20_E.pk3,P,port_read,E,RE0 RE1 RE2 RE3,2,2,
+17_04_20_E.pk3,P,port_read,E,RE4 RE5 RE6 RE7,2,2,
+17_04_20_E.pk3,P,port_read,F,RF12,3,0,antenna boot cat drive_trip operate ptt release
+17_04_20_E.pk3,P,port_read,G,RG15,1,0,
+17_05_11_A.pk1,M,port_read,A,RA14,4,3,antenna boot cat drive_trip operate ptt release
+17_05_11_A.pk1,M,port_read,A,RA15,4,3,antenna boot cat drive_trip operate ptt release
+17_05_11_A.pk1,M,port_read,B,RB10 RB11 RB12 RB13 RB14,1,0,
+17_05_11_A.pk1,P,port_read,D,RD14,3,0,
+17_05_11_A.pk1,P,port_read,E,RE0 RE1 RE2 RE3,2,2,
+17_05_11_A.pk1,P,port_read,E,RE4 RE5 RE6 RE7,2,2,
+17_05_11_A.pk1,P,port_read,F,RF12,3,0,antenna boot cat drive_trip operate ptt release
+17_05_11_A.pk1,P,port_read,G,RG15,1,0,
+18_10_21_B_V3.pk3,M,port_read,A,RA14,4,3,antenna boot cat drive_trip operate ptt release
+18_10_21_B_V3.pk3,M,port_read,A,RA15,4,3,antenna boot cat drive_trip operate ptt release
+18_10_21_B_V3.pk3,M,port_read,B,RB10 RB11 RB12 RB13 RB14,1,0,
+18_10_21_B_V3.pk3,P,port_read,D,RD12,1,0,
+18_10_21_B_V3.pk3,P,port_read,D,RD14,3,0,
+18_10_21_B_V3.pk3,P,port_read,E,RE0 RE1 RE2 RE3,2,2,
+18_10_21_B_V3.pk3,P,port_read,E,RE4 RE5 RE6 RE7,2,2,
+18_10_21_B_V3.pk3,P,port_read,F,RF12,3,0,antenna boot cat drive_trip operate ptt release
+18_10_21_B_V3.pk3,P,port_read,G,RG15,1,0,
+19_09_23_A_V3.pk2,M,port_read,A,RA14,4,3,antenna boot cat drive_trip operate ptt release
+19_09_23_A_V3.pk2,M,port_read,A,RA15,4,3,antenna boot cat drive_trip operate ptt release
+19_09_23_A_V3.pk2,M,port_read,B,RB10 RB11 RB12 RB13 RB14,1,0,
+19_09_23_A_V3.pk2,P,port_read,D,RD12,1,0,
+19_09_23_A_V3.pk2,P,port_read,D,RD14,3,0,
+19_09_23_A_V3.pk2,P,port_read,E,RE0 RE1 RE2 RE3,2,2,
+19_09_23_A_V3.pk2,P,port_read,E,RE4 RE5 RE6 RE7,2,2,
+19_09_23_A_V3.pk2,P,port_read,F,RF12,3,0,antenna boot cat drive_trip operate ptt release
+19_09_23_A_V3.pk2,P,port_read,G,RG15,1,0,
+21_09_22_A_V3.pk2,M,port_read,A,RA14,4,3,antenna boot cat drive_trip operate ptt release
+21_09_22_A_V3.pk2,M,port_read,A,RA15,4,3,antenna boot cat drive_trip operate ptt release
+21_09_22_A_V3.pk2,M,port_read,B,RB10 RB11 RB12 RB13 RB14,1,0,
+21_09_22_A_V3.pk2,P,port_read,D,RD12,1,0,
+21_09_22_A_V3.pk2,P,port_read,D,RD14,3,0,
+21_09_22_A_V3.pk2,P,port_read,E,RE0 RE1 RE2 RE3,2,2,
+21_09_22_A_V3.pk2,P,port_read,E,RE4 RE5 RE6 RE7,2,2,
+21_09_22_A_V3.pk2,P,port_read,F,RF12,3,0,antenna boot cat drive_trip operate ptt release
+21_09_22_A_V3.pk2,P,port_read,G,RG15,1,0,
+22_10_24_A_V3.pk2,M,port_read,A,RA14,4,3,antenna boot cat drive_trip operate ptt release
+22_10_24_A_V3.pk2,M,port_read,A,RA15,4,3,antenna boot cat drive_trip operate ptt release
+22_10_24_A_V3.pk2,M,port_read,B,RB10 RB11 RB12 RB13 RB14,1,0,
+22_10_24_A_V3.pk2,P,port_read,D,RD12,1,0,
+22_10_24_A_V3.pk2,P,port_read,D,RD14,7,0,
+22_10_24_A_V3.pk2,P,port_read,E,RE0 RE1 RE2 RE3,2,2,
+22_10_24_A_V3.pk2,P,port_read,E,RE4 RE5 RE6 RE7,2,2,
+22_10_24_A_V3.pk2,P,port_read,F,RF12,7,0,antenna boot cat drive_trip operate ptt release
+22_10_24_A_V3.pk2,P,port_read,G,RG15,1,0,
+24_01_24_A_V3.pk3,M,port_read,A,RA14,4,3,antenna boot cat drive_trip operate ptt release
+24_01_24_A_V3.pk3,M,port_read,A,RA15,4,3,antenna boot cat drive_trip operate ptt release
+24_01_24_A_V3.pk3,M,port_read,B,RB10 RB11 RB12 RB13 RB14,1,0,
+24_01_24_A_V3.pk3,P,port_read,D,RD12,1,0,
+24_01_24_A_V3.pk3,P,port_read,D,RD14,6,0,
+24_01_24_A_V3.pk3,P,port_read,E,RE0 RE1 RE2 RE3,2,2,
+24_01_24_A_V3.pk3,P,port_read,E,RE4 RE5 RE6 RE7,2,2,
+24_01_24_A_V3.pk3,P,port_read,F,RF12,6,0,antenna boot cat drive_trip operate ptt release
+24_01_24_A_V3.pk3,P,port_read,G,RG15,1,0,
+26_07_24_A_V3.pk2,M,port_read,A,RA14,4,3,antenna boot cat drive_trip operate ptt release
+26_07_24_A_V3.pk2,M,port_read,A,RA15,4,3,antenna boot cat drive_trip operate ptt release
+26_07_24_A_V3.pk2,M,port_read,B,RB10 RB11 RB12 RB13 RB14,1,0,
+26_07_24_A_V3.pk2,P,port_read,D,RD12,1,0,
+26_07_24_A_V3.pk2,P,port_read,D,RD14,6,0,
+26_07_24_A_V3.pk2,P,port_read,E,RE0 RE1 RE2 RE3,2,2,
+26_07_24_A_V3.pk2,P,port_read,E,RE4 RE5 RE6 RE7,2,2,
+26_07_24_A_V3.pk2,P,port_read,F,RF12,6,0,antenna boot cat drive_trip operate ptt release
+26_07_24_A_V3.pk2,P,port_read,G,RG15,1,0,
+28_03_25_A_T.pk4,M,port_read,A,RA14,4,3,antenna boot cat drive_trip operate ptt release
+28_03_25_A_T.pk4,M,port_read,A,RA15,4,3,antenna boot cat drive_trip operate ptt release
+28_03_25_A_T.pk4,M,port_read,B,RB10 RB11 RB12 RB13 RB14,1,0,
+28_03_25_A_T.pk4,P,port_read,D,RD12,1,0,
+28_03_25_A_T.pk4,P,port_read,D,RD14,7,0,
+28_03_25_A_T.pk4,P,port_read,E,RE0 RE1 RE2 RE3,2,2,
+28_03_25_A_T.pk4,P,port_read,E,RE4 RE5 RE6 RE7,2,2,
+28_03_25_A_T.pk4,P,port_read,F,RF12,7,0,antenna boot cat drive_trip operate ptt release
+28_03_25_A_T.pk4,P,port_read,G,RG15,1,0,
+28_09_21_A_V3.pk3,M,port_read,A,RA14,4,3,antenna boot cat drive_trip operate ptt release
+28_09_21_A_V3.pk3,M,port_read,A,RA15,4,3,antenna boot cat drive_trip operate ptt release
+28_09_21_A_V3.pk3,M,port_read,B,RB10 RB11 RB12 RB13 RB14,1,0,
+28_09_21_A_V3.pk3,P,port_read,D,RD12,1,0,
+28_09_21_A_V3.pk3,P,port_read,D,RD14,3,0,
+28_09_21_A_V3.pk3,P,port_read,E,RE0 RE1 RE2 RE3,2,2,
+28_09_21_A_V3.pk3,P,port_read,E,RE4 RE5 RE6 RE7,2,2,
+28_09_21_A_V3.pk3,P,port_read,F,RF12,3,0,antenna boot cat drive_trip operate ptt release
+28_09_21_A_V3.pk3,P,port_read,G,RG15,1,0,
+29_04_25_A_T.pk4,M,port_read,A,RA14,4,3,antenna boot cat drive_trip operate ptt release
+29_04_25_A_T.pk4,M,port_read,A,RA15,4,3,antenna boot cat drive_trip operate ptt release
+29_04_25_A_T.pk4,M,port_read,B,RB10 RB11 RB12 RB13 RB14,1,0,
+29_04_25_A_T.pk4,P,port_read,D,RD12,1,0,
+29_04_25_A_T.pk4,P,port_read,D,RD14,7,0,
+29_04_25_A_T.pk4,P,port_read,E,RE0 RE1 RE2 RE3,2,2,
+29_04_25_A_T.pk4,P,port_read,E,RE4 RE5 RE6 RE7,2,2,
+29_04_25_A_T.pk4,P,port_read,F,RF12,7,0,antenna boot cat drive_trip operate ptt release
+29_04_25_A_T.pk4,P,port_read,G,RG15,1,0,
+29_07_19_A.pk3,M,port_read,A,RA14,4,3,antenna boot cat drive_trip operate ptt release
+29_07_19_A.pk3,M,port_read,A,RA15,4,3,antenna boot cat drive_trip operate ptt release
+29_07_19_A.pk3,M,port_read,B,RB10 RB11 RB12 RB13 RB14,1,0,
+29_07_19_A.pk3,P,port_read,D,RD12,1,0,
+29_07_19_A.pk3,P,port_read,D,RD14,3,0,
+29_07_19_A.pk3,P,port_read,E,RE0 RE1 RE2 RE3,2,2,
+29_07_19_A.pk3,P,port_read,E,RE4 RE5 RE6 RE7,2,2,
+29_07_19_A.pk3,P,port_read,F,RF12,3,0,antenna boot cat drive_trip operate ptt release
+29_07_19_A.pk3,P,port_read,G,RG15,1,0,
+29_07_25_A_V3.pk3,M,port_read,A,RA14,4,3,antenna boot cat drive_trip operate ptt release
+29_07_25_A_V3.pk3,M,port_read,A,RA15,4,3,antenna boot cat drive_trip operate ptt release
+29_07_25_A_V3.pk3,M,port_read,B,RB10 RB11 RB12 RB13 RB14,1,0,
+29_07_25_A_V3.pk3,P,port_read,D,RD12,1,0,
+29_07_25_A_V3.pk3,P,port_read,D,RD14,7,0,
+29_07_25_A_V3.pk3,P,port_read,E,RE0 RE1 RE2 RE3,2,2,
+29_07_25_A_V3.pk3,P,port_read,E,RE4 RE5 RE6 RE7,2,2,
+29_07_25_A_V3.pk3,P,port_read,F,RF12,7,0,antenna boot cat drive_trip operate ptt release
+29_07_25_A_V3.pk3,P,port_read,G,RG15,1,0,
+30_09_20_D.pk2,M,port_read,A,RA14,4,3,antenna boot cat drive_trip operate ptt release
+30_09_20_D.pk2,M,port_read,A,RA15,4,3,antenna boot cat drive_trip operate ptt release
+30_09_20_D.pk2,M,port_read,B,RB10 RB11 RB12 RB13 RB14,1,0,
+30_09_20_D.pk2,P,port_read,D,RD12,1,0,
+30_09_20_D.pk2,P,port_read,D,RD14,3,0,
+30_09_20_D.pk2,P,port_read,E,RE0 RE1 RE2 RE3,2,2,
+30_09_20_D.pk2,P,port_read,E,RE4 RE5 RE6 RE7,2,2,
+30_09_20_D.pk2,P,port_read,F,RF12,3,0,antenna boot cat drive_trip operate ptt release
+30_09_20_D.pk2,P,port_read,G,RG15,1,0,
+30_09_20_D.pk3,M,port_read,A,RA14,4,3,antenna boot cat drive_trip operate ptt release
+30_09_20_D.pk3,M,port_read,A,RA15,4,3,antenna boot cat drive_trip operate ptt release
+30_09_20_D.pk3,M,port_read,B,RB10 RB11 RB12 RB13 RB14,1,0,
+30_09_20_D.pk3,P,port_read,D,RD12,1,0,
+30_09_20_D.pk3,P,port_read,D,RD14,3,0,
+30_09_20_D.pk3,P,port_read,E,RE0 RE1 RE2 RE3,2,2,
+30_09_20_D.pk3,P,port_read,E,RE4 RE5 RE6 RE7,2,2,
+30_09_20_D.pk3,P,port_read,F,RF12,3,0,antenna boot cat drive_trip operate ptt release
+30_09_20_D.pk3,P,port_read,G,RG15,1,0,
+31_07_18_C_15s.pk2,M,port_read,A,RA14,4,3,antenna boot cat drive_trip operate ptt release
+31_07_18_C_15s.pk2,M,port_read,A,RA15,4,3,antenna boot cat drive_trip operate ptt release
+31_07_18_C_15s.pk2,M,port_read,B,RB10 RB11 RB12 RB13 RB14,1,0,
+31_07_18_C_15s.pk2,M,port_read,D,RD9,7,6,
+31_07_18_C_15s.pk2,P,port_read,D,RD12,2,0,
+31_07_18_C_15s.pk2,P,port_read,D,RD14,3,0,
+31_07_18_C_15s.pk2,P,port_read,E,RE0 RE1 RE2 RE3,2,2,
+31_07_18_C_15s.pk2,P,port_read,E,RE4 RE5 RE6 RE7,2,2,
+31_07_18_C_15s.pk2,P,port_read,F,RF12,3,0,antenna boot cat drive_trip operate ptt release
+31_07_18_C_15s.pk2,P,port_read,G,RG15,1,0,
+09_11_21_B_V3.pk2,M,vector,Core timer,0,1,,unmapped
+09_11_21_B_V3.pk2,M,vector,IC1,5,1,,
+09_11_21_B_V3.pk2,M,vector,UART1,24,1,,
+09_11_21_B_V3.pk2,M,vector,SPI2,31,1,,antenna boot cat drive_trip operate ptt release
+09_11_21_B_V3.pk2,M,vector,UART2,32,1,,antenna operate
+09_11_21_B_V3.pk2,P,vector,Core timer,0,1,,unmapped
+09_11_21_B_V3.pk2,P,vector,IC1,5,1,,
+09_11_21_B_V3.pk2,P,vector,IC2,9,1,,
+09_11_21_B_V3.pk2,P,vector,IC3,13,1,,
+09_11_21_B_V3.pk2,P,vector,IC4,17,1,,
+09_11_21_B_V3.pk2,P,vector,IC5,21,1,,
+09_11_21_B_V3.pk2,P,vector,UART1,24,1,,
+09_11_21_B_V3.pk2,P,vector,SPI2,31,1,,antenna boot cat drive_trip operate ptt release
+09_11_21_B_V3.pk2,P,vector,UART2,32,1,,cat
+15_04_26_A_V3.pk2,M,vector,Core timer,0,1,,unmapped
+15_04_26_A_V3.pk2,M,vector,IC1,5,1,,
+15_04_26_A_V3.pk2,M,vector,UART1,24,1,,
+15_04_26_A_V3.pk2,M,vector,SPI2,31,1,,antenna boot cat drive_trip operate ptt release
+15_04_26_A_V3.pk2,M,vector,UART2,32,1,,antenna operate
+15_04_26_A_V3.pk2,P,vector,Core timer,0,1,,unmapped
+15_04_26_A_V3.pk2,P,vector,IC1,5,1,,
+15_04_26_A_V3.pk2,P,vector,IC2,9,1,,
+15_04_26_A_V3.pk2,P,vector,IC3,13,1,,
+15_04_26_A_V3.pk2,P,vector,IC4,17,1,,
+15_04_26_A_V3.pk2,P,vector,IC5,21,1,,
+15_04_26_A_V3.pk2,P,vector,UART1,24,1,,
+15_04_26_A_V3.pk2,P,vector,SPI2,31,1,,antenna boot cat drive_trip operate ptt release
+15_04_26_A_V3.pk2,P,vector,UART2,32,1,,cat
+24_01_24_A_V3.pk3,M,vector,Core timer,0,1,,unmapped
+24_01_24_A_V3.pk3,M,vector,IC1,5,1,,
+24_01_24_A_V3.pk3,M,vector,UART1,24,1,,
+24_01_24_A_V3.pk3,M,vector,SPI2,31,1,,antenna boot cat drive_trip operate ptt release
+24_01_24_A_V3.pk3,M,vector,UART2,32,1,,antenna operate
+24_01_24_A_V3.pk3,P,vector,Core timer,0,1,,unmapped
+24_01_24_A_V3.pk3,P,vector,IC1,5,1,,
+24_01_24_A_V3.pk3,P,vector,IC2,9,1,,
+24_01_24_A_V3.pk3,P,vector,IC3,13,1,,
+24_01_24_A_V3.pk3,P,vector,IC4,17,1,,
+24_01_24_A_V3.pk3,P,vector,IC5,21,1,,
+24_01_24_A_V3.pk3,P,vector,UART1,24,1,,
+24_01_24_A_V3.pk3,P,vector,SPI2,31,1,,antenna boot cat drive_trip operate ptt release
+24_01_24_A_V3.pk3,P,vector,UART2,32,1,,cat
+13_05_21_A.pk3,M,vector,Core timer,0,1,,unmapped
+13_05_21_A.pk3,M,vector,IC1,5,1,,
+13_05_21_A.pk3,M,vector,UART1,24,1,,
+13_05_21_A.pk3,M,vector,SPI2,31,1,,antenna boot cat drive_trip operate ptt release
+13_05_21_A.pk3,M,vector,UART2,32,1,,antenna operate
+13_05_21_A.pk3,P,vector,Core timer,0,1,,unmapped
+13_05_21_A.pk3,P,vector,IC1,5,1,,
+13_05_21_A.pk3,P,vector,IC2,9,1,,
+13_05_21_A.pk3,P,vector,IC3,13,1,,
+13_05_21_A.pk3,P,vector,IC4,17,1,,
+13_05_21_A.pk3,P,vector,IC5,21,1,,
+13_05_21_A.pk3,P,vector,UART1,24,1,,
+13_05_21_A.pk3,P,vector,SPI2,31,1,,antenna boot cat drive_trip operate ptt release
+13_05_21_A.pk3,P,vector,UART2,32,1,,cat
+13_08_20_D.pk1,M,vector,Core timer,0,1,,unmapped
+13_08_20_D.pk1,M,vector,IC1,5,1,,
+13_08_20_D.pk1,M,vector,UART1,24,1,,
+13_08_20_D.pk1,M,vector,SPI2,31,1,,antenna boot cat drive_trip operate ptt release
+13_08_20_D.pk1,M,vector,UART2,32,1,,antenna operate
+13_08_20_D.pk1,P,vector,Core timer,0,1,,unmapped
+13_08_20_D.pk1,P,vector,IC1,5,1,,
+13_08_20_D.pk1,P,vector,IC2,9,1,,
+13_08_20_D.pk1,P,vector,IC3,13,1,,
+13_08_20_D.pk1,P,vector,IC4,17,1,,
+13_08_20_D.pk1,P,vector,UART1,24,1,,
+13_08_20_D.pk1,P,vector,SPI2,31,1,,antenna boot cat drive_trip operate ptt release
+13_08_20_D.pk1,P,vector,UART2,32,1,,cat
+08_06_26_A.pk1,M,vector,Core timer,0,1,,unmapped
+08_06_26_A.pk1,M,vector,IC1,5,1,,
+08_06_26_A.pk1,M,vector,UART1,24,1,,
+08_06_26_A.pk1,M,vector,SPI2,31,1,,antenna boot cat drive_trip operate ptt release
+08_06_26_A.pk1,M,vector,UART2,32,1,,antenna operate
+08_06_26_A.pk1,P,vector,Core timer,0,1,,unmapped
+08_06_26_A.pk1,P,vector,IC1,5,1,,
+08_06_26_A.pk1,P,vector,IC2,9,1,,
+08_06_26_A.pk1,P,vector,IC3,13,1,,
+08_06_26_A.pk1,P,vector,IC4,17,1,,
+08_06_26_A.pk1,P,vector,UART1,24,1,,
+08_06_26_A.pk1,P,vector,SPI2,31,1,,antenna boot cat drive_trip operate ptt release
+08_06_26_A.pk1,P,vector,UART2,32,1,,cat
+08_06_26_A_T.pk4,M,vector,Core timer,0,1,,unmapped
+08_06_26_A_T.pk4,M,vector,IC1,5,1,,
+08_06_26_A_T.pk4,M,vector,UART1,24,1,,
+08_06_26_A_T.pk4,M,vector,SPI2,31,1,,antenna boot cat drive_trip operate ptt release
+08_06_26_A_T.pk4,M,vector,UART2,32,1,,antenna operate
+08_06_26_A_T.pk4,P,vector,Core timer,0,1,,unmapped
+08_06_26_A_T.pk4,P,vector,IC1,5,1,,
+08_06_26_A_T.pk4,P,vector,IC2,9,1,,
+08_06_26_A_T.pk4,P,vector,IC3,13,1,,
+08_06_26_A_T.pk4,P,vector,IC4,17,1,,
+08_06_26_A_T.pk4,P,vector,IC5,21,1,,
+08_06_26_A_T.pk4,P,vector,UART1,24,1,,
+08_06_26_A_T.pk4,P,vector,SPI2,31,1,,antenna boot cat drive_trip operate ptt release
+08_06_26_A_T.pk4,P,vector,UART2,32,1,,cat
+08_06_26_A_V3.pk2,M,vector,Core timer,0,1,,unmapped
+08_06_26_A_V3.pk2,M,vector,IC1,5,1,,
+08_06_26_A_V3.pk2,M,vector,UART1,24,1,,
+08_06_26_A_V3.pk2,M,vector,SPI2,31,1,,antenna boot cat drive_trip operate ptt release
+08_06_26_A_V3.pk2,M,vector,UART2,32,1,,antenna operate
+08_06_26_A_V3.pk2,P,vector,Core timer,0,1,,unmapped
+08_06_26_A_V3.pk2,P,vector,IC1,5,1,,
+08_06_26_A_V3.pk2,P,vector,IC2,9,1,,
+08_06_26_A_V3.pk2,P,vector,IC3,13,1,,
+08_06_26_A_V3.pk2,P,vector,IC4,17,1,,
+08_06_26_A_V3.pk2,P,vector,IC5,21,1,,
+08_06_26_A_V3.pk2,P,vector,UART1,24,1,,
+08_06_26_A_V3.pk2,P,vector,SPI2,31,1,,antenna boot cat drive_trip operate ptt release
+08_06_26_A_V3.pk2,P,vector,UART2,32,1,,cat
+08_06_26_A_V3.pk3,M,vector,Core timer,0,1,,unmapped
+08_06_26_A_V3.pk3,M,vector,IC1,5,1,,
+08_06_26_A_V3.pk3,M,vector,UART1,24,1,,
+08_06_26_A_V3.pk3,M,vector,SPI2,31,1,,antenna boot cat drive_trip operate ptt release
+08_06_26_A_V3.pk3,M,vector,UART2,32,1,,antenna operate
+08_06_26_A_V3.pk3,P,vector,Core timer,0,1,,unmapped
+08_06_26_A_V3.pk3,P,vector,IC1,5,1,,
+08_06_26_A_V3.pk3,P,vector,IC2,9,1,,
+08_06_26_A_V3.pk3,P,vector,IC3,13,1,,
+08_06_26_A_V3.pk3,P,vector,IC4,17,1,,
+08_06_26_A_V3.pk3,P,vector,IC5,21,1,,
+08_06_26_A_V3.pk3,P,vector,UART1,24,1,,
+08_06_26_A_V3.pk3,P,vector,SPI2,31,1,,antenna boot cat drive_trip operate ptt release
+08_06_26_A_V3.pk3,P,vector,UART2,32,1,,cat
+31_07_18_C_15s.pk2,M,vector,Core timer,0,1,,unmapped
+31_07_18_C_15s.pk2,M,vector,IC1,5,1,,
+31_07_18_C_15s.pk2,M,vector,UART1,24,1,,
+31_07_18_C_15s.pk2,M,vector,SPI2,31,1,,antenna boot cat drive_trip operate ptt release
+31_07_18_C_15s.pk2,M,vector,UART2,32,1,,antenna operate
+31_07_18_C_15s.pk2,P,vector,Core timer,0,1,,unmapped
+31_07_18_C_15s.pk2,P,vector,IC1,5,1,,
+31_07_18_C_15s.pk2,P,vector,IC2,9,1,,
+31_07_18_C_15s.pk2,P,vector,IC3,13,1,,
+31_07_18_C_15s.pk2,P,vector,IC4,17,1,,
+31_07_18_C_15s.pk2,P,vector,IC5,21,1,,
+31_07_18_C_15s.pk2,P,vector,UART1,24,1,,
+31_07_18_C_15s.pk2,P,vector,SPI2,31,1,,antenna boot cat drive_trip operate ptt release
+31_07_18_C_15s.pk2,P,vector,UART2,32,1,,cat
+13_08_20_A.pk1,M,vector,Core timer,0,1,,unmapped
+13_08_20_A.pk1,M,vector,IC1,5,1,,
+13_08_20_A.pk1,M,vector,UART1,24,1,,
+13_08_20_A.pk1,M,vector,SPI2,31,1,,antenna boot cat drive_trip operate ptt release
+13_08_20_A.pk1,M,vector,UART2,32,1,,antenna operate
+13_08_20_A.pk1,P,vector,Core timer,0,1,,unmapped
+13_08_20_A.pk1,P,vector,IC1,5,1,,
+13_08_20_A.pk1,P,vector,IC2,9,1,,
+13_08_20_A.pk1,P,vector,IC3,13,1,,
+13_08_20_A.pk1,P,vector,IC4,17,1,,
+13_08_20_A.pk1,P,vector,UART1,24,1,,
+13_08_20_A.pk1,P,vector,SPI2,31,1,,antenna boot cat drive_trip operate ptt release
+13_08_20_A.pk1,P,vector,UART2,32,1,,cat
+14_10_15_A_15s.pk2,M,vector,Core timer,0,1,,unmapped
+14_10_15_A_15s.pk2,M,vector,IC1,5,1,,
+14_10_15_A_15s.pk2,M,vector,UART1,24,1,,
+14_10_15_A_15s.pk2,M,vector,SPI2,31,1,,antenna boot cat drive_trip operate ptt release
+14_10_15_A_15s.pk2,M,vector,UART2,32,1,,antenna operate
+14_10_15_A_15s.pk2,P,vector,Core timer,0,1,,unmapped
+14_10_15_A_15s.pk2,P,vector,IC1,5,1,,
+14_10_15_A_15s.pk2,P,vector,IC2,9,1,,
+14_10_15_A_15s.pk2,P,vector,IC3,13,1,,
+14_10_15_A_15s.pk2,P,vector,IC4,17,1,,
+14_10_15_A_15s.pk2,P,vector,IC5,21,1,,
+14_10_15_A_15s.pk2,P,vector,UART1,24,1,,
+14_10_15_A_15s.pk2,P,vector,SPI2,31,1,,antenna boot cat drive_trip operate ptt release
+14_10_15_A_15s.pk2,P,vector,UART2,32,1,,cat
+30_09_20_D.pk2,M,vector,Core timer,0,1,,unmapped
+30_09_20_D.pk2,M,vector,IC1,5,1,,
+30_09_20_D.pk2,M,vector,UART1,24,1,,
+30_09_20_D.pk2,M,vector,SPI2,31,1,,antenna boot cat drive_trip operate ptt release
+30_09_20_D.pk2,M,vector,UART2,32,1,,antenna operate
+30_09_20_D.pk2,P,vector,Core timer,0,1,,unmapped
+30_09_20_D.pk2,P,vector,IC1,5,1,,
+30_09_20_D.pk2,P,vector,IC2,9,1,,
+30_09_20_D.pk2,P,vector,IC3,13,1,,
+30_09_20_D.pk2,P,vector,IC4,17,1,,
+30_09_20_D.pk2,P,vector,IC5,21,1,,
+30_09_20_D.pk2,P,vector,UART1,24,1,,
+30_09_20_D.pk2,P,vector,SPI2,31,1,,antenna boot cat drive_trip operate ptt release
+30_09_20_D.pk2,P,vector,UART2,32,1,,cat
+02_12_20_C.pk2,M,vector,Core timer,0,1,,unmapped
+02_12_20_C.pk2,M,vector,IC1,5,1,,
+02_12_20_C.pk2,M,vector,UART1,24,1,,
+02_12_20_C.pk2,M,vector,SPI2,31,1,,antenna boot cat drive_trip operate ptt release
+02_12_20_C.pk2,M,vector,UART2,32,1,,antenna operate
+02_12_20_C.pk2,P,vector,Core timer,0,1,,unmapped
+02_12_20_C.pk2,P,vector,IC1,5,1,,
+02_12_20_C.pk2,P,vector,IC2,9,1,,
+02_12_20_C.pk2,P,vector,IC3,13,1,,
+02_12_20_C.pk2,P,vector,IC4,17,1,,
+02_12_20_C.pk2,P,vector,IC5,21,1,,
+02_12_20_C.pk2,P,vector,UART1,24,1,,
+02_12_20_C.pk2,P,vector,SPI2,31,1,,antenna boot cat drive_trip operate ptt release
+02_12_20_C.pk2,P,vector,UART2,32,1,,cat
+09_03_21_A.pk2,M,vector,Core timer,0,1,,unmapped
+09_03_21_A.pk2,M,vector,IC1,5,1,,
+09_03_21_A.pk2,M,vector,UART1,24,1,,
+09_03_21_A.pk2,M,vector,SPI2,31,1,,antenna boot cat drive_trip operate ptt release
+09_03_21_A.pk2,M,vector,UART2,32,1,,antenna operate
+09_03_21_A.pk2,P,vector,Core timer,0,1,,unmapped
+09_03_21_A.pk2,P,vector,IC1,5,1,,
+09_03_21_A.pk2,P,vector,IC2,9,1,,
+09_03_21_A.pk2,P,vector,IC3,13,1,,
+09_03_21_A.pk2,P,vector,IC4,17,1,,
+09_03_21_A.pk2,P,vector,IC5,21,1,,
+09_03_21_A.pk2,P,vector,UART1,24,1,,
+09_03_21_A.pk2,P,vector,SPI2,31,1,,antenna boot cat drive_trip operate ptt release
+09_03_21_A.pk2,P,vector,UART2,32,1,,cat
+09_11_21_C_V3.pk2,M,vector,Core timer,0,1,,unmapped
+09_11_21_C_V3.pk2,M,vector,IC1,5,1,,
+09_11_21_C_V3.pk2,M,vector,UART1,24,1,,
+09_11_21_C_V3.pk2,M,vector,SPI2,31,1,,antenna boot cat drive_trip operate ptt release
+09_11_21_C_V3.pk2,M,vector,UART2,32,1,,antenna operate
+09_11_21_C_V3.pk2,P,vector,Core timer,0,1,,unmapped
+09_11_21_C_V3.pk2,P,vector,IC1,5,1,,
+09_11_21_C_V3.pk2,P,vector,IC2,9,1,,
+09_11_21_C_V3.pk2,P,vector,IC3,13,1,,
+09_11_21_C_V3.pk2,P,vector,IC4,17,1,,
+09_11_21_C_V3.pk2,P,vector,IC5,21,1,,
+09_11_21_C_V3.pk2,P,vector,UART1,24,1,,
+09_11_21_C_V3.pk2,P,vector,SPI2,31,1,,antenna boot cat drive_trip operate ptt release
+09_11_21_C_V3.pk2,P,vector,UART2,32,1,,cat
+21_09_22_A_V3.pk2,M,vector,Core timer,0,1,,unmapped
+21_09_22_A_V3.pk2,M,vector,IC1,5,1,,
+21_09_22_A_V3.pk2,M,vector,UART1,24,1,,
+21_09_22_A_V3.pk2,M,vector,SPI2,31,1,,antenna boot cat drive_trip operate ptt release
+21_09_22_A_V3.pk2,M,vector,UART2,32,1,,antenna operate
+21_09_22_A_V3.pk2,P,vector,Core timer,0,1,,unmapped
+21_09_22_A_V3.pk2,P,vector,IC1,5,1,,
+21_09_22_A_V3.pk2,P,vector,IC2,9,1,,
+21_09_22_A_V3.pk2,P,vector,IC3,13,1,,
+21_09_22_A_V3.pk2,P,vector,IC4,17,1,,
+21_09_22_A_V3.pk2,P,vector,IC5,21,1,,
+21_09_22_A_V3.pk2,P,vector,UART1,24,1,,
+21_09_22_A_V3.pk2,P,vector,SPI2,31,1,,antenna boot cat drive_trip operate ptt release
+21_09_22_A_V3.pk2,P,vector,UART2,32,1,,cat
+19_09_23_A_V3.pk2,M,vector,Core timer,0,1,,unmapped
+19_09_23_A_V3.pk2,M,vector,IC1,5,1,,
+19_09_23_A_V3.pk2,M,vector,UART1,24,1,,
+19_09_23_A_V3.pk2,M,vector,SPI2,31,1,,antenna boot cat drive_trip operate ptt release
+19_09_23_A_V3.pk2,M,vector,UART2,32,1,,antenna operate
+19_09_23_A_V3.pk2,P,vector,Core timer,0,1,,unmapped
+19_09_23_A_V3.pk2,P,vector,IC1,5,1,,
+19_09_23_A_V3.pk2,P,vector,IC2,9,1,,
+19_09_23_A_V3.pk2,P,vector,IC3,13,1,,
+19_09_23_A_V3.pk2,P,vector,IC4,17,1,,
+19_09_23_A_V3.pk2,P,vector,IC5,21,1,,
+19_09_23_A_V3.pk2,P,vector,UART1,24,1,,
+19_09_23_A_V3.pk2,P,vector,SPI2,31,1,,antenna boot cat drive_trip operate ptt release
+19_09_23_A_V3.pk2,P,vector,UART2,32,1,,cat
+26_07_24_A_V3.pk2,M,vector,Core timer,0,1,,unmapped
+26_07_24_A_V3.pk2,M,vector,IC1,5,1,,
+26_07_24_A_V3.pk2,M,vector,UART1,24,1,,
+26_07_24_A_V3.pk2,M,vector,SPI2,31,1,,antenna boot cat drive_trip operate ptt release
+26_07_24_A_V3.pk2,M,vector,UART2,32,1,,antenna operate
+26_07_24_A_V3.pk2,P,vector,Core timer,0,1,,unmapped
+26_07_24_A_V3.pk2,P,vector,IC1,5,1,,
+26_07_24_A_V3.pk2,P,vector,IC2,9,1,,
+26_07_24_A_V3.pk2,P,vector,IC3,13,1,,
+26_07_24_A_V3.pk2,P,vector,IC4,17,1,,
+26_07_24_A_V3.pk2,P,vector,IC5,21,1,,
+26_07_24_A_V3.pk2,P,vector,UART1,24,1,,
+26_07_24_A_V3.pk2,P,vector,SPI2,31,1,,antenna boot cat drive_trip operate ptt release
+26_07_24_A_V3.pk2,P,vector,UART2,32,1,,cat
+22_10_24_A_V3.pk2,M,vector,Core timer,0,1,,unmapped
+22_10_24_A_V3.pk2,M,vector,IC1,5,1,,
+22_10_24_A_V3.pk2,M,vector,UART1,24,1,,
+22_10_24_A_V3.pk2,M,vector,SPI2,31,1,,antenna boot cat drive_trip operate ptt release
+22_10_24_A_V3.pk2,M,vector,UART2,32,1,,antenna operate
+22_10_24_A_V3.pk2,P,vector,Core timer,0,1,,unmapped
+22_10_24_A_V3.pk2,P,vector,IC1,5,1,,
+22_10_24_A_V3.pk2,P,vector,IC2,9,1,,
+22_10_24_A_V3.pk2,P,vector,IC3,13,1,,
+22_10_24_A_V3.pk2,P,vector,IC4,17,1,,
+22_10_24_A_V3.pk2,P,vector,IC5,21,1,,
+22_10_24_A_V3.pk2,P,vector,UART1,24,1,,
+22_10_24_A_V3.pk2,P,vector,SPI2,31,1,,antenna boot cat drive_trip operate ptt release
+22_10_24_A_V3.pk2,P,vector,UART2,32,1,,cat
+29_07_19_A.pk3,M,vector,Core timer,0,1,,unmapped
+29_07_19_A.pk3,M,vector,IC1,5,1,,
+29_07_19_A.pk3,M,vector,UART1,24,1,,
+29_07_19_A.pk3,M,vector,SPI2,31,1,,antenna boot cat drive_trip operate ptt release
+29_07_19_A.pk3,M,vector,UART2,32,1,,antenna operate
+29_07_19_A.pk3,P,vector,Core timer,0,1,,unmapped
+29_07_19_A.pk3,P,vector,IC1,5,1,,
+29_07_19_A.pk3,P,vector,IC2,9,1,,
+29_07_19_A.pk3,P,vector,IC3,13,1,,
+29_07_19_A.pk3,P,vector,IC4,17,1,,
+29_07_19_A.pk3,P,vector,IC5,21,1,,
+29_07_19_A.pk3,P,vector,UART1,24,1,,
+29_07_19_A.pk3,P,vector,SPI2,31,1,,antenna boot cat drive_trip operate ptt release
+29_07_19_A.pk3,P,vector,UART2,32,1,,cat
+01_07_21_A.pk3,M,vector,Core timer,0,1,,unmapped
+01_07_21_A.pk3,M,vector,IC1,5,1,,
+01_07_21_A.pk3,M,vector,UART1,24,1,,
+01_07_21_A.pk3,M,vector,SPI2,31,1,,antenna boot cat drive_trip operate ptt release
+01_07_21_A.pk3,M,vector,UART2,32,1,,antenna operate
+01_07_21_A.pk3,P,vector,Core timer,0,1,,unmapped
+01_07_21_A.pk3,P,vector,IC1,5,1,,
+01_07_21_A.pk3,P,vector,IC2,9,1,,
+01_07_21_A.pk3,P,vector,IC3,13,1,,
+01_07_21_A.pk3,P,vector,IC4,17,1,,
+01_07_21_A.pk3,P,vector,IC5,21,1,,
+01_07_21_A.pk3,P,vector,UART1,24,1,,
+01_07_21_A.pk3,P,vector,SPI2,31,1,,antenna boot cat drive_trip operate ptt release
+01_07_21_A.pk3,P,vector,UART2,32,1,,cat
+28_09_21_A_V3.pk3,M,vector,Core timer,0,1,,unmapped
+28_09_21_A_V3.pk3,M,vector,IC1,5,1,,
+28_09_21_A_V3.pk3,M,vector,UART1,24,1,,
+28_09_21_A_V3.pk3,M,vector,SPI2,31,1,,antenna boot cat drive_trip operate ptt release
+28_09_21_A_V3.pk3,M,vector,UART2,32,1,,antenna operate
+28_09_21_A_V3.pk3,P,vector,Core timer,0,1,,unmapped
+28_09_21_A_V3.pk3,P,vector,IC1,5,1,,
+28_09_21_A_V3.pk3,P,vector,IC2,9,1,,
+28_09_21_A_V3.pk3,P,vector,IC3,13,1,,
+28_09_21_A_V3.pk3,P,vector,IC4,17,1,,
+28_09_21_A_V3.pk3,P,vector,IC5,21,1,,
+28_09_21_A_V3.pk3,P,vector,UART1,24,1,,
+28_09_21_A_V3.pk3,P,vector,SPI2,31,1,,antenna boot cat drive_trip operate ptt release
+28_09_21_A_V3.pk3,P,vector,UART2,32,1,,cat
+18_10_21_B_V3.pk3,M,vector,Core timer,0,1,,unmapped
+18_10_21_B_V3.pk3,M,vector,IC1,5,1,,
+18_10_21_B_V3.pk3,M,vector,UART1,24,1,,
+18_10_21_B_V3.pk3,M,vector,SPI2,31,1,,antenna boot cat drive_trip operate ptt release
+18_10_21_B_V3.pk3,M,vector,UART2,32,1,,antenna operate
+18_10_21_B_V3.pk3,P,vector,Core timer,0,1,,unmapped
+18_10_21_B_V3.pk3,P,vector,IC1,5,1,,
+18_10_21_B_V3.pk3,P,vector,IC2,9,1,,
+18_10_21_B_V3.pk3,P,vector,IC3,13,1,,
+18_10_21_B_V3.pk3,P,vector,IC4,17,1,,
+18_10_21_B_V3.pk3,P,vector,IC5,21,1,,
+18_10_21_B_V3.pk3,P,vector,UART1,24,1,,
+18_10_21_B_V3.pk3,P,vector,SPI2,31,1,,antenna boot cat drive_trip operate ptt release
+18_10_21_B_V3.pk3,P,vector,UART2,32,1,,cat
+17_05_11_A.pk1,M,vector,Core timer,0,1,,unmapped
+17_05_11_A.pk1,M,vector,IC1,5,1,,
+17_05_11_A.pk1,M,vector,UART1,24,1,,
+17_05_11_A.pk1,M,vector,SPI2,31,1,,antenna boot cat drive_trip operate ptt release
+17_05_11_A.pk1,M,vector,UART2,32,1,,antenna operate
+17_05_11_A.pk1,P,vector,Core timer,0,1,,unmapped
+17_05_11_A.pk1,P,vector,IC1,5,1,,
+17_05_11_A.pk1,P,vector,IC2,9,1,,
+17_05_11_A.pk1,P,vector,IC3,13,1,,
+17_05_11_A.pk1,P,vector,IC4,17,1,,
+17_05_11_A.pk1,P,vector,UART1,24,1,,
+17_05_11_A.pk1,P,vector,SPI2,31,1,,antenna boot cat drive_trip operate ptt release
+17_05_11_A.pk1,P,vector,UART2,32,1,,cat
+08_06_26_A_T.pk5,M,vector,Core timer,0,1,,unmapped
+08_06_26_A_T.pk5,M,vector,IC1,5,1,,
+08_06_26_A_T.pk5,M,vector,UART1,24,1,,
+08_06_26_A_T.pk5,M,vector,SPI2,31,1,,antenna boot cat drive_trip operate ptt release
+08_06_26_A_T.pk5,M,vector,UART2,32,1,,antenna operate
+08_06_26_A_T.pk5,P,vector,Core timer,0,1,,unmapped
+08_06_26_A_T.pk5,P,vector,IC1,5,1,,
+08_06_26_A_T.pk5,P,vector,IC2,9,1,,
+08_06_26_A_T.pk5,P,vector,IC3,13,1,,
+08_06_26_A_T.pk5,P,vector,IC4,17,1,,
+08_06_26_A_T.pk5,P,vector,IC5,21,1,,
+08_06_26_A_T.pk5,P,vector,UART1,24,1,,
+08_06_26_A_T.pk5,P,vector,SPI2,31,1,,antenna boot cat drive_trip operate ptt release
+08_06_26_A_T.pk5,P,vector,UART2,32,1,,cat
+16_03_16_A_3s.pk1,M,vector,Core timer,0,1,,unmapped
+16_03_16_A_3s.pk1,M,vector,IC1,5,1,,
+16_03_16_A_3s.pk1,M,vector,UART1,24,1,,
+16_03_16_A_3s.pk1,M,vector,SPI2,31,1,,antenna boot cat drive_trip operate ptt release
+16_03_16_A_3s.pk1,M,vector,UART2,32,1,,antenna operate
+16_03_16_A_3s.pk1,P,vector,Core timer,0,1,,unmapped
+16_03_16_A_3s.pk1,P,vector,IC1,5,1,,
+16_03_16_A_3s.pk1,P,vector,IC2,9,1,,
+16_03_16_A_3s.pk1,P,vector,IC3,13,1,,
+16_03_16_A_3s.pk1,P,vector,IC4,17,1,,
+16_03_16_A_3s.pk1,P,vector,UART1,24,1,,
+16_03_16_A_3s.pk1,P,vector,SPI2,31,1,,antenna boot cat drive_trip operate ptt release
+16_03_16_A_3s.pk1,P,vector,UART2,32,1,,cat
+11_10_17_C_3s.pk1,M,vector,Core timer,0,1,,unmapped
+11_10_17_C_3s.pk1,M,vector,IC1,5,1,,
+11_10_17_C_3s.pk1,M,vector,UART1,24,1,,
+11_10_17_C_3s.pk1,M,vector,SPI2,31,1,,antenna boot cat drive_trip operate ptt release
+11_10_17_C_3s.pk1,M,vector,UART2,32,1,,antenna operate
+11_10_17_C_3s.pk1,P,vector,Core timer,0,1,,unmapped
+11_10_17_C_3s.pk1,P,vector,IC1,5,1,,
+11_10_17_C_3s.pk1,P,vector,IC2,9,1,,
+11_10_17_C_3s.pk1,P,vector,IC3,13,1,,
+11_10_17_C_3s.pk1,P,vector,IC4,17,1,,
+11_10_17_C_3s.pk1,P,vector,UART1,24,1,,
+11_10_17_C_3s.pk1,P,vector,SPI2,31,1,,antenna boot cat drive_trip operate ptt release
+11_10_17_C_3s.pk1,P,vector,UART2,32,1,,cat
+02_05_24_A_T.pk4,M,vector,Core timer,0,1,,unmapped
+02_05_24_A_T.pk4,M,vector,IC1,5,1,,
+02_05_24_A_T.pk4,M,vector,UART1,24,1,,
+02_05_24_A_T.pk4,M,vector,SPI2,31,1,,antenna boot cat drive_trip operate ptt release
+02_05_24_A_T.pk4,M,vector,UART2,32,1,,antenna operate
+02_05_24_A_T.pk4,P,vector,Core timer,0,1,,unmapped
+02_05_24_A_T.pk4,P,vector,IC1,5,1,,
+02_05_24_A_T.pk4,P,vector,IC2,9,1,,
+02_05_24_A_T.pk4,P,vector,IC3,13,1,,
+02_05_24_A_T.pk4,P,vector,IC4,17,1,,
+02_05_24_A_T.pk4,P,vector,IC5,21,1,,
+02_05_24_A_T.pk4,P,vector,UART1,24,1,,
+02_05_24_A_T.pk4,P,vector,SPI2,31,1,,antenna boot cat drive_trip operate ptt release
+02_05_24_A_T.pk4,P,vector,UART2,32,1,,cat
+17_04_20_E.pk3,M,vector,Core timer,0,1,,unmapped
+17_04_20_E.pk3,M,vector,IC1,5,1,,
+17_04_20_E.pk3,M,vector,UART1,24,1,,
+17_04_20_E.pk3,M,vector,SPI2,31,1,,antenna boot cat drive_trip operate ptt release
+17_04_20_E.pk3,M,vector,UART2,32,1,,antenna operate
+17_04_20_E.pk3,P,vector,Core timer,0,1,,unmapped
+17_04_20_E.pk3,P,vector,IC1,5,1,,
+17_04_20_E.pk3,P,vector,IC2,9,1,,
+17_04_20_E.pk3,P,vector,IC3,13,1,,
+17_04_20_E.pk3,P,vector,IC4,17,1,,
+17_04_20_E.pk3,P,vector,IC5,21,1,,
+17_04_20_E.pk3,P,vector,UART1,24,1,,
+17_04_20_E.pk3,P,vector,SPI2,31,1,,antenna boot cat drive_trip operate ptt release
+17_04_20_E.pk3,P,vector,UART2,32,1,,cat
+09_04_21_B.pk3,M,vector,Core timer,0,1,,unmapped
+09_04_21_B.pk3,M,vector,IC1,5,1,,
+09_04_21_B.pk3,M,vector,UART1,24,1,,
+09_04_21_B.pk3,M,vector,SPI2,31,1,,antenna boot cat drive_trip operate ptt release
+09_04_21_B.pk3,M,vector,UART2,32,1,,antenna operate
+09_04_21_B.pk3,P,vector,Core timer,0,1,,unmapped
+09_04_21_B.pk3,P,vector,IC1,5,1,,
+09_04_21_B.pk3,P,vector,IC2,9,1,,
+09_04_21_B.pk3,P,vector,IC3,13,1,,
+09_04_21_B.pk3,P,vector,IC4,17,1,,
+09_04_21_B.pk3,P,vector,IC5,21,1,,
+09_04_21_B.pk3,P,vector,UART1,24,1,,
+09_04_21_B.pk3,P,vector,SPI2,31,1,,antenna boot cat drive_trip operate ptt release
+09_04_21_B.pk3,P,vector,UART2,32,1,,cat
+17_04_20_A.pk3,M,vector,Core timer,0,1,,unmapped
+17_04_20_A.pk3,M,vector,IC1,5,1,,
+17_04_20_A.pk3,M,vector,UART1,24,1,,
+17_04_20_A.pk3,M,vector,SPI2,31,1,,antenna boot cat drive_trip operate ptt release
+17_04_20_A.pk3,M,vector,UART2,32,1,,antenna operate
+17_04_20_A.pk3,P,vector,Core timer,0,1,,unmapped
+17_04_20_A.pk3,P,vector,IC1,5,1,,
+17_04_20_A.pk3,P,vector,IC2,9,1,,
+17_04_20_A.pk3,P,vector,IC3,13,1,,
+17_04_20_A.pk3,P,vector,IC4,17,1,,
+17_04_20_A.pk3,P,vector,IC5,21,1,,
+17_04_20_A.pk3,P,vector,UART1,24,1,,
+17_04_20_A.pk3,P,vector,SPI2,31,1,,antenna boot cat drive_trip operate ptt release
+17_04_20_A.pk3,P,vector,UART2,32,1,,cat
+30_09_20_D.pk3,M,vector,Core timer,0,1,,unmapped
+30_09_20_D.pk3,M,vector,IC1,5,1,,
+30_09_20_D.pk3,M,vector,UART1,24,1,,
+30_09_20_D.pk3,M,vector,SPI2,31,1,,antenna boot cat drive_trip operate ptt release
+30_09_20_D.pk3,M,vector,UART2,32,1,,antenna operate
+30_09_20_D.pk3,P,vector,Core timer,0,1,,unmapped
+30_09_20_D.pk3,P,vector,IC1,5,1,,
+30_09_20_D.pk3,P,vector,IC2,9,1,,
+30_09_20_D.pk3,P,vector,IC3,13,1,,
+30_09_20_D.pk3,P,vector,IC4,17,1,,
+30_09_20_D.pk3,P,vector,IC5,21,1,,
+30_09_20_D.pk3,P,vector,UART1,24,1,,
+30_09_20_D.pk3,P,vector,SPI2,31,1,,antenna boot cat drive_trip operate ptt release
+30_09_20_D.pk3,P,vector,UART2,32,1,,cat
+02_12_20_C.pk3,M,vector,Core timer,0,1,,unmapped
+02_12_20_C.pk3,M,vector,IC1,5,1,,
+02_12_20_C.pk3,M,vector,UART1,24,1,,
+02_12_20_C.pk3,M,vector,SPI2,31,1,,antenna boot cat drive_trip operate ptt release
+02_12_20_C.pk3,M,vector,UART2,32,1,,antenna operate
+02_12_20_C.pk3,P,vector,Core timer,0,1,,unmapped
+02_12_20_C.pk3,P,vector,IC1,5,1,,
+02_12_20_C.pk3,P,vector,IC2,9,1,,
+02_12_20_C.pk3,P,vector,IC3,13,1,,
+02_12_20_C.pk3,P,vector,IC4,17,1,,
+02_12_20_C.pk3,P,vector,IC5,21,1,,
+02_12_20_C.pk3,P,vector,UART1,24,1,,
+02_12_20_C.pk3,P,vector,SPI2,31,1,,antenna boot cat drive_trip operate ptt release
+02_12_20_C.pk3,P,vector,UART2,32,1,,cat
+28_03_25_A_T.pk4,M,vector,Core timer,0,1,,unmapped
+28_03_25_A_T.pk4,M,vector,IC1,5,1,,
+28_03_25_A_T.pk4,M,vector,UART1,24,1,,
+28_03_25_A_T.pk4,M,vector,SPI2,31,1,,antenna boot cat drive_trip operate ptt release
+28_03_25_A_T.pk4,M,vector,UART2,32,1,,antenna operate
+28_03_25_A_T.pk4,P,vector,Core timer,0,1,,unmapped
+28_03_25_A_T.pk4,P,vector,IC1,5,1,,
+28_03_25_A_T.pk4,P,vector,IC2,9,1,,
+28_03_25_A_T.pk4,P,vector,IC3,13,1,,
+28_03_25_A_T.pk4,P,vector,IC4,17,1,,
+28_03_25_A_T.pk4,P,vector,IC5,21,1,,
+28_03_25_A_T.pk4,P,vector,UART1,24,1,,
+28_03_25_A_T.pk4,P,vector,SPI2,31,1,,antenna boot cat drive_trip operate ptt release
+28_03_25_A_T.pk4,P,vector,UART2,32,1,,cat
+29_04_25_A_T.pk4,M,vector,Core timer,0,1,,unmapped
+29_04_25_A_T.pk4,M,vector,IC1,5,1,,
+29_04_25_A_T.pk4,M,vector,UART1,24,1,,
+29_04_25_A_T.pk4,M,vector,SPI2,31,1,,antenna boot cat drive_trip operate ptt release
+29_04_25_A_T.pk4,M,vector,UART2,32,1,,antenna operate
+29_04_25_A_T.pk4,P,vector,Core timer,0,1,,unmapped
+29_04_25_A_T.pk4,P,vector,IC1,5,1,,
+29_04_25_A_T.pk4,P,vector,IC2,9,1,,
+29_04_25_A_T.pk4,P,vector,IC3,13,1,,
+29_04_25_A_T.pk4,P,vector,IC4,17,1,,
+29_04_25_A_T.pk4,P,vector,IC5,21,1,,
+29_04_25_A_T.pk4,P,vector,UART1,24,1,,
+29_04_25_A_T.pk4,P,vector,SPI2,31,1,,antenna boot cat drive_trip operate ptt release
+29_04_25_A_T.pk4,P,vector,UART2,32,1,,cat
+29_07_25_A_V3.pk3,M,vector,Core timer,0,1,,unmapped
+29_07_25_A_V3.pk3,M,vector,IC1,5,1,,
+29_07_25_A_V3.pk3,M,vector,UART1,24,1,,
+29_07_25_A_V3.pk3,M,vector,SPI2,31,1,,antenna boot cat drive_trip operate ptt release
+29_07_25_A_V3.pk3,M,vector,UART2,32,1,,antenna operate
+29_07_25_A_V3.pk3,P,vector,Core timer,0,1,,unmapped
+29_07_25_A_V3.pk3,P,vector,IC1,5,1,,
+29_07_25_A_V3.pk3,P,vector,IC2,9,1,,
+29_07_25_A_V3.pk3,P,vector,IC3,13,1,,
+29_07_25_A_V3.pk3,P,vector,IC4,17,1,,
+29_07_25_A_V3.pk3,P,vector,IC5,21,1,,
+29_07_25_A_V3.pk3,P,vector,UART1,24,1,,
+29_07_25_A_V3.pk3,P,vector,SPI2,31,1,,antenna boot cat drive_trip operate ptt release
+29_07_25_A_V3.pk3,P,vector,UART2,32,1,,cat

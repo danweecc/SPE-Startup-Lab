@@ -183,7 +183,10 @@ class Plant:
         if r.board.analog:
             detector = r.board.comparators
             previous = detector.inhibit
-            trips = detector.step(r.delta / 36000, bool(self.drive and tx and watts),
+            # A bias cut does not turn off the exciter. Preserve the stimulus
+            # during pin qualification while the external drive persists.
+            active = exciter_on and actual if r.board.pa_model else watts
+            trips = detector.step(r.delta / 36000, bool(self.drive and tx and active),
                                   operate, actual, swr(self.z))
             if previous != detector.inhibit:
                 r.board.record("Analog bias inhibit " + str(detector.inhibit))

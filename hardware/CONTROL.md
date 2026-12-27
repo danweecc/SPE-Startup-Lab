@@ -33,7 +33,7 @@ CPU1 RA7 and RG14 have no assigned destination on the reference processor sheet.
 | Temperature | Derating stages and a separate trip path, event 0x17 | 2K also monitors a combiner channel on applicable builds |
 | Missing peer traffic | State can become stale and different supervisors respond differently | See [SPI loss](../SPI-LOSS.md) |
 
-The analogue circuitry is on page 15. A warning, a power reduction, removal of bias and a return to STANDBY are different events. A low input can be brief. A pin labelled INT3 or INT4 identifies a capability, not proof of the original interrupt policy. The replacement latches protection events and leaves display work to the foreground. See [conditions and exceptions](../PROTECTION.md), [voltage and current](../RAILS.md) and [alarm history](../ALARM-LOG.md).
+See the [PORT and interrupt survey, bias circuit and optional supply model](PORTS.md) for pin tests and model differences. The analogue circuitry is on page 15. A warning, a power reduction, removal of bias and a return to STANDBY are different events. A low input can be brief. A pin labelled INT3 or INT4 identifies a capability, not proof of the original interrupt policy. The replacement latches protection events and leaves display work to the foreground. See [conditions and exceptions](../PROTECTION.md), [voltage and current](../RAILS.md) and [alarm history](../ALARM-LOG.md).
 
 ## Digital potentiometer and ALC
 

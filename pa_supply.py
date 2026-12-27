@@ -3,6 +3,7 @@ from dataclasses import dataclass
 from pathlib import Path
 import json, math, csv
 from functools import lru_cache
+import rsp
 from supply_logic import signals
 from wiring import selector_2011
 
@@ -51,7 +52,11 @@ class Settings:
     voltage_sensor: float=1
     require_rf_sample: bool=False
     reference_2011: bool=False
+    module: str=""
+    continuous_limit: bool=False
     def __post_init__(self):
+        if self.module and self.module not in rsp.MODULES:raise ValueError("Unknown PA module")
+        if self.continuous_limit and self.module!="RSP-3000-48":raise ValueError("Continuous mode needs RSP-3000-48")
         if len(self.volts)!=3 or not 0<self.volts[0]<=self.volts[1]<=self.volts[2]<=79:
             raise ValueError('Specify three ordered simulation voltages above 0 and up to 79 V')
         if self.codes and (len(self.codes)!=3 or not 0<=self.codes[0]<self.codes[1]<self.codes[2]<=255 or
@@ -62,10 +67,15 @@ class Settings:
             if not lo<=getattr(self,key)<=hi:raise ValueError(f'{key} must be within {lo} to {hi}')
 
 class Supply:
+    # Defaults for rigs saved before the optional module model.
+    dc_ok = limited = False
+    bias_block = "Waiting"
     def __init__(self,board,settings):
         self.info=profiles()[board.r.m.spec['sha']]
         if self.info['two']==bool(settings.codes):raise ValueError('Use relay selection on 2K only')
         self.cfg=settings
+        rsp.reset(self)
+        self.bias_block='Waiting'
         self.saved=board.r.p.adc[1:3]
         self.rail=self.target=self.current=self.out=0.
         self.command='Waiting'
@@ -105,27 +115,39 @@ class Supply:
         r=b.r
         self.inputs=signals(b,self.info['two'],self.detectors,self.threshold)
         self.detectors=None
+        if self.cfg.module:
+            rsp.advance(self,b,r.delta/36000,rsp.MODULES[self.cfg.module])
+        else:
+            self.generic_step(b,r)
+        if self.rail<.001:self.rail=0.
+        self.draw(b,0)
+
+    def generic_step(self,b,r):
         valid=self.inputs.rail_requested
         self.enabled=b.pa and b.live and not b.alarm and valid
         self.target=self.select(r) if self.enabled else 0.
         if not self.enabled:self.command="RF0 / PA off"
         tau=self.cfg.rise if self.target>self.rail else self.cfg.fall
         self.rail+=(self.target-self.rail)*(-math.expm1(-r.delta/36000/tau) if tau else 1)
-        if self.rail<.001:self.rail=0.
-        self.out=0.
-        self.current=0.
-        b.vout=self.rail
-        b.amps=b.alc=0.
-        self.draw(b,0)
+
 
     def draw(self,b,watts):
-        biased=self.enabled and self.rail>0 and self.inputs.bias_requested and not b.trip
-        if self.cfg.require_rf_sample and self.inputs.rf_quiet is None:biased=False
+        if getattr(b,"analog",False) and b.comparators.inhibit:self.bias_block="Comparator"
+        elif b.trip:self.bias_block="Protection pin"
+        elif not self.inputs.bias_requested:self.bias_block="RF1"
+        elif not self.enabled or not self.rail:self.bias_block="Rail"
+        elif self.cfg.require_rf_sample and self.inputs.rf_quiet is None:self.bias_block="Missing RF sample"
+        else:self.bias_block=""
+        biased=not self.bias_block
         fixed=(self.cfg.bias+self.cfg.load) if biased else 0.
         demand=watts if biased and not b.trip else 0.
         R=self.cfg.resistance
         # Stable branch of V = Voc - R I and I = Ifixed + P/(eff V).
         limit=min(b.limit,self.rail/R if R else b.limit)
+        spec=rsp.MODULES.get(self.cfg.module)
+        if spec and spec.amps<=limit:
+            limit=spec.amps
+            self.limited=fixed>limit or demand>max(0,limit-fixed)*max(0,self.rail-limit*R)*b.eff
         fixed=min(fixed,limit)
         cap=min(limit,(self.rail/R+fixed)/2) if R else limit
         self.out=min(demand,(cap-fixed)*max(0,self.rail-cap*R)*b.eff)
@@ -134,6 +156,7 @@ class Supply:
         extra=2*self.out/b.eff/(head+math.sqrt(disc)) if self.out else 0.
         self.current=b.amps=min(limit,fixed+extra)
         b.vout=max(0.,self.rail-R*self.current)
+        self.dc_ok=bool(self.enabled and self.target and .9*self.target<=b.vout<=1.1*self.target)
         b.alc=1-self.out/watts if watts else 0.
         return self.out
 

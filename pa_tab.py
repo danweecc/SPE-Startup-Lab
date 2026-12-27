@@ -9,6 +9,12 @@ class PATab:
         self.name=label(row(parent,BG),'',TEAL,11)
         label(row(parent),'Synthetic PSU and current sensor   •   Examples only',GOLD)
         label(row(parent),'RF0 enables the rail. RF1 enables bias and the test load.',SUB)
+        from tkinter import ttk
+        from rsp import MODULES
+        w=row(parent)
+        label(w,'PA module',SUB)
+        self.module=ttk.Combobox(w,values=('Generic',*MODULES,'RSP-3000-48 continuous'),state='readonly',width=25)
+        self.module.pack(side='left')
         self.edits={}
         self.labels={}
         for title,keys in [
@@ -25,13 +31,14 @@ class PATab:
         btn(w,'Apply simulation',self.apply,'#156558')
         btn(w,'Release ADCs',lambda:configure(self.u.r.board))
         self.live=label(row(parent),'',TEAL,11,True)
-        self.live.configure(height=5,justify='left')
+        self.live.configure(height=6,justify='left')
         label(row(parent),'PA current limit and efficiency come from Power and faults.',SUB)
         label(row(parent),'Extra A draws current in TX without adding RF. It can trip protection.',SUB,9)
         label(row(parent),'This tab drives CPU2 AN1/2 even with Load & heat disabled.',SUB,9)
         self.draw()
 
     def reset(self):
+        self.module.current(0)
         p=self.info
         for j,(e,v) in enumerate(zip(self.edits.values(),[*p['volts'],*(p['codes'] or ['-']*3),60,300,.05,.5,0,1])):
             e.config(state='normal')
@@ -45,7 +52,9 @@ class PATab:
             self.draw()
             raise ValueError('Review the newly loaded build before applying')
         v=[e.get() for e in self.edits.values()]
-        configure(r.board,Settings(tuple(map(float,v[:3])),() if self.info['two'] else tuple(map(int,v[3:6])),*map(float,v[6:])))
+        choice=self.module.get()
+        module='' if choice=='Generic' else choice.split()[0]
+        configure(r.board,Settings(tuple(map(float,v[:3])),() if self.info['two'] else tuple(map(int,v[3:6])),*map(float,v[6:]),module=module,continuous_limit=choice.endswith('continuous')))
 
     def draw(self):
         r=self.u.r
@@ -58,12 +67,16 @@ class PATab:
             self.labels['MAX'].config(text='Upper knot' if pk5 else 'MAX')
             self.name.config(text=self.info['file']+'    /    '+('Relay selection' if self.info['two'] else 'P1 interpolation'))
             self.reset()
+            if b.pa_model and b.pa_model.cfg.module:
+                cfg=b.pa_model.cfg
+                self.module.set(cfg.module+(' continuous' if cfg.continuous_limit else ''))
         q=b.pa_model
         if not q:
             self.live.config(text='Released   |   Manual or legacy ADC inputs')
             return
         m=r.m
         self.live.config(text=(
+            f"{q.cfg.module or 'Generic'}   DC OK {int(q.dc_ok)}   limit {int(q.limited)}   bias block {q.bias_block or '-'}\n"
             f"{q.command}    target {q.target:.1f} V    rail {b.vout:.2f} V\n"
             f"PA {b.amps:.2f} A   AN1 {r.p.adc[1]}   AN2 {r.p.adc[2]}  "+('CLIPPED' if q.saturated else '')+'\n'
             f"RF0 {int(b.rc)}  RF1 {m.lines.get(5,0)>>1&1}  RA6 {m.lines.get(0,0)>>6&1}  ALC {m.lines.get(6,0)&3:02b}\n"

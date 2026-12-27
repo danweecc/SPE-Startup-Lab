@@ -99,6 +99,10 @@ class Motherboard:
         if self.pa_model:
             self.pa_model.rail = self.pa_model.current = self.pa_model.target = self.pa_model.out = 0
             self.pa_model.enabled = False
+            self.pa_model.dc_ok = False
+            if not self.mains:
+                import rsp
+                rsp.reset(self.pa_model)
             self.pa_model.inject(self)
         self.hold = self.seen = False
         self.amps = self.alc = self.count = self.vout = 0

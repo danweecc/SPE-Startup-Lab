@@ -1,5 +1,7 @@
 # SPE Expert hardware reference
 
+[PORT reads, interrupt handlers, fault tests and PA supply models](PORTS.md)
+
 [Analog detector, PA gain, ALC and cooling](ANALOG.md) · [Hardware coverage dashboard • download and open locally](coverage.html)
 
 [RF measurement, PEP, SWR, PA protection and cooling across 37 builds](RF-CHAIN.md) · [Read-only motherboard inspector](RF-CHAIN.md#motherboard-inspector)

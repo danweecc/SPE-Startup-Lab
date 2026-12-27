@@ -21,7 +21,7 @@ In keys.csv the first peer report burst at model time 1003 carries types 07, 02,
 | 01 | 20E0 | Two 10-bit fields in bits 9–0 and 25–16, stored at RAM 033A and 0338. Event 0B. | Receiver only |
 | 02 | 20FC | Same layout. Low is peer AN1, high AN2. RAM 0336 and 0334, event 0C. | ADC experiment |
 | 03 | 211C | Same layout, RAM 0332 and 0330, event 0D. | Receiver only |
-| 04 | 2138 | Low 16 bits to RAM 032C, event 0E. | Receiver only |
+| 04 | 2138 | Low 16 bits to RAM 032C, event 0E. [Model differences and the 2K voltage field](hardware/PORTS.md#spi-message-04). | Receiver only |
 | 05 | 2148 | Low 24 bits to 04E4, event 0F. Input 1 CAT frequency in kHz under tested ICOM profile. | Two frequencies |
 | 06 | 216C | Low 24 bits to 04B4, event 10. Input 2 CAT frequency in kHz. | Two frequencies |
 | 07 | 20C0 | Bits 0–3 indicate recent qualified IC1–4 activity. Bit 4 is inverted peer RG15. Bits 23–8 also copied as a halfword. Event 0A. | GPIO, capture and temperature experiments |

@@ -1,0 +1,513 @@
+build,cpu,vector,source,stub,entry,first_eret,services,phases
+09_11_21_B_V3.pk2,M,0,Core timer,0x200,0x2a14,0x3a68,81962,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+09_11_21_B_V3.pk2,M,5,IC1,0x2a0,0x1e74,0x1edc,15,captures
+09_11_21_B_V3.pk2,M,24,UART1,0x500,0x2400,0x2674,1,uart
+09_11_21_B_V3.pk2,M,31,SPI2,0x5e0,0x1f58,0x23fc,77947,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+09_11_21_B_V3.pk2,M,32,UART2,0x600,0x2678,0x2988,373,serial uart
+09_11_21_B_V3.pk2,P,0,Core timer,0x200,0x23cc,0x2bf4,82049,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+09_11_21_B_V3.pk2,P,5,IC1,0x2a0,0x1a8c,0x1af4,15,captures
+09_11_21_B_V3.pk2,P,9,IC2,0x320,0x1af8,0x1b60,15,captures
+09_11_21_B_V3.pk2,P,13,IC3,0x3a0,0x1b64,0x1bcc,15,captures
+09_11_21_B_V3.pk2,P,17,IC4,0x420,0x1bd0,0x1c38,15,captures
+09_11_21_B_V3.pk2,P,21,IC5,0x4a0,0x1c3c,0x1d28,15,captures
+09_11_21_B_V3.pk2,P,24,UART1,0x500,0x3780,0x3914,1,uart
+09_11_21_B_V3.pk2,P,31,SPI2,0x5e0,0x1e54,0x2350,77947,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+09_11_21_B_V3.pk2,P,32,UART2,0x600,0x35e8,0x377c,1,uart
+15_04_26_A_V3.pk2,M,0,Core timer,0x200,0x2998,0x3bec,81962,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+15_04_26_A_V3.pk2,M,5,IC1,0x2a0,0x1e74,0x1edc,15,captures
+15_04_26_A_V3.pk2,M,24,UART1,0x500,0x2384,0x25f8,1,uart
+15_04_26_A_V3.pk2,M,31,SPI2,0x5e0,0x1f58,0x2380,77947,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+15_04_26_A_V3.pk2,M,32,UART2,0x600,0x25fc,0x290c,373,serial uart
+15_04_26_A_V3.pk2,P,0,Core timer,0x200,0x2504,0x2d2c,82049,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+15_04_26_A_V3.pk2,P,5,IC1,0x2a0,0x1a8c,0x1b2c,15,captures
+15_04_26_A_V3.pk2,P,9,IC2,0x320,0x1b30,0x1bd0,15,captures
+15_04_26_A_V3.pk2,P,13,IC3,0x3a0,0x1bd4,0x1c74,15,captures
+15_04_26_A_V3.pk2,P,17,IC4,0x420,0x1c78,0x1d18,15,captures
+15_04_26_A_V3.pk2,P,21,IC5,0x4a0,0x1d1c,0x1e08,15,captures
+15_04_26_A_V3.pk2,P,24,UART1,0x500,0x38b8,0x3a4c,1,uart
+15_04_26_A_V3.pk2,P,31,SPI2,0x5e0,0x1f34,0x2488,77947,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+15_04_26_A_V3.pk2,P,32,UART2,0x600,0x3720,0x38b4,1,uart
+24_01_24_A_V3.pk3,M,0,Core timer,0x200,0x2998,0x3c1c,81962,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+24_01_24_A_V3.pk3,M,5,IC1,0x2a0,0x1e74,0x1edc,15,captures
+24_01_24_A_V3.pk3,M,24,UART1,0x500,0x2384,0x25f8,1,uart
+24_01_24_A_V3.pk3,M,31,SPI2,0x5e0,0x1f58,0x2380,77947,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+24_01_24_A_V3.pk3,M,32,UART2,0x600,0x25fc,0x290c,373,serial uart
+24_01_24_A_V3.pk3,P,0,Core timer,0x200,0x24dc,0x2d04,82049,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+24_01_24_A_V3.pk3,P,5,IC1,0x2a0,0x1a8c,0x1b2c,15,captures
+24_01_24_A_V3.pk3,P,9,IC2,0x320,0x1b30,0x1bd0,15,captures
+24_01_24_A_V3.pk3,P,13,IC3,0x3a0,0x1bd4,0x1c74,15,captures
+24_01_24_A_V3.pk3,P,17,IC4,0x420,0x1c78,0x1d18,15,captures
+24_01_24_A_V3.pk3,P,21,IC5,0x4a0,0x1d1c,0x1e08,15,captures
+24_01_24_A_V3.pk3,P,24,UART1,0x500,0x3890,0x3a24,1,uart
+24_01_24_A_V3.pk3,P,31,SPI2,0x5e0,0x1f34,0x2460,77947,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+24_01_24_A_V3.pk3,P,32,UART2,0x600,0x36f8,0x388c,1,uart
+13_05_21_A.pk3,M,0,Core timer,0x200,0x2a14,0x350c,81963,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+13_05_21_A.pk3,M,5,IC1,0x2a0,0x1e74,0x1edc,15,captures
+13_05_21_A.pk3,M,24,UART1,0x500,0x2400,0x2674,1,uart
+13_05_21_A.pk3,M,31,SPI2,0x5e0,0x1f58,0x23fc,77947,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+13_05_21_A.pk3,M,32,UART2,0x600,0x2678,0x2988,373,serial uart
+13_05_21_A.pk3,P,0,Core timer,0x200,0x2384,0x2bac,82049,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+13_05_21_A.pk3,P,5,IC1,0x2a0,0x1a8c,0x1af4,15,captures
+13_05_21_A.pk3,P,9,IC2,0x320,0x1af8,0x1b60,15,captures
+13_05_21_A.pk3,P,13,IC3,0x3a0,0x1b64,0x1bcc,15,captures
+13_05_21_A.pk3,P,17,IC4,0x420,0x1bd0,0x1c38,15,captures
+13_05_21_A.pk3,P,21,IC5,0x4a0,0x1c3c,0x1d28,15,captures
+13_05_21_A.pk3,P,24,UART1,0x500,0x3704,0x3898,1,uart
+13_05_21_A.pk3,P,31,SPI2,0x5e0,0x1e54,0x2308,77947,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+13_05_21_A.pk3,P,32,UART2,0x600,0x356c,0x3700,1,uart
+13_08_20_D.pk1,M,0,Core timer,0x200,0x2908,0x321c,81979,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+13_08_20_D.pk1,M,5,IC1,0x2a0,0x1e74,0x1edc,15,captures
+13_08_20_D.pk1,M,24,UART1,0x500,0x2334,0x25a8,1,uart
+13_08_20_D.pk1,M,31,SPI2,0x5e0,0x1f58,0x2330,77947,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+13_08_20_D.pk1,M,32,UART2,0x600,0x25ac,0x287c,373,serial uart
+13_08_20_D.pk1,P,0,Core timer,0x200,0x2278,0x2b78,82049,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+13_08_20_D.pk1,P,5,IC1,0x2a0,0x1a8c,0x1af4,15,captures
+13_08_20_D.pk1,P,9,IC2,0x320,0x1af8,0x1b60,15,captures
+13_08_20_D.pk1,P,13,IC3,0x3a0,0x1b64,0x1bcc,15,captures
+13_08_20_D.pk1,P,17,IC4,0x420,0x1bd0,0x1c38,15,captures
+13_08_20_D.pk1,P,24,UART1,0x500,0x36dc,0x3870,1,uart
+13_08_20_D.pk1,P,31,SPI2,0x5e0,0x1d64,0x21fc,77947,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+13_08_20_D.pk1,P,32,UART2,0x600,0x3544,0x36d8,1,uart
+08_06_26_A.pk1,M,0,Core timer,0x200,0x2948,0x3250,81979,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+08_06_26_A.pk1,M,5,IC1,0x2a0,0x1e74,0x1edc,15,captures
+08_06_26_A.pk1,M,24,UART1,0x500,0x2334,0x25a8,1,uart
+08_06_26_A.pk1,M,31,SPI2,0x5e0,0x1f58,0x2330,77947,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+08_06_26_A.pk1,M,32,UART2,0x600,0x25ac,0x28bc,373,serial uart
+08_06_26_A.pk1,P,0,Core timer,0x200,0x2278,0x2c38,82049,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+08_06_26_A.pk1,P,5,IC1,0x2a0,0x1a8c,0x1af4,15,captures
+08_06_26_A.pk1,P,9,IC2,0x320,0x1af8,0x1b60,15,captures
+08_06_26_A.pk1,P,13,IC3,0x3a0,0x1b64,0x1bcc,15,captures
+08_06_26_A.pk1,P,17,IC4,0x420,0x1bd0,0x1c38,15,captures
+08_06_26_A.pk1,P,24,UART1,0x500,0x37a8,0x393c,1,uart
+08_06_26_A.pk1,P,31,SPI2,0x5e0,0x1d64,0x21fc,77947,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+08_06_26_A.pk1,P,32,UART2,0x600,0x3610,0x37a4,1,uart
+08_06_26_A_T.pk4,M,0,Core timer,0x200,0x2998,0x3d6c,81962,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+08_06_26_A_T.pk4,M,5,IC1,0x2a0,0x1e74,0x1edc,15,captures
+08_06_26_A_T.pk4,M,24,UART1,0x500,0x2384,0x25f8,1,uart
+08_06_26_A_T.pk4,M,31,SPI2,0x5e0,0x1f58,0x2380,77947,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+08_06_26_A_T.pk4,M,32,UART2,0x600,0x25fc,0x290c,373,serial uart
+08_06_26_A_T.pk4,P,0,Core timer,0x200,0x2504,0x2d2c,82049,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+08_06_26_A_T.pk4,P,5,IC1,0x2a0,0x1a8c,0x1b2c,15,captures
+08_06_26_A_T.pk4,P,9,IC2,0x320,0x1b30,0x1bd0,15,captures
+08_06_26_A_T.pk4,P,13,IC3,0x3a0,0x1bd4,0x1c74,15,captures
+08_06_26_A_T.pk4,P,17,IC4,0x420,0x1c78,0x1d18,15,captures
+08_06_26_A_T.pk4,P,21,IC5,0x4a0,0x1d1c,0x1e08,15,captures
+08_06_26_A_T.pk4,P,24,UART1,0x500,0x38b8,0x3a4c,1,uart
+08_06_26_A_T.pk4,P,31,SPI2,0x5e0,0x1f34,0x2488,77947,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+08_06_26_A_T.pk4,P,32,UART2,0x600,0x3720,0x38b4,1,uart
+08_06_26_A_V3.pk2,M,0,Core timer,0x200,0x2998,0x3bec,81962,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+08_06_26_A_V3.pk2,M,5,IC1,0x2a0,0x1e74,0x1edc,15,captures
+08_06_26_A_V3.pk2,M,24,UART1,0x500,0x2384,0x25f8,1,uart
+08_06_26_A_V3.pk2,M,31,SPI2,0x5e0,0x1f58,0x2380,77947,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+08_06_26_A_V3.pk2,M,32,UART2,0x600,0x25fc,0x290c,373,serial uart
+08_06_26_A_V3.pk2,P,0,Core timer,0x200,0x2504,0x2d2c,82049,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+08_06_26_A_V3.pk2,P,5,IC1,0x2a0,0x1a8c,0x1b2c,15,captures
+08_06_26_A_V3.pk2,P,9,IC2,0x320,0x1b30,0x1bd0,15,captures
+08_06_26_A_V3.pk2,P,13,IC3,0x3a0,0x1bd4,0x1c74,15,captures
+08_06_26_A_V3.pk2,P,17,IC4,0x420,0x1c78,0x1d18,15,captures
+08_06_26_A_V3.pk2,P,21,IC5,0x4a0,0x1d1c,0x1e08,15,captures
+08_06_26_A_V3.pk2,P,24,UART1,0x500,0x38b8,0x3a4c,1,uart
+08_06_26_A_V3.pk2,P,31,SPI2,0x5e0,0x1f34,0x2488,77947,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+08_06_26_A_V3.pk2,P,32,UART2,0x600,0x3720,0x38b4,1,uart
+08_06_26_A_V3.pk3,M,0,Core timer,0x200,0x2998,0x3bec,81962,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+08_06_26_A_V3.pk3,M,5,IC1,0x2a0,0x1e74,0x1edc,15,captures
+08_06_26_A_V3.pk3,M,24,UART1,0x500,0x2384,0x25f8,1,uart
+08_06_26_A_V3.pk3,M,31,SPI2,0x5e0,0x1f58,0x2380,77947,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+08_06_26_A_V3.pk3,M,32,UART2,0x600,0x25fc,0x290c,373,serial uart
+08_06_26_A_V3.pk3,P,0,Core timer,0x200,0x2504,0x2d2c,82049,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+08_06_26_A_V3.pk3,P,5,IC1,0x2a0,0x1a8c,0x1b2c,15,captures
+08_06_26_A_V3.pk3,P,9,IC2,0x320,0x1b30,0x1bd0,15,captures
+08_06_26_A_V3.pk3,P,13,IC3,0x3a0,0x1bd4,0x1c74,15,captures
+08_06_26_A_V3.pk3,P,17,IC4,0x420,0x1c78,0x1d18,15,captures
+08_06_26_A_V3.pk3,P,21,IC5,0x4a0,0x1d1c,0x1e08,15,captures
+08_06_26_A_V3.pk3,P,24,UART1,0x500,0x38b8,0x3a4c,1,uart
+08_06_26_A_V3.pk3,P,31,SPI2,0x5e0,0x1f34,0x2488,77947,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+08_06_26_A_V3.pk3,P,32,UART2,0x600,0x3720,0x38b4,1,uart
+31_07_18_C_15s.pk2,M,0,Core timer,0x200,0x299c,0x348c,81972,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+31_07_18_C_15s.pk2,M,5,IC1,0x2a0,0x1e74,0x1edc,15,captures
+31_07_18_C_15s.pk2,M,24,UART1,0x500,0x23c8,0x263c,1,uart
+31_07_18_C_15s.pk2,M,31,SPI2,0x5e0,0x1f58,0x23c4,77947,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+31_07_18_C_15s.pk2,M,32,UART2,0x600,0x2640,0x2910,373,serial uart
+31_07_18_C_15s.pk2,P,0,Core timer,0x200,0x235c,0x2944,82049,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+31_07_18_C_15s.pk2,P,5,IC1,0x2a0,0x1a8c,0x1af4,15,captures
+31_07_18_C_15s.pk2,P,9,IC2,0x320,0x1af8,0x1b60,15,captures
+31_07_18_C_15s.pk2,P,13,IC3,0x3a0,0x1b64,0x1bcc,15,captures
+31_07_18_C_15s.pk2,P,17,IC4,0x420,0x1bd0,0x1c38,15,captures
+31_07_18_C_15s.pk2,P,21,IC5,0x4a0,0x1c3c,0x1d28,15,captures
+31_07_18_C_15s.pk2,P,24,UART1,0x500,0x33f0,0x3584,1,uart
+31_07_18_C_15s.pk2,P,31,SPI2,0x5e0,0x1e54,0x22e0,77947,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+31_07_18_C_15s.pk2,P,32,UART2,0x600,0x3258,0x33ec,1,uart
+13_08_20_A.pk1,M,0,Core timer,0x200,0x2908,0x321c,81979,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+13_08_20_A.pk1,M,5,IC1,0x2a0,0x1e74,0x1edc,15,captures
+13_08_20_A.pk1,M,24,UART1,0x500,0x2334,0x25a8,1,uart
+13_08_20_A.pk1,M,31,SPI2,0x5e0,0x1f58,0x2330,77947,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+13_08_20_A.pk1,M,32,UART2,0x600,0x25ac,0x287c,373,serial uart
+13_08_20_A.pk1,P,0,Core timer,0x200,0x2278,0x2b78,82049,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+13_08_20_A.pk1,P,5,IC1,0x2a0,0x1a8c,0x1af4,15,captures
+13_08_20_A.pk1,P,9,IC2,0x320,0x1af8,0x1b60,15,captures
+13_08_20_A.pk1,P,13,IC3,0x3a0,0x1b64,0x1bcc,15,captures
+13_08_20_A.pk1,P,17,IC4,0x420,0x1bd0,0x1c38,15,captures
+13_08_20_A.pk1,P,24,UART1,0x500,0x36dc,0x3870,1,uart
+13_08_20_A.pk1,P,31,SPI2,0x5e0,0x1d64,0x21fc,77947,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+13_08_20_A.pk1,P,32,UART2,0x600,0x3544,0x36d8,1,uart
+14_10_15_A_15s.pk2,M,0,Core timer,0x200,0x290c,0x32d4,81996,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+14_10_15_A_15s.pk2,M,5,IC1,0x2a0,0x1e74,0x1edc,15,captures
+14_10_15_A_15s.pk2,M,24,UART1,0x500,0x2338,0x25ac,1,uart
+14_10_15_A_15s.pk2,M,31,SPI2,0x5e0,0x1f58,0x2334,77947,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+14_10_15_A_15s.pk2,M,32,UART2,0x600,0x25b0,0x2880,373,serial uart
+14_10_15_A_15s.pk2,P,0,Core timer,0x200,0x2354,0x293c,82049,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+14_10_15_A_15s.pk2,P,5,IC1,0x2a0,0x1a8c,0x1af4,15,captures
+14_10_15_A_15s.pk2,P,9,IC2,0x320,0x1af8,0x1b60,15,captures
+14_10_15_A_15s.pk2,P,13,IC3,0x3a0,0x1b64,0x1bcc,15,captures
+14_10_15_A_15s.pk2,P,17,IC4,0x420,0x1bd0,0x1c38,15,captures
+14_10_15_A_15s.pk2,P,21,IC5,0x4a0,0x1c3c,0x1d28,15,captures
+14_10_15_A_15s.pk2,P,24,UART1,0x500,0x33d8,0x356c,1,uart
+14_10_15_A_15s.pk2,P,31,SPI2,0x5e0,0x1e54,0x22d8,77947,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+14_10_15_A_15s.pk2,P,32,UART2,0x600,0x3240,0x33d4,1,uart
+30_09_20_D.pk2,M,0,Core timer,0x200,0x29d4,0x3528,81969,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+30_09_20_D.pk2,M,5,IC1,0x2a0,0x1e74,0x1edc,15,captures
+30_09_20_D.pk2,M,24,UART1,0x500,0x2400,0x2674,1,uart
+30_09_20_D.pk2,M,31,SPI2,0x5e0,0x1f58,0x23fc,77947,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+30_09_20_D.pk2,M,32,UART2,0x600,0x2678,0x2948,373,serial uart
+30_09_20_D.pk2,P,0,Core timer,0x200,0x2384,0x2bac,82049,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+30_09_20_D.pk2,P,5,IC1,0x2a0,0x1a8c,0x1af4,15,captures
+30_09_20_D.pk2,P,9,IC2,0x320,0x1af8,0x1b60,15,captures
+30_09_20_D.pk2,P,13,IC3,0x3a0,0x1b64,0x1bcc,15,captures
+30_09_20_D.pk2,P,17,IC4,0x420,0x1bd0,0x1c38,15,captures
+30_09_20_D.pk2,P,21,IC5,0x4a0,0x1c3c,0x1d28,15,captures
+30_09_20_D.pk2,P,24,UART1,0x500,0x3704,0x3898,1,uart
+30_09_20_D.pk2,P,31,SPI2,0x5e0,0x1e54,0x2308,77947,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+30_09_20_D.pk2,P,32,UART2,0x600,0x356c,0x3700,1,uart
+02_12_20_C.pk2,M,0,Core timer,0x200,0x29d4,0x3500,81969,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+02_12_20_C.pk2,M,5,IC1,0x2a0,0x1e74,0x1edc,15,captures
+02_12_20_C.pk2,M,24,UART1,0x500,0x2400,0x2674,1,uart
+02_12_20_C.pk2,M,31,SPI2,0x5e0,0x1f58,0x23fc,77947,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+02_12_20_C.pk2,M,32,UART2,0x600,0x2678,0x2948,373,serial uart
+02_12_20_C.pk2,P,0,Core timer,0x200,0x2384,0x2bac,82049,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+02_12_20_C.pk2,P,5,IC1,0x2a0,0x1a8c,0x1af4,15,captures
+02_12_20_C.pk2,P,9,IC2,0x320,0x1af8,0x1b60,15,captures
+02_12_20_C.pk2,P,13,IC3,0x3a0,0x1b64,0x1bcc,15,captures
+02_12_20_C.pk2,P,17,IC4,0x420,0x1bd0,0x1c38,15,captures
+02_12_20_C.pk2,P,21,IC5,0x4a0,0x1c3c,0x1d28,15,captures
+02_12_20_C.pk2,P,24,UART1,0x500,0x3704,0x3898,1,uart
+02_12_20_C.pk2,P,31,SPI2,0x5e0,0x1e54,0x2308,77947,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+02_12_20_C.pk2,P,32,UART2,0x600,0x356c,0x3700,1,uart
+09_03_21_A.pk2,M,0,Core timer,0x200,0x29d4,0x34d8,81962,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+09_03_21_A.pk2,M,5,IC1,0x2a0,0x1e74,0x1edc,15,captures
+09_03_21_A.pk2,M,24,UART1,0x500,0x2400,0x2674,1,uart
+09_03_21_A.pk2,M,31,SPI2,0x5e0,0x1f58,0x23fc,77947,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+09_03_21_A.pk2,M,32,UART2,0x600,0x2678,0x2948,373,serial uart
+09_03_21_A.pk2,P,0,Core timer,0x200,0x2384,0x2bac,82049,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+09_03_21_A.pk2,P,5,IC1,0x2a0,0x1a8c,0x1af4,15,captures
+09_03_21_A.pk2,P,9,IC2,0x320,0x1af8,0x1b60,15,captures
+09_03_21_A.pk2,P,13,IC3,0x3a0,0x1b64,0x1bcc,15,captures
+09_03_21_A.pk2,P,17,IC4,0x420,0x1bd0,0x1c38,15,captures
+09_03_21_A.pk2,P,21,IC5,0x4a0,0x1c3c,0x1d28,15,captures
+09_03_21_A.pk2,P,24,UART1,0x500,0x3704,0x3898,1,uart
+09_03_21_A.pk2,P,31,SPI2,0x5e0,0x1e54,0x2308,77947,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+09_03_21_A.pk2,P,32,UART2,0x600,0x356c,0x3700,1,uart
+09_11_21_C_V3.pk2,M,0,Core timer,0x200,0x2a14,0x3a68,81962,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+09_11_21_C_V3.pk2,M,5,IC1,0x2a0,0x1e74,0x1edc,15,captures
+09_11_21_C_V3.pk2,M,24,UART1,0x500,0x2400,0x2674,1,uart
+09_11_21_C_V3.pk2,M,31,SPI2,0x5e0,0x1f58,0x23fc,77947,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+09_11_21_C_V3.pk2,M,32,UART2,0x600,0x2678,0x2988,373,serial uart
+09_11_21_C_V3.pk2,P,0,Core timer,0x200,0x23cc,0x2bf4,82049,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+09_11_21_C_V3.pk2,P,5,IC1,0x2a0,0x1a8c,0x1af4,15,captures
+09_11_21_C_V3.pk2,P,9,IC2,0x320,0x1af8,0x1b60,15,captures
+09_11_21_C_V3.pk2,P,13,IC3,0x3a0,0x1b64,0x1bcc,15,captures
+09_11_21_C_V3.pk2,P,17,IC4,0x420,0x1bd0,0x1c38,15,captures
+09_11_21_C_V3.pk2,P,21,IC5,0x4a0,0x1c3c,0x1d28,15,captures
+09_11_21_C_V3.pk2,P,24,UART1,0x500,0x3780,0x3914,1,uart
+09_11_21_C_V3.pk2,P,31,SPI2,0x5e0,0x1e54,0x2350,77947,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+09_11_21_C_V3.pk2,P,32,UART2,0x600,0x35e8,0x377c,1,uart
+21_09_22_A_V3.pk2,M,0,Core timer,0x200,0x2a24,0x3b10,81962,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+21_09_22_A_V3.pk2,M,5,IC1,0x2a0,0x1e74,0x1edc,15,captures
+21_09_22_A_V3.pk2,M,24,UART1,0x500,0x2410,0x2684,1,uart
+21_09_22_A_V3.pk2,M,31,SPI2,0x5e0,0x1f58,0x240c,77947,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+21_09_22_A_V3.pk2,M,32,UART2,0x600,0x2688,0x2998,373,serial uart
+21_09_22_A_V3.pk2,P,0,Core timer,0x200,0x23cc,0x2bf4,82049,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+21_09_22_A_V3.pk2,P,5,IC1,0x2a0,0x1a8c,0x1af4,15,captures
+21_09_22_A_V3.pk2,P,9,IC2,0x320,0x1af8,0x1b60,15,captures
+21_09_22_A_V3.pk2,P,13,IC3,0x3a0,0x1b64,0x1bcc,15,captures
+21_09_22_A_V3.pk2,P,17,IC4,0x420,0x1bd0,0x1c38,15,captures
+21_09_22_A_V3.pk2,P,21,IC5,0x4a0,0x1c3c,0x1d28,15,captures
+21_09_22_A_V3.pk2,P,24,UART1,0x500,0x3780,0x3914,1,uart
+21_09_22_A_V3.pk2,P,31,SPI2,0x5e0,0x1e54,0x2350,77947,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+21_09_22_A_V3.pk2,P,32,UART2,0x600,0x35e8,0x377c,1,uart
+19_09_23_A_V3.pk2,M,0,Core timer,0x200,0x2998,0x3ba8,81962,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+19_09_23_A_V3.pk2,M,5,IC1,0x2a0,0x1e74,0x1edc,15,captures
+19_09_23_A_V3.pk2,M,24,UART1,0x500,0x2384,0x25f8,1,uart
+19_09_23_A_V3.pk2,M,31,SPI2,0x5e0,0x1f58,0x2380,77947,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+19_09_23_A_V3.pk2,M,32,UART2,0x600,0x25fc,0x290c,373,serial uart
+19_09_23_A_V3.pk2,P,0,Core timer,0x200,0x24dc,0x2d04,82049,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+19_09_23_A_V3.pk2,P,5,IC1,0x2a0,0x1a8c,0x1b2c,15,captures
+19_09_23_A_V3.pk2,P,9,IC2,0x320,0x1b30,0x1bd0,15,captures
+19_09_23_A_V3.pk2,P,13,IC3,0x3a0,0x1bd4,0x1c74,15,captures
+19_09_23_A_V3.pk2,P,17,IC4,0x420,0x1c78,0x1d18,15,captures
+19_09_23_A_V3.pk2,P,21,IC5,0x4a0,0x1d1c,0x1e08,15,captures
+19_09_23_A_V3.pk2,P,24,UART1,0x500,0x3890,0x3a24,1,uart
+19_09_23_A_V3.pk2,P,31,SPI2,0x5e0,0x1f34,0x2460,77947,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+19_09_23_A_V3.pk2,P,32,UART2,0x600,0x36f8,0x388c,1,uart
+26_07_24_A_V3.pk2,M,0,Core timer,0x200,0x2998,0x3c1c,81962,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+26_07_24_A_V3.pk2,M,5,IC1,0x2a0,0x1e74,0x1edc,15,captures
+26_07_24_A_V3.pk2,M,24,UART1,0x500,0x2384,0x25f8,1,uart
+26_07_24_A_V3.pk2,M,31,SPI2,0x5e0,0x1f58,0x2380,77947,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+26_07_24_A_V3.pk2,M,32,UART2,0x600,0x25fc,0x290c,373,serial uart
+26_07_24_A_V3.pk2,P,0,Core timer,0x200,0x24dc,0x2d04,82049,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+26_07_24_A_V3.pk2,P,5,IC1,0x2a0,0x1a8c,0x1b2c,15,captures
+26_07_24_A_V3.pk2,P,9,IC2,0x320,0x1b30,0x1bd0,15,captures
+26_07_24_A_V3.pk2,P,13,IC3,0x3a0,0x1bd4,0x1c74,15,captures
+26_07_24_A_V3.pk2,P,17,IC4,0x420,0x1c78,0x1d18,15,captures
+26_07_24_A_V3.pk2,P,21,IC5,0x4a0,0x1d1c,0x1e08,15,captures
+26_07_24_A_V3.pk2,P,24,UART1,0x500,0x3890,0x3a24,1,uart
+26_07_24_A_V3.pk2,P,31,SPI2,0x5e0,0x1f34,0x2460,77947,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+26_07_24_A_V3.pk2,P,32,UART2,0x600,0x36f8,0x388c,1,uart
+22_10_24_A_V3.pk2,M,0,Core timer,0x200,0x2998,0x3c1c,81962,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+22_10_24_A_V3.pk2,M,5,IC1,0x2a0,0x1e74,0x1edc,15,captures
+22_10_24_A_V3.pk2,M,24,UART1,0x500,0x2384,0x25f8,1,uart
+22_10_24_A_V3.pk2,M,31,SPI2,0x5e0,0x1f58,0x2380,77947,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+22_10_24_A_V3.pk2,M,32,UART2,0x600,0x25fc,0x290c,373,serial uart
+22_10_24_A_V3.pk2,P,0,Core timer,0x200,0x24dc,0x2d04,82049,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+22_10_24_A_V3.pk2,P,5,IC1,0x2a0,0x1a8c,0x1b2c,15,captures
+22_10_24_A_V3.pk2,P,9,IC2,0x320,0x1b30,0x1bd0,15,captures
+22_10_24_A_V3.pk2,P,13,IC3,0x3a0,0x1bd4,0x1c74,15,captures
+22_10_24_A_V3.pk2,P,17,IC4,0x420,0x1c78,0x1d18,15,captures
+22_10_24_A_V3.pk2,P,21,IC5,0x4a0,0x1d1c,0x1e08,15,captures
+22_10_24_A_V3.pk2,P,24,UART1,0x500,0x3890,0x3a24,1,uart
+22_10_24_A_V3.pk2,P,31,SPI2,0x5e0,0x1f34,0x2460,77947,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+22_10_24_A_V3.pk2,P,32,UART2,0x600,0x36f8,0x388c,1,uart
+29_07_19_A.pk3,M,0,Core timer,0x200,0x29c0,0x34cc,81971,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+29_07_19_A.pk3,M,5,IC1,0x2a0,0x1e74,0x1edc,15,captures
+29_07_19_A.pk3,M,24,UART1,0x500,0x23ec,0x2660,1,uart
+29_07_19_A.pk3,M,31,SPI2,0x5e0,0x1f58,0x23e8,77947,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+29_07_19_A.pk3,M,32,UART2,0x600,0x2664,0x2934,373,serial uart
+29_07_19_A.pk3,P,0,Core timer,0x200,0x234c,0x2938,82049,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+29_07_19_A.pk3,P,5,IC1,0x2a0,0x1a8c,0x1af4,15,captures
+29_07_19_A.pk3,P,9,IC2,0x320,0x1af8,0x1b60,15,captures
+29_07_19_A.pk3,P,13,IC3,0x3a0,0x1b64,0x1bcc,15,captures
+29_07_19_A.pk3,P,17,IC4,0x420,0x1bd0,0x1c38,15,captures
+29_07_19_A.pk3,P,21,IC5,0x4a0,0x1c3c,0x1d28,15,captures
+29_07_19_A.pk3,P,24,UART1,0x500,0x3484,0x3618,1,uart
+29_07_19_A.pk3,P,31,SPI2,0x5e0,0x1e54,0x22d0,77947,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+29_07_19_A.pk3,P,32,UART2,0x600,0x32ec,0x3480,1,uart
+01_07_21_A.pk3,M,0,Core timer,0x200,0x2a14,0x35fc,81963,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+01_07_21_A.pk3,M,5,IC1,0x2a0,0x1e74,0x1edc,15,captures
+01_07_21_A.pk3,M,24,UART1,0x500,0x2400,0x2674,1,uart
+01_07_21_A.pk3,M,31,SPI2,0x5e0,0x1f58,0x23fc,77947,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+01_07_21_A.pk3,M,32,UART2,0x600,0x2678,0x2988,373,serial uart
+01_07_21_A.pk3,P,0,Core timer,0x200,0x2384,0x2bac,82049,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+01_07_21_A.pk3,P,5,IC1,0x2a0,0x1a8c,0x1af4,15,captures
+01_07_21_A.pk3,P,9,IC2,0x320,0x1af8,0x1b60,15,captures
+01_07_21_A.pk3,P,13,IC3,0x3a0,0x1b64,0x1bcc,15,captures
+01_07_21_A.pk3,P,17,IC4,0x420,0x1bd0,0x1c38,15,captures
+01_07_21_A.pk3,P,21,IC5,0x4a0,0x1c3c,0x1d28,15,captures
+01_07_21_A.pk3,P,24,UART1,0x500,0x3704,0x3898,1,uart
+01_07_21_A.pk3,P,31,SPI2,0x5e0,0x1e54,0x2308,77947,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+01_07_21_A.pk3,P,32,UART2,0x600,0x356c,0x3700,1,uart
+28_09_21_A_V3.pk3,M,0,Core timer,0x200,0x2a14,0x3848,81962,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+28_09_21_A_V3.pk3,M,5,IC1,0x2a0,0x1e74,0x1edc,15,captures
+28_09_21_A_V3.pk3,M,24,UART1,0x500,0x2400,0x2674,1,uart
+28_09_21_A_V3.pk3,M,31,SPI2,0x5e0,0x1f58,0x23fc,77947,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+28_09_21_A_V3.pk3,M,32,UART2,0x600,0x2678,0x2988,373,serial uart
+28_09_21_A_V3.pk3,P,0,Core timer,0x200,0x23cc,0x2bf4,82049,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+28_09_21_A_V3.pk3,P,5,IC1,0x2a0,0x1a8c,0x1af4,15,captures
+28_09_21_A_V3.pk3,P,9,IC2,0x320,0x1af8,0x1b60,15,captures
+28_09_21_A_V3.pk3,P,13,IC3,0x3a0,0x1b64,0x1bcc,15,captures
+28_09_21_A_V3.pk3,P,17,IC4,0x420,0x1bd0,0x1c38,15,captures
+28_09_21_A_V3.pk3,P,21,IC5,0x4a0,0x1c3c,0x1d28,15,captures
+28_09_21_A_V3.pk3,P,24,UART1,0x500,0x3780,0x3914,1,uart
+28_09_21_A_V3.pk3,P,31,SPI2,0x5e0,0x1e54,0x2350,77947,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+28_09_21_A_V3.pk3,P,32,UART2,0x600,0x35e8,0x377c,1,uart
+18_10_21_B_V3.pk3,M,0,Core timer,0x200,0x2a14,0x38fc,81962,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+18_10_21_B_V3.pk3,M,5,IC1,0x2a0,0x1e74,0x1edc,15,captures
+18_10_21_B_V3.pk3,M,24,UART1,0x500,0x2400,0x2674,1,uart
+18_10_21_B_V3.pk3,M,31,SPI2,0x5e0,0x1f58,0x23fc,77947,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+18_10_21_B_V3.pk3,M,32,UART2,0x600,0x2678,0x2988,373,serial uart
+18_10_21_B_V3.pk3,P,0,Core timer,0x200,0x23cc,0x2bf4,82049,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+18_10_21_B_V3.pk3,P,5,IC1,0x2a0,0x1a8c,0x1af4,15,captures
+18_10_21_B_V3.pk3,P,9,IC2,0x320,0x1af8,0x1b60,15,captures
+18_10_21_B_V3.pk3,P,13,IC3,0x3a0,0x1b64,0x1bcc,15,captures
+18_10_21_B_V3.pk3,P,17,IC4,0x420,0x1bd0,0x1c38,15,captures
+18_10_21_B_V3.pk3,P,21,IC5,0x4a0,0x1c3c,0x1d28,15,captures
+18_10_21_B_V3.pk3,P,24,UART1,0x500,0x3780,0x3914,1,uart
+18_10_21_B_V3.pk3,P,31,SPI2,0x5e0,0x1e54,0x2350,77947,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+18_10_21_B_V3.pk3,P,32,UART2,0x600,0x35e8,0x377c,1,uart
+17_05_11_A.pk1,M,0,Core timer,0x200,0x2674,0x2d90,82003,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+17_05_11_A.pk1,M,5,IC1,0x2a0,0x1cf0,0x1d58,15,captures
+17_05_11_A.pk1,M,24,UART1,0x500,0x20e8,0x235c,1,uart
+17_05_11_A.pk1,M,31,SPI2,0x5e0,0x1dd4,0x20e4,77947,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+17_05_11_A.pk1,M,32,UART2,0x600,0x2360,0x25e8,373,serial uart
+17_05_11_A.pk1,P,0,Core timer,0x200,0x2218,0x2854,82049,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+17_05_11_A.pk1,P,5,IC1,0x2a0,0x1a8c,0x1af4,15,captures
+17_05_11_A.pk1,P,9,IC2,0x320,0x1af8,0x1b60,15,captures
+17_05_11_A.pk1,P,13,IC3,0x3a0,0x1b64,0x1bcc,15,captures
+17_05_11_A.pk1,P,17,IC4,0x420,0x1bd0,0x1c38,15,captures
+17_05_11_A.pk1,P,24,UART1,0x500,0x3258,0x3404,1,uart
+17_05_11_A.pk1,P,31,SPI2,0x5e0,0x1d2c,0x219c,77947,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+17_05_11_A.pk1,P,32,UART2,0x600,0x30a8,0x3254,1,uart
+08_06_26_A_T.pk5,M,0,Core timer,0x200,0x2998,0x3d6c,81962,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+08_06_26_A_T.pk5,M,5,IC1,0x2a0,0x1e74,0x1edc,15,captures
+08_06_26_A_T.pk5,M,24,UART1,0x500,0x2384,0x25f8,1,uart
+08_06_26_A_T.pk5,M,31,SPI2,0x5e0,0x1f58,0x2380,77947,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+08_06_26_A_T.pk5,M,32,UART2,0x600,0x25fc,0x290c,373,serial uart
+08_06_26_A_T.pk5,P,0,Core timer,0x200,0x2504,0x2d2c,82049,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+08_06_26_A_T.pk5,P,5,IC1,0x2a0,0x1a8c,0x1b2c,15,captures
+08_06_26_A_T.pk5,P,9,IC2,0x320,0x1b30,0x1bd0,15,captures
+08_06_26_A_T.pk5,P,13,IC3,0x3a0,0x1bd4,0x1c74,15,captures
+08_06_26_A_T.pk5,P,17,IC4,0x420,0x1c78,0x1d18,15,captures
+08_06_26_A_T.pk5,P,21,IC5,0x4a0,0x1d1c,0x1e08,15,captures
+08_06_26_A_T.pk5,P,24,UART1,0x500,0x38b8,0x3a4c,1,uart
+08_06_26_A_T.pk5,P,31,SPI2,0x5e0,0x1f34,0x2488,77947,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+08_06_26_A_T.pk5,P,32,UART2,0x600,0x3720,0x38b4,1,uart
+16_03_16_A_3s.pk1,M,0,Core timer,0x200,0x2908,0x30e4,81998,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+16_03_16_A_3s.pk1,M,5,IC1,0x2a0,0x1e74,0x1edc,15,captures
+16_03_16_A_3s.pk1,M,24,UART1,0x500,0x2334,0x25a8,1,uart
+16_03_16_A_3s.pk1,M,31,SPI2,0x5e0,0x1f58,0x2330,77947,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+16_03_16_A_3s.pk1,M,32,UART2,0x600,0x25ac,0x287c,373,serial uart
+16_03_16_A_3s.pk1,P,0,Core timer,0x200,0x2274,0x2934,82049,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+16_03_16_A_3s.pk1,P,5,IC1,0x2a0,0x1a8c,0x1af4,15,captures
+16_03_16_A_3s.pk1,P,9,IC2,0x320,0x1af8,0x1b60,15,captures
+16_03_16_A_3s.pk1,P,13,IC3,0x3a0,0x1b64,0x1bcc,15,captures
+16_03_16_A_3s.pk1,P,17,IC4,0x420,0x1bd0,0x1c38,15,captures
+16_03_16_A_3s.pk1,P,24,UART1,0x500,0x33ec,0x3580,1,uart
+16_03_16_A_3s.pk1,P,31,SPI2,0x5e0,0x1d64,0x21f8,77947,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+16_03_16_A_3s.pk1,P,32,UART2,0x600,0x3254,0x33e8,1,uart
+11_10_17_C_3s.pk1,M,0,Core timer,0x200,0x2908,0x321c,81980,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+11_10_17_C_3s.pk1,M,5,IC1,0x2a0,0x1e74,0x1edc,15,captures
+11_10_17_C_3s.pk1,M,24,UART1,0x500,0x2334,0x25a8,1,uart
+11_10_17_C_3s.pk1,M,31,SPI2,0x5e0,0x1f58,0x2330,77947,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+11_10_17_C_3s.pk1,M,32,UART2,0x600,0x25ac,0x287c,373,serial uart
+11_10_17_C_3s.pk1,P,0,Core timer,0x200,0x2274,0x2934,82049,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+11_10_17_C_3s.pk1,P,5,IC1,0x2a0,0x1a8c,0x1af4,15,captures
+11_10_17_C_3s.pk1,P,9,IC2,0x320,0x1af8,0x1b60,15,captures
+11_10_17_C_3s.pk1,P,13,IC3,0x3a0,0x1b64,0x1bcc,15,captures
+11_10_17_C_3s.pk1,P,17,IC4,0x420,0x1bd0,0x1c38,15,captures
+11_10_17_C_3s.pk1,P,24,UART1,0x500,0x33ec,0x3580,1,uart
+11_10_17_C_3s.pk1,P,31,SPI2,0x5e0,0x1d64,0x21f8,77947,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+11_10_17_C_3s.pk1,P,32,UART2,0x600,0x3254,0x33e8,1,uart
+02_05_24_A_T.pk4,M,0,Core timer,0x200,0x2998,0x3c1c,81962,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+02_05_24_A_T.pk4,M,5,IC1,0x2a0,0x1e74,0x1edc,15,captures
+02_05_24_A_T.pk4,M,24,UART1,0x500,0x2384,0x25f8,1,uart
+02_05_24_A_T.pk4,M,31,SPI2,0x5e0,0x1f58,0x2380,77947,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+02_05_24_A_T.pk4,M,32,UART2,0x600,0x25fc,0x290c,373,serial uart
+02_05_24_A_T.pk4,P,0,Core timer,0x200,0x24dc,0x2d04,82049,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+02_05_24_A_T.pk4,P,5,IC1,0x2a0,0x1a8c,0x1b2c,15,captures
+02_05_24_A_T.pk4,P,9,IC2,0x320,0x1b30,0x1bd0,15,captures
+02_05_24_A_T.pk4,P,13,IC3,0x3a0,0x1bd4,0x1c74,15,captures
+02_05_24_A_T.pk4,P,17,IC4,0x420,0x1c78,0x1d18,15,captures
+02_05_24_A_T.pk4,P,21,IC5,0x4a0,0x1d1c,0x1e08,15,captures
+02_05_24_A_T.pk4,P,24,UART1,0x500,0x3890,0x3a24,1,uart
+02_05_24_A_T.pk4,P,31,SPI2,0x5e0,0x1f34,0x2460,77947,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+02_05_24_A_T.pk4,P,32,UART2,0x600,0x36f8,0x388c,1,uart
+17_04_20_E.pk3,M,0,Core timer,0x200,0x29c0,0x3504,81969,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+17_04_20_E.pk3,M,5,IC1,0x2a0,0x1e74,0x1edc,15,captures
+17_04_20_E.pk3,M,24,UART1,0x500,0x23ec,0x2660,1,uart
+17_04_20_E.pk3,M,31,SPI2,0x5e0,0x1f58,0x23e8,77947,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+17_04_20_E.pk3,M,32,UART2,0x600,0x2664,0x2934,373,serial uart
+17_04_20_E.pk3,P,0,Core timer,0x200,0x2384,0x2bac,82049,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+17_04_20_E.pk3,P,5,IC1,0x2a0,0x1a8c,0x1af4,15,captures
+17_04_20_E.pk3,P,9,IC2,0x320,0x1af8,0x1b60,15,captures
+17_04_20_E.pk3,P,13,IC3,0x3a0,0x1b64,0x1bcc,15,captures
+17_04_20_E.pk3,P,17,IC4,0x420,0x1bd0,0x1c38,15,captures
+17_04_20_E.pk3,P,21,IC5,0x4a0,0x1c3c,0x1d28,15,captures
+17_04_20_E.pk3,P,24,UART1,0x500,0x3704,0x3898,1,uart
+17_04_20_E.pk3,P,31,SPI2,0x5e0,0x1e54,0x2308,77947,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+17_04_20_E.pk3,P,32,UART2,0x600,0x356c,0x3700,1,uart
+09_04_21_B.pk3,M,0,Core timer,0x200,0x29d4,0x34d0,81962,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+09_04_21_B.pk3,M,5,IC1,0x2a0,0x1e74,0x1edc,15,captures
+09_04_21_B.pk3,M,24,UART1,0x500,0x2400,0x2674,1,uart
+09_04_21_B.pk3,M,31,SPI2,0x5e0,0x1f58,0x23fc,77947,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+09_04_21_B.pk3,M,32,UART2,0x600,0x2678,0x2948,373,serial uart
+09_04_21_B.pk3,P,0,Core timer,0x200,0x2384,0x2bac,82049,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+09_04_21_B.pk3,P,5,IC1,0x2a0,0x1a8c,0x1af4,15,captures
+09_04_21_B.pk3,P,9,IC2,0x320,0x1af8,0x1b60,15,captures
+09_04_21_B.pk3,P,13,IC3,0x3a0,0x1b64,0x1bcc,15,captures
+09_04_21_B.pk3,P,17,IC4,0x420,0x1bd0,0x1c38,15,captures
+09_04_21_B.pk3,P,21,IC5,0x4a0,0x1c3c,0x1d28,15,captures
+09_04_21_B.pk3,P,24,UART1,0x500,0x3704,0x3898,1,uart
+09_04_21_B.pk3,P,31,SPI2,0x5e0,0x1e54,0x2308,77947,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+09_04_21_B.pk3,P,32,UART2,0x600,0x356c,0x3700,1,uart
+17_04_20_A.pk3,M,0,Core timer,0x200,0x29c0,0x3500,81969,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+17_04_20_A.pk3,M,5,IC1,0x2a0,0x1e74,0x1edc,15,captures
+17_04_20_A.pk3,M,24,UART1,0x500,0x23ec,0x2660,1,uart
+17_04_20_A.pk3,M,31,SPI2,0x5e0,0x1f58,0x23e8,77947,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+17_04_20_A.pk3,M,32,UART2,0x600,0x2664,0x2934,373,serial uart
+17_04_20_A.pk3,P,0,Core timer,0x200,0x23cc,0x2bf4,82049,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+17_04_20_A.pk3,P,5,IC1,0x2a0,0x1a8c,0x1af4,15,captures
+17_04_20_A.pk3,P,9,IC2,0x320,0x1af8,0x1b60,15,captures
+17_04_20_A.pk3,P,13,IC3,0x3a0,0x1b64,0x1bcc,15,captures
+17_04_20_A.pk3,P,17,IC4,0x420,0x1bd0,0x1c38,15,captures
+17_04_20_A.pk3,P,21,IC5,0x4a0,0x1c3c,0x1d28,15,captures
+17_04_20_A.pk3,P,24,UART1,0x500,0x374c,0x38e0,1,uart
+17_04_20_A.pk3,P,31,SPI2,0x5e0,0x1e54,0x2350,77947,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+17_04_20_A.pk3,P,32,UART2,0x600,0x35b4,0x3748,1,uart
+30_09_20_D.pk3,M,0,Core timer,0x200,0x29d4,0x3528,81969,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+30_09_20_D.pk3,M,5,IC1,0x2a0,0x1e74,0x1edc,15,captures
+30_09_20_D.pk3,M,24,UART1,0x500,0x2400,0x2674,1,uart
+30_09_20_D.pk3,M,31,SPI2,0x5e0,0x1f58,0x23fc,77947,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+30_09_20_D.pk3,M,32,UART2,0x600,0x2678,0x2948,373,serial uart
+30_09_20_D.pk3,P,0,Core timer,0x200,0x2384,0x2bac,82049,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+30_09_20_D.pk3,P,5,IC1,0x2a0,0x1a8c,0x1af4,15,captures
+30_09_20_D.pk3,P,9,IC2,0x320,0x1af8,0x1b60,15,captures
+30_09_20_D.pk3,P,13,IC3,0x3a0,0x1b64,0x1bcc,15,captures
+30_09_20_D.pk3,P,17,IC4,0x420,0x1bd0,0x1c38,15,captures
+30_09_20_D.pk3,P,21,IC5,0x4a0,0x1c3c,0x1d28,15,captures
+30_09_20_D.pk3,P,24,UART1,0x500,0x3704,0x3898,1,uart
+30_09_20_D.pk3,P,31,SPI2,0x5e0,0x1e54,0x2308,77947,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+30_09_20_D.pk3,P,32,UART2,0x600,0x356c,0x3700,1,uart
+02_12_20_C.pk3,M,0,Core timer,0x200,0x29d4,0x3500,81969,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+02_12_20_C.pk3,M,5,IC1,0x2a0,0x1e74,0x1edc,15,captures
+02_12_20_C.pk3,M,24,UART1,0x500,0x2400,0x2674,1,uart
+02_12_20_C.pk3,M,31,SPI2,0x5e0,0x1f58,0x23fc,77947,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+02_12_20_C.pk3,M,32,UART2,0x600,0x2678,0x2948,373,serial uart
+02_12_20_C.pk3,P,0,Core timer,0x200,0x2384,0x2bac,82049,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+02_12_20_C.pk3,P,5,IC1,0x2a0,0x1a8c,0x1af4,15,captures
+02_12_20_C.pk3,P,9,IC2,0x320,0x1af8,0x1b60,15,captures
+02_12_20_C.pk3,P,13,IC3,0x3a0,0x1b64,0x1bcc,15,captures
+02_12_20_C.pk3,P,17,IC4,0x420,0x1bd0,0x1c38,15,captures
+02_12_20_C.pk3,P,21,IC5,0x4a0,0x1c3c,0x1d28,15,captures
+02_12_20_C.pk3,P,24,UART1,0x500,0x3704,0x3898,1,uart
+02_12_20_C.pk3,P,31,SPI2,0x5e0,0x1e54,0x2308,77947,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+02_12_20_C.pk3,P,32,UART2,0x600,0x356c,0x3700,1,uart
+28_03_25_A_T.pk4,M,0,Core timer,0x200,0x2998,0x3d98,81962,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+28_03_25_A_T.pk4,M,5,IC1,0x2a0,0x1e74,0x1edc,15,captures
+28_03_25_A_T.pk4,M,24,UART1,0x500,0x2384,0x25f8,1,uart
+28_03_25_A_T.pk4,M,31,SPI2,0x5e0,0x1f58,0x2380,77947,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+28_03_25_A_T.pk4,M,32,UART2,0x600,0x25fc,0x290c,373,serial uart
+28_03_25_A_T.pk4,P,0,Core timer,0x200,0x24dc,0x2d04,82049,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+28_03_25_A_T.pk4,P,5,IC1,0x2a0,0x1a8c,0x1b2c,15,captures
+28_03_25_A_T.pk4,P,9,IC2,0x320,0x1b30,0x1bd0,15,captures
+28_03_25_A_T.pk4,P,13,IC3,0x3a0,0x1bd4,0x1c74,15,captures
+28_03_25_A_T.pk4,P,17,IC4,0x420,0x1c78,0x1d18,15,captures
+28_03_25_A_T.pk4,P,21,IC5,0x4a0,0x1d1c,0x1e08,15,captures
+28_03_25_A_T.pk4,P,24,UART1,0x500,0x3890,0x3a24,1,uart
+28_03_25_A_T.pk4,P,31,SPI2,0x5e0,0x1f34,0x2460,77947,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+28_03_25_A_T.pk4,P,32,UART2,0x600,0x36f8,0x388c,1,uart
+29_04_25_A_T.pk4,M,0,Core timer,0x200,0x2998,0x3da0,81962,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+29_04_25_A_T.pk4,M,5,IC1,0x2a0,0x1e74,0x1edc,15,captures
+29_04_25_A_T.pk4,M,24,UART1,0x500,0x2384,0x25f8,1,uart
+29_04_25_A_T.pk4,M,31,SPI2,0x5e0,0x1f58,0x2380,77947,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+29_04_25_A_T.pk4,M,32,UART2,0x600,0x25fc,0x290c,373,serial uart
+29_04_25_A_T.pk4,P,0,Core timer,0x200,0x24dc,0x2d04,82049,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+29_04_25_A_T.pk4,P,5,IC1,0x2a0,0x1a8c,0x1b2c,15,captures
+29_04_25_A_T.pk4,P,9,IC2,0x320,0x1b30,0x1bd0,15,captures
+29_04_25_A_T.pk4,P,13,IC3,0x3a0,0x1bd4,0x1c74,15,captures
+29_04_25_A_T.pk4,P,17,IC4,0x420,0x1c78,0x1d18,15,captures
+29_04_25_A_T.pk4,P,21,IC5,0x4a0,0x1d1c,0x1e08,15,captures
+29_04_25_A_T.pk4,P,24,UART1,0x500,0x3890,0x3a24,1,uart
+29_04_25_A_T.pk4,P,31,SPI2,0x5e0,0x1f34,0x2460,77947,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+29_04_25_A_T.pk4,P,32,UART2,0x600,0x36f8,0x388c,1,uart
+29_07_25_A_V3.pk3,M,0,Core timer,0x200,0x2998,0x3bec,81962,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+29_07_25_A_V3.pk3,M,5,IC1,0x2a0,0x1e74,0x1edc,15,captures
+29_07_25_A_V3.pk3,M,24,UART1,0x500,0x2384,0x25f8,1,uart
+29_07_25_A_V3.pk3,M,31,SPI2,0x5e0,0x1f58,0x2380,77947,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+29_07_25_A_V3.pk3,M,32,UART2,0x600,0x25fc,0x290c,373,serial uart
+29_07_25_A_V3.pk3,P,0,Core timer,0x200,0x24dc,0x2d04,82049,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+29_07_25_A_V3.pk3,P,5,IC1,0x2a0,0x1a8c,0x1b2c,15,captures
+29_07_25_A_V3.pk3,P,9,IC2,0x320,0x1b30,0x1bd0,15,captures
+29_07_25_A_V3.pk3,P,13,IC3,0x3a0,0x1bd4,0x1c74,15,captures
+29_07_25_A_V3.pk3,P,17,IC4,0x420,0x1c78,0x1d18,15,captures
+29_07_25_A_V3.pk3,P,21,IC5,0x4a0,0x1d1c,0x1e08,15,captures
+29_07_25_A_V3.pk3,P,24,UART1,0x500,0x3890,0x3a24,1,uart
+29_07_25_A_V3.pk3,P,31,SPI2,0x5e0,0x1f34,0x2460,77947,boot serial operate captures input2 key control drive swr combined rd9 alarm thermal current loss release uart filter_loss band_return operate2 key2 drive_brief drive_clear drive_repeat drive_recover swr_brief swr_clear swr_repeat swr_recover rd9_brief rd9_clear rd9_repeat rd9_recover pin_only_brief pin_only_clear pin_only_repeat pin_only_recover reverse_only_brief reverse_only_clear reverse_only_repeat reverse_only_recover reverse peer_high peer_low
+29_07_25_A_V3.pk3,P,32,UART2,0x600,0x36f8,0x388c,1,uart

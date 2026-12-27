@@ -6,6 +6,8 @@
 #define EXPORT
 #endif
 
+#include "port_trace.h"
+
 typedef struct {
     int (*stop)(void *);
     int32_t remaining, limit;
