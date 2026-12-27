@@ -22,6 +22,7 @@ def classes():
     from comparators import Comparators
     from buzzer import Buzzer
     from detector import Detector
+    from analog_rf import AnalogRF, Pickup, Peak
     from rf_network import Network
     from connectors import Connectors
     from expander import Bus, MCP
@@ -36,7 +37,7 @@ def classes():
     from sweep import Sweep
     from feedback import Dummy
     return {t.__name__: t for t in (
-        Network, Detector, Buzzer, Connectors, Bus, MCP, Fans, Loads, Divider, FilterBoard,
+        Network, Detector, AnalogRF, Pickup, Peak, Buzzer, Connectors, Bus, MCP, Fans, Loads, Divider, FilterBoard,
         Motherboard, Settings, Supply, Drive, Plant, RadioALC, Contacts,
         Timing, Capture, Sweep, Dummy, SpiRestart, Comparators,
     )}

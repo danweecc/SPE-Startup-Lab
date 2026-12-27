@@ -79,3 +79,4 @@ def check_panel(path, mode="Ideal"):
 if __name__ == "__main__":
     check_panel(sys.argv[1])
     check_panel(sys.argv[1], "nominal")
+    check_panel(sys.argv[1], "2K analog")

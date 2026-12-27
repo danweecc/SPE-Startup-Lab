@@ -10,7 +10,7 @@ class RadioALC:
         self.actual = self.volts = self.elapsed = 0.0
         self.target = None
 
-    def step(self, dt_ms, requested, port, g, code):
+    def step(self, dt_ms, requested, port, g, code, held_input=None):
         # 2K drawing-inspired divider. All response constants are test fixtures.
         self.target = (
             5 * (3320 + 10000 * code / 256) / 16800 * 3.32 / 5.10
@@ -26,7 +26,7 @@ class RadioALC:
             and self.mode != "Open cable"
             and not g & (1 << (port - 1))
         )
-        detector = 1.5 * sqrt(self.actual / 50)
+        detector = 1.5 * sqrt(self.actual / 50) if held_input is None else held_input
         error = detector - self.target if connected else 0.0
         # Negative ALC. Radio reduces power by 10 dB per volt.
         if connected:

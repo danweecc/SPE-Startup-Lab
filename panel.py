@@ -225,7 +225,11 @@ class Panel:
         from calibration import window as calibration_window
         btn(row(f), "Calibration inspector (read only)", lambda: calibration_window(self), "#156558")
         from pin_inspector import window as pin_window
-        btn(row(f), "Motherboard inspector", lambda: pin_window(self), "#156558")
+        import webbrowser
+        w = row(f)
+        btn(w, "Motherboard inspector", lambda: pin_window(self), "#156558")
+        coverage = Path(__file__).resolve().parent / "hardware" / "coverage.html"
+        btn(w, "Hardware coverage", lambda: webbrowser.open(coverage.as_uri()), "#156558")
         f = tab("Inputs")
         w = row(f)
         label(w, "ADC")
@@ -495,6 +499,8 @@ class Panel:
             if self.r.plant.drive:
                 self.r.setptt(0)
                 self.ptt.current(0)
+            if hasattr(self.r.plant, "saved_an8"):
+                self.r.m.adc[8] = self.r.plant.saved_an8
             self.r.plant = None
             for j, k in enumerate((0, 1, 2, 3, 5, 4)):
                 self.r.m.adc[k] = self.saved[j]

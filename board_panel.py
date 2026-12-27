@@ -66,9 +66,14 @@ class BoardPanel:
         w = row(parent)
         self.fan = pick(w, ["Auto", "Shared", "Dual"], 9)
         self.fan.bind("<<ComboboxSelected>>", self.fans)
-        check(w, "FAN5 edges", "fan5")
+        check(w, "FAN5 RD9", "fan5")
+        check(w, "Stall 5", "fan5_stall")
         check(w, "PSU fan", "PSU fan")
         check(w, "PSU thermal", "PSU thermal")
+        w = row(parent)
+        check(w, "2K fans follow RF0", "follow_3kw")
+        check(w, "Stall PSU A", "stall_a")
+        check(w, "Stall PSU B", "stall_b")
         w = row(parent)
         for name in ("Drive trip", "SWR trip", "AL high", "Temp2", "Temp3"):
             check(w, name, name)
@@ -213,6 +218,6 @@ class BoardPanel:
         )
         p = r.p
         self.monitor.config(
-            text=f"OC1 {p.c.get(0x1F803020)}   OC2 {p.c.get(0x1F803220)}   PR3 {p.c.get(0x1F800A20)}   FAN5 edges {b.pulses}\nPeer AN0–5 {p.adc[:6]}  AN8 {p.adc[8]}\n"
+            text=f"OC1 {p.c.get(0x1F803020)}   OC2 {p.c.get(0x1F803220)}   PR3 {p.c.get(0x1F800A20)}   FAN5 {getattr(b,'fan5_rpm',0):.0f} rpm / {b.pulses} edges   PSU {getattr(b,'psu_rpm',0):.0f} rpm avg   pair {int(getattr(b,'psu_feedback',False))}\nPeer AN0–5 {p.adc[:6]}  AN8 {p.adc[8]}\n"
             + "\n".join(f"{t:8.1f}  {s}" for t, s in b.events[-2:])
         )

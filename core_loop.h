@@ -26,7 +26,7 @@ static int execute(Core *c, uint32_t pc, int budget, uint32_t wait) {
 
 typedef struct { uint32_t vec, mask, offset; } Vector;
 static const Vector order[] = {
-    {5,32,0}, {0,1,0}, {5,32,0}, {9,512,0}, {13,8192,0}, {17,131072,0},
+    {5,32,0}, {0,1,0}, {5,32,0}, {9,512,0}, {13,8192,0}, {17,131072,0}, {21,2097152,0},
     {31,128,16}, {32,1536,16}, {24,0x18000000,0}
 };
 
@@ -37,8 +37,8 @@ static int slice(Core *c, uint32_t delta) {
     c->count += delta;
     c->n = 0;
     if (until && until <= delta) w[0x81030/4] |= 1;
-    for (unsigned i = c->mirror && !c->io->peer ? 0 : 1; i < 9; ++i) {
-        if (!c->io->peer && (i == 4 || i == 5)) continue;
+    for (unsigned i = c->mirror && !c->io->peer ? 0 : 1; i < sizeof(order)/sizeof(order[0]); ++i) {
+        if (!c->io->peer && (i >= 4 && i <= 6)) continue;
         if ((s->cp[0] & 7) != 1) break;
         const Vector *v = &order[i];
         uint32_t j = (0x81030 + v->offset)/4;

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hardware coverage · SPE Startup Lab</title>
+<style>
+body{background:#101d29;color:#dfebf3;font:15px system-ui;margin:3%}h1{font-size:clamp(24px,3vw,42px);margin:8px 0}p{color:#b6cddd;max-width:100ch;line-height:1.55}small,b{color:#65ddc7;letter-spacing:.1em}section{display:flex;gap:10px;flex-wrap:wrap}label{display:grid;gap:5px;color:#bdd2e1}input,select,button{background:#1c3244;color:inherit;border:1px solid #41617b;border-radius:6px;padding:10px;font:inherit}button{cursor:pointer}button[aria-pressed=true]{border-color:#65ddc7;background:#174843}main{overflow:auto;max-height:58vh}table{border-collapse:collapse;width:100%;font-size:14px;text-align:left}td,th{padding:9px;border-bottom:1px solid #34495a}th{position:sticky;top:0;background:#21425b}td:last-child{font:13px monospace;min-width:120px;overflow-wrap:anywhere}.Confirmed{color:#65ddc7}.Inferred{color:#ffce78}.Unknown{color:#f1a9a3}.Reference{color:#88caff}tr:hover{background:#192e3d}
+</style>
+<small>SPE STARTUP LAB / HARDWARE REFERENCE</small>
+<h1>Hardware coverage</h1>
+<p>Confirmed covers package pins and tested firmware functions. Reference means the 2011 2K drawing. Partial means some behaviour is known. Inferred marks a proposed circuit assignment. Unknown includes unobserved resources. No classification certifies physical wiring on your amplifier.</p>
+<section><label>Stock package<select id="build"></select></label><label>Processor<select id="cpu"><option value="">Both</option><option>CPU1</option><option>CPU2</option></select></label><label>Resource<select id="kind"><option value="">All</option><option>Pin</option><option>Expander</option><option>ADC</option><option>Peripheral</option></select></label><label>Search<input id="q" placeholder="AN8, RD12, 0x22…"></label></section>
+<p id="summary"></p><section id="badges"></section>
+<p>Filter by evidence using the buttons above. ADC and peripheral rows compare stock and replacement activity in the I/O survey. Shared activity does not imply functional equivalence. PC offsets refer to stock latch transitions.</p>
+<main><table><thead><tr><th>Resource<th>Bus<th>Pin<th>Pad / ID<th>2K net<th>Evidence<th>Interpretation<th>Observed<th>PC offsets</tr></thead><tbody id="rows"></tbody></table></main>
+<script>
+const [models,ids,shared]=/*DATA*/;
+const $=id=>document.getElementById(id);
+for(const n of Object.keys(ids).sort((a,b)=>models[a].localeCompare(models[b])||a.localeCompare(b))) $('build').add(new Option(models[n]+' · '+n,n));
+let grade='';
+function draw(){
+ const all=ids[$('build').value].map(i=>shared[i]).filter(r=>(!$('kind').value||r[0]===$('kind').value)&&r[1].startsWith($('cpu').value)&&r.join(' ').toLowerCase().includes($('q').value.trim().toLowerCase()));
+ $('badges').replaceChildren();
+ for(const key of ['','Confirmed','Reference','Partial','Inferred','Unknown']){
+ const b=document.createElement('button');b.textContent=(key||'All')+'  '+all.filter(r=>!key||r[5]===key).length;b.onclick=()=>{grade=key;draw()};b.setAttribute('aria-pressed',grade===key);$('badges').append(b)}
+ const shown=all.filter(r=>!grade||r[5]===grade);
+ $('summary').textContent=shown.length+' matching rows · pins and their peripheral functions are counted separately';
+ $('rows').replaceChildren();
+ for(const row of shown){const tr=$('rows').insertRow();row.forEach((v,i)=>{const cell=tr.insertCell();cell.textContent=v||'—';if(i===5)cell.className=v})}
+}
+for(const k of ['build','cpu','kind','q'])$(k).oninput=draw;
+draw()
+</script></html>

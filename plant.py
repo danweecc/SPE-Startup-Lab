@@ -1,6 +1,7 @@
 """Synthetic RF and single-node heat model. No host hardware."""
 
 from antenna_detector import family, stimulus
+from analog_rf import AnalogRF
 from feedback import Fans, Loads, demands
 from rf_layout import reference
 from math import pi, exp, sqrt, isfinite
@@ -152,6 +153,8 @@ class Plant:
                 r, tx, operate, valid, self.loads.route
             )
         actual = self.drive.power if self.drive else 0
+        envelope = self.detector if isinstance(self.detector, AnalogRF) else None
+        exciter_on = bool(watts and self.drive)
         if self.radio and self.drive:
             actual = self.radio.step(
                 r.delta / 36000,
@@ -159,6 +162,7 @@ class Plant:
                 self.drive.port,
                 m.lines.get(6, 3),
                 m.pots[0],
+                envelope.input.volts if envelope else None,
             )
             m.adc[4] = self.radio.sample()
             watts = min(400, actual * (10 ** (self.drive.gain / 10) if operate else 1))
@@ -194,23 +198,29 @@ class Plant:
         r.board.trip = trips
         self.forward = watts
         detector = getattr(self, "detector", None)
-        m.adc[0], m.adc[1] = (counts(self.z, watts) if detector is None else
-                             detector.sample(watts, gamma(self.z), r.delta / 36000))
-        if self.calibrated:
-            from power_pickoff import build_for, sample
-            if detector is not None:
-                raise ValueError("Select either the reference pickoff or a custom detector")
-            name = build_for(m.spec["sha"])
-            f, self.reference_dw, self.clipped = sample(name, watts, operate, self.temp)
-            # Preserve the legacy voltage ratio on the reverse channel.
-            m.adc[0], m.adc[1] = f, round(f * gamma(self.z))
-        f, rho = counts(self.load, watts)
-        if getattr(self, "legacy_antenna", False):
-            m.adc[2], m.adc[3] = f, round(rho / (1.08 if operate else 1.11))
+        if envelope:
+            values = envelope.step(watts, gamma(self.z), gamma(self.load),
+                                   actual if exciter_on else 0, r.delta / 36000)
+            m.adc[:5] = values[:5]
+            m.adc[8] = values[5]
         else:
-            model = family(getattr(m, "spec", {}).get("sha"))
-            series = m.c.get(0x3CC) & 255 if model in ("taurus", "april25") else 0
-            m.adc[2], m.adc[3] = stimulus(model, series, operate, f, gamma(self.load), m.adc[0])
+            m.adc[0], m.adc[1] = (counts(self.z, watts) if detector is None else
+                                 detector.sample(watts, gamma(self.z), r.delta / 36000))
+            if self.calibrated:
+                from power_pickoff import build_for, sample
+                if detector is not None:
+                    raise ValueError("Select either the reference pickoff or a custom detector")
+                name = build_for(m.spec["sha"])
+                f, self.reference_dw, self.clipped = sample(name, watts, operate, self.temp)
+                # Preserve the legacy voltage ratio on the reverse channel.
+                m.adc[0], m.adc[1] = f, round(f * gamma(self.z))
+            f, rho = counts(self.load, watts)
+            if getattr(self, "legacy_antenna", False):
+                m.adc[2], m.adc[3] = f, round(rho / (1.08 if operate else 1.11))
+            else:
+                model = family(getattr(m, "spec", {}).get("sha"))
+                series = m.c.get(0x3CC) & 255 if model in ("taurus", "april25") else 0
+                m.adc[2], m.adc[3] = stimulus(model, series, operate, f, gamma(self.load), m.adc[0])
         pwm = getattr(r.board, "pwm", False)
         if self.fans:
             self.cooling = self.fans.step(

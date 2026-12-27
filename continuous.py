@@ -358,7 +358,7 @@ class Chip(Board):
             *([(5, 32, 0)] if self.mirror_gate and not self.peer else []),
             (0, 1, 0),
             *(
-                [(n, 1 << n, 0) for n in (5, 9, 13, 17)]
+                [(n, 1 << n, 0) for n in (5, 9, 13, 17, 21)]
                 if self.peer
                 else [(5, 32, 0), (9, 512, 0)]
             ),

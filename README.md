@@ -1,5 +1,7 @@
 # SPE Startup Lab
 
+[Analog detector, PA gain, ALC and cooling](hardware/ANALOG.md) · [Hardware coverage dashboard • download and open locally](hardware/coverage.html)
+
 [RF measurement, PEP, SWR, PA protection and cooling across 37 builds](hardware/RF-CHAIN.md) · [Read-only motherboard inspector](hardware/RF-CHAIN.md#motherboard-inspector)
 
 [Remote shutdown arming, ADC timing and power control](hardware/ARMING.md) · [Per-build wiring](hardware/wiring.csv)

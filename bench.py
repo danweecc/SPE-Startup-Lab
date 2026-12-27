@@ -82,7 +82,7 @@ class Bench:
         label(w, "ALC")
         self.alc = pick(w, ["Legacy", "Connected", "Open cable", "Slow radio"], 13)
         label(w, "Detector")
-        self.detector = pick(w, ["Ideal", *PROFILES], 10)
+        self.detector = pick(w, ["Ideal", *PROFILES, "2K analog"], 10)
         label(w, "ATU")
         self.network = pick(w, ["Ideal", "Lossy"], 7)
         w = row(t)
@@ -180,7 +180,16 @@ class Bench:
             del q.network
         mode = self.detector.get()
         if mode != getattr(getattr(q, "detector", None), "mode", "Ideal"):
-            q.detector = Detector(701, *PROFILES[mode]) if mode in PROFILES else None
+            from analog_rf import AnalogRF
+            if isinstance(q.detector, AnalogRF):
+                u.r.m.adc[8] = q.saved_an8
+                del q.saved_an8
+                u.r.m.adc[4] = u.saved[-1]
+            if mode == AnalogRF.mode:
+                q.saved_an8 = u.r.m.adc[8]
+                q.detector = AnalogRF()
+            else:
+                q.detector = Detector(701, *PROFILES[mode]) if mode in PROFILES else None
             if q.detector:
                 q.detector.mode = mode
             u.r.note("Virtual PD1/PR1 detector " + mode)

@@ -20,7 +20,7 @@ def chip(peer):
     def fail(*args):
         raise AssertionError("unexpected instruction fallback")
 
-    for vec in (0, 5, 9, 13, 17, 31, 32, 24):
+    for vec in (0, 5, 9, 13, 17, 21, 31, 32, 24):
         u.mem_write(0x1D000204 + 32 * vec, bytes.fromhex("ffff001000000000"))
         attach_special(u, BASE + 512 + 32 * vec, fail, ("eret", 0))
     regs = attach_io(u, fail)
@@ -41,6 +41,8 @@ def chip(peer):
     c.mirror_gate = False
     c.partner = None
     c.peer = peer
+    c.port, c.overrides = {}, {}
+    c.pin_snapshot = None
     c.prepare_io = c.finish_io = lambda: None
     return c
 
@@ -61,9 +63,9 @@ class CoreTest(unittest.TestCase):
         for parallel in (False, True):
             r = rig()
             for c in (r.m, r.p):
-                for vec in (0, 5, 13):
+                for vec in (0, 5, 13, 21):
                     enable(c, vec)
-                c.io_words[0x81030 // 4] = 8192
+                c.io_words[0x81030 // 4] = 8192 | (1 << 21)
                 c.ic1_after = True
             with cores(r, parallel):
                 r._parallel(9000)
@@ -73,6 +75,7 @@ class CoreTest(unittest.TestCase):
                     self.assertEqual(c.cp[14, 0], BASE + 4096)
                     self.assertEqual(c.slice_limit, 1250)
                     self.assertEqual(c.irqs[0], 1)
+                    self.assertEqual(c.irqs[21], int(c.peer))
                     self.assertEqual(c.irqs[5], 1)
                     self.assertEqual(c.irqs[13], int(c.peer))
                     c.cp[12, 0] = 1 | (2 << 10)

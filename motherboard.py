@@ -48,6 +48,16 @@ class Motherboard:
         self.supply = False
         self.tach5 = 0
         self.fan5 = False
+        self.fan5_stall = False
+        self.fan5_rpm = 0.
+        self.psu_rpm = 0.
+        self.psu_pair = [0., 0.]
+        self.psu_age = [1., 1.]
+        self.psu_phase = [0., 0.]
+        self.psu_feedback = False
+        self.follow_3kw = False
+        self.stall_a = self.stall_b = False
+        self.rd9_idle = None
         self.pulses = 0
         self.filters = FilterBoard()
         self.contacts = None
@@ -181,13 +191,52 @@ class Motherboard:
                     cpu.port[port] = (v & ~(1 << bit)) | (value << bit)
                 elif name in self.fault_saved:
                     cpu.port[port] = (v & ~(1 << bit)) | self.fault_saved.pop(name)
-        if self.live and self.fan5:
-            self.tach5 += r.delta / 36000000 * 50
-            if self.tach5 >= 1:
-                self.tach5 -= 1
-                self.pulses += 1
-                r.m.flag(0x81030, 1 << 9)
+        self.cooling_step()
         return self.live
+
+    def cooling_step(self):
+        # Independent illustrative rotors. No assumption that IC5 or RG13 drives them.
+        r = self.r
+        dt = r.delta / 36000000
+        k = dt / (0.35 + dt)
+        follow = getattr(self, "follow_3kw", False) and self.profile["model"] == "2K-FA"
+        command = self.live and bool(self.rc if follow else self.vout)
+        if not hasattr(self, "psu_pair"):
+            self.psu_pair, self.psu_age, self.psu_phase = [0., 0.], [1., 1.], [0., 0.]
+            self.stall_a = self.stall_b = False
+        for i, stalled in enumerate((self.stall_a, self.stall_b)):
+            target = 2200 if command and not stalled and "PSU fan" not in self.faults else 0
+            self.psu_pair[i] += (target-self.psu_pair[i])*k
+            self.psu_phase[i] += self.psu_pair[i]*dt/30
+            self.psu_age[i] += dt
+            if self.psu_phase[i] >= 1:
+                self.psu_phase[i] %= 1
+                self.psu_age[i] = 0.
+        self.psu_rpm = sum(self.psu_pair)/2
+        # Two retriggered envelope detectors. Proxy threshold only, no RA14 injection.
+        self.psu_feedback = command and max(self.psu_age) < .33
+        enabled = command if follow else self.live and self.fan5
+        target = 1500 if enabled and not getattr(self,'fan5_stall',False) else 0
+        self.fan5_rpm = getattr(self,'fan5_rpm',0.) * (1-k) + target*k
+        # Explicit fault override owns RD9 during a forced low.
+        if 'RD9 low' in self.faults:
+            return
+        old = r.m.port.get(3, 0)
+        if not enabled:
+            if getattr(self,'rd9_idle',None) is not None:
+                r.m.port[3] = (old & ~512) | self.rd9_idle
+                self.rd9_idle = None
+            return
+        if getattr(self,'rd9_idle',None) is None:
+            self.rd9_idle = old & 512
+        self.tach5 += dt*self.fan5_rpm/30
+        if self.tach5 >= 1:
+            self.tach5 %= 1
+            self.pulses += 1
+            if r.m.c.get(0x1F881060) & 512:
+                r.m.flag(0x81030, 512)
+        high = self.fan5_rpm < 5 or self.tach5 < .5
+        r.m.port[3] = (old & ~512) | (512 if high else 0)
 
     def mode(self, on):
         if on and any(pin == "P RG15" for pin, _ in self.r.io.routes.values()):
