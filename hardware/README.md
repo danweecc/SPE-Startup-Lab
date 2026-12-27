@@ -1,5 +1,7 @@
 # SPE Expert hardware reference
 
+[RF measurement, PEP, SWR, PA protection and cooling across 37 builds](RF-CHAIN.md) · [Read-only motherboard inspector](RF-CHAIN.md#motherboard-inspector)
+
 [Remote shutdown arming, ADC timing and power control](ARMING.md) · [Per-build wiring](wiring.csv)
 
 [USB DTR/RTS, wake sources and PA supply control across 37 builds](SUPPLY.md)

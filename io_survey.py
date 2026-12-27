@@ -98,9 +98,9 @@ class Trace:
         )
 
 
-def survey(job):
+def survey(job, trace_class=Trace):
     r = configured(job, tuner=True)
-    a, b = Trace(r.m), Trace(r.p)
+    a, b = trace_class(r.m), trace_class(r.p)
 
     def go(label, ms, key=None):
         a.phase = b.phase = label

@@ -23,7 +23,13 @@ class Tests(unittest.TestCase):
                 ram=bytearray(8192);ram[p['t']['selector']]=selectors[0]
                 val=next(x for x in inspect(sha,ee,ram)['rows'] if x['field']=='P1 MAX')
                 self.assertEqual(val['expected'],next(x['fallback'] for x in p['t']['rows'] if x['field']=='P1 MAX'))
-        self.assertEqual(sum(len(p['names']) for p in profiles().values()),31)
+        from flash import catalog
+        packages = catalog()
+        self.assertEqual(len(packages), 37)
+        self.assertEqual(set(profiles()), {p['images'][0]['sha'] for p in packages})
+        for package in packages:
+            sha = package['images'][0]['sha']
+            self.assertTrue(inspect(sha, bytes([255]) * 262144)['rows'], package['name'])
         with self.assertRaises(ValueError):inspect(sha,b'')
     def test_ui(self):
         root=tk.Tk();root.withdraw()

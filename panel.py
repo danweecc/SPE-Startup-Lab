@@ -224,6 +224,8 @@ class Panel:
         label(w, "Virtual EEPROM byte 00001   •   Restart to reload", SUB, 9)
         from calibration import window as calibration_window
         btn(row(f), "Calibration inspector (read only)", lambda: calibration_window(self), "#156558")
+        from pin_inspector import window as pin_window
+        btn(row(f), "Motherboard inspector", lambda: pin_window(self), "#156558")
         f = tab("Inputs")
         w = row(f)
         label(w, "ADC")
