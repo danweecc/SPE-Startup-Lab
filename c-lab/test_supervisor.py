@@ -17,6 +17,36 @@ class Supervisor(unittest.TestCase):
         create(file, i, edit_image(i, image, patch)[0] if patch else image)
         return Pair(None, file)
 
+    def test_supply_watch(self):
+        for i, build in enumerate(catalog()):
+            with self.subTest(build=build["name"]):
+                r = self.new(i)
+                r.p.port[0] &= ~0xC000
+                if build["name"].endswith("pk1"):
+                    r.supply_watch(expect_2k=True)
+                else:
+                    with self.assertRaises(ValueError):
+                        r.supply_watch(expect_2k=True)
+                for _ in range(12):
+                    r.step()
+                self.assertEqual(r.p.report()["fault"], 0)
+                r.p.port[0] |= 0x8000
+                for _ in range(12):
+                    r.step()
+                self.assertEqual(r.p.report()["fault"], 0)
+                if build["name"].endswith("pk1"):
+                    r.p.port[0] |= 0x4000
+                else:
+                    r.supply_watch(failed=True)
+                for _ in range(12):
+                    r.step()
+                self.assertTrue(r.p.report()["fault"] & 2)
+                r.supply_watch()
+                for _ in range(12):
+                    r.step()
+                self.assertEqual(r.m.state, "FAULT")
+                self.assertEqual(r.p.state, "FAULT")
+
     def test_protection(self):
         for i in range(len(catalog())):
             with self.subTest(i=i):

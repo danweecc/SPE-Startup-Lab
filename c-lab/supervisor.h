@@ -1,6 +1,29 @@
 /* Fixture units only. Not physical protection limits. */
 #pragma once
 #include "lab.h"
+/* Only CPU1 owns the two active-low RF comparator inputs. */
+#if ROLE == 2
+static u32 peer_protection(void) {
+  u32 a = pins(0);
+  /* Bit zero is the independent legacy lab interlock, not a PCB net. */
+  if (!(a & 1))
+    return PROTECT;
+  /* Explicit virtual wiring and rail expected. Never infer the harness
+     from a package name. Keep a separate injected supply failure. */
+  u32 watch = sim_read(959);
+  if (watch & ~3u)
+    return INVALID;
+  if (watch & 2u)
+    return POWER;
+  if (watch & 1u) {
+    if (sim_read(51) != 1)
+      return INVALID;
+    if (a & 0x4000)
+      return POWER;
+  }
+  return 0;
+}
+#endif
 static u32 supervisor(void) {
   static const u8 trip[] = {90,  77,  77,  107, 79,  79, 77, 77, 77, 79,
                             79,  79,  107, 107, 107, 90, 77, 77, 77, 77,
@@ -9,6 +32,13 @@ static u32 supervisor(void) {
   u32 id = sim_read(50), f = adc(2), faults = 0;
   if (id >= sizeof trip)
     return INVALID;
+#if ROLE == 2
+  faults |= peer_protection();
+  /* In the board probe AN5 is an auxiliary voltage on 2K. The legacy
+     shared fixture below uses synthetic thermal and power channels. */
+  if (board_fixture())
+    return faults;
+#else
   u32 trips = (~pins(0) >> 14) & 3;
 #if WATCH && ROLE == 1
   if (sim_read(63)) {
@@ -22,6 +52,7 @@ static u32 supervisor(void) {
 #endif
       if (trips)
     faults |= PROTECT;
+#endif
   if (adc(5) >= 3u * trip[id])
     faults |= HOT;
   if (sim_read(61)) {

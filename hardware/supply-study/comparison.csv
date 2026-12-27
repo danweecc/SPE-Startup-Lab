@@ -1,0 +1,223 @@
+build,case,stimulus,RF1_ms,RF0_ms,RA7_ms,RG_ms,warning_ms,guest_peer_ms,guest_cpu1_ms,guest_zero_ms,stock_RF1,guest_end,guest_W
+09_11_21_B_V3.pk2,drive,digital,140,260,,,200,,0.5,0.5,1,FAULT,0.0
+09_11_21_B_V3.pk2,swr,digital,140,260,,,200,,0.5,0.5,1,FAULT,0.0
+09_11_21_B_V3.pk2,rd9,digital,,,,,,,,,0,TX,400.0
+09_11_21_B_V3.pk2,peer_low,digital,,,,,,,,,0,TX,400.0
+09_11_21_B_V3.pk2,peer_high,unknown harness,,,,,,,,,0,TX,400.0
+09_11_21_B_V3.pk2,rail,ADC collapse vs injected fault,,,,,,0.5,1.0,1.5,0,FAULT,0.0
+15_04_26_A_V3.pk2,drive,digital,140,260,,,200,,0.5,0.5,1,FAULT,0.0
+15_04_26_A_V3.pk2,swr,digital,140,260,,,200,,0.5,0.5,1,FAULT,0.0
+15_04_26_A_V3.pk2,rd9,digital,,,,,,,,,0,TX,400.0
+15_04_26_A_V3.pk2,peer_low,digital,,,,,,,,,0,TX,400.0
+15_04_26_A_V3.pk2,peer_high,unknown harness,,,,,,,,,0,TX,400.0
+15_04_26_A_V3.pk2,rail,ADC collapse vs injected fault,,,,,,0.5,1.0,1.5,0,FAULT,0.0
+24_01_24_A_V3.pk3,drive,digital,140,260,,,200,,0.5,0.5,1,FAULT,0.0
+24_01_24_A_V3.pk3,swr,digital,140,260,,,200,,0.5,0.5,1,FAULT,0.0
+24_01_24_A_V3.pk3,rd9,digital,,,,,,,,,0,TX,400.0
+24_01_24_A_V3.pk3,peer_low,digital,,,,,,,,,0,TX,400.0
+24_01_24_A_V3.pk3,peer_high,unknown harness,,,,,,,,,0,TX,400.0
+24_01_24_A_V3.pk3,rail,ADC collapse vs injected fault,,,,,,0.5,1.0,1.5,0,FAULT,0.0
+13_05_21_A.pk3,drive,digital,140,260,,,200,,0.5,0.5,1,FAULT,0.0
+13_05_21_A.pk3,swr,digital,140,260,,,200,,0.5,0.5,1,FAULT,0.0
+13_05_21_A.pk3,rd9,digital,,,,,,,,,0,TX,400.0
+13_05_21_A.pk3,peer_low,digital,,,,,,,,,0,TX,400.0
+13_05_21_A.pk3,peer_high,unknown harness,,,,,,,,,0,TX,400.0
+13_05_21_A.pk3,rail,ADC collapse vs injected fault,,,,,,0.5,1.0,1.5,0,FAULT,0.0
+13_08_20_D.pk1,drive,digital,1010,1120,,,1100,,0.5,0.5,1,FAULT,0.0
+13_08_20_D.pk1,swr,digital,1010,1120,,,1100,,0.5,0.5,1,FAULT,0.0
+13_08_20_D.pk1,rd9,digital,,,,,,,,,0,TX,400.0
+13_08_20_D.pk1,peer_low,digital,,,,,,,,,0,TX,400.0
+13_08_20_D.pk1,peer_high,armed 2K,,,,,,0.5,1.0,1.5,0,FAULT,0.0
+13_08_20_D.pk1,rail,ADC collapse vs injected fault,,,,,,0.5,1.0,1.5,0,FAULT,0.0
+08_06_26_A.pk1,drive,digital,1010,1120,,,1100,,0.5,0.5,1,FAULT,0.0
+08_06_26_A.pk1,swr,digital,1010,1120,,,1100,,0.5,0.5,1,FAULT,0.0
+08_06_26_A.pk1,rd9,digital,,,,,,,,,0,TX,400.0
+08_06_26_A.pk1,peer_low,digital,,,,,,,,,0,TX,400.0
+08_06_26_A.pk1,peer_high,armed 2K,,,,,,0.5,1.0,1.5,0,FAULT,0.0
+08_06_26_A.pk1,rail,ADC collapse vs injected fault,,,,,,0.5,1.0,1.5,0,FAULT,0.0
+08_06_26_A_T.pk4,drive,digital,140,260,,,200,,0.5,0.5,1,FAULT,0.0
+08_06_26_A_T.pk4,swr,digital,140,260,,,200,,0.5,0.5,1,FAULT,0.0
+08_06_26_A_T.pk4,rd9,digital,,,,,,,,,0,TX,400.0
+08_06_26_A_T.pk4,peer_low,digital,,,,,,,,,0,TX,400.0
+08_06_26_A_T.pk4,peer_high,unknown harness,,,,,,,,,0,TX,400.0
+08_06_26_A_T.pk4,rail,ADC collapse vs injected fault,,,,,,0.5,1.0,1.5,0,FAULT,0.0
+08_06_26_A_V3.pk2,drive,digital,140,260,,,200,,0.5,0.5,1,FAULT,0.0
+08_06_26_A_V3.pk2,swr,digital,140,260,,,200,,0.5,0.5,1,FAULT,0.0
+08_06_26_A_V3.pk2,rd9,digital,,,,,,,,,0,TX,400.0
+08_06_26_A_V3.pk2,peer_low,digital,,,,,,,,,0,TX,400.0
+08_06_26_A_V3.pk2,peer_high,unknown harness,,,,,,,,,0,TX,400.0
+08_06_26_A_V3.pk2,rail,ADC collapse vs injected fault,,,,,,0.5,1.0,1.5,0,FAULT,0.0
+08_06_26_A_V3.pk3,drive,digital,140,260,,,200,,0.5,0.5,1,FAULT,0.0
+08_06_26_A_V3.pk3,swr,digital,140,260,,,200,,0.5,0.5,1,FAULT,0.0
+08_06_26_A_V3.pk3,rd9,digital,,,,,,,,,0,TX,400.0
+08_06_26_A_V3.pk3,peer_low,digital,,,,,,,,,0,TX,400.0
+08_06_26_A_V3.pk3,peer_high,unknown harness,,,,,,,,,0,TX,400.0
+08_06_26_A_V3.pk3,rail,ADC collapse vs injected fault,,,,,,0.5,1.0,1.5,0,FAULT,0.0
+31_07_18_C_15s.pk2,drive,digital,1010,1130,,,1100,,0.5,0.5,1,FAULT,0.0
+31_07_18_C_15s.pk2,swr,digital,,,,,,,0.5,0.5,0,FAULT,0.0
+31_07_18_C_15s.pk2,rd9,digital,4010,4150,,,1200,,,,1,TX,400.0
+31_07_18_C_15s.pk2,peer_low,digital,,,,,,,,,0,TX,400.0
+31_07_18_C_15s.pk2,peer_high,unknown harness,,,,,,,,,0,TX,400.0
+31_07_18_C_15s.pk2,rail,ADC collapse vs injected fault,,,,,,0.5,1.0,1.5,0,FAULT,0.0
+13_08_20_A.pk1,drive,digital,1010,1120,,,1100,,0.5,0.5,1,FAULT,0.0
+13_08_20_A.pk1,swr,digital,1010,1120,,,1100,,0.5,0.5,1,FAULT,0.0
+13_08_20_A.pk1,rd9,digital,,,,,,,,,0,TX,400.0
+13_08_20_A.pk1,peer_low,digital,,,,,,,,,0,TX,400.0
+13_08_20_A.pk1,peer_high,armed 2K,,,,,,0.5,1.0,1.5,0,FAULT,0.0
+13_08_20_A.pk1,rail,ADC collapse vs injected fault,,,,,,0.5,1.0,1.5,0,FAULT,0.0
+14_10_15_A_15s.pk2,drive,digital,1010,1140,,,1100,,0.5,0.5,1,FAULT,0.0
+14_10_15_A_15s.pk2,swr,digital,,,,,,,0.5,0.5,0,FAULT,0.0
+14_10_15_A_15s.pk2,rd9,digital,4010,4140,,,1200,,,,1,TX,400.0
+14_10_15_A_15s.pk2,peer_low,digital,,,,,,,,,0,TX,400.0
+14_10_15_A_15s.pk2,peer_high,unknown harness,,,,,,,,,0,TX,400.0
+14_10_15_A_15s.pk2,rail,ADC collapse vs injected fault,,,,,,0.5,1.0,1.5,0,FAULT,0.0
+30_09_20_D.pk2,drive,digital,100,370,,,200,,0.5,0.5,1,FAULT,0.0
+30_09_20_D.pk2,swr,digital,70,340,,,200,,0.5,0.5,1,FAULT,0.0
+30_09_20_D.pk2,rd9,digital,,,,,,,,,0,TX,400.0
+30_09_20_D.pk2,peer_low,digital,,,,,,,,,0,TX,400.0
+30_09_20_D.pk2,peer_high,unknown harness,,,,,,,,,0,TX,400.0
+30_09_20_D.pk2,rail,ADC collapse vs injected fault,,,,,,0.5,1.0,1.5,0,FAULT,0.0
+02_12_20_C.pk2,drive,digital,100,370,,,200,,0.5,0.5,1,FAULT,0.0
+02_12_20_C.pk2,swr,digital,70,340,,,200,,0.5,0.5,1,FAULT,0.0
+02_12_20_C.pk2,rd9,digital,,,,,,,,,0,TX,400.0
+02_12_20_C.pk2,peer_low,digital,,,,,,,,,0,TX,400.0
+02_12_20_C.pk2,peer_high,unknown harness,,,,,,,,,0,TX,400.0
+02_12_20_C.pk2,rail,ADC collapse vs injected fault,,,,,,0.5,1.0,1.5,0,FAULT,0.0
+09_03_21_A.pk2,drive,digital,140,260,,,200,,0.5,0.5,1,FAULT,0.0
+09_03_21_A.pk2,swr,digital,140,260,,,200,,0.5,0.5,1,FAULT,0.0
+09_03_21_A.pk2,rd9,digital,,,,,,,,,0,TX,400.0
+09_03_21_A.pk2,peer_low,digital,,,,,,,,,0,TX,400.0
+09_03_21_A.pk2,peer_high,unknown harness,,,,,,,,,0,TX,400.0
+09_03_21_A.pk2,rail,ADC collapse vs injected fault,,,,,,0.5,1.0,1.5,0,FAULT,0.0
+09_11_21_C_V3.pk2,drive,digital,140,260,,,200,,0.5,0.5,1,FAULT,0.0
+09_11_21_C_V3.pk2,swr,digital,140,260,,,200,,0.5,0.5,1,FAULT,0.0
+09_11_21_C_V3.pk2,rd9,digital,,,,,,,,,0,TX,400.0
+09_11_21_C_V3.pk2,peer_low,digital,,,,,,,,,0,TX,400.0
+09_11_21_C_V3.pk2,peer_high,unknown harness,,,,,,,,,0,TX,400.0
+09_11_21_C_V3.pk2,rail,ADC collapse vs injected fault,,,,,,0.5,1.0,1.5,0,FAULT,0.0
+21_09_22_A_V3.pk2,drive,digital,140,260,,,200,,0.5,0.5,1,FAULT,0.0
+21_09_22_A_V3.pk2,swr,digital,40,160,,,100,,0.5,0.5,1,FAULT,0.0
+21_09_22_A_V3.pk2,rd9,digital,,,,,,,,,0,TX,400.0
+21_09_22_A_V3.pk2,peer_low,digital,,,,,,,,,0,TX,400.0
+21_09_22_A_V3.pk2,peer_high,unknown harness,,,,,,,,,0,TX,400.0
+21_09_22_A_V3.pk2,rail,ADC collapse vs injected fault,,,,,,0.5,1.0,1.5,0,FAULT,0.0
+19_09_23_A_V3.pk2,drive,digital,140,260,,,200,,0.5,0.5,1,FAULT,0.0
+19_09_23_A_V3.pk2,swr,digital,140,260,,,200,,0.5,0.5,1,FAULT,0.0
+19_09_23_A_V3.pk2,rd9,digital,,,,,,,,,0,TX,400.0
+19_09_23_A_V3.pk2,peer_low,digital,,,,,,,,,0,TX,400.0
+19_09_23_A_V3.pk2,peer_high,unknown harness,,,,,,,,,0,TX,400.0
+19_09_23_A_V3.pk2,rail,ADC collapse vs injected fault,,,,,,0.5,1.0,1.5,0,FAULT,0.0
+26_07_24_A_V3.pk2,drive,digital,140,260,,,200,,0.5,0.5,1,FAULT,0.0
+26_07_24_A_V3.pk2,swr,digital,140,260,,,200,,0.5,0.5,1,FAULT,0.0
+26_07_24_A_V3.pk2,rd9,digital,,,,,,,,,0,TX,400.0
+26_07_24_A_V3.pk2,peer_low,digital,,,,,,,,,0,TX,400.0
+26_07_24_A_V3.pk2,peer_high,unknown harness,,,,,,,,,0,TX,400.0
+26_07_24_A_V3.pk2,rail,ADC collapse vs injected fault,,,,,,0.5,1.0,1.5,0,FAULT,0.0
+22_10_24_A_V3.pk2,drive,digital,140,260,,,200,,0.5,0.5,1,FAULT,0.0
+22_10_24_A_V3.pk2,swr,digital,140,260,,,200,,0.5,0.5,1,FAULT,0.0
+22_10_24_A_V3.pk2,rd9,digital,,,,,,,,,0,TX,400.0
+22_10_24_A_V3.pk2,peer_low,digital,,,,,,,,,0,TX,400.0
+22_10_24_A_V3.pk2,peer_high,unknown harness,,,,,,,,,0,TX,400.0
+22_10_24_A_V3.pk2,rail,ADC collapse vs injected fault,,,,,,0.5,1.0,1.5,0,FAULT,0.0
+29_07_19_A.pk3,drive,digital,90,210,,,200,,0.5,0.5,1,FAULT,0.0
+29_07_19_A.pk3,swr,digital,60,180,,,200,,0.5,0.5,1,FAULT,0.0
+29_07_19_A.pk3,rd9,digital,,,,,,,,,0,TX,400.0
+29_07_19_A.pk3,peer_low,digital,,,,,,,,,0,TX,400.0
+29_07_19_A.pk3,peer_high,unknown harness,,,,,,,,,0,TX,400.0
+29_07_19_A.pk3,rail,ADC collapse vs injected fault,,,,,,0.5,1.0,1.5,0,FAULT,0.0
+01_07_21_A.pk3,drive,digital,140,260,,,200,,0.5,0.5,1,FAULT,0.0
+01_07_21_A.pk3,swr,digital,140,260,,,200,,0.5,0.5,1,FAULT,0.0
+01_07_21_A.pk3,rd9,digital,,,,,,,,,0,TX,400.0
+01_07_21_A.pk3,peer_low,digital,,,,,,,,,0,TX,400.0
+01_07_21_A.pk3,peer_high,unknown harness,,,,,,,,,0,TX,400.0
+01_07_21_A.pk3,rail,ADC collapse vs injected fault,,,,,,0.5,1.0,1.5,0,FAULT,0.0
+28_09_21_A_V3.pk3,drive,digital,140,260,,,200,,0.5,0.5,1,FAULT,0.0
+28_09_21_A_V3.pk3,swr,digital,140,260,,,200,,0.5,0.5,1,FAULT,0.0
+28_09_21_A_V3.pk3,rd9,digital,,,,,,,,,0,TX,400.0
+28_09_21_A_V3.pk3,peer_low,digital,,,,,,,,,0,TX,400.0
+28_09_21_A_V3.pk3,peer_high,unknown harness,,,,,,,,,0,TX,400.0
+28_09_21_A_V3.pk3,rail,ADC collapse vs injected fault,,,,,,0.5,1.0,1.5,0,FAULT,0.0
+18_10_21_B_V3.pk3,drive,digital,140,260,,,200,,0.5,0.5,1,FAULT,0.0
+18_10_21_B_V3.pk3,swr,digital,140,260,,,200,,0.5,0.5,1,FAULT,0.0
+18_10_21_B_V3.pk3,rd9,digital,,,,,,,,,0,TX,400.0
+18_10_21_B_V3.pk3,peer_low,digital,,,,,,,,,0,TX,400.0
+18_10_21_B_V3.pk3,peer_high,unknown harness,,,,,,,,,0,TX,400.0
+18_10_21_B_V3.pk3,rail,ADC collapse vs injected fault,,,,,,0.5,1.0,1.5,0,FAULT,0.0
+17_05_11_A.pk1,drive,digital,1010,1130,,,1100,,0.5,0.5,1,FAULT,0.0
+17_05_11_A.pk1,swr,digital,1010,1130,,,1100,,0.5,0.5,1,FAULT,0.0
+17_05_11_A.pk1,rd9,digital,,,,,,,,,0,TX,400.0
+17_05_11_A.pk1,peer_low,digital,,,,,,,,,0,TX,400.0
+17_05_11_A.pk1,peer_high,armed 2K,,,,,,0.5,1.0,1.5,0,FAULT,0.0
+17_05_11_A.pk1,rail,ADC collapse vs injected fault,,,,,,0.5,1.0,1.5,0,FAULT,0.0
+08_06_26_A_T.pk5,drive,digital,140,260,,,200,,0.5,0.5,1,FAULT,0.0
+08_06_26_A_T.pk5,swr,digital,140,260,,,200,,0.5,0.5,1,FAULT,0.0
+08_06_26_A_T.pk5,rd9,digital,,,,,,,,,0,TX,400.0
+08_06_26_A_T.pk5,peer_low,digital,,,,,,,,,0,TX,400.0
+08_06_26_A_T.pk5,peer_high,unknown harness,,,,,,,,,0,TX,400.0
+08_06_26_A_T.pk5,rail,ADC collapse vs injected fault,,,,,,0.5,1.0,1.5,0,FAULT,0.0
+16_03_16_A_3s.pk1,drive,digital,1010,1140,,,1100,,0.5,0.5,1,FAULT,0.0
+16_03_16_A_3s.pk1,swr,digital,1010,1140,,,1100,,0.5,0.5,1,FAULT,0.0
+16_03_16_A_3s.pk1,rd9,digital,,,,,,,,,0,TX,400.0
+16_03_16_A_3s.pk1,peer_low,digital,,,,,,,,,0,TX,400.0
+16_03_16_A_3s.pk1,peer_high,armed 2K,,,,,,0.5,1.0,1.5,0,FAULT,0.0
+16_03_16_A_3s.pk1,rail,ADC collapse vs injected fault,,,,,,0.5,1.0,1.5,0,FAULT,0.0
+11_10_17_C_3s.pk1,drive,digital,1010,1120,,,1100,,0.5,0.5,1,FAULT,0.0
+11_10_17_C_3s.pk1,swr,digital,1010,1120,,,1100,,0.5,0.5,1,FAULT,0.0
+11_10_17_C_3s.pk1,rd9,digital,,,,,,,,,0,TX,400.0
+11_10_17_C_3s.pk1,peer_low,digital,,,,,,,,,0,TX,400.0
+11_10_17_C_3s.pk1,peer_high,armed 2K,,,,,,0.5,1.0,1.5,0,FAULT,0.0
+11_10_17_C_3s.pk1,rail,ADC collapse vs injected fault,,,,,,0.5,1.0,1.5,0,FAULT,0.0
+02_05_24_A_T.pk4,drive,digital,140,260,,,200,,0.5,0.5,1,FAULT,0.0
+02_05_24_A_T.pk4,swr,digital,140,260,,,200,,0.5,0.5,1,FAULT,0.0
+02_05_24_A_T.pk4,rd9,digital,,,,,,,,,0,TX,400.0
+02_05_24_A_T.pk4,peer_low,digital,,,,,,,,,0,TX,400.0
+02_05_24_A_T.pk4,peer_high,unknown harness,,,,,,,,,0,TX,400.0
+02_05_24_A_T.pk4,rail,ADC collapse vs injected fault,,,,,,0.5,1.0,1.5,0,FAULT,0.0
+17_04_20_E.pk3,drive,digital,90,210,,,200,,0.5,0.5,1,FAULT,0.0
+17_04_20_E.pk3,swr,digital,60,180,,,200,,0.5,0.5,1,FAULT,0.0
+17_04_20_E.pk3,rd9,digital,,,,,,,,,0,TX,400.0
+17_04_20_E.pk3,peer_low,digital,,,,,,,,,0,TX,400.0
+17_04_20_E.pk3,peer_high,unknown harness,,,,,,,,,0,TX,400.0
+17_04_20_E.pk3,rail,ADC collapse vs injected fault,,,,,,0.5,1.0,1.5,0,FAULT,0.0
+09_04_21_B.pk3,drive,digital,140,260,,,200,,0.5,0.5,1,FAULT,0.0
+09_04_21_B.pk3,swr,digital,140,260,,,200,,0.5,0.5,1,FAULT,0.0
+09_04_21_B.pk3,rd9,digital,,,,,,,,,0,TX,400.0
+09_04_21_B.pk3,peer_low,digital,,,,,,,,,0,TX,400.0
+09_04_21_B.pk3,peer_high,unknown harness,,,,,,,,,0,TX,400.0
+09_04_21_B.pk3,rail,ADC collapse vs injected fault,,,,,,0.5,1.0,1.5,0,FAULT,0.0
+17_04_20_A.pk3,drive,digital,90,210,,,200,,0.5,0.5,1,FAULT,0.0
+17_04_20_A.pk3,swr,digital,60,180,,,200,,0.5,0.5,1,FAULT,0.0
+17_04_20_A.pk3,rd9,digital,,,,,,,,,0,TX,400.0
+17_04_20_A.pk3,peer_low,digital,,,,,,,,,0,TX,400.0
+17_04_20_A.pk3,peer_high,unknown harness,,,,,,,,,0,TX,400.0
+17_04_20_A.pk3,rail,ADC collapse vs injected fault,,,,,,0.5,1.0,1.5,0,FAULT,0.0
+30_09_20_D.pk3,drive,digital,100,370,,,200,,0.5,0.5,1,FAULT,0.0
+30_09_20_D.pk3,swr,digital,70,340,,,200,,0.5,0.5,1,FAULT,0.0
+30_09_20_D.pk3,rd9,digital,,,,,,,,,0,TX,400.0
+30_09_20_D.pk3,peer_low,digital,,,,,,,,,0,TX,400.0
+30_09_20_D.pk3,peer_high,unknown harness,,,,,,,,,0,TX,400.0
+30_09_20_D.pk3,rail,ADC collapse vs injected fault,,,,,,0.5,1.0,1.5,0,FAULT,0.0
+02_12_20_C.pk3,drive,digital,100,370,,,200,,0.5,0.5,1,FAULT,0.0
+02_12_20_C.pk3,swr,digital,70,340,,,200,,0.5,0.5,1,FAULT,0.0
+02_12_20_C.pk3,rd9,digital,,,,,,,,,0,TX,400.0
+02_12_20_C.pk3,peer_low,digital,,,,,,,,,0,TX,400.0
+02_12_20_C.pk3,peer_high,unknown harness,,,,,,,,,0,TX,400.0
+02_12_20_C.pk3,rail,ADC collapse vs injected fault,,,,,,0.5,1.0,1.5,0,FAULT,0.0
+28_03_25_A_T.pk4,drive,digital,140,260,,,200,,0.5,0.5,1,FAULT,0.0
+28_03_25_A_T.pk4,swr,digital,140,260,,,200,,0.5,0.5,1,FAULT,0.0
+28_03_25_A_T.pk4,rd9,digital,,,,,,,,,0,TX,400.0
+28_03_25_A_T.pk4,peer_low,digital,,,,,,,,,0,TX,400.0
+28_03_25_A_T.pk4,peer_high,unknown harness,,,,,,,,,0,TX,400.0
+28_03_25_A_T.pk4,rail,ADC collapse vs injected fault,,,,,,0.5,1.0,1.5,0,FAULT,0.0
+29_04_25_A_T.pk4,drive,digital,140,260,,,200,,0.5,0.5,1,FAULT,0.0
+29_04_25_A_T.pk4,swr,digital,140,260,,,200,,0.5,0.5,1,FAULT,0.0
+29_04_25_A_T.pk4,rd9,digital,,,,,,,,,0,TX,400.0
+29_04_25_A_T.pk4,peer_low,digital,,,,,,,,,0,TX,400.0
+29_04_25_A_T.pk4,peer_high,unknown harness,,,,,,,,,0,TX,400.0
+29_04_25_A_T.pk4,rail,ADC collapse vs injected fault,,,,,,0.5,1.0,1.5,0,FAULT,0.0
+29_07_25_A_V3.pk3,drive,digital,140,260,,,200,,0.5,0.5,1,FAULT,0.0
+29_07_25_A_V3.pk3,swr,digital,140,260,,,200,,0.5,0.5,1,FAULT,0.0
+29_07_25_A_V3.pk3,rd9,digital,,,,,,,,,0,TX,400.0
+29_07_25_A_V3.pk3,peer_low,digital,,,,,,,,,0,TX,400.0
+29_07_25_A_V3.pk3,peer_high,unknown harness,,,,,,,,,0,TX,400.0
+29_07_25_A_V3.pk3,rail,ADC collapse vs injected fault,,,,,,0.5,1.0,1.5,0,FAULT,0.0

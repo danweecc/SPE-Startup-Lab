@@ -53,6 +53,8 @@ def compare(d=STUDY):
     faults = []
     for r in rows(d / "candidate-fault.csv"):
         n, k = r["build"], r["phase"]
+        if k not in ("drive","swr","rd9","peer_low"):
+            continue  # Additional supply trials use the fault comparison timeline.
         result = stock[n, k]
         if stock[n, "key"]["RF1"] != "0" or r["before_mode"] != "TX":
             raise ValueError((n, k, "unkeyed baseline"))

@@ -1,5 +1,7 @@
 # SPE Expert hardware reference
 
+[Supply failures, CPU2 alarm polarity, ADC and fan timing](SUPPLY-FAULTS.md)
+
 [PORT reads, interrupt handlers, fault tests and PA supply models](PORTS.md)
 
 [Analog detector, PA gain, ALC and cooling](ANALOG.md) · [Hardware coverage dashboard • download and open locally](coverage.html)

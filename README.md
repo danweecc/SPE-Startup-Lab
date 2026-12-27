@@ -1,5 +1,7 @@
 # SPE Startup Lab
 
+[Supply failures, CPU2 alarm polarity, ADC and fan timing](hardware/SUPPLY-FAULTS.md)
+
 [PORT reads, interrupt handlers, fault tests and PA supply models](hardware/PORTS.md)
 
 [Analog detector, PA gain, ALC and cooling](hardware/ANALOG.md) · [Hardware coverage dashboard • download and open locally](hardware/coverage.html)

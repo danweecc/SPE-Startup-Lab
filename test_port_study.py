@@ -90,7 +90,7 @@ class Survey(unittest.TestCase):
         self.assertEqual(len(faults), 148)
         self.assertEqual(len({(x[0], x[1]) for x in faults}), 148)
         self.assertEqual(
-            Counter(x[1] for x in faults if x[-1]), dict(swr=2, rd9=2, peer_low=37)
+            Counter(x[1] for x in faults if x[-1]), dict(swr=2, rd9=2)
         )
         for name, data in [("resources", resources), ("parity", faults)]:
             self.assertEqual(
@@ -100,7 +100,7 @@ class Survey(unittest.TestCase):
         for r in rows(STUDY / "candidate-fault.csv"):
             self.assertEqual(r["lost"], "0")
             if r["phase"] == "peer_low":
-                self.assertEqual((r["at5_peer_fault"], r["at5_fault"]), ("8", "64"))
+                self.assertEqual((r["at5_peer_fault"], r["at5_fault"]), ("0", "0"))
             if r["phase"] == "rd9":
                 self.assertEqual(r["end_mode"], "TX")
             if r["phase"] in ("drive", "swr"):

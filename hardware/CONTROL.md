@@ -19,7 +19,7 @@ CPU2 reads active-low PTT1 on RF12 and PTT2 on RD14. Its [SPI2 tag 16](../SPI2.m
 | CPU1 | U9 Q2 | ON_ALIM contributes to WAKE_UP_ALIM with T_ON |
 | CPU2 | RF0 | ON_3KW supply command. Model polarity differs |
 | CPU2 | RG0 / RG1 | SEL_VPA1 and SEL_VPA2, supply programming network |
-| CPU2 | RA14 | AL_3KW supply alarm. Distinct from CPU1 RA14 |
+| CPU2 | RA14 | [AL_3KW supply alarm](SUPPLY-FAULTS.md). Distinct from CPU1 RA14 |
 
 CPU1 RA7 and RG14 have no assigned destination on the reference processor sheet. Observed transitions on other models are insufficient to identify a physical interlock. See [switching study](../c-lab/SWITCH-37.md).
 

@@ -82,6 +82,14 @@ class Pair:
             raise ValueError("protected")
         return candidate, [row[1] for row in m.changes]
 
+    def supply_watch(self, *, expect_2k=False, failed=False):
+        """Configure only the replacement peer, after the virtual rail settles."""
+        if self.job is not None:
+            raise ValueError("Requires a replacement pair")
+        if expect_2k and self.p.c.get(SIM + 204) != 1:
+            raise ValueError("No confirmed smaller-board alarm routing")
+        self.p.c.put(SIM + 959 * 4, int(bool(expect_2k)) | (2 * bool(failed)))
+
     def send(self, data):
         if self.m.has_work and self.m.dispatch.baud[1]:
             self.m.dispatch.incoming[1].extend(data)

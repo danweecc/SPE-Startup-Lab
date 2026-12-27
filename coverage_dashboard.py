@@ -25,7 +25,7 @@ def inventory():
         if bus == "CPU1" and pad in ("RA14", "RA15"):
             detail = "Core timer polls active-low protection • four reads per build"
         if bus == "CPU2" and pad == "RA14":
-            detail = "No matching PORT read in fault survey"
+            detail = "2K reference • pull-up, likely high alarm, no stock PORT read" if n.endswith("pk1") else "Unverified wiring • no stock PORT read"
         if bus == "CPU2" and pad == "RD12" and not n.endswith("pk1"):
             grade = "Partial"
             detail = "IC5 serviced • source unresolved"
