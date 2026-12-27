@@ -271,7 +271,7 @@ async function monitor(){
        el('paMonitor').textContent=pa?
           (pa.through_w?'STANDBY TX / PA BYPASS    '+pa.through_w+' W    SWR ATU '+pa.swr_atu+'    ANT '+pa.swr_ant+'\n':'')+
          'Supply '+pa.rail+' V    Current '+pa.amps+' A    RF '+pa.watts+' W\n'+
-         'Bias '+(pa.bias?'on':'off')+'    ALC reduction '+pa.alc+' W\n'+
+         'Request '+(pa.bias_request?'on':'off')+'   Gate command '+(pa.gate_command?'+':'off')+'   Bias '+(pa.bias?'on':'off')+'    ALC reduction '+pa.alc+' W\n'+
          'Rail '+pa.supervision+' / '+pa.rail_fault+'   Target '+pa.target_v+' V   Efficiency '+pa.efficiency_pct+'%\n'+
          'Heat '+pa.heat+' W    Temperature '+pa.temp.toFixed(1)+' C':'Manual detectors';
        const raw=t.raw_counter_khz,stored=t.stock_timer_trim;

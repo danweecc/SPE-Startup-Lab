@@ -1,5 +1,7 @@
 # SPI2 between the two PIC32 applications
 
+[Analog bias circuit, SPI scheduling and CAT transmit inhibit across 37 builds](hardware/BIAS-READINESS.md)
+
 [USB DTR/RTS, wake sources and PA supply control across 37 builds](hardware/SUPPLY.md)
 
 [REMOTE ON during SPI2 loss and recovery across 25 builds](SPI-LOSS.md)
@@ -60,7 +62,7 @@ In thermal.csv all four capture flags were injected every 10 ticks. Main AN5 cha
 | 21 | 2240 | Input 1 CAT configuration from M+CA64. |
 | 22 | 2308 | Input 2 counterpart from M+CB10. |
 | 23 | 20D0 | Operating state, input, power, band indices, temperature and control flags from M+C648 through CA60. |
-| 30 | 2098 | Conditional port action through P+60CC gated by input and operate state. Receiver only here. |
+| 30 | 2098 | CAT transmit inhibit control through P+60CC, gated by input and operate state. See the [two-input tests](hardware/BIAS-READINESS.md). |
 | 32 | 23CC | Two bytes from per-input tables selected by band and level. P stores them at 0275 and 0274. |
 | 35 | 2068 | Special service word validated against a fixed payload, queuing event 1. Static only in this study. No flash operation exercised. |
 

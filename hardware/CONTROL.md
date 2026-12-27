@@ -1,5 +1,7 @@
 # Warnings, control signals and peripheral ICs
 
+[Analog bias circuit, SPI scheduling and CAT transmit inhibit across 37 builds](BIAS-READINESS.md)
+
 [Remote shutdown arming, ADC timing and power control](ARMING.md) · [Per-build wiring](wiring.csv)
 
 [USB DTR/RTS, wake sources and PA supply control across 37 builds](SUPPLY.md)

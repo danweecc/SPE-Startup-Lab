@@ -1,7 +1,7 @@
 /* Replacement CPU2, virtual bench only. Milliseconds and tenths of a volt.
  * No pin can be enabled by this service. 960=command (0 off, 1..3 level),
  * 961..963=expected voltages, 964=sample sequence, 972=state, 976=cause,
- * 980=feedback, 968=fixture enabled. */
+ * 980=feedback, 984=qualified level or zero, 968=fixture enabled. */
 #pragma once
 #include "lab.h"
 enum rail_state { R_OFF, R_START, R_SETTLE, R_STABLE, R_DRAIN, R_TRIP };
@@ -70,6 +70,7 @@ static u32 rail_service(void) {
       g.good = g.bad = 0;
       sim_out(972, 0);
       sim_out(976, 0);
+      sim_out(984, 0);
     }
     return 0;
   }
@@ -80,5 +81,7 @@ static u32 rail_service(void) {
   sim_out(972, fault ? R_TRIP : g.state);
   sim_out(976, fault);
   sim_out(980, volts);
+  /* Withdraw qualification immediately, even during the fault debounce. */
+  sim_out(984, !fault && !g.bad && g.state == R_STABLE ? command : 0);
   return fault ? POWER : 0;
 }

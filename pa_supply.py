@@ -84,6 +84,8 @@ class Supply:
         self.detectors=None
         self.threshold=0
         self.inputs=signals(board,self.info["two"])
+        from bias_path import bias_path
+        self.gate = bias_path(False, False, 0)
 
     def observe_rf(self,drive,forward,threshold=0):
         self.detectors=(drive,forward)
@@ -132,6 +134,10 @@ class Supply:
 
 
     def draw(self,b,watts):
+        from bias_path import bias_path
+        self.gate = bias_path(self.inputs.bias_requested,
+                              getattr(b, "analog", False) and b.comparators.inhibit,
+                              self.rail)
         if getattr(b,"analog",False) and b.comparators.inhibit:self.bias_block="Comparator"
         elif b.trip:self.bias_block="Protection pin"
         elif not self.inputs.bias_requested:self.bias_block="RF1"

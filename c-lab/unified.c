@@ -279,7 +279,11 @@ void combined(u32 tick) {
               !sim_read(56) && !checks;
   if (!input)
     blocked = 0;
-  if (!ready && input)
+  /* A premature PTT must be released, including during a level change.
+   * CPU2 echoes the qualified command, so an old STABLE cannot qualify a new level. */
+  u32 qualified = !sim_read(968) ||
+                  (sim_read(965) == 3 && sim_read(966) == sim_read(118) + 1);
+  if (input && (!ready || (operate && !qualified)))
     blocked = 1;
   if (sim_read(116)) {
     if (key == 12 && !busy) {
@@ -345,7 +349,7 @@ void combined(u32 tick) {
   } else if (!ready || blocked || (busy && !operate))
     show(U_HOLD);
   else if (input && operate && input == 1 + sim_read(41))
-    show(sim_read(968) && sim_read(965) != 3 ? U_HOLD : U_TX);
+    show(qualified ? U_TX : U_HOLD);
   else
     show(operate ? U_OPERATE : U_STANDBY);
   if (redraw || key || (tick && paint_due())) {

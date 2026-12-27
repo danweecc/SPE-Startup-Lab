@@ -1,5 +1,7 @@
 # SPE Startup Lab
 
+[Analog bias circuit, SPI scheduling and CAT transmit inhibit across 37 builds](hardware/BIAS-READINESS.md)
+
 [PTT before PA voltage stabilises across 37 original firmware pairs](hardware/EARLY-PTT.md)
 
 [PA supervision, STANDBY discharge and voltage telemetry across 37 builds](hardware/RAIL-SUPERVISION.md)

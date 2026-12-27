@@ -124,6 +124,7 @@ class PATab:
         m=r.m
         self.live.config(text=(
             f"{q.cfg.module or 'Generic'}   DC OK {int(q.dc_ok)}   limit {int(q.limited)}   bias block {q.bias_block or '-'}\n"
+            f"Bias request {int(q.gate.request)}    predicted gate command {int(q.gate.positive)}\n"
             f"{q.command}    target {q.target:.1f} V    rail {b.vout:.2f} V\n"
             f"PA {b.amps:.2f} A   AN1 {r.p.adc[1]}   AN2 {r.p.adc[2]}  "+('CLIPPED' if q.saturated else '')+'\n'
             f"RF0 {int(b.rc)}  RF1 {m.lines.get(5,0)>>1&1}  RA6 {m.lines.get(0,0)>>6&1}  ALC {m.lines.get(6,0)&3:02b}\n"

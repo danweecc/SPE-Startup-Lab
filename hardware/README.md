@@ -1,5 +1,7 @@
 # SPE Expert hardware reference
 
+[Analog bias circuit, SPI scheduling and CAT transmit inhibit across 37 builds](BIAS-READINESS.md)
+
 [PTT before PA voltage stabilises across 37 original firmware pairs](EARLY-PTT.md)
 
 [PA supervision, STANDBY discharge and voltage telemetry across 37 builds](RAIL-SUPERVISION.md)

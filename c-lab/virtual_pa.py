@@ -67,6 +67,8 @@ class VirtualPA:
             state = r.p.c.get(SIM + 972 * 4)
             reason = r.p.c.get(SIM + 976 * 4)
             r.put(965, state)
+            qualified = r.p.c.get(SIM + 984 * 4)
+            r.put(966, qualified)
             r.p.c.put(SIM + 960 * 4, cmd)
             for i, x in enumerate(self.rails):
                 r.p.c.put(SIM + (961 + i) * 4, round(10 * x))
@@ -95,9 +97,14 @@ class VirtualPA:
                 0.5, self.sensing and drive > 0, self.sensing, drive, ratio
             )
             r.apply_pins(int(DRIVE in pins) + 2 * int(SWR in pins))
-        tx = tx and not self.trips.inhibit and (r.m.port[0] & 0xC000) == 0xC000
-        if self.supervised:
-            tx = tx and state == 3 and cmd == level + 1 and not reason
+        from bias_path import bias_path
+
+        request = tx and (
+            not self.supervised
+            or (state == 3 and qualified == cmd == level + 1 and not reason)
+        )
+        gate = bias_path(request, self.trips.inhibit, self.rail)
+        tx = gate.drain_available and (r.m.port[0] & 0xC000) == 0xC000
         self.bias_ms = (self.bias_ms + 0.5) if tx and abs(self.rail - target) < 1 else 0
         bias = self.bias_ms >= 4
         ceiling = self.limit * (0.35, 0.65, 1)[level]
@@ -181,6 +188,8 @@ class VirtualPA:
             swr_ant=round((f + reflection(r.load)) / max(1, f - reflection(r.load)), 2)
             if f
             else None,
+            bias_request=request,
+            gate_command=gate.positive,
             bias=bias,
             an4=round(1023 * math.sqrt(actual / 242)) if not r.p.port[5] & 4096 else 0,
             reduction=round(drive - actual, 2),

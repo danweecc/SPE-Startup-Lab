@@ -1,5 +1,7 @@
 # PTT during PA supply startup
 
+[Analog bias circuit, SPI scheduling and CAT transmit inhibit across 37 builds](BIAS-READINESS.md)
+
 [Per-build timing table](rail-study/ptt-summary.csv) · [Primary traces](rail-study/ptt-rails.csv) · [Phase and zero-voltage trials](rail-study/ptt-extra.csv) · [Signal definitions](CONTROL.md) · [Replacement supervisor](RAIL-SUPERVISION.md)
 
 **In these original applications, an accepted PTT could request bias with CPU1 still reading 0.0 V.** Moving the OPERATE press within the polling cycle could even reverse the order of bias and supply commands. The results describe software outputs in Startup Lab. They cannot establish transistor bias, contact position, electrical isolation or RF output. Never use the intervals below to time real equipment.

@@ -2,6 +2,7 @@ import csv
 import unittest
 from pathlib import Path
 from types import SimpleNamespace as NS
+
 from settings import SIM
 from virtual_pa import VirtualPA
 
@@ -74,7 +75,14 @@ class RailStudy(unittest.TestCase):
             pa = VirtualPA("test.pk2", 8, 0.5, 25, supervised=True)
             pa.rail = pa.rails[level]
             noop = lambda *args: None
-            cpu = NS(get=lambda addr: 3 if addr == SIM + 972 * 4 else 0, put=noop)
+            cpu = NS(
+                get=lambda addr: (
+                    3
+                    if addr == SIM + 972 * 4
+                    else (level + 1 if addr == SIM + 984 * 4 else 0)
+                ),
+                put=noop,
+            )
             r = NS(
                 m=NS(port={0: 49152}, adc=[0] * 16),
                 p=NS(c=cpu, port={5: 0}, adc=[0] * 16),
