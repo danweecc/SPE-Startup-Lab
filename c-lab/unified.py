@@ -76,6 +76,7 @@ class Unified(Pair):
         self.m.c.put(SIM + 4 * k, int(v))
 
     def activate(self):
+        self.pulse_source = None
         self.clock = None
         if getattr(self,"features",0)&1:
             self.attach_panel()
@@ -392,6 +393,17 @@ class Unified(Pair):
         )
         self.silent_ticks = self.silent_ticks + 1 if quiet else 0
         self.put(128, self.silent_ticks >= 10)
+        pulse_w = None
+        if self.pulse_source is not None:
+            pulse_w = self.pulse_source.step(self, dirty)
+            if not 0 <= pulse_w <= 6553:
+                raise ValueError("Invalid virtual probe level")
+            self.put(1016, 65536 | round(pulse_w * 10))
+            if pulse_w and not self.get(109):
+                # After cancellation, hold normal routing until the probe decays.
+                self.put(96, self.get(96) | 2)
+        elif self.get(1016):
+            self.put(1016, 0)
         if not self.get(109):
             if self.det is not None:
                 self.m.adc[:2] = [0, 0]
@@ -408,7 +420,7 @@ class Unified(Pair):
             self.put(89, y)
         i, j, h = self.contacts.network
         seen = self.network(f, self.load, i, j if h is not None else 0, h or 0)
-        watts = 10 if self.carrier else 0
+        watts = (10 if pulse_w is None else pulse_w) if self.carrier else 0
         self.m.adc[:2] = self.det.sample(watts, gamma(seen), 0.5)
         fw, rv = counts(self.load, watts)
         self.put(104, fw)

@@ -1,5 +1,7 @@
 # Which contacts can see RF?
 
+[Bias recovery, ATU shunt wiring, RF returning during travel and pulsed tuning](BIAS-RECOVERY.md)
+
 [Relay inventory](RELAYS.md) · [Interlocks and CAT](TX-INHIBIT.md) · [Analog bias](BIAS-READINESS.md) · [Stock pin samples](rf-study/rf-live.csv) · [2K contact timeline](rf-study/parts.csv) · [37-build replay](rf-study/contacts.csv)
 
 **Removing PA bias can leave the exciter driving the bypass and tuner.** Even on the amplified path, RF can return after a relay command but before contact travel ends. The most revealing example here is capacitor placement on the June 2026 2K-FA.

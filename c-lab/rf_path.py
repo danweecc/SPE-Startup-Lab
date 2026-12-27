@@ -2,9 +2,10 @@
 
 from dataclasses import dataclass, replace
 from math import exp, isfinite
-from relay_bank import Contacts, Timing
-from radio_alc import RadioALC
+
 from comparators import Comparators
+from radio_alc import RadioALC
+from relay_bank import Contacts, Timing
 
 
 @dataclass(frozen=True)
@@ -22,6 +23,7 @@ class Fixture:
 
     decoder: bool = False
     shunt: str = "insert"
+    recovery_ms: float = 0
 
     def __post_init__(self):
         if self.shunt not in ("insert", "direct", "open"):
@@ -30,6 +32,7 @@ class Fixture:
             not all(
                 isfinite(x) and x >= 0
                 for x in (
+                    self.recovery_ms,
                     self.drive,
                     self.gain,
                     self.ceiling,
@@ -111,6 +114,7 @@ class PathModel:
         self.now = 0
         self.state = {}
         self.words = None
+        self.released_at = None
 
     def step(self, row, carrier=True, swr=1.0, supply=True):
         # Inputs use bias_probe tuple layout. The original pins are observed.
@@ -148,7 +152,13 @@ class PathModel:
         digital = self.trip.step(0.5, drive > 0, True, drive, swr)
         rail = self.supply.step(float(supply))
         inhibit = self.trip.inhibit or pins != 3
-        enabled = not rf1 and not inhibit
+        if rf1 or inhibit or not supply:
+            self.released_at = None
+        elif self.released_at is None:
+            self.released_at = t
+        enabled = (
+            self.released_at is not None and t - self.released_at >= spec.recovery_ms
+        )
         pa_in = drive if c.actual.get("KIN") else 0.0
         pa = self.tail.step(
             min(pa_in * spec.gain, spec.ceiling) * rail if enabled else 0.0

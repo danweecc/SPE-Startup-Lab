@@ -81,6 +81,7 @@ static void show(u32 next) {
     if (next == U_TX && sim_read(988) != 1 + sim_read(41))
       next = U_HOLD;
   }
+  if (next != U_TUNE) sim_out(1020, 0);
   if (mode != next)
     redraw = 1;
   mode = next;
@@ -93,6 +94,7 @@ static u32 frequency(void) {
   return sim_read(V_KHZ) ? sim_read(V_KHZ) : sim_read(35 + (sim_read(41) & 1));
 }
 static void cancel(void) {
+  sim_out(1020, 0);
   active = operate = 0;
   sim_out(71, 0);
   sim_out(109, 0);

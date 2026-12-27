@@ -1,5 +1,7 @@
 # Can the 2K-FA apply gate bias before the drain supply settles?
 
+[Bias recovery, ATU shunt wiring, RF returning during travel and pulsed tuning](BIAS-RECOVERY.md)
+
 [TX inhibit across 37 builds, CAT cables and the replacement SPI handshake](TX-INHIBIT.md)
 
 [Hardware index](README.md) · [Earlier PTT experiment](EARLY-PTT.md) · [Power supervision](RAIL-SUPERVISION.md) · [Schematic source, 2011 2K-FA](https://speexpertamps.groups.io/g/main/attachment/18266/0/Expert+Exhibit+2K-FA_+Schematics.pdf)

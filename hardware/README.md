@@ -1,5 +1,7 @@
 # SPE Expert hardware reference
 
+[Bias recovery, ATU shunt wiring, RF returning during travel and pulsed tuning](BIAS-RECOVERY.md)
+
 [2K-FA RF contacts, switching exposure, SO2R and supervised routing](RF-ROUTING.md)
 
 [TX inhibit across 37 builds, CAT cables and the replacement SPI handshake](TX-INHIBIT.md)

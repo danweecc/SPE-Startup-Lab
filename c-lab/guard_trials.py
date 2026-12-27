@@ -14,6 +14,18 @@ from serial_stress import (
 from timed_board import Timing
 
 
+class ReturnDuringTravel(Exciter):
+    """An acknowledged radio starts driving again after the first command."""
+
+    def step(self, phase, keyed):
+        normal = super().step(phase, keyed)
+        if keyed and self.rig.rf_monitor.events:
+            event = self.rig.rf_monitor.events[0]
+            if self.rig.time - event["ms"] >= self.offset:
+                return self.requested
+        return normal
+
+
 def trial(params, supervised=False):
     i, mode = params
     with TemporaryDirectory() as td:
@@ -26,7 +38,13 @@ def trial(params, supervised=False):
         name = catalog()[i]["name"]
         r.pa = VirtualPA(name, 8, 0.5, 25, supervised=supervised)
         r.pa.bridge = True
-        r.suppression = Exciter(mode)
+        returning = mode.startswith("return_")
+        if returning:
+            r.suppression = ReturnDuringTravel()
+            r.suppression.rig = r
+            r.suppression.offset = float(mode.split("_")[1])
+        else:
+            r.suppression = Exciter(mode)
         for cpu in [r.m, r.p]:
             cpu.timing = Timing(cpu)
         r.advance(400)
@@ -57,7 +75,16 @@ def trial(params, supervised=False):
             end=r.mode,
             drive=r.pa.drive,
         )
-        assert not info["PA"] and not info["overlap_count"] and not r.snapshot[1], row
+        assert not info["PA"] and not r.snapshot[1], row
+        if returning:
+            assert events and r.mode == "FAULT" and state == 5, row
+            row["first"] = events[0]["contact"]
+            row["after_return"] = sum(
+                e["ms"] > events[0]["ms"] + r.suppression.offset for e in events
+            )
+            row["travel"] = events[0].get("settled", events[0]["ms"]) - events[0]["ms"]
+            return row
+        assert not info["overlap_count"], row
         if mode == "confirmed":
             assert (
                 r.mode == "HOLD"
@@ -89,6 +116,11 @@ if __name__ == "__main__":
             (i, k)
             for i in range(37)
             for k in ("confirmed", "open", "missing", "false_ack", "lost", "late_drive")
+        ]
+    if sys.argv[2:] == ["travel"]:
+        supervised = True
+        tasks = [
+            (i, k) for i in range(37) for k in ("return_1", "return_3", "return_7")
         ]
     with ProcessPoolExecutor(7) as pool, open(sys.argv[1], "w", newline="") as f:
         for i, row in enumerate(pool.map(partial(trial, supervised=supervised), tasks)):

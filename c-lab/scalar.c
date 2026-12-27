@@ -188,7 +188,17 @@ static void advance_search(void) {
   }
 }
 
+#if WATCH
+/* Private supervised pulse source. Addresses below include the 64-word
+ * tuning mailbox offset. No transmit grant, serial or physical pin writes. */
+static int pulse, drain, warm;
+#endif
 void reset_search(void) {
+#if WATCH
+  pulse = !!(sim_read(952) & 65536);
+  drain = warm = 0;
+  sim_out(956,0);
+#endif
   phase=PROBE;
   idx=age=f=probes=sf=sr=af=ar=roundno=0;
   sim_out(8,0);sim_out(20,0);sim_out(39,0);
@@ -197,6 +207,12 @@ void tune_tick(u32 flags) {
   if (phase == DONE)
     return;
   if (!f) {
+#if WATCH
+    if (pulse && (sim_read(952) != 65536 || !sim_read(904) || sim_read(32))) {
+      fail(PROTECT);
+      return;
+    }
+#endif
     mapped = sim_read(V_TUNE) == 4;
     recall = mapped && sim_read(31);
     cutoff = 350;
@@ -250,6 +266,32 @@ void tune_tick(u32 flags) {
       fail(INVALID);
       return;
     }
+#if WATCH
+    if (pulse) {
+      u32 sample = sim_read(952), dw = sample & 65535;
+      if (!(sample & 65536) || !sim_read(904) || dw > 60 ||
+          (!sim_read(956) && !drain && dw)) {
+        fail(PROTECT);
+        return;
+      }
+      if (drain) {
+        if (dw || sim_read(32)) {
+          if (++drain > 100) fail(PROTECT);
+          warm = 0;
+          return;
+        }
+        if (++warm < 5) return;
+        drain = warm = 0;
+        goto evaluate;
+      }
+      if (age >= 24) {
+        if (sim_read(32)) { fail(PROTECT); return; }
+        if (!sim_read(956)) { sim_out(956,1); return; }
+        if (dw < 40) { fail(PROTECT); return; }
+        if (warm < 8) { ++warm; return; }
+      }
+    }
+#endif
     ++age;
     if (age == 9) {
       if (sim_read(32)) {
@@ -291,6 +333,15 @@ void tune_tick(u32 flags) {
   sr += reverse;
   if (age < (mapped ? 84 : 75))
     return;
+#if WATCH
+  if (mapped && pulse) {
+    sim_out(956,0);
+    drain = 1;
+    warm = 0;
+    return;
+  }
+evaluate:
+#endif
   current.rho = (10000 * sr + sf / 2) / sf;
   sim_out(20, ++probes);
   if (probes > 40 || current.rho > 9000) {
