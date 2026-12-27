@@ -1,5 +1,7 @@
 # SPE Expert hardware reference
 
+[PTT before PA voltage stabilises across 37 original firmware pairs](EARLY-PTT.md)
+
 [PA supervision, STANDBY discharge and voltage telemetry across 37 builds](RAIL-SUPERVISION.md)
 
 [Power levels, P1, voltage feedback and the measured 1.3K RX preset](POWER-PATH.md)

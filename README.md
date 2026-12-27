@@ -1,5 +1,7 @@
 # SPE Startup Lab
 
+[PTT before PA voltage stabilises across 37 original firmware pairs](hardware/EARLY-PTT.md)
+
 [PA supervision, STANDBY discharge and voltage telemetry across 37 builds](hardware/RAIL-SUPERVISION.md)
 
 [Power levels, P1, voltage feedback and the measured 1.3K RX preset](hardware/POWER-PATH.md)

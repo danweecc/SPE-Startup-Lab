@@ -1,5 +1,7 @@
 # PA voltage during startup, level changes and STANDBY
 
+[PTT before PA voltage stabilises across 37 original firmware pairs](EARLY-PTT.md)
+
 [Hardware index](README.md) · [Stock supply selection and trims](POWER-PATH.md) · [Replacement C supervisor](../c-lab/rail_guard.h) · [Virtual supply](../c-lab/virtual_pa.py)
 
 **Leaving OPERATE removes the voltage request. The rail still has voltage.** On one 1.3K-FA in receive, the owner observed 36.0 V LOW, 44.1 V MID and 50.3 V MAX. The indication took a few seconds to fall to 0.0 V in STANDBY. We have no timed decay curve or measurements under load. A zero indication cannot verify that hardware is safe to service.
