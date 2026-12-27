@@ -1,0 +1,307 @@
+#include "lab.h"
+#define REG(x) (*(volatile u32 *)(0xbf800000u + (x)))
+/* Private virtual test ports. No board pin or physical address is inferred. */
+u32 sim_read(u32 index) { return REG(0x70000 + 4 * index); }
+void sim_out(u32 index, u32 value) { REG(0x70000 + 4 * index) = value; }
+u32 pins(u32 port) { return REG(0x86010 + 64 * port); }
+void gpio(u32 port, u32 mask, u32 high) {
+  REG((high ? 0x86028 : 0x86024) + 64 * port) = mask;
+}
+u8 display_bytes[320];
+#if WATCH
+static volatile struct ring {
+  u32 head, tail, drops;
+  u8 data[128];
+} rings[2];
+/* One foreground producer, one UART consumer. Never publish part of a reply. */
+#if ROLE == 1
+#define TX_SIZE 2048
+#else
+#define TX_SIZE 128
+#endif
+static volatile struct transmitter {
+  u32 head, tail, rejected, peak;
+  u8 data[TX_SIZE];
+} outgoing[2];
+static u32 staged[2], rejected[2];
+void queue_byte(u32 ch, u8 b) {
+  volatile struct transmitter *t = outgoing + ch;
+  u32 at = t->head + staged[ch];
+  if (at - t->tail >= TX_SIZE) {
+    rejected[ch] = 1;
+    return;
+  }
+  t->data[at % TX_SIZE] = b;
+  staged[ch]++;
+}
+/* CPU1 table export spans four passes. Publish it as one unit. */
+static u32 defer_tx;
+void tx_defer(u32 hold) { defer_tx = hold; }
+void tx_publish(void) {
+  if (defer_tx)
+    return;
+  for (u32 ch = 0; ch < 2; ch++) {
+    volatile struct transmitter *t = outgoing + ch;
+    if (rejected[ch]) {
+      ++t->rejected;
+      status.fault |= BUS;
+    } else if (staged[ch]) {
+      u32 h = t->head + staged[ch], depth = h - t->tail;
+      if (depth > t->peak)
+        t->peak = depth;
+      t->head = h;
+      u32 bit = ch ? 1024 : 1u << 28;
+      REG(ch ? 0x81078 : 0x81068) = bit;
+      REG(ch ? 0x81048 : 0x81038) = bit;
+    }
+    staged[ch] = rejected[ch] = 0;
+  }
+}
+__attribute__((noinline)) void tx_handler(u32 ch) {
+  volatile struct transmitter *t = outgoing + ch;
+  u32 base = ch ? 0x6200 : 0x6000;
+  u32 bit = ch ? 1024 : 1u << 28;
+  for (u32 n = 0; n < 16 && t->tail != t->head; n++) {
+    if (REG(base + 16) & 512)
+      break;
+    u32 pos = t->tail;
+    REG(base + 32) = t->data[pos % TX_SIZE];
+    t->tail = pos + 1;
+  }
+  if (t->tail == t->head) {
+    REG(ch ? 0x81074 : 0x81064) = bit;
+    REG(ch ? 0x81044 : 0x81034) = bit;
+  }
+}
+__attribute__((noinline)) void rx_handler(u32 ch) {
+  u32 base = ch ? 0x6200 : 0x6000;
+  REG(ch ? 0x81044 : 0x81034) = ch ? 512 : 1u << 27;
+  volatile struct ring *r = rings + ch;
+  if(REG(base+16)&2){
+    REG(base+20)=2;
+    ++r->drops;
+  }
+  for (u32 n = 0; n < 16 && (REG(base + 16) & 1); n++) {
+    u8 b = REG(base + 48);
+    u32 h = r->head;
+    if (h - r->tail >= 128) {
+      ++r->drops;
+      continue;
+    }
+    r->data[h % 128] = b;
+    r->head = h + 1;
+  }
+}
+void uart_irq(u32 ch) {
+  u32 flags = REG(ch ? 0x81040 : 0x81030) & REG(ch ? 0x81070 : 0x81060);
+  u32 rx = ch ? 512 : 1u << 27;
+  if (flags & rx)
+    rx_handler(ch);
+  if (flags & (rx << 1))
+    tx_handler(ch);
+}
+u32 rx_lost(u32 ch) {
+  static u32 checked[2];
+  volatile struct ring *r = rings + ch;
+  if (checked[ch] == r->drops)
+    return 0;
+  checked[ch] = r->drops;
+  r->tail = r->head;
+  return 1;
+}
+u32 buffered(u32 ch) { return rings[ch].head != rings[ch].tail; }
+u8 pop_byte(u32 ch) {
+  volatile struct ring *r = rings + ch;
+  u32 t = r->tail;
+  u8 b = r->data[t % 128];
+  r->tail = t + 1;
+  return b;
+}
+u32 remote_ready(void) { return buffered(1); }
+u8 remote_rx(void) { return pop_byte(1); }
+#else
+u32 remote_ready(void) { return REG(0x6210) & 1; }
+u8 remote_rx(void) { return REG(0x6230); }
+#endif
+#if WATCH
+void remote_tx(u8 byte) { queue_byte(1, byte); }
+void uart(u8 byte) { queue_byte(0, byte); }
+#else
+void remote_tx(u8 byte) { REG(0x6220) = byte; }
+void uart(u8 byte) { REG(0x6020) = byte; }
+#endif
+void spi_send(u32 value) { REG(0x5a20) = value; }
+u32 spi_read(void) { return (REG(0x5a10) & 1) ? REG(0x5a20) : 0; }
+u32 adc(u32 channel) {
+  REG(0x9040) = channel << 16;
+  REG(0x9008) = 2;
+  return REG(0x9070);
+}
+u32 keypad(void) {
+  static u32 previous;
+  u32 k = sim_read(V_KEY), edge = k != previous ? k : 0;
+  previous = k;
+  return edge;
+}
+#if WATCH && ROLE == 1
+/* Shared U9 outputs. Only the foreground and idle pump touch PMADDR. */
+static u32 lamp_byte;
+u32 panel_lamps(void) { return lamp_byte ? lamp_byte : 0xf8; }
+void panel_update(void) {
+  if (!sim_read(63))
+    return;
+  u32 mode = sim_read(110), id = sim_read(50), bits = 0xf8;
+  /* These stock profiles omit the digital TX request during bypass PTT. */
+  int suppress_bypass = id == 1 || id == 2 || (id >= 6 && id <= 8) ||
+                        (id >= 16 && id <= 19) || id == 25 || id == 28 ||
+                        (id >= 34 && id <= 36);
+  if (status.fault || mode == 6)
+    bits &= ~0x80u;
+  else {
+    if (mode == 2 || mode == 3)
+      bits &= ~0x10u;
+    if (mode == 3 ||
+        (!suppress_bypass && (mode == 9 || (mode == 7 && sim_read(144)))))
+      bits &= ~8u;
+    if (mode == 8)
+      bits &= ~0x20u;
+    if (sim_read(109))
+      bits &= ~0x40u;
+  }
+  if (bits == lamp_byte || (REG(0x7010) & 0x8000))
+    return;
+  lamp_byte = bits;
+  /* Clock the latch with /DISPLAY deasserted. Preserve ON_ALIM. */
+  REG(0x7020) = bits | 7;
+  (void)REG(0x7040);
+}
+#endif
+static void pmp(u32 address, u32 byte) {
+#if WATCH && ROLE == 1
+  address |= panel_lamps();
+#endif
+  REG(0x7020) = address;
+  REG(0x7040) = byte;
+}
+#if WATCH && ROLE == 1
+static u32 dirty[8], cursor;
+void lcd(u32 row, const char *s) {
+  if (row >= 8)
+    return;
+  for (u32 i = 0; i < 24; i++) {
+    u8 b = *s ? *s++ - 32 : 0;
+    u8 *p = display_bytes + 40 * row + i;
+    if (*p != b) {
+      *p = b;
+      dirty[row] |= 1u << i;
+    }
+  }
+}
+void lcd_flush(void) {
+  u32 budget = 16;
+  for (u32 j = 0; j < 8 && budget; j++) {
+    u32 row = cursor;
+    cursor = (cursor + 1) % 8;
+    if (!dirty[row])
+      continue;
+    u32 seek = 1;
+    for (u32 i = 0; i < 24 && budget; i++) {
+      if (!(dirty[row] & (1u << i))) {
+        seek = 1;
+        continue;
+      }
+      u32 addr = row * 40 + i;
+      if (seek) {
+        pmp(4, (3200 + addr) & 255);
+        pmp(4, (3200 + addr) >> 8);
+        pmp(5, 0x24);
+        seek = 0;
+      }
+      pmp(4, display_bytes[addr]);
+      pmp(5, 0xc0);
+      dirty[row] &= ~(1u << i);
+      budget--;
+    }
+  }
+}
+#else
+void lcd(u32 row, const char *s) {
+  u32 dest = 3200 + 40 * row;
+  pmp(4, dest & 255);
+  pmp(4, dest >> 8);
+  pmp(5, 0x24);
+  for (u32 i = 0; i < 24; i++) {
+    display_bytes[row * 40 + i] = *s ? *s++ - 32 : 0;
+    pmp(4, display_bytes[row * 40 + i]);
+    pmp(5, 0xc0);
+  }
+}
+#endif
+void led(u32 bits) {
+#if WATCH && ROLE == 1
+  if (sim_read(63)) return; /* panel_update owns the combined board */
+#endif
+  REG(0x7020) = (bits & 31) << 3;
+}
+void expander(u32 dev, u32 reg, u8 value) {
+#if WATCH && ROLE == 1
+  extern u32 protection_pending(void);
+  if (protection_pending()) {
+    status.fault |= PROTECT;
+    status.state = FAULT;
+    return;
+  }
+#endif
+  REG(0x5008) = 1;
+  REG(0x5050) = dev << 1;
+  REG(0x5050) = reg;
+  REG(0x5050) = value;
+  REG(0x5008) = 4;
+}
+u32 ee_read(u32 addr) {
+  u32 dev = 0xa0 | ((addr >> 14) & 14);
+  REG(0x5208) = 1;
+  REG(0x5250) = dev;
+  REG(0x5250) = (addr >> 8) & 127;
+  REG(0x5250) = addr & 255;
+  REG(0x5208) = 2;
+  REG(0x5250) = dev | 1;
+  u32 result = REG(0x5260);
+  REG(0x5208) = 4;
+  return result;
+}
+void hal_init(void) {
+  REG(0x5a00) = 0x8000;
+#if WATCH
+  REG(0x81118) = 16;
+  REG(0x81078) = 512;
+#if ROLE == 2
+  REG(0x810f8) = 16;
+  REG(0x81068) = 1u << 27;
+#endif
+#endif
+}
+
+/* Only the synthetic CPU1 experiment uses this three-byte scratch area. */
+void bench_write(u32 addr, u8 value) {
+  if (addr < 0x300 || addr > 0x302)
+    return;
+  REG(0x5208) = 1;
+  REG(0x5250) = 0xa0;
+  REG(0x5250) = addr >> 8;
+  REG(0x5250) = addr & 255;
+  REG(0x5250) = value;
+  REG(0x5208) = 4;
+}
+
+/* A separate, range-limited path for mode 4 virtual tuning records. */
+void atu_write(u32 addr, u8 value) {
+  if (addr < 0x10400 || addr >= 0x1d03c || sim_read(WATCH ? 71 : V_TUNE) != 4)
+    return;
+  REG(0x5208) = 1;
+  REG(0x5250) = 0xa0 | ((addr >> 14) & 14);
+  REG(0x5250) = (addr >> 8) & 127;
+  REG(0x5250) = addr & 255;
+  REG(0x5250) = value;
+  REG(0x5208) = 4;
+}

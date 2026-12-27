@@ -1,0 +1,353 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SPE-dash | Startup Lab</title>
+<style>
+*{box-sizing:border-box}body{max-width:1060px;margin:auto;padding:24px;background:#10161d;color:#e6eff8;font:16px system-ui}
+h1{margin:6px 0;font-size:26px}small,h2{color:#79dfce;font-size:14px;letter-spacing:.08em}
+section,details{padding:16px;border:1px solid #374451;border-radius:10px;background:#19222d;margin:14px 0}
+summary,button{cursor:pointer;font-weight:650}button,select,input{padding:9px;background:#273747;color:inherit;border:1px solid #496078;border-radius:6px;font-size:14px;margin:4px}
+button:disabled{opacity:.45;cursor:default}button:hover:enabled{border-color:#79dfce}
+#apply{background:#166355}#notice{color:#ffd584}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:280px;overflow:auto}
+#lcd{font:bold 17px monospace;background:#b9d295;color:#172523;border:5px solid #303e40;padding:14px;max-width:440px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(208px,1fr));gap:10px;margin-top:12px}
+label{display:grid;font-size:13px;color:#c7d6e5}select,input{min-width:0;margin:5px 0}input[type=checkbox]{justify-self:start;width:21px;height:21px;accent-color:#79dfce}#route{color:#9adecb;line-height:1.6}#bench p{max-width:88ch}input:focus,select:focus{outline:2px solid #79dfce}
+nav{position:sticky;top:0;background:#10161df5;padding:8px 0;z-index:1}
+#memory td,#memory th{padding:5px 9px;border-bottom:1px solid #3a4859}#memory th{position:sticky;top:0;background:#253746;color:#acede7}#memory td{font:14px monospace}#theme:not([hidden]){display:flex;align-items:center;gap:4px}#theme[hidden]{display:none}
+</style>
+<small>SPE-DASH &nbsp; / &nbsp; STARTUP LAB</small>
+<h1>Replacement CPU1</h1><div id="file"></div>
+<nav><button id="refresh">Reload</button><button id="preview">Preview</button><button id="apply" disabled>Apply changes</button><span id="notice" role="status"></span></nav>
+<div id="issues"></div><pre id="diff"></pre>
+<section hidden id="combined"><h2>CONTINUOUS SIMULATOR</h2>
+<details id="prefPanel"><summary>Replacement settings and virtual exciter</summary>
+<p>Use idle standby. These preferences stay in this workspace. For the radio test match the power profile to the configured active CAT radio at 9600 baud. FLEX works with any profile. PC values are radio units.</p>
+<label><input type="checkbox" id="prefDark"> Start with dark LCD</label>
+<label><input type="checkbox" id="pcEnable"> Manage exciter power</label>
+<label>CAT1 power profile<select id="rf1"></select></label>
+<label>CAT2 power profile<select id="rf2"></select></label>
+<label><input type="checkbox" id="rfLink"> Scale simulated drive by radio power</label>
+<label>Virtual radio response<select id="rfFault"><option value="normal">Normal</option><option value="ignore">Ignore power writes</option><option value="lost">Lost connection</option></select></label>
+<label><input type="checkbox" id="alcEnable"> Model ALC feedback</label>
+<fieldset><legend>Frequency counter calibration</legend>
+<label>Timer trim (steps)<input id="counterTrim" type="number" min="-20" max="20" step="1" required></label>
+<label>Fine correction (ppm, overrides timer trim when filled)<input id="finePpm" type="number" min="-1111" max="1111" step="1" placeholder="Blank uses timer trim"></label>
+<button type="button" id="zeroTrim">Reset to zero</button>
+<button type="button" id="copyTrim" disabled>Copy EEPROM value</button>
+<p id="trimLive"></p><p id="trimPreview"></p>
+<p>Positive trim raises the reading. Each step is about 55.6 ppm. Save preferences in idle standby to apply. Only the simulated counter changes. The stock timer byte stays untouched.</p>
+<h4>Automatic calibration from CAT</h4>
+<p>Start in standby. In Simulated inputs, select a steady CAT mode and send a fresh report with PTT. Use at least three frequencies spaced 1 MHz apart. Exact needs four transmissions. Statistical needs at least twelve and models clock error on the raw input.</p>
+<label>Estimator<select id="fitPolicy"><option>Exact timer steps</option><option>Statistical (ppm)</option></select></label>
+<div id="clockParams" hidden><div class="grid">
+<label>Counter offset at 25 °C (ppm)<input type="number" id="clockOffset" min="-1000" max="1000" step="any" value="32" required></label>
+<label>Drift (ppm/°C)<input type="number" id="clockSlope" min="-2" max="2" step="any" value="0.2" required></label>
+<label>Gate jitter (ppm RMS)<input type="number" id="clockJitter" min="0" max="20" step="any" value="2" required></label>
+</div><p>Use equal CAT and counter inputs for this test. Clock settings take effect on start and persist until exact collection or restart.</p></div>
+<button id="startFit">Start new collection</button>
+<button id="clearFit">Clear observations</button>
+<button id="stageFit" disabled>Use suggested trim</button>
+<p id="fitProgress"></p><p id="fitResult"></p>
+</fieldset>
+<label>CAT / counter tolerance (kHz)<input id="tolerance" type="number" min="0" max="10" step="1" required></label>
+<label>Monitor interval (ms)<select id="interval"><option>250</option><option>500</option><option>1000</option></select></label>
+<label>Extra ATU time limit<select id="budget"><option value="0">None</option><option value="5000">5 s</option><option value="10000">10 s</option><option value="20000">20 s</option></select></label>
+<div class="grid"><label>Input<select id="pcSide"><option>1</option><option>2</option></select></label>
+<label>Band<select id="pcBand"></select></label>
+<label>Level<select id="pcLevel"><option>LOW</option><option>MID</option><option>MAX</option></select></label>
+<label>Override<input id="pcValue" type="number" min="0" max="100" placeholder="Use table"></label></div>
+<p>Save each override before selecting another row. Clear the field and save to inherit.</p>
+<button id="storePrefs">Save preferences</button>
+<button id="radioTest">Start virtual radio</button>
+<button id="browseLCD">Open / close LCD browser</button>
+<div class="grid"><label>Bank / input<select id="memScope"><option>1</option><option>2</option></select></label>
+<label>Antenna<input id="memAnt" type="number" min="1" max="6" value="1"></label>
+<label>Frequency (kHz)<input id="memKHz" type="number" value="14050"></label></div>
+<button id="memJump">Show ATU record on LCD</button>
+<p id="pcLive"></p></details>
+<strong id="mode"></strong><p id="frequencyCheck"></p><p>Virtual RF only. PA outputs stay inhibited. Release PTT and set detector power to zero before tuning.</p>
+<button data-op="operate">OPERATE / STANDBY</button><button data-op="input">INPUT</button><button data-op="antenna">ANT</button>
+<button data-op="level">POWER</button>
+<button data-op="shutdown">OFF</button><button data-op="reset">Restart after OFF or fault</button>
+<div class="grid"><label>Load resistance (&Omega;)<input id="resistance" type="number" value="82.81448"></label>
+<label>Reactance (&Omega;)<input id="reactance" type="number" value="27.41153"></label></div>
+<details><summary>PA model and fault tests</summary>
+<p>Apply frequency first. Setting virtual inputs again restores manual detector readings. Modeled bias and ALC are indications only.</p>
+<label>Drive (W)<input id="paDrive" type="number" min="0" max="100" value="8"></label>
+<label><input type="checkbox" id="comparators">2K comparator assumptions (simulator only)</label>
+<div id="signals"></div>
+<button id="modelOn">Use PA model</button><button id="modelOff">Manual detectors</button>
+<button id="keyPTT">Hold PTT</button><button id="unkeyPTT">Release PTT</button><pre id="paMonitor"></pre>
+<select id="faultKind"><option value="link">SPI loss</option><option value="drive">/PW_IN_PROT low (RA14)</option><option value="swr">/SWR1_PROT low (RA15)</option><option value="protect">Both protection inputs low</option><option value="release">Release forced inputs</option><option value="drive_pulse">Brief drive pulse</option><option value="swr_pulse">Brief SWR pulse</option><option value="both_pulse">Both pulses between samples</option><option value="hot">Overheat</option><option value="supply">Low supply</option><option value="contact">Freeze L/C contacts</option></select>
+<button id="inject">Inject virtual fault</button>
+<details><summary>Protection history</summary>
+<p id="irqCount"></p>
+<pre style="overflow:auto;max-height:18em" id="irqEvents"></pre>
+<p>CPU1 uptime in ms. The latest 16 records are held in RAM until reset. A zero duration means release before the next sample. A dash means no valid SWR.</p></details></details>
+<details><summary>Manual tuning</summary>
+<p>Virtual standby only. Trim while unkeyed. TUNE saves with simulated PTT (2011 2K requires RX). Release PTT and use DISPLAY to discard unsaved edits.</p>
+<button data-op="l_minus">L-</button><button data-op="l_plus">L+</button><button data-op="c_minus">C-</button><button data-op="c_plus">C+</button><button data-op="display">DISPLAY</button><button id="manualSave" data-op="manual_save">TUNE / SAVE</button></details>
+<button id="search">Tune &amp; save virtual memory</button>
+<button id="cancelTune">Cancel tune</button><span id="result"></span></section>
+<section><h2>VIRTUAL FRONT PANEL</h2><div id="lamps" hidden aria-label="CPU1 latch outputs"></div><label id="theme" hidden><input type="checkbox" id="dark"> Dark LCD</label><canvas hidden id="graphic" width="240" height="64" style="width:min(480px,100%);image-rendering:pixelated"></canvas><div id="panelStatus" role="status" hidden></div><pre id="lcd">Press SET to open the menu</pre>
+<div id="lcdTools" hidden>
+<button data-edit="edit">Edit record</button><button data-edit="setup">Edit SET / CAT</button>
+<button data-edit="prev">Previous field</button><button data-edit="minus10">-10</button><button data-edit="plus10">+10</button>
+<button data-edit="save">Save LCD changes</button><button data-edit="discard">Discard</button>
+<p>Left / Right change a value. SET selects the next field. DISPLAY discards the draft. For a new memory choose STORE on the last field.</p></div>
+<button data-key="12">DISPLAY</button><button data-key="15">Left</button><button data-key="16">Right</button><button data-key="17">SET</button>
+</section>
+<p>Apply radio or mode changes first to refresh the available controls. The editor preserves hidden assignments. Rows start at zero.</p>
+<details id="bench" hidden><summary>Simulated inputs</summary>
+<p>Apply frequency with power at zero to let the relays settle. RF or PTT holds switching. A temperature trip latches until restart. The continuous simulator keeps the pair running when you save settings.</p>
+<div class="grid">
+<label>Source<select id="src"><option value="counter">Counter</option><option value="cat1">CAT1</option><option value="cat2">CAT2</option></select></label>
+<label>Virtual CAT mode<select id="catMode"><option value="unknown">No report</option><option>CW</option><option>FM</option><option>RTTY</option><option>USB</option></select></label>
+<label id="rfCompare">Counter with CAT (kHz, 0 disables)<input id="measured" type="number" min="0" max="60000" value="0"></label>
+<label>Frequency (kHz)<input id="freq" type="number" value="14055"></label>
+<label>Detector power (W)<input id="watts" type="number" value="0"></label>
+<label>SWR<input id="swr" type="number" value="1.5" step="0.1"></label>
+<label>Temperature (C)<input id="temp" type="number" value="25"></label>
+<label>Voltage (V)<input id="volts" type="number" value="48"></label>
+<label>Current (A)<input id="amps" type="number" value="0"></label>
+<label>Thermal model<input id="dynamic" type="checkbox"></label>
+<label>Heat load (W)<input id="heat" type="number" value="0"></label>
+<label>Cooling (0 to 1)<input id="cooling" type="number" step="0.1" value="0.3"></label>
+<label>PTT<input id="ptt" type="checkbox"></label></div>
+<button id="drive">Set virtual inputs</button><pre id="route"></pre></details>
+<details id="viewer" hidden><summary>Read-only memory inspector</summary>
+<select id="section"><option value="ant">Antenna assignments</option><option value="atu">ATU memories</option><option value="pc">CAT power table (raw bytes)</option><option value="cal">Factory calibration</option></select>
+<label>ATU antenna <input type="number" min="1" max="6" id="antenna" value="1"></label>
+<button id="readMemory">Read saved values</button>
+<p id="memoryNote"></p><div style="overflow:auto;max-height:25em"><table id="memory" style="width:100%;text-align:left"></table></div></details>
+<div id="fields"></div>
+<section><h2>FULL VIRTUAL EEPROM</h2>
+<p>Back up before recovery. A protected restore can replace calibration and ATU memories. Only load trusted backups.</p>
+<button id="backup">Download backup</button><input type="file" id="archive" accept=".spebackup"><button id="verify">Verify and review</button><button id="restore" disabled>Restore image</button><pre id="report"></pre></section>
+<script>
+const el=id=>document.getElementById(id);
+let state,changes={},review;
+async function call(action,args={}){
+ const response=await fetch('/settings',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,generation:state?.generation,...args})});
+ if(!response.ok)throw Error('Request failed. Reload to check the current revision.');
+ const reply=await response.json();
+ if(reply.error)throw Error(reply.error);
+ return reply.result;
+}
+function bind(node,fn){node.onclick=async()=>{
+ try{el('notice').textContent='';await fn()}catch(e){el('notice').textContent=e.message}
+}}
+function dirty(){
+ el('apply').disabled=true;el('diff').textContent='';
+ el('notice').textContent=Object.keys(changes).length+' pending';
+}
+bind(el('dark'),async()=>{const dark=el('dark').checked;try{await call('lcd_dark',{dark})}catch(e){el('dark').checked=!dark;throw e}});
+for(const id of ['section','antenna'])el(id).onchange=()=>{el('memory').replaceChildren();el('memoryNote').textContent=''};
+bind(el('readMemory'),async()=>{
+ const section=el('section').value, ant=+el('antenna').value;
+ const head={ant:['Scope','Row','Address','Selected slot','Ports'],pc:['Input','Row','Address','Low','Mid','Max'],atu:['Scope','Slot','From kHz','To kHz','L','C','Side bit'],cal:['Field','Address','Stored','Expected','Rule result']};
+ const values=await call('inspect',{section,ant});
+ const table=el('memory');table.replaceChildren();
+ el('memoryNote').textContent=({ant:'An asterisk marks a set port flag.',atu:'Antenna '+ant+' · A dash indicates an empty memory.',cal:'Expected values are predicted startup values.',pc:values.length?'Raw EEPROM slots. Values above 100 can trigger defaults. Some stock builds overwrite rows at shutdown. The last row may be unused.':'No mapped table on this build.'})[section];
+ for(const [j,row] of [head[section],...values].entries()){
+   const tr=table.insertRow();
+   for(const value of row){const cell=document.createElement(j?'td':'th');cell.textContent=value??'—';tr.append(cell)}
+ }
+});
+for(const id of ['rf1','rf2'])for(const label of ['FLEX only','Kenwood TS-590SG','Yaesu FT-991A','ICOM CI-V 14 0A']) el(id).add(new Option(label));
+el('rfFault').onchange=()=>call('radio_fault',{fault:el('rfFault').value}).catch(e=>el('notice').textContent=e.message);
+for(const band of ['160','80','40','30','20','17','15','12','10','6','60']) el('pcBand').add(new Option(band+' m'));
+const pcIndex=()=>36*el('pcSide').selectedIndex+3*el('pcBand').selectedIndex+el('pcLevel').selectedIndex;
+function readRow(){el('pcValue').value=state.prefs.levels[pcIndex()]??''}
+for(const id of ['pcSide','pcBand','pcLevel'])el(id).onchange=readRow;
+el('fitPolicy').onchange=()=>el('clockParams').hidden=!el('fitPolicy').selectedIndex;
+bind(el('startFit'),async()=>{
+ const statistical=!!el('fitPolicy').selectedIndex;
+ if(statistical&&!['clockOffset','clockSlope','clockJitter'].every(id=>el(id).reportValidity()))return;
+ await call('start_fit',{statistical,offset:+el('clockOffset').value,slope:+el('clockSlope').value,jitter:+el('clockJitter').value});
+});
+bind(el('clearFit'),()=>call('clear_fit'));
+bind(el('stageFit'),async()=>{
+ const f=(await call('monitor')).lab.calibration;
+ if((f.fine??f.suggestion)===null||JSON.stringify([f.fine,f.suggestion])!==el('stageFit').dataset.value)throw Error('Check the latest estimate first.');
+ el('finePpm').value=f.fine??'';
+ if(f.suggestion!==null)el('counterTrim').value=f.suggestion;
+ el('notice').textContent='Trim staged. Review and save preferences in standby.';
+});
+bind(el('zeroTrim'),()=>{el('finePpm').value='';el('counterTrim').value=0});
+bind(el('copyTrim'),()=>{el('finePpm').value='';el('counterTrim').value=el('copyTrim').dataset.trim});
+bind(el('storePrefs'),async()=>{
+ const levels={...state.prefs.levels},field=el('pcValue');
+ if(!field.reportValidity())return;
+ if(field.value==='')delete levels[pcIndex()];else levels[pcIndex()]=field.valueAsNumber;
+ if(!el('finePpm').reportValidity()||!el('counterTrim').reportValidity()||!el('tolerance').reportValidity())return;
+ const prefs={levels,fine_ppm:el('finePpm').value===''?null:+el('finePpm').value,counter_trim:+el("counterTrim").value,tolerance:+el('tolerance').value,radios:[el("rf1").selectedIndex+1,el("rf2").selectedIndex+1],couple:el("rfLink").checked,dark:el('prefDark').checked,pc:el('pcEnable').checked,alc:el('alcEnable').checked,refresh:+el('interval').value,tune_ms:+el('budget').value};
+ await call('prefs',{prefs});state.prefs=prefs;el('dark').checked=prefs.dark;el('notice').textContent='Preferences saved';
+});
+bind(el('memJump'),()=>call('explore',{khz:+el('memKHz').value,scope:+el('memScope').value,ant:+el('memAnt').value}));
+bind(el('browseLCD'),()=>call('explore'));
+bind(el('radioTest'),async()=>{await call('radio_fixture',{on:el('radioTest').dataset.live!=='1'})});
+async function load(){
+ state=await call('show');el('combined').hidden=!state.combined;el('search').disabled=!state.write;
+ if(state.prefs){
+   const p=state.prefs;
+   el("rf1").selectedIndex=p.radios[0]-1;el("rf2").selectedIndex=p.radios[1]-1;el("rfLink").checked=p.couple;
+   el('pcLevel').options[1].text=state.profile===25?'FULL':'MID';
+   el('pcLevel').options[2].disabled=state.profile===25;
+   el('pcValue').max=state.profile===9?50:100;
+   el('prefDark').checked=p.dark;el('pcEnable').checked=p.pc;el('alcEnable').checked=p.alc;
+   el('finePpm').value=p.fine_ppm??'';el('counterTrim').value=p.counter_trim;el('tolerance').value=p.tolerance;el('interval').value=p.refresh;el('budget').value=p.tune_ms;readRow();el('storePrefs').disabled=!state.write;
+ }
+ el('rfCompare').hidden=!state.combined;
+ el('theme').hidden=el('viewer').hidden=!state.combined;el('dark').checked=state.dark;el('memory').replaceChildren();el('memoryNote').textContent='';
+ el('bench').hidden=!state.replacement;changes={};review=null;dirty();
+ el('notice').textContent=state.write?'Editing enabled':'Read only';
+ el('file').textContent=state.file+' / revision '+state.generation;
+ el('issues').textContent=state.issues.length?'Recovery required. CAT link inhibited. '+state.issues.join(' / '):state.combined?'Simulation only. PA locked out.':'Standby only. PA locked out.';
+ el('fields').replaceChildren();el('restore').disabled=true;el('report').textContent='';
+ const groups=new Map();
+ state.fields.forEach((f,i)=>{
+   const group=f.name.includes(' ROW ')?f.name.split(' ')[0]+' assignments':f.name.startsWith('CAT')?'CAT inputs':/ ANT| MODE/.test(f.name)?'Switching and receive':'SET';
+   if(!groups.has(group)){
+     const panel=document.createElement('details'),head=document.createElement('summary'),grid=document.createElement('div');
+     head.textContent=group;grid.className='grid';panel.open=group==='SET'||group==='CAT inputs';
+     panel.append(head,grid);el('fields').append(panel);groups.set(group,grid);
+   }
+   const label=document.createElement('label'),s=document.createElement('select');label.textContent=f.name;
+   if(f.index===255)s.add(new Option('Unset or unavailable',255));
+   f.labels.forEach((v,j)=>s.add(new Option(v,j)));s.value=f.index;
+   s.onchange=()=>{if(+s.value===f.index)delete changes[i];else changes[i]=+s.value;dirty()};
+   label.append(s);groups.get(group).append(label);
+ });
+}
+bind(el('refresh'),load);
+bind(el('drive'),()=>call('stimulus',{source:el('src').value,cat_mode:el('catMode').value,counter_khz:+el('measured').value,khz:+el('freq').value,watts:+el('watts').value,swr:+el('swr').value,temp:+el('temp').value,volts:+el('volts').value,amps:+el('amps').value,dynamic:el('dynamic').checked,heat:+el('heat').value,cooling:+el('cooling').value,ptt:el('ptt').checked}));
+const control=(command,args={})=>call('control',{command,...args});
+document.querySelectorAll('[data-op]').forEach(b=>bind(b,()=>control(b.dataset.op)));
+bind(el('search'),async()=>{
+ await control('load',{r:+el('resistance').value,x:+el('reactance').value});
+ const m=await control('tune');if(m.mode!=='TUNING')throw Error('Select a valid route in STANDBY before tuning.');
+});
+for(const on of [true,false]){
+ bind(el(on?'modelOn':'modelOff'),()=>control('pa',{on,comparators:el('comparators').checked,drive:+el('paDrive').value,temp:+el('temp').value,cooling:+el('cooling').value}));
+ bind(el(on?'keyPTT':'unkeyPTT'),()=>control('ptt',{on}));
+}
+bind(el('inject'),()=>control('fault',{kind:el('faultKind').value}));
+bind(el('cancelTune'),()=>control('cancel'));
+async function monitor(){
+ try{
+   if(state&&!document.hidden){
+     const m=await call('monitor');
+     if(m.lab){
+       const t=m.lab;
+       const lamps=el('lamps');
+       lamps.hidden=t.lamp_bits==null;
+       if(!lamps.hidden && lamps.dataset.value!==String(t.lamp_bits)){
+         lamps.dataset.value=t.lamp_bits;
+         lamps.replaceChildren();
+         for(const [name,mask,color] of [['TX REQ',8,'#f25145'],['OP',16,'#36ce84'],['SET',32,'#36ce84'],['TUNE',64,'#eab534'],['AL',128,'#f25145']]){
+           const item=document.createElement('span'),active=!(t.lamp_bits&mask);
+           item.textContent=(active?'● ':'○ ')+name;
+           item.style.cssText='display:inline-block;margin:5px 14px 8px 0;font-weight:700;color:'+(active?color:'inherit');
+           item.setAttribute('aria-label',name+(active?' on':' off'));
+           lamps.append(item);
+         }
+       }
+       el('panelStatus').hidden=!t.panel_timeout;
+       el('panelStatus').textContent=t.panel_timeout?'LCD timed out. The image may be stale. Reset the simulated CPU to resume updates.':'';
+       const pa=t.model;
+       el('lcdTools').hidden=!state.write||!t.explorer;
+       el('radioTest').dataset.live=t.radio_power?'1':'0';
+       el('radioTest').textContent=t.radio_power?'Stop virtual radio':'Start virtual radio';
+       el('pcLive').textContent='Target '+(t.pc_level===255?'—':t.pc_level)+' · '+t.pc_status.map((x,j)=>'CAT '+(j+1)+' '+(x&65536?'override '+(x&255):x&131072?'ready':'idle')+(x&131072?' saved '+((x>>8)&255):'')+(t.radio_power?' radio '+t.radio_power[j]:'')).join(' · ')+(pa?' · Bias '+(pa.bias?'on':'off')+' · Drive '+pa.effective_drive+' W · AN4 '+pa.an4:'');
+       if(t.protection){
+         const h=t.protection;
+         el('irqCount').textContent=h.count+' events | INT3 '+h.interrupts[0]+' | INT4 '+h.interrupts[1];
+         el('irqEvents').textContent=h.events.slice().reverse().map(v=>
+           '#'+v.seq+' '+v.source+' '+(v.irq?'IRQ':'level')+'  '+v.ms+' ms  '+(v.duration==null?'active':v.duration+' ms')+
+           '  '+v.mode+'  '+v.khz+' kHz  '+v.drive_w+' W drive  '+v.forward_w+' W forward  SWR '+(v.swr??'-')+'  '+v.temp_c+' C').join('\n')||'No events recorded';
+       }
+       el('signals').textContent='/PW_IN_PROT '+(t.pw_in_prot?'LOW':'high')+'   /SWR1_PROT '+(t.swr1_prot?'LOW':'high')+(pa?.analog_inhibit?'   Analog bias inhibit':'')+(t.trip?'   Latched '+['','drive','SWR','both'][t.trip]:'')+(pa?'   RF envelope '+t.residual_w+' W   Switching overlaps '+t.overlap_count:'');
+       el('paMonitor').textContent=pa?
+          (pa.through_w?'STANDBY TX / PA BYPASS    '+pa.through_w+' W    SWR ATU '+pa.swr_atu+'    ANT '+pa.swr_ant+'\n':'')+
+         'Supply '+pa.rail+' V    Current '+pa.amps+' A    RF '+pa.watts+' W\n'+
+         'Bias '+(pa.bias?'on':'off')+'    ALC reduction '+pa.alc+' W\n'+
+         'Heat '+pa.heat+' W    Temperature '+pa.temp.toFixed(1)+' C':'Manual detectors';
+       const raw=t.raw_counter_khz,stored=t.stock_timer_trim;
+       const canCopy=Number.isInteger(stored)&&Math.abs(stored)<=20;
+       el('copyTrim').disabled=!canCopy;
+       el('copyTrim').dataset.trim=stored;
+       el('trimLive').textContent='EEPROM '+stored+(canCopy?'':' (out of range)')+' | Applied '+(t.fine_ppm===null?t.counter_trim+(Math.abs(t.counter_trim)===1?' step':' steps'):t.fine_ppm+' ppm')+' | Step size '+t.counter_step_khz+' kHz | Raw '+(raw||'--')+' kHz | Corrected '+(t.measured_khz||'--')+' kHz';
+       const f=t.calibration;
+       el('fitProgress').textContent=(f.input?'CAT'+f.input+' | ':'')+f.accepted+' accepted | '+f.rejected+' rejected | '+f.groups+' separated frequencies (min 3) | '+f.last;
+       el('fitResult').textContent=!f.input&&f.accepted?'Collection stopped. Start again.':!f.accepted?'Observations last until reset. Only saved trim persists.':
+         f.statistical?'Estimate '+f.ppm+' ppm'+(f.margin===null?' (collect at least 12 transmissions)': ' ±'+f.margin+' ppm (approx. 95% interval)')+(f.fine===null?'. No recommendation yet.':'. Review before saving.'):
+         !f.candidates.length?'Inconsistent observations. Check the reference and start again.':
+         f.suggestion!==null?'Suggested trim '+f.suggestion+' steps ('+(f.suggestion*1e6/18000).toFixed(1)+' ppm). Review before saving.':
+         'Possible trim '+f.candidates[0]+' to '+f.candidates.at(-1)+' steps. '+(f.running?'Collect more readings.':'Start a new collection.');
+       el('stageFit').disabled=!state.write||(f.fine??f.suggestion)===null;
+       el('stageFit').dataset.value=JSON.stringify([f.fine,f.suggestion]);
+       const draft=el('counterTrim').valueAsNumber;
+       const ppm=el('finePpm').valueAsNumber;
+       el('trimPreview').textContent=Number.isFinite(ppm)?'Preview '+ppm+' ppm'+(raw?' | '+(raw+Math.sign(ppm)*Math.round(raw*Math.abs(ppm)/1e6))+' kHz':''):el('counterTrim').validity.valid?'Preview '+(draft*1e6/18000).toFixed(1)+' ppm'+(raw?' | '+Math.round(raw*(18000+draft)/18000)+' kHz':''):'Use a whole number from -20 to 20.';
+       const delta=t.cat_khz&&t.measured_khz?' | Difference '+Math.abs(t.cat_khz-t.measured_khz)+' kHz':'';
+       el('frequencyCheck').textContent='CAT '+t.input+' '+(t.cat_khz||'--')+' kHz | Counter '+(t.measured_khz||'--')+' kHz'+delta+' | '+t.comparison+' (allowance '+t.tolerance_khz+' kHz)';
+       el('mode').textContent=t.mode+(t.manual?' MANUAL':'')+'   '+t.power+'   '+t.frequency+' kHz   ANT '+t.antenna+'   Slot '+(t.slot<0?'none':t.slot)+'   Fault '+t.fault;
+       el('result').textContent=t.notice+'   '+t.windows+' readings   Rev '+t.generation;
+       el('cancelTune').disabled=t.mode!=='TUNING';
+       el('search').disabled=!state.write||t.mode!=='STANDBY'||t.manual;
+       el('manualSave').disabled=!state.write||!t.manual;
+       if(state.generation!==t.generation&&!Object.keys(changes).length)await load();
+     }
+     const graphic=el('graphic');
+     graphic.hidden=!m.bitmap;
+     if (m.bitmap) {
+       const ctx=graphic.getContext('2d');
+       ctx.fillStyle='#b9d295';ctx.fillRect(0,0,240,64);ctx.fillStyle='#172523';
+       for(let i=0;i<1920;i++){
+         const b=parseInt(m.bitmap.slice(i*2,i*2+2),16);
+         for(let j=0;j<8;j++)if(b&(128>>j))ctx.fillRect(i%30*8+j,Math.floor(i/30),1,1);
+       }
+     }
+     el('lcd').textContent=m.lcd.join('\n');
+     const r=m.relays;
+     el('route').textContent=m.state+'   CAT1 '+m.cat[0]+' kHz    CAT2 '+m.cat[1]+' kHz\n'+
+       'L '+r.L+'    C '+r.C+'    Capacitor '+(r.C_IN?'input':r.C_OUT?'output':'off')+
+       '    Antenna mask 0x'+r.ant_mask.toString(16).toUpperCase()+'    Filter '+m.filter;
+   }
+ }catch(e){el('route').textContent=e.message}
+ finally{setTimeout(monitor,state?.prefs?.refresh??500)}
+}
+monitor();
+bind(el('preview'),async()=>{
+ const original=JSON.stringify(changes),r=await call('preview',{changes});
+ if(original!==JSON.stringify(changes))return;
+ el('diff').textContent=JSON.stringify(r,null,2);
+ el('notice').textContent=r.writes.length+' EEPROM writes';
+ el('apply').disabled=!state.write||!r.writes.length;
+});
+bind(el('apply'),async()=>{el('apply').disabled=true;await call('apply',{changes});await load()});
+document.querySelectorAll('[data-edit]').forEach(b=>bind(b,async()=>{
+ if(Object.keys(changes).length)throw Error('Apply or reload before editing.');
+ const op=b.dataset.edit;
+ if(op==='save'&&!confirm('Commit all draft changes to this virtual workspace?'))return;
+ await call('lcd_edit',{op});
+ if(op==='save')await load();
+}));
+document.querySelectorAll('[data-key]').forEach(b=>bind(b,async()=>{
+ if(Object.keys(changes).length)throw Error('Apply or reload before using keys.');
+ const lines=await call('key',{key:+b.dataset.key});el('lcd').textContent=lines.join('\n');
+ if((await call('show')).generation!==state.generation)await load();
+}));
+bind(el('backup'),async()=>{
+ const a=document.createElement('a');a.href='data:application/octet-stream;base64,'+await call('backup');a.download='cpu1-'+state.generation+'.spebackup';a.click();
+});
+el('archive').onchange=()=>{review=null;el('restore').disabled=true;el('report').textContent=''};
+bind(el('verify'),async()=>{
+ const file=el('archive').files[0];if(!file||file.size!==262228)throw Error('Choose a complete .spebackup');
+ const data=await new Promise((ok,no)=>{const reader=new FileReader();reader.onload=()=>ok(reader.result.split(',')[1]);reader.onerror=no;reader.readAsDataURL(file)});
+ const info=await call('verify',{data});if(file!==el('archive').files[0])return;
+ review={data,confirmation:info.confirmation};el('report').textContent=JSON.stringify(info,null,2);
+ el('restore').disabled=!state.write||!info.changes||(!state.protected&&(info.regions.factory_or_reserved||info.regions.atu_or_upper));
+});
+bind(el('restore'),async()=>{if(confirm('Replace the complete virtual EEPROM with the reviewed image?')){await call('restore',review);await load()}});
+load().catch(e=>el('notice').textContent=e.message);
+</script></html>

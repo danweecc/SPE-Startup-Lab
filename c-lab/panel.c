@@ -1,0 +1,371 @@
+/* Portable monochrome renderer. One scan line per guest foreground pass. */
+#include "state.h"
+
+#include "build/panel.inc"
+static Operating view;
+static char menu_lines[6][25];
+static u8 panel[2][1920] __attribute__((section(".panel")));
+static u32 y, back, frame, drive, committing, manual, inverted;
+static u32 explorer, fields[8], editing;
+static char edit_line[85];
+static u8 *line;
+static void pixel(u32 x) {
+  if (x < 240)
+    line[x / 8] ^= 128 >> (x & 7);
+}
+static void text(u32 x, u32 top, const char *s) {
+  if (y - top >= 7)
+    return;
+  for (; *s; s++, x += 6) {
+    u8 row = font6[8 * (*s - 32) + y - top];
+    for (u32 i = 0; i < 6; i++)
+      if (row & (32 >> i))
+        pixel(x + i);
+  }
+}
+static void number(u32 x, u32 top, u32 v, u32 width, u32 places, u32 n) {
+  if (y - top >= 7 * n)
+    return;
+  u32 div = 1;
+  for (u32 i = 1; i < width; i++)
+    div *= 10;
+  u32 started = 0;
+  for (u32 i = width; i; i--, x += 6 * n, div /= 10) {
+    if (i == places) {
+      if (y - top >= 6 * n)
+        for (u32 k = 0; k < n; k++)
+          pixel(x + k);
+      x += 2 * n;
+    }
+    u32 digit = v / div % 10;
+    started = started || digit || i <= places + 1;
+    if (!started)
+      continue;
+    u32 row = (n == 4 ? digits4 : digits3)[digit * 7 * n + y - top];
+    for (u32 j = 0; j < n * 5; j++)
+      if (row & (1u << j))
+        pixel(x + j);
+  }
+}
+static void small(u32 x, u32 top, u32 value, u32 len, u32 places) {
+  if (y - top >= 7)
+    return;
+  char b[12];
+  b[len + !!places] = 0;
+  for (u32 i = 0; i < len; i++) {
+    b[len - 1 - i + (i < places)] = '0' + value % 10;
+    value /= 10;
+  }
+  if (places)
+    b[len - places] = '.';
+  text(x, top, b);
+}
+static void render(const u32 *v) {
+  u32 tx = v[MODE] == 3 || v[MODE] == 9, rf = tx || v[MODE] == 4;
+  if (explorer >= 1 && explorer <= 4 && v[MODE] == 1 && !v[FAULTS] &&
+      !committing) {
+    if (editing) {
+      text(5, 1, "EDIT / UNSAVED");
+      char a[33], b[36];
+      a[32] = b[35] = 0;
+      for (u32 j = 0; j < 32; j++)
+        a[j] = edit_line[j];
+      for (u32 j = 0; j < 35; j++)
+        b[j] = edit_line[32 + j];
+      text(5, 14, a);
+      text(5, 27, b);
+      text(5, 36, edit_line + 67);
+      text(5, 54, "< > VALUE  SET NEXT  DISPLAY DISCARD");
+      return;
+    }
+    const char *labels[] = {"ANTENNA ASSIGNMENTS", "ATU MEMORY", "CAT POWER",
+                            "DIAGNOSTICS"};
+    if (y < 10 || y == 49)
+      for (u32 i = 0; i < 30; i++)
+        line[i] = 255;
+    text(5, 1, labels[explorer - 1]);
+    small(205, 1, explorer, 1, 0);
+    text(212, 1, "/4");
+    if (explorer != 4) {
+      text(5, 14, explorer == 3 ? "INPUT" : fields[7] ? "BANK" : "INPUT");
+      small(42, 14, fields[0], 1, 0);
+      if (explorer == 2) {
+        text(60, 14, "ANT");
+        small(85, 14, fields[1], 1, 0);
+        small(110, 14, fields[2], 5, 0);
+        text(142, 14, "-");
+        small(151, 14, fields[3], 5, 0);
+        text(190, 14, "kHz");
+        if (fields[4] == 255)
+          text(6, 32, "EMPTY");
+        else {
+          text(6, 32, "L");
+          small(20, 32, fields[4], 3, 0);
+          text(66, 32, "C");
+          small(80, 32, fields[5], 4, 0);
+          text(130, 32, "SIDE BIT");
+          small(187, 32, fields[6], 1, 0);
+        }
+      } else {
+        text(75, 14, "BAND");
+        const char *names[] = {"160m", "80m", "40m", "30m", "20m", "17m",
+                               "15m",  "12m", "10m", "6m",  "60m", "4m"};
+        text(110, 14, fields[1] < 12 ? names[fields[1]] : "---");
+        if (explorer == 3) {
+          text(5, 30, "LOW");
+          text(82, 30, sim_read(50) == 25 ? "FULL" : "MID");
+          if (sim_read(50) != 25)
+            text(159, 30, "MAX");
+          for (u32 j = 0; j < (sim_read(50) == 25 ? 2 : 3); j++)
+            small(31 + j * 77, 30, fields[j + 2], 3, 0);
+          text(5, 40, "EFFECTIVE CAT VALUES");
+        } else {
+          text(5, 30, "PORTS");
+          for (u32 j = 0; j < 3; j++)
+            if (fields[2 + j] != 255)
+              small(50 + 24 * j, 30, fields[2 + j], 1, 0);
+          text(134, 30, "SLOT");
+          small(172, 30, fields[5], 1, 0);
+        }
+      }
+    } else {
+      text(5, 15, "PA LOCK");
+      text(72, 15, "TRIPS");
+      small(114, 15, v[TRIP_BITS], 1, 0);
+      text(145, 15, "TEMP");
+      small(183, 15, v[TEMP], 3, 0);
+      text(205, 15, "C");
+      text(5, 32, "SUPPLY");
+      small(55, 32, v[VOLTS], 3, 1);
+      text(85, 32, "V");
+      text(120, 32, "CURRENT");
+      small(170, 32, v[AMPS], 3, 1);
+      text(202, 32, "A");
+    }
+    text(5, 54, "< > PAGE");
+    if (explorer != 4)
+      text(72, 54, "SET NEXT");
+    text(154, 54, "DISPLAY EXIT");
+    return;
+  }
+  if (v[MODE] == 8 && !v[FAULTS] && !committing) {
+    if (y < 10 || (y >= 28 && y <= 43))
+      for (u32 i = 0; i < 30; i++)
+        line[i] = 255;
+    text(6, 1, menu_lines[0]);
+    text(6, 16, menu_lines[1]);
+    text(24, 32, menu_lines[2]);
+    if (menu_lines[0][0] == 'E' ||
+        (menu_lines[0][1] == 'E' && menu_lines[0][2] == 'T')) {
+      text(6, 32, "<");
+      text(228, 32, ">");
+    }
+    text(6, 52, menu_lines[4]);
+    text(151, 52,
+         menu_lines[0][0] == 'S' && menu_lines[0][1] == 'A' ? "SET = SAVE"
+                                                            : "SET = NEXT");
+    return;
+  }
+  if (y < 9) {
+    for (u32 i = 0; i < 30; i++)
+      line[i] = 255;
+    text(6, 0, tx ? "TX" : v[MODE] == 4 ? "TU" : "RX");
+    static const char *const bands[] = {"---", "160", "80m", "60m", "40m",
+                                        "30m", "20m", "17m", "15m", "12m",
+                                        "10m", "6m",  "4m"};
+    text(30, 0, bands[v[BAND] <= 12 ? v[BAND] : 0]);
+    text(60, 0, "IN");
+    small(78, 0, v[INPUT], 1, 0);
+    text(96, 0, "ANT");
+    small(120, 0, v[ANT], 1, 0);
+    text(144, 0, v[ATU] ? "ATU ON" : "BYPASS");
+    if (v[MODE] == 9) {
+      text(202, 0, "STBY");
+      return;
+    }
+    text(204, 0,
+         v[POWER_IDX] == 2 ? "MAX"
+         : v[POWER_IDX]    ? (sim_read(50) == 25 ? "FULL" : "MID")
+                           : "LOW");
+    return;
+  }
+  if (v[FAULTS] || v[MODE] == 6) {
+    text(6, 16, "PROTECTION / PA INHIBITED");
+    text(6, 30,
+         v[TRIP_BITS] == 3   ? "DRIVE AND SWR"
+         : v[TRIP_BITS] == 2 ? "HIGH SWR"
+         : v[TRIP_BITS] == 1 ? "OVERDRIVE"
+                             : "CHECK SYSTEM");
+    text(6, 44, "RELEASE PTT / CHECK FAULT");
+  } else if (committing) {
+    text(14, 18, "SAVING / VERIFYING EEPROM");
+    text(14, 34, "PA INHIBITED");
+  } else if (manual && (v[MODE] == 1 || v[MODE] == 9 || v[MODE] == 7)) {
+    text(5, 12, "MANUAL ATU");
+    text(91, 12, "L");
+    number(101, 12, v[IND], 3, 0, 3);
+    text(160, 12, "C");
+    number(169, 12, v[CAP], 4, 0, 3);
+    text(5, 26, "UNSAVED");
+    for (u32 k = 0; k < 2; k++) {
+      u32 f = SWR_ATU + k, x = 5 + 120 * k;
+      text(x, 39, k ? "ANT SWR" : "ATU SWR");
+      if (!(view.valid & (1u << f)) || !v[f])
+        text(x + 49, 39, "--.--");
+      else if (v[f] > 9999)
+        text(x + 49, 39, ">99.99");
+      else
+        small(x + 49, 39, v[f], 4, 2);
+    }
+    text(5, 54, v[PROFILE_ID] == 24 ? "RX TUNE: SAVE" : "PTT + TUNE: SAVE");
+    text(132, 54, "RX DISPLAY: UNDO");
+    return; /* Manual controls own the footer, including during TX. */
+  } else if (v[MODE] == 4) {
+    text(6, 14, "TUNING");
+    text(6, 28, "L");
+    small(18, 28, v[IND], 3, 0);
+    text(6, 40, "C");
+    small(18, 40, v[CAP], 4, 0);
+    text(84, 14, "SWR ATU");
+    if (view.valid & (1 << SWR_ATU))
+      number(78, 26, v[SWR_ATU], 4, 2, 3);
+    else
+      text(84, 30, "WAIT RF");
+    text(180, 14, "CARRIER");
+    small(180, 28, v[WATTS], 4, 0);
+    text(210, 28, "W");
+  } else if (rf) {
+    /* Three independent meters. The left column follows the active path. */
+    u32 bypass = v[MODE] == 9;
+    text(6, 11, bypass ? "RADIO W" : "PA OUT W");
+    text(92, 11, "SWR ATU");
+    text(170, 11, "SWR ANT");
+    number(4, 21, v[WATTS], 4, 0, 3);
+    for (u32 k = 0; k < 2; k++) {
+      u32 f = SWR_ATU + k, x = 86 + 78 * k;
+      if (!(view.valid & (1u << f)) || !v[f])
+        text(x + 12, 28, "--.--");
+      else if (v[f] > 9999)
+        text(x + 6, 28, ">99.99");
+      else
+        number(x + (v[f] < 1000 ? 6 : 0), 21, v[f], v[f] > 999 ? 4 : 3, 2, 3);
+    }
+    if (y >= 11 && y <= 41) {
+      pixel(80);
+      pixel(159);
+    }
+    if (y >= 44 && y <= 48) {
+      u32 max = bypass                    ? 100
+                : v[PROFILE_ID] == 25     ? 1000
+                : (v[MODEL] & 255) == '2' ? 2000
+                : v[MODEL] == 0x4b3331    ? 1300
+                                          : 1500;
+      u32 length = v[WATTS] >= max ? 234 : v[WATTS] * 234 / max;
+      for (u32 i = 0; i < 234; i++)
+        if (y == 48 || (i < length && i % 12 != 11))
+          pixel(3 + i);
+    }
+    small(3, 55, v[FREQ] / 1000, 5, 3);
+    text(42, 55, "MHz");
+    if (bypass)
+      text(66, 55, "PA BYPASS");
+    else {
+      text(66, 55, "IN");
+      small(82, 55, drive, 3, 0);
+      text(102, 55, "W");
+    }
+    text(125, 55, "L");
+    small(132, 55, v[IND], 3, 0);
+    text(155, 55, "C");
+    small(162, 55, v[CAP], 4, 0);
+    small(204, 55, v[TEMP], 3, 0);
+    text(224, 55, "C");
+    return;
+  } else {
+    if (v[FREQ])
+      number(6, 16, v[FREQ] / 1000, 5, 3, 4);
+    else
+      text(6, 24, "NO FREQUENCY");
+    text(144, 32, "MHz");
+    text(186, 16,
+         v[MODE] == 7   ? "HOLD"
+         : v[MODE] == 5 ? "OFF"
+         : v[MODE] == 8 ? "MENU"
+         : v[MODE] == 2 ? "OPERATE"
+                        : "STANDBY");
+    text(186, 32, v[MUTE] ? "GUARD" : "INHIBIT");
+    if (y == 48)
+      for (u32 i = 0; i < 30; i++)
+        line[i] = 255;
+  }
+  if (rf)
+    small(6, 56, v[FREQ] / 1000, 5, 3);
+  else
+    text(6, 56, "PA LOCK");
+
+  small(84, 56, v[VOLTS], 3, 1);
+  text(111, 56, "V");
+  small(144, 56, v[AMPS], 3, 1);
+  text(171, 56, "A");
+  small(204, 56, v[TEMP], 3, 0);
+  text(228, 56, "C");
+}
+void draw_step(void) {
+  extern int tile_pending(void);
+  extern void tile_submit(const u8 *, u32);
+  static u32 changed, alarm;
+  if (status.fault && !alarm) {
+    y = 0;
+    alarm = 1;
+  }
+  // Compose into the other buffer while PMP drains the pinned frame.
+  // A superseded frame is never queued behind a newer on-screen update.
+  int pending=tile_pending();
+  if (!y) {
+    for (u32 j = 0; j < FIELD_COUNT; j++)
+      view.value[j] = state_now.value[j];
+    view.valid = state_now.valid;
+    inverted = sim_read(152);
+    explorer = sim_read(156);
+    editing = sim_read(169);
+    if (editing)
+      for (u32 j = 0; j < 21; j++) {
+        u32 word = sim_read(256 + j);
+        for (u32 k = 0; k < 4; k++) {
+          u32 c = (word >> (8 * k)) & 255;
+          edit_line[4 * j + k] = c >= 32 && c <= 126 ? c : 32;
+        }
+      }
+    if (explorer)
+      for (u32 j = 0; j < 8; j++)
+        fields[j] = sim_read(160 + j);
+    manual = sim_read(116);
+    u32 an4 = sim_read(151);
+    drive = (an4 * an4 * 242u + 523264u) / 1046529u;
+    committing = sim_read(137) == 1;
+    if (view.value[MODE] == 8)
+      for (u32 row = 0; row < 6; row++)
+        for (u32 col = 0; col < 24; col++) {
+          u8 ch = display_bytes[row * 40 + col];
+          menu_lines[row][col] = ch <= 94 ? ch + 32 : ' ';
+        }
+  }
+  line = panel[back] + 30 * y;
+  for (u32 i = 0; i < 30; i++)
+    line[i] = 0;
+  render(view.value);
+  if (inverted)
+    for (u32 i = 0; i < 30; i++)
+      line[i] ^= 255;
+  for (u32 i=0; i<30; ++i)
+    changed |= line[i] ^ panel[back^1][30*y+i];
+  if (++y == 64) {
+    y = 0;
+    if (!pending && (changed || !frame)) {
+      sim_out(134, (++frame << 1) | back);
+      tile_submit(panel[back], (frame << 1) | back);
+      back ^= 1;
+    }
+    changed = 0;
+  }
+}

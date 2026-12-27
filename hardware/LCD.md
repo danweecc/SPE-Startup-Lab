@@ -1,0 +1,55 @@
+# How CPU1 drives the LCD
+
+[Hardware index](README.md) · [Shared LED latch](PANEL.md) · [Stock trace by build](stock-latch.csv)
+
+## Wiring and bus cycles
+
+On the 2K-FA drawings, follow CPU1 on page 18, the latch and transceiver on page 16, the control buffer on page 19 and JP2 on page 14. The schematic shows an 8-bit parallel interface. The observed controller protocol is T6963C-compatible. The [Vishay module](https://www.vishay.com/docs/37373/lcd240h064j.pdf#page=2) is a matching reference. The fitted controller marking, RAM and oscillator have not been verified.
+
+| CPU1 signal | Board path | LCD connector |
+|---|---|---|
+| RE0–RE7, PMD0–7 | U10 74HCT245, direction from /PMRD | BD0–7, pins 11–18 |
+| RD4 pin 81, /PMWR | U13 74HCT244 | /BWR, pin 5 |
+| RD5 pin 82, /PMRD | U13 74HCT244 | /BRD, pin 6 |
+| RB15 pin 44, PMALL | U9 74HCT373 latch enable | Q0 → BA0 pin 8, Q1 → /DISPLAY pin 7 |
+| RD1/OC2 and RD2/OC3 | Contrast network and illumination transistor | CONTR pin 4 and separate backlight circuit |
+| R78, 1 kΩ pull-up | FS high on reference module | Pin 19, 6 × 8 cells |
+
+The PMP first drives an address on RE0–7. U9 holds that byte while U10 carries the payload over the same processor pins. BA0 selects data (0) or command/status (1). With /DISPLAY low, the read or write strobe performs the operation. With /DISPLAY high the latch still updates. Changing PMADDR alone prepares the next transaction.
+
+## Original MIPS routines
+
+All 37 captures used PMCON 0x8F20, PMMODE 0x02D3 and PMAEN 1. In 08_06_26_A_V3.pk2 the CPU1 read helper starts at 0x9D004E28 and the write helper at 0x9D004E78. Addresses can move between builds. The observed instruction sequence from the first status load through the write loop matched across the catalogue after ignoring relocated operands.
+
+1. Merge the control byte with the port number. Wait for PMMODE.BUSY to clear. Set PMADDR and check BUSY again.
+2. Read PMDIN at 0x9D004E58 to launch the posted read. Wait for BUSY and read again at 0x9D004E6C. Return the second low byte.
+3. Before a write, read port 5 and require both STA0 and STA1 (mask 3). The example loads a retry count of 255. Exhaustion skips the write. The separate PMP BUSY loops have no equivalent counter.
+4. Merge the output shadow with port 4 or 5, wait for BUSY, set PMADDR, wait again and store the payload at 0x9D004EE4.
+
+For example, FD read, FD read, FC write sends an operand in standby. Replace FC with FD for a command. A read pair at DF refreshes the SET lamp while the LCD is deselected. The traces show status reads and latch refreshes. They provide no evidence of reading pixels back from LCD RAM during these exercises.
+
+## Screen memory and commands
+
+The display is **240 × 64 monochrome**. The stock text plane has 40 columns and eight rows. The firmware can use attributes and programmable characters even though the module supports graphics.
+
+| Hex command | Observed use |
+|---|---|
+| 90, 84 | Blank display and select attribute mode |
+| 42, 43 | Set attribute home 0000 and width 0028 |
+| 40, 41 | Set text home 0C80 and width 0028 |
+| 24, C0 | Set pointer, then write and increment. Two initial runs of 3,200 bytes each |
+| C4 | Write without incrementing the pointer |
+| 22 | Select offset 3. Character 80 begins at 1C00 |
+| 21, A0, 9C | Cursor position, cursor pattern, display enabled |
+
+Word arguments travel low byte first. Eight builds uploaded 96 custom characters and 29 uploaded 103. All 37 used the same command set in the panel test. The stock routines did not use B0 Auto Write in these runs. See [addressed runs and build exceptions](../LCD-PMP-37.md).
+
+## Timing and replacement firmware
+
+The [RA6963 specification](https://crystage.com/pdf2/RAiO/RA6963.pdf#page=40) gives an 80 ns minimum strobe and 150 ns maximum read access. At 36 MHz PBCLK the stock middle phase is about 139 ns. Board propagation and the sampling instant remain unknown. The replacement selects seven clocks (194 ns). At the assumed 2.4576 MHz LCD oscillator, 16 clocks per byte gives a payload ceiling of 153,600 bytes/s.
+
+The [replacement driver](../c-lab/tiles.c) uses hidden pages, cached tiles and bounded Auto Write bursts. It checks STA3 in Auto Write and returns to STA0/1 after Auto Reset. A packed frame is 1,920 bytes, a six-dot graphics page 2,560 bytes and a text map 320 bytes. [Timing tests](../c-lab/TILE-PANEL-37.md) and [37 shared-bus runs](shared.csv) measure simulated frame completion. The replacement layout assumes 8 KiB of display RAM.
+
+![Replacement standby, decoded from simulated LCD RAM](standby.png)
+
+![Emergency page, decoded from simulated LCD RAM](warning.png)

@@ -1,0 +1,55 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>ATU | 14.050 MHz</title>
+<style>
+body{margin:3% auto;padding:0 3%;max-width:1120px;background:#f6f6f1;color:#122d39;font:16px/1.5 system-ui}
+h1,h2{line-height:1.1;margin:.6em 0}header{font-weight:bold;letter-spacing:.1em;color:#21655f}
+main{display:grid;grid-template-columns:55% 45%;gap:1em}select,aside,svg{background:white;border:1px solid #ccd7da;border-radius:10px}
+select{padding:9px;font:inherit;margin:4px}aside{padding:1em}svg{width:100%;margin-top:1em}circle[data-k]{cursor:pointer;stroke:white;stroke-width:.004}
+circle[data-k]:hover,circle[data-k]:focus,circle.active{stroke:#092b3b;stroke-width:.012}table{font-size:.9em;border-collapse:collapse;width:100%;text-align:right}td,th{padding:.35em;border-bottom:1px solid #eee}section{max-height:330px;overflow:auto}small{color:#455d68}
+@media(max-width:800px){main{display:block}}
+</style>
+<header>STARTUP LAB &nbsp; / &nbsp; TAURUS &nbsp; / &nbsp; 08_06_26_A_T</header>
+<h1>Where tuning takes time</h1>
+14.050 MHz &middot; 50 &Omega; &middot; 10 W simulated &middot; 120 loads plus TR0003
+<p><label>Show <select id=m><option value=sec>Original time (s)</option><option value=stock>Original SWR</option><option value=coarse>C coarse SWR</option><option value=fine>C refined SWR</option><option value=revisits>Original revisits</option><option value=best>Best attainable SWR</option></select></label>
+<label>Use <select id=s><option value=max>Worse of 701 and 702</option><option>701</option><option>702</option><option value=extra>Follow-up maximum</option></select></label>
+<main><div><svg id=plot viewBox="-1.05 -1.05 2.1 2.1" aria-label="Impedance Smith chart"></svg>
+<div id=legend></div><p><small>Pick a point to see individual trials. The larger dot is TR0003. Positive reactance is above the horizontal axis. Follow-up covers seven selected loads only.</small></div>
+<aside id=panel></aside></main>
+<script>
+const data=/*DATA*/{}, el=id=>document.getElementById(id), plot=el('plot'),colors=['#166b67','#3099bb','#e5a032','#c03239'],fmt=n=>n.toFixed(3);
+const compare='revised' in Object.values(data)[0][0];
+if(compare){
+ for(const [key,label] of [['revised','C with retry'],['scalar','Scalar with fallback']])el('m').add(new Option(label,key));
+ el('m').value='revised';
+}
+let selected=compare?'g62_105':'g62_135';
+function show(k){
+ selected=k;
+ plot.querySelectorAll('[data-k]').forEach(e=>e.classList.toggle('active',e.dataset.k===k));
+ let a=data[k],p=a[0],val=r=>'<tr>'+[r.seed,fmt(r.stock),fmt(r.coarse),fmt(r.fine),...(compare?[fmt(r.revised),fmt(r.scalar)]:[r.sec.toFixed(2),r.revisits])].map(x=>'<td>'+x+'</td>').join('')+'</tr>';
+ let html='<h2>'+k+'</h2>'+p.R.toFixed(2)+' '+(p.X<0?'&minus;':'+')+' j'+Math.abs(p.X).toFixed(2)+' &Omega; &middot; Best '+fmt(p.best)+':1';
+ for(let b of [a.filter(x=>x.seed<1200),a.filter(x=>x.seed>=1200)]){
+ if(!b.length)continue;
+ html+='<p><b>'+(b[0].seed<1200?'Main':'Targeted')+' &middot; '+b.length+' trials</b><br>Above 1.5:1 &nbsp; Original '+b.filter(r=>r.stock>1.5).length+' &nbsp; C '+b.filter(r=>r.coarse>1.5).length+'</p><section><table><tr><th>Seed<th>Orig.<th>C<th>Fine'+(compare?'<th>Retry<th>Scalar':'<th>Sec<th>Repeat')+'</tr>'+b.map(val).join('')+'</table></section>';
+ }
+ el('panel').innerHTML=compare?html+'<small>All values are final SWR. C is coarse, Fine is the earlier 75 ms refinement. Retry and Scalar use conditional refinement.</small>':html+'<p><small>Fine uses 75 ms windows and a 5 s cap. Seconds and repeat visits refer to the original only. The best match comes from enumerating the simulated network.</small>';
+}
+function draw(){
+ let m=el('m').value,s=el('s').value,t=m==='sec'?[10,15,20]:m==='revisits'?[75,150,250]:[1.1,1.2,1.5];
+ el('legend').innerHTML=colors.map((c,i)=>'<span style="color:'+c+'">&#9679;</span> '+(i===3?'&gt; '+t[2]:'&le; '+t[i])).join(' &nbsp; ');
+ let circle=(x,y,r)=>'<circle cx="'+x+'" cy="'+(-y)+'" r="'+r+'"/>',h='<defs><clipPath id="u">'+circle(0,0,1)+'</clipPath></defs><g stroke="#c7d6da" stroke-width=".003" fill="none" clip-path="url(#u)"><path d="M-1 0H1"/>'+circle(0,0,1);
+ for(let r of [.2,.5,1,2,5])h+=circle(r/(1+r),0,1/(1+r))+circle(1,1/r,1/r)+circle(1,-1/r,1/r);
+ h+='</g>';
+ for(let [k,a] of Object.entries(data)){
+ let b=a.filter(p=>s==='extra'?p.seed>=1200:s==='max'?p.seed<=702:p.seed==s);
+ if(!b.length)continue;
+ let p=b[0],v=Math.max(...b.map(x=>x[m])),c=colors[t.filter(x=>v>x).length];
+ h+='<circle tabindex="0" data-k="'+k+'" cx="'+p.real+'" cy="'+(-p.imag)+'" r="'+(k==='TR0003'?.024:.015)+'" fill="'+c+'"><title>'+k+' '+fmt(v)+'</title></circle>';
+ }
+ plot.innerHTML=h;
+ plot.querySelectorAll('[data-k]').forEach(e=>e.onclick=e.onfocus=()=>show(e.dataset.k));
+ show(s==='extra'&&!data[selected].some(p=>p.seed>=1200)?'g62_105':selected);
+}
+el('s').onchange=el('m').onchange=draw;draw();
+</script>

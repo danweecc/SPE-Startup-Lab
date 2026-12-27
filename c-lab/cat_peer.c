@@ -1,0 +1,366 @@
+/* Virtual CAT replacement CPU2. One UART per input, with the UARTs reversed.
+ * SPI group 33/34 carries rate, interface and option. Never issues a grant. */
+#include "supervisor.h"
+volatile struct report status __attribute__((section(".report")));
+#define REG(a) (*(volatile u32 *)(0xbf800000u + (a)))
+struct parser {
+  u8 data[48];
+  u32 evidence;
+  u32 n, bad, last, khz, config, configured, last_valid;
+};
+static struct parser port[2];
+struct power_session {
+  u32 queried, known, original, overridden, last, desired, valid, timestamp,
+      sent;
+};
+static struct power_session power[2];
+static u32 phase, active;
+void boot(void) {
+  hal_init();
+  status.state = SYNC;
+}
+static int number(u8 b) { return b >= '0' && b <= '9'; }
+static u32 ascii(struct parser *p, u32 digits) {
+  const u8 *s = p->data;
+  if (p->bad || p->n < 2 + digits)
+    return 0;
+  int fa = s[0] == 'F' && s[1] == 'A';
+  if (fa && p->n != 2 + digits)
+    return 0;
+  if (!fa && !(s[0] == 'I' && s[1] == 'F' && digits == 11))
+    return 0;
+  u32 v = 0;
+  for (u32 i = 0; i < digits; i++) {
+    if (!number(s[2 + i]))
+      return 0;
+    if (i + 3 < digits)
+      v = v * 10 + s[2 + i] - '0';
+  }
+  return v;
+}
+static u32 civ(struct parser *p) {
+  u8 *b = p->data;
+  if (p->bad || p->n != 10 || b[0] != 254 || b[1] != 254 ||
+      (b[4] != 0 && b[4] != 3) || (b[2] != 0 && b[2] != 0xe0))
+    return 0;
+  /* April A retains explicit-address polling without source filtering.
+   * The E decoder only recognized the standard FF form in this replay. */
+  u32 id = sim_read(50);
+  if ((p->config & 255) != 255 && id != 31 &&
+      (id == 29 || b[3] != (p->config & 255)))
+    return 0;
+  u32 khz = 0;
+  for (int j = 9; j >= 5; j--) {
+    if ((b[j] & 15) > 9 || (b[j] >> 4) > 9)
+      return 0;
+    if (j >= 7)
+      khz = khz * 100 + 10 * (b[j] >> 4) + (b[j] & 15);
+  }
+  return khz * 10 + (b[6] >> 4);
+}
+static u32 bcd(u8 *b, int start, int step) {
+  u32 x = 0;
+  for (int k = 0; k < 3; k++) {
+    u8 v = b[start + k * step];
+    if ((v >> 4) > 9 || (v & 15) > 9)
+      return 0;
+    x = x * 100 + (v >> 4) * 10 + (v & 15);
+  }
+  return x;
+}
+static u32 big(u8 *b) {
+  return ((u32)b[0] << 24) | (b[1] << 16) | (b[2] << 8) | b[3];
+}
+static u32 binary(u8 *b, u32 model) {
+  static const u32 divisor[] = {800, 1,    1,     100,   1,
+                                100, 1000, 25600, 25600, 1600};
+  if (model == 2 || model == 4)
+    return bcd(b, 0, 1);
+  if (model == 1)
+    return bcd(b, 5, 1);
+  if (model == 10)
+    return bcd(b, 4, -1);
+  if (model == 11) {
+    u32 x = b[4] >> 4;
+    if (x > 9)
+      return 0;
+    for (int j = 3; j >= 2; j--) {
+      if ((b[j] & 15) > 9 || (b[j] >> 4) > 9)
+        return 0;
+      x = x * 100 + 10 * (b[j] & 15) + (b[j] >> 4);
+    }
+    return x;
+  }
+  return model < 10 ? big(b + 1) / divisor[model] : 0;
+}
+static u32 band_data(u32 side) {
+  static const u32 bands[] = {5250,  1845,  3710,  7063,  10125, 14175,
+                              18125, 21275, 24950, 28550, 50375};
+  u32 n = (pins(4) >> (side ? 0 : 4)) & 15;
+  return n < 11 && (n || sim_read(50) != 24) ? bands[n] : 1501;
+}
+static void request(u32 base, const u8 *s, u32 n) {
+  for (u32 j = 0; j < n; j++)
+    queue_byte(base == 0x6200, s[j]);
+}
+/* Explicit per-port simulator profiles. Never infer power support from IF. */
+static u32 power_mode(u32 side, struct parser *p) {
+  u32 arg = p->config & 255, kind = ((p->config >> 8) & 127) - sim_read(48);
+  u32 mode = sim_read(160 + side);
+  if (!p->configured || (p->config & 0x8000))
+    return 0;
+  if (kind == 4 && arg == 255)
+    return 1;
+  if (mode == 2 && kind == 1 && arg == 255)
+    return 2;
+  if (mode == 3 && kind == 2 && arg == 13)
+    return 3;
+  if (mode == 4 && kind == 0 && arg > 0 && arg < 0xe0 && !(arg & 1))
+    return 4;
+  return 0;
+}
+static void pc_response(u32 side, struct parser *p, u32 mode) {
+  struct power_session *x = &power[side];
+  u8 *s = p->data;
+  if (!x->queried || x->overridden || p->bad || status.ms - x->sent > 500)
+    return;
+  u32 v = 0;
+  if (mode == 4) {
+    if (p->n != 8 || s[0] != 254 || s[1] != 254 || s[2] != 224 ||
+        s[3] != (p->config & 255) || s[4] != 20 || s[5] != 10 || s[6] > 2 ||
+        (s[7] & 15) > 9 || (s[7] >> 4) > 9)
+      return;
+    v = 100 * s[6] + 10 * (s[7] >> 4) + (s[7] & 15);
+    if (v > 255)
+      return;
+  } else {
+    if (p->n != 5 || s[0] != 'P' || s[1] != 'C')
+      return;
+    for (u32 k = 2; k < 5; k++) {
+      if (!number(s[k]))
+        return;
+      v = 10 * v + s[k] - '0';
+    }
+    if (v > 100 || (mode != 1 && v < 5))
+      return;
+  }
+  x->original = v;
+  x->known = 1;
+  x->queried = 0;
+}
+static void civ_power(u32 side, u32 base, u32 value) {
+  u8 b[] = {254,
+            254,
+            port[side].config & 255,
+            224,
+            20,
+            10,
+            value / 100,
+            ((value / 10 % 10) << 4) | value % 10,
+            253};
+  if (value > 255)
+    b[6] = 253;
+  request(base, b, value > 255 ? 7 : 9);
+}
+static void set_pc(u32 side, u32 base, u32 mode, u32 v) {
+  if (mode == 4) {
+    civ_power(side, base, v);
+    return;
+  }
+  u8 cmd[] = {'P', 'C', '0' + v / 100, '0' + v / 10 % 10, '0' + v % 10, ';'};
+  request(base, cmd, 6);
+}
+static void service_pc(u32 side, u32 base, u32 mode) {
+  struct power_session *x = &power[side];
+  u32 want = x->valid && active == side && !status.fault &&
+             status.ms - x->timestamp <= 100;
+  if ((mode == 2 || mode == 3) && x->desired < 5)
+    want = 0;
+  if (x->queried && status.ms - x->sent > 500)
+    x->queried = 0;
+  if (!x->overridden && status.ms - x->sent > 750)
+    x->known = 0;
+  if (!(pins(5) & 4096))
+    return; /* Do not raise drive under PTT. */
+  if (!want && x->overridden) {
+    set_pc(side, base, mode, x->original);
+    x->overridden = x->known = x->queried = 0;
+  } else if (want && x->known && (!x->overridden || x->last != x->desired)) {
+    set_pc(side, base, mode,
+           mode == 4 ? (255 * x->desired + 50) / 100 : x->desired);
+    x->overridden = 1;
+    x->last = x->desired;
+  } else if (!x->overridden && !x->queried && phase % 500 == 250 &&
+             active == side) {
+    if (mode == 4)
+      civ_power(side, base, 256);
+    else
+      request(base, (const u8 *)"PC;", 3);
+    x->queried = 1;
+    x->known = 0;
+    x->sent = status.ms;
+  }
+  sim_out(153 + side, (x->overridden << 16) | (x->known << 17) |
+                          (x->original << 8) | x->last);
+}
+u32 buffered(u32);
+u8 pop_byte(u32);
+static void receive(u32 side) {
+  struct parser *p = port + side;
+  if (rx_lost(!side)) {
+    p->khz = p->n = p->bad = 0;
+    status.fault |= BUS;
+    return;
+  }
+  u32 base = side ? 0x6000 : 0x6200;
+  u32 mode = power_mode(side, p);
+  u32 arg = p->config & 255;
+  u32 kind = ((p->config >> 8) & 127) - sim_read(48);
+  u32 size = kind == 2 && arg < 12 ? (arg == 2 || arg == 4 ? 5 : 16)
+             : kind == 3           ? 7
+                                   : 0;
+  /* One-shot CI-V expiry observed in idle-results.csv, 10 ms bins.
+   * Apply the same guard to the other serial decoders on those profiles. */
+  u32 id = sim_read(50);
+  if ((sim_read(148) || (id < 31 && ((0x12cf81c7u >> id) & 1)) ||
+       (id >= 34 && id <= 36)) &&
+      status.ms - p->last_valid >= 1245)
+    p->khz = 0;
+  if (status.ms - p->last > 100)
+    p->n = p->bad = 0;
+  if (p->configured && kind == 2 && arg == 14)
+    p->khz = band_data(side);
+  for (u32 j = 0; j < 8 && buffered(!side); j++) {
+    u8 c = pop_byte(!side);
+    p->last = status.ms;
+    if (!p->configured || kind > 5)
+      continue;
+    u32 v = 0;
+    u8 *b = p->data;
+    if (size) {
+      if (kind == 3 && ((!p->n && c != '@') || (p->n == 1 && c != 'A'))) {
+        p->n = 0;
+        continue;
+      }
+      b[p->n++] = c;
+      if (p->n < size)
+        continue;
+      if (kind == 2)
+        v = binary(b, arg);
+      else if (b[6] == 13)
+        v = big(b + 2) / 1000;
+    } else if (c == (kind ? ';' : 253)) {
+      /* Mode evidence is local to one keyed interval. Unknown modes
+       * fail closed. CI-V CW/CW-R, FM, RTTY/RTTY-R and Kenwood MD. */
+      if (sim_read(148) && !(pins(5) & 4096) && !p->bad) {
+        if (!kind && (p->n == 6 || p->n == 7) && b[0] == 254 &&
+            b[1] == 254 && (!b[2] || b[2] == 0xe0) &&
+            (b[4] == 4 || b[4] == 1) &&
+            (arg == 255 || b[3] == arg)) {
+          u8 m = b[5];
+          p->evidence |= (m == 3 || m == 4 || m == 5 || m == 7 || m == 8) ? 2 : 4;
+        } else if (kind == 1 && p->n == 3 && b[0] == 'M' && b[1] == 'D') {
+          u8 m = b[2];
+          p->evidence |= (m == '3' || m == '4' || m == '6' || m == '7' || m == '9') ? 2 : 4;
+        }
+      }
+      if (mode)
+        pc_response(side, p, mode);
+      if (kind == 0)
+        v = civ(p);
+      else if (kind == 1 || kind == 4 || kind == 5)
+        v = ascii(p, 11);
+      else if (kind == 2 && (arg == 12 || arg == 13)) {
+        u32 n = arg == 13 && sim_read(50) != 24 ? 9 : 8;
+        if (p->n >= 5 + n && b[0] == 'I' && b[1] == 'F') {
+          for (u32 k = 0; k < n; k++)
+            b[2 + k] = b[5 + k];
+          b[0] = 'F';
+          b[1] = 'A';
+          p->n = n + 2;
+        }
+        v = ascii(p, n);
+      }
+    } else {
+      if (p->n < sizeof p->data)
+        b[p->n++] = c;
+      else
+        p->bad = 1;
+      continue;
+    }
+    if (v && v < 100000) {
+      p->khz = v;
+      p->last_valid = status.ms;
+      if (sim_read(148) && !(pins(5) & 4096))
+        p->evidence |= 1;
+    }
+    p->n = p->bad = 0;
+  }
+  if (mode)
+    service_pc(side, base, mode);
+  if (!p->configured || active != side || (p->config & 0x8000))
+    return;
+  if (phase % 500)
+    return;
+  if (kind == 1 || kind == 4 || kind == 5 ||
+      (kind == 2 && (arg == 12 || arg == 13)))
+    request(base, (const u8 *)"IF;", 3);
+  else if (kind == 3)
+    request(base, (const u8 *)"?A\r", 3);
+  else if (kind == 2 && arg < 12) {
+    const u8 data[] = {0, 0, 0, size == 5 ? 0 : 2, size == 5 ? 3 : 16};
+    request(base, data, 5);
+  } else if (kind == 0 && arg != 255 && id != 29) {
+    const u8 data[] = {254, 254, arg, 0xe0, 3, 253};
+    request(base, data, 6);
+  }
+}
+void on_timer(void) {
+  status.permit = 0;
+  gpio(5, 1, sim_read(51) == 0);
+  status.ms = ++phase / 2;
+}
+void foreground(void) {
+  u32 w = spi_read(), type = w >> 26;
+  if (type == 33 || type == 34) {
+    struct parser *p = port + type - 33;
+    if (!p->configured || p->config != (w & 0xffffff)) {
+      struct power_session *x = power + type - 33;
+      x->queried = x->known = x->overridden = x->valid = 0;
+      sim_out(153 + type - 33, 0);
+      p->config = w & 0xffffff;
+      p->configured = 1;
+      p->evidence = 0;
+      p->n = p->bad = p->khz = 0;
+      sim_out(39 + type - 33, p->config);
+    }
+  } else if (type == 50) {
+    for (u32 j = 0; j < 2; j++) {
+      u32 value = (w >> (8 * j)) & 255;
+      power[j].timestamp = status.ms;
+      power[j].valid = (w & 0x10000) && ((w >> 17) & 1) == j && value <= 100;
+      power[j].desired = value;
+    }
+  } else if (type == 35)
+    active = w & 1;
+  if (pins(5) & 4096)
+    port[0].evidence = port[1].evidence = 0;
+  receive(0);
+  receive(1);
+  static u32 last_config;
+  if (type >= 33 && type <= 35)
+    last_config = status.ms;
+  status.fault |= supervisor();
+  if (sim_read(61) && status.ms - last_config > 400)
+    status.fault |= LINK;
+  u32 slot = phase % 5;
+  if (slot < 2)
+    spi_send(((5 + slot) << 26) | port[slot].khz | (port[slot].evidence << 17));
+  else if (slot == 2)
+    spi_send((7u << 26) | (status.fault ? 0x2000000 : 0) | 1);
+  else if (slot == 3)
+    spi_send((16u << 26) | ((pins(5) & 4096) ? 0 : 1 + active));
+  else
+    spi_send((2u << 26) | (adc(0) & 1023) | ((adc(1) & 1023) << 16));
+  status.state = status.fault ? FAULT : READY;
+}

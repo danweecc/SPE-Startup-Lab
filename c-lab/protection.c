@@ -1,0 +1,109 @@
+/* Simulator-only CPU1. The ISR acknowledges just its own source.
+ * Event records are in volatile guest memory, never in EEPROM. */
+#include "lab.h"
+#define SFR(x) (*(volatile u32 *)(0xbf880000u + (x)))
+#define DEPTH 16
+struct record {
+  u32 seq, source, tick, end, freq, drive, forward, reflected, temp, mode, irq;
+};
+static volatile struct {
+  u32 count, edges[2], lost;
+  struct record entries[DEPTH];
+} history __attribute__((section(".protection")));
+static u32 open_id[2], last;
+static volatile u32 tick, seen[2];
+struct sample {
+  u32 time, mode;
+};
+static volatile struct sample queue[2][DEPTH];
+static volatile u32 overflow[2], produced[2];
+u32 protection_pending(void) {
+  return produced[0] != seen[0] || produced[1] != seen[1] || overflow[0] ||
+         overflow[1];
+}
+
+void protection_init(void) {
+  SFR(0x1004) = 24;        /* INT3EP and INT4EP falling */
+  SFR(0x10c8) = 24u << 24; /* IPC3 INT3 priority 6 */
+  SFR(0x10d8) = 25u << 24; /* IPC4 INT4 priority 6, subpriority 1 */
+  SFR(0x1034) = 0x88000;
+  SFR(0x1068) = 0x88000;
+}
+void protection_edge(u32 cause) {
+  SFR(0x1034) = cause == 1 ? 0x8000 : 0x80000;
+  __asm__ volatile(".globl irq_ack_done\nirq_ack_done: nop" ::: "memory");
+  status.permit = 0;
+  u32 i = cause - 1, head = produced[i];
+  ++history.edges[i];
+  volatile struct sample *s = &queue[i][head % DEPTH];
+  if (head - seen[i] >= DEPTH)
+    ++overflow[i];
+  else {
+    s->time = tick + !!(SFR(0x1030) & 1);
+    s->mode = sim_read(110);
+    produced[i] = head + 1;
+  }
+}
+void protection_tick(void) { ++tick; }
+void protection_service(void) {
+  u32 now = tick, low = (~pins(0) >> 14) & 3;
+  u32 limit[2] = {produced[0], produced[1]};
+  u32 irq = (limit[0] != seen[0]) | ((limit[1] != seen[1]) << 1);
+  history.lost = overflow[0] + overflow[1];
+  if (!sim_read(63)) {
+    seen[0] = limit[0];
+    seen[1] = limit[1];
+    return;
+  }
+  if (history.lost) {
+    status.fault |= PROTECT;
+    status.state = FAULT;
+  }
+  u32 observed = irq | low;
+  if (observed && (observed == 3 || sim_read(37) || sim_read(109) ||
+                   sim_read(110) == 3 || adc(2))) {
+    sim_out(115, sim_read(115) | observed);
+    status.fault |= PROTECT;
+    status.state = FAULT;
+  }
+  if (!(last | observed))
+    return;
+  for (u32 i = 0; i < 2; i++) {
+    u32 bit = 1u << i;
+    if (open_id[i] && (!(low & bit) || (irq & bit))) {
+      volatile struct record *v = &history.entries[(open_id[i] - 1) % DEPTH];
+      if (v->seq == open_id[i])
+        v->end = now;
+      open_id[i] = 0;
+    }
+    u32 n = limit[i] - seen[i], samples = n;
+    if (!n && (low & bit) && !(last & bit))
+      n = 1;
+    while (n--) {
+      volatile struct sample *s = &queue[i][seen[i] % DEPTH];
+      u32 seq = ++history.count;
+      volatile struct record *v = &history.entries[(seq - 1) % DEPTH];
+      v->source = bit;
+      v->tick = samples ? s->time : now;
+      v->end = !n && (low & bit) ? 0 : now;
+      v->freq = sim_read(108);
+      v->drive = sim_read(122);
+      v->forward = adc(2);
+      v->reflected = adc(3);
+      v->temp = adc(5);
+      v->mode = samples ? s->mode : sim_read(110);
+      if (samples && (s->mode == 3 || s->mode == 4)) {
+        sim_out(115, sim_read(115) | bit);
+        status.fault |= PROTECT;
+        status.state = FAULT;
+      }
+      v->irq = !!samples;
+      if (samples)
+        ++seen[i];
+      v->seq = seq;
+      if (!n && (low & bit))
+        open_id[i] = seq;
+    }
+  }
+  last = low;
+}

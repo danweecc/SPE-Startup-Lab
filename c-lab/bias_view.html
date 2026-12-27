@@ -1,0 +1,40 @@
+<!doctype html><meta charset="utf-8"><title>Startup Lab | Interlocks</title>
+<style>
+body{background:#0d1824;color:#e4edf4;font:15px system-ui;max-width:1160px;margin:3vh auto;padding:0 18px}
+h1{font-size:25px;margin:6px 0}small{color:#70d5cc;font:bold 12px monospace;letter-spacing:2px}p{color:#b3cad9}select,button{font:inherit;padding:7px;color:inherit;background:#213448;border:1px solid #46627a;border-radius:5px;margin:3px}svg{background:#122334;width:100%;border-radius:8px}text{fill:#cedeec;font:13px monospace}#read{font:14px monospace;color:#75e4d2}table{width:100%;text-align:right;font:14px monospace}td,th{padding:6px;border-bottom:1px solid #2e4255}th{color:#9ac7d9}.delta{color:#ffd174;background:#26374a}section{overflow:auto}
+</style>
+<small>STARTUP LAB / DUAL PIC32</small><h1>Switching and protection traces</h1>
+<p>Simulated firmware outputs sampled every 0.5 ms. A high trace means logic 1. RF1 and the two protection inputs are active low on the 2K drawing. No contact or RF measurements.</p>
+<select id="build" aria-label="Firmware"></select>
+<select id="scenario" aria-label="Test"><option value="control">Control</option><option value="drive">Drive held</option><option value="swr">SWR held</option><option value="drivepulse">Drive 50 ms</option><option value="swrpulse">SWR 50 ms</option></select>
+<select id="phase" aria-label="Stage"><option>PTT on</option><option>14.060 MHz</option><option selected>14.060 to 7.140 MHz</option><option>7.140 to 7.160 MHz</option><option>PTT off</option></select>
+<p id="note"></p>
+<svg id="plot" viewBox="0 0 1140 404"></svg>
+<p id="read"></p><section><table id="grid"></table></section>
+<script>
+const data=/*ROWS*/[], el=id=>document.getElementById(id),build=el('build'),scenario=el('scenario'),phase=el('phase'),plot=el('plot')
+for(let r of data.filter(r=>r.case=='control'))build.add(new Option(r.build,r.id))
+build.value='7'
+function draw(){
+ let r=data.find(r=>r.id==build.value&&r.case==scenario.value),idx=phase.selectedIndex,p=r.phases[idx],e=p.edges,end=[160,750,800,r.case=='control'?800:1900,500][idx],x=t=>200+910*t/end
+ let tracks=[['/PW_IN_PROT RA14',v=>v[12]&1],['/SWR1_PROT RA15',v=>v[12]>>1],['CPU1 RF1 /BIAS',v=>v[1]],['CPU2 RF0',v=>v[2]],['CPU1 RA7',v=>v[3]],['CPU1 RG14',v=>v[4]],['CPU1 RD6 KIN',v=>v[14]],['K_OUT',v=>v[5]],['/ALC1 RG0',v=>v[9]&1],['/ALC2 RG1',v=>v[9]>>1]]
+ let g='',m=e.filter((v,i)=>i&&[6,7,8].some(j=>v[j]!=e[i-1][j]))
+ for(let j=0;j<=10;j++){let t=end*j/10;g+='<path stroke="#2c4356" d="M'+x(t)+' 12v357"/><text text-anchor="middle" x="'+x(t)+'" y="390">'+t+'</text>'}
+ for(let v of m)g+='<path stroke="#efaf49" opacity=".65" d="M'+x(v[0])+' 12v357"/>'
+ tracks.forEach(([label,fn],i)=>{
+ let y=39+i*35,d='M200 '+(y-17*fn(e[0]))
+ for(let v of e)d+=' H'+x(v[0])+' V'+(y-17*fn(v))
+ g+='<text x="15" y="'+(y-4)+'">'+label+'</text><path fill="none" stroke-width="2" stroke="'+(i<2?'#ff947f':'#59d4c4')+'" d="'+d+' H1110"/>'
+ })
+ plot.innerHTML=g+'<text x="15" y="390">Elapsed ms</text><path id="cursor" stroke="white" stroke-dasharray="3 4"/>'
+ el('note').textContent='Gold lines mark filter and ATU commands. '+(m.length?m.length+' changes from '+m[0][0]+' to '+m.at(-1)[0]+' ms. ':'No routing changes. ')+(idx==3&&r.case!='control'?'Fault starts at 50 ms. ':'')+(p.warning?'LCD warning at '+p.warning+' ms.':'No sampled LCD warning.')
+ function inspect(t){let v=e.filter(a=>a[0]<=t).at(-1);el('cursor').setAttribute('d','M'+x(t)+' 12v357');el('read').textContent=t+' ms  |  KIN '+v[14]+'  K_OUT '+v[5]+'  RF1 '+v[1]+'  RF0 '+v[2]+'  RA7 '+v[3]+'  RG14 '+v[4]+'  P0 '+v[10]+'  P1 '+(v[11]??'-')}
+ plot.onpointermove=ev=>inspect(Math.max(0,Math.min(end,Math.round((ev.offsetX*1140/plot.clientWidth-200)*end/455)/2)))
+ inspect(m[0]?.[0]??0)
+ el('grid').innerHTML='<tr>'+['ms','RF1','RF0','RA7','RG14','OUT','20','21*','22','ALC','P0','P1','PROT','G','KIN','RD7'].map(s=>'<th>'+s+'</th>').join('')+'</tr>'+e.map((v,i)=>'<tr>'+v.map((a,j)=>'<td class="'+(i&&j&&e[i-1][j]!=a?'delta':'')+'">'+(a??'-')+'</td>').join('')+'</tr>').join('')
+}
+build.onchange=phase.onchange=draw
+scenario.onchange=()=>{phase.selectedIndex=3;draw()}
+draw()
+</script>
+<p>Table values are decimal. 20, 21* and 22 are expander words at hex addresses with K_OUT masked out of 21*. ALC and G are RG1:RG0 for CPU1 and CPU2. PROT is RA15:RA14. A dash means no sampled code. Faults are injected in the 7.160 MHz stage only.</p>

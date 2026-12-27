@@ -1,0 +1,79 @@
+"""Compile the public research tables into flash, without reading SPE images."""
+
+from pathlib import Path
+import csv, json
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def generate(path):
+    def load(name):
+        with (ROOT / name).open() as f:
+            return list(csv.DictReader(f))
+
+    rows = load("cat-choices.csv")
+    atu = load("atu-ranges-29.csv") + load("atu-ranges-extra.csv")
+    blocks = {}
+    out = []
+    profiles = []
+    for i in range(len(json.loads((ROOT / "builds-lab.json").read_text()))):
+        radios = [r for r in rows if int(r["id"]) == i]
+        ranges = [r for r in atu if int(r["id"]) == i and r["status"] != "special"]
+        family = radios[0]["file"][-1]
+        model = {"1": "20K", "2": "13K", "3": "15K", "4": "15T", "5": "10T"}[family]
+        bands = 10 if i == 24 else 11 if family == "1" else 12
+        layout = (
+            max(int(r["civ_max"]) for r in radios)
+            | (bands << 8)
+            | (int(any(r["bit7"] for r in radios)) << 16)
+        )
+        radio = []
+        for r in radios:
+            title = " ".join(
+                s
+                for s in (
+                    r["radio"],
+                    r["model"],
+                    ("PASSIVE" if r["bit7"] == "1" else "POLL") if r["bit7"] else "",
+                )
+                if s and s != "ALL"
+            )
+            radio.append(
+                (
+                    int(r["code"]) + 128 * int(r["bit7"] or 0),
+                    (2 if r["radio"] == "TEN-TEC" else 1) if r["model_code"] else 0,
+                    int(r["model_code"] or 0),
+                    int(r["baud_index_offset"] or 0),
+                    int(r["civ_max"]),
+                    json.dumps(title[:24]),
+                )
+            )
+
+        def block(kind, items):
+            key = (kind, tuple(items))
+            if key not in blocks:
+                name = "table" + str(len(blocks))
+                blocks[key] = name
+                out.append(
+                    "static const struct "
+                    + kind
+                    + " "
+                    + name
+                    + "[]={"
+                    + ",".join("{" + ",".join(map(str, row)) + "}" for row in items)
+                    + "};"
+                )
+            return blocks[key]
+
+        windows = [
+            tuple(
+                int(r[k]) for k in ("low", "high", "hold_low", "hold_high", "selector")
+            )
+            for r in ranges
+        ]
+        assert windows and 0 < len(radio) < 64
+        profiles.append(
+            f"{{{layout},{int.from_bytes(model.encode(), 'little')},{len(radio)},{block('radio', radio)},{len(windows)},{block('window', windows)}}}"
+        )
+    out.append("const struct profile profiles[PROFILE_COUNT]={" + ",".join(profiles) + "};")
+    path.write_text("\n".join(out), encoding="ascii")

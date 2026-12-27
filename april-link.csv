@@ -1,0 +1,5 @@
+file,seed,ee_after,input1_spi,input2_spi,uart2,uart1
+17_04_20_E.pk3,0xff,ffff,0x840301ff,0x880301ff,,
+17_04_20_E.pk3,0xa4,a4a4,0x840301ff,0x880301ff,,
+17_04_20_A.pk3,0xff,ffff,0x840301ff,0x880301ff,,
+17_04_20_A.pk3,0xa4,a4a4,0x840301ff,0x880301ff,,

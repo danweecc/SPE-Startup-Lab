@@ -1,0 +1,81 @@
+/* Explicitly enabled replacement UART only. All encoding in foreground. */
+#include "state.h"
+Operating state_now;
+static u32 previous[FIELD_COUNT], seq, last_mask, last_full;
+static const u8 width[FIELD_COUNT] = {4, 4, 4, 4, 2, 2, 2, 2, 2, 2, 2,
+                                      1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1};
+static u32 crc, subscribed, sent_at;
+void telemetry_match(void) {
+  if (subscribed && (sim_read(133) & 6) == 2) {
+    capture_state();
+    telemetry(0xa1);
+  }
+}
+void telemetry_tick(void) {
+  if (!(sim_read(133) & 2)) {
+    subscribed = 0;
+    return;
+  }
+  if (!subscribed || (sim_read(133) & 4))
+    return;
+  u32 d = status.ms - sent_at;
+  const u32 *v = state_now.value;
+  if (v[FAULTS] != previous[FAULTS] || v[TRIP_BITS] != previous[TRIP_BITS] ||
+      (d >= 10 && (v[MODE] != previous[MODE] || v[BAND] != previous[BAND] ||
+                   v[REVISION] != previous[REVISION] ||
+                   v[ANT] != previous[ANT] || v[FREQ] != previous[FREQ])) ||
+      d >= ((v[MODE] == 3 || v[MODE] == 4) ? 50 : 100))
+    telemetry(0xa1);
+}
+static void emit(u32 v, u32 n) {
+  while (n--) {
+    u8 b = v;
+    v >>= 8;
+    remote_tx(b);
+    crc ^= (u32)b << 8;
+    for (u32 j = 0; j < 8; j++)
+      crc = ((crc << 1) ^ ((crc & 32768) ? 0x1021 : 0)) & 65535;
+  }
+}
+void telemetry(u32 op) {
+  if (op == 0xa3 || op == 0xa4) {
+    subscribed = op == 0xa3;
+    op = 0xa0;
+  }
+  sent_at = status.ms;
+  const u32 all = (1u << FIELD_COUNT) - 1;
+  u32 interest = op == 0xa2 ? 0x38c874 : all;
+  u32 full = op == 0xa0 || !seq || interest != last_mask ||
+             status.ms - last_full >= 1000;
+  if (full)
+    last_full = status.ms;
+  u32 mask = 0, n = 8;
+  for (u32 i = 0; i < FIELD_COUNT; i++) {
+    if ((interest & (1u << i)) && (full || previous[i] != state_now.value[i])) {
+      mask |= 1u << i;
+      n += width[i];
+    }
+  }
+  last_mask = interest;
+  crc = 65535;
+  emit(0x5053, 2);
+  emit(1, 1);
+  emit(full ? 1 : 2, 1);
+  emit(n, 2);
+  emit(sim_read(131), 4);
+  emit(++seq, 4);
+  emit(state_now.ms, 4);
+  emit(mask, 4);
+  emit(interest & state_now.valid, 4);
+  for (u32 i = 0; i < FIELD_COUNT; i++) {
+    if (mask & (1u << i)) {
+      previous[i] = state_now.value[i];
+      emit(previous[i], width[i]);
+    }
+  }
+  remote_tx(crc);
+  remote_tx(crc >> 8);
+  sim_out(135, seq);
+  if (full)
+    sim_out(136, sim_read(136) + 1);
+}

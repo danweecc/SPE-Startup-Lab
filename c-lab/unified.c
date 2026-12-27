@@ -1,0 +1,368 @@
+/* Replacement simulation only. Modes are indications, never a PA grant. */
+#include "profile.h"
+void reset_search(void);
+void trim(u32 k);
+int manual_save(u32 f);
+static u32 initialized, dirty_since;
+/* Unified virtual tone generator. SIM179 holds Hz, zero for silence.
+ * No per-cycle toggles, sleeps, queued clicks or interrupt work. */
+enum { QUIET, CLICK, ALERT, GAP, SECOND };
+static u32 sound, until_ms, clicks, alarm_seen;
+
+static void tone(u32 state, u32 hz, u32 duration) {
+  sound = state;
+  until_ms = status.ms + duration;
+  sim_out(179, hz);
+}
+
+void buzzer_config(u32 enabled) {
+  clicks = enabled;
+  if (!enabled && sound == CLICK)
+    tone(QUIET, 0, 0);
+}
+
+static void buzzer_tick(void) {
+  if (status.fault && !alarm_seen) {
+    alarm_seen = 1;
+    tone(ALERT, 1600, 80);
+    return;
+  }
+  if (!sound || (int)(status.ms - until_ms) < 0)
+    return;
+  if (sound == ALERT)
+    tone(GAP, 0, 60);
+  else if (sound == GAP)
+    tone(SECOND, 1600, 80);
+  else
+    tone(QUIET, 0, 0);
+}
+
+static void keys(u32 k) {
+  if (k == 0x82 || k == 0x83)
+    sim_out(119, k == 0x82);
+  if (k == 11)
+    sim_out(118, (sim_read(118) + 1) % (sim_read(50) == 25 ? 2 : 3));
+  if (k == 2 || k == 3) {
+    static const u32 centers[] = {1900,  3600,  5350,  7100,  10120, 14150,
+                                  18100, 21150, 24950, 28500, 50500};
+    u32 b = status.band ? status.band - 1 : 0;
+    do {
+      b = (b + (k == 3 ? 1 : 10)) % 11;
+    } while (b == 2 && ((profile->layout >> 8) & 255) == 10);
+    sim_out(120, centers[b]);
+  }
+}
+void standby_antenna(void);
+void invalidate_route(void);
+void live_display(void);
+u32 menu(u32 key);
+u32 route_scope(void);
+u32 active_slot(void);
+u32 routed_frequency(void);
+enum {
+  U_START,
+  U_STANDBY,
+  U_OPERATE,
+  U_TX,
+  U_TUNE,
+  U_OFF,
+  U_FAULT,
+  U_HOLD,
+  U_MENU,
+  U_THROUGH
+};
+static u32 search_started, mode, operate, active, side, blocked, redraw, page;
+static void show(u32 next) {
+  if (mode != next)
+    redraw = 1;
+  mode = next;
+  sim_out(110, next);
+}
+static u32 frequency(void) {
+  if (sim_read(143))
+    return sim_read(143);
+  return sim_read(V_KHZ) ? sim_read(V_KHZ) : sim_read(35 + (sim_read(41) & 1));
+}
+static void cancel(void) {
+  active = operate = 0;
+  sim_out(71, 0);
+  sim_out(109, 0);
+  invalidate_route();
+  if (!status.fault)
+    status.state = GUARD;
+}
+static void address_match(void) {
+  side = sim_read(41);
+  sim_out(65, frequency());
+  sim_out(71, 4);
+  sim_out(90, sim_read(50));
+  sim_out(91, ee_read(((profile->layout >> 8) & 255) == 12 ? 156 : 179));
+  sim_out(92, route_scope());
+  sim_out(93, status.antenna);
+  sim_out(94, active_slot());
+  sim_out(95, 0);
+}
+static void start(void) {
+  reset_search();
+  search_started = status.ms;
+  active = 1;
+  address_match();
+  sim_out(109, 1);
+  show(U_TUNE);
+  lcd(1, "ATU SEARCH / PA OFF");
+}
+u32 paint_due(void);
+void combined(u32 tick) {
+  if (tick)
+    buzzer_tick();
+  sim_out(144, 0);
+  extern int recognized_identity(u32, u32);
+  if (!initialized) {
+    u32 profile_id = sim_read(50);
+    if (profile_id >= PROFILE_COUNT ||
+        !recognized_identity(
+            profile_id,
+            ee_read(((profile->layout >> 8) & 255) == 12 ? 156 : 179))) {
+      fail(INVALID);
+      sim_out(149, 1);
+      show(U_FAULT);
+      return;
+    }
+    u32 id = sim_read(50);
+    sim_out(118, !(id == 1 || id == 2 || (id >= 6 && id <= 8) ||
+                   (id >= 16 && id <= 19) || id == 28 || id >= 34));
+    initialized = 1;
+  }
+  u32 checks = (sim_read(56) || !sim_read(38) ? 2 : 0) |
+               (status.good < 2 ? 4 : 0) |
+               (status.fault || ((pins(0) & 0xc000) != 0xc000) ? 8 : 0);
+  sim_out(149, checks);
+  /* Virtual contact feedback. Never let an unsettled bank wait forever. */
+  if (!sim_read(96))
+    dirty_since = 0;
+  else if (!dirty_since)
+    dirty_since = status.ms;
+  else if (status.ms - dirty_since > 100)
+    fail(PROTECT);
+  extern int config_busy(void);
+  if (config_busy()) {
+    if (sim_read(37) || adc(2))
+      blocked = 1;
+    sim_out(111, 0);
+    if (status.fault || mode != U_STANDBY)
+      show(status.fault ? U_FAULT : U_HOLD);
+    return;
+  }
+  u32 remote = remote_key(), local = keypad();
+  if (config_busy())
+    return;
+  u32 key = local ? local : remote;
+  if (!key)
+    key = sim_read(111);
+  sim_out(111, 0);
+  static u32 displayed_trip, displayed_hold;
+  if (status.fault) {
+    if (active)
+      cancel();
+    show(U_FAULT);
+    if (sim_read(115) && sim_read(115) != displayed_trip) {
+      displayed_trip = sim_read(115);
+      lcd(0, "SYSTEM WARNING");
+      lcd(1, sim_read(115) == 3   ? "BOTH PROTECTION INPUTS"
+             : sim_read(115) == 1 ? "INPUT OVERDRIVING"
+                                  : "SWR EXCEEDING LIMITS");
+    }
+    return;
+  }
+  if (mode == U_OFF)
+    return;
+  if (key == 10) {
+    tone(QUIET, 0, 0);
+    cancel();
+    show(U_OFF);
+    lcd(1, "SHUTDOWN / PA OFF");
+    return;
+  }
+  if ((pins(0) & 0xc000) != 0xc000) {
+    operate = 0;
+    show(U_HOLD);
+    if (displayed_hold == (pins(0) & 0xc000) + 1)
+      return;
+    displayed_hold = (pins(0) & 0xc000) + 1;
+    lcd(1,
+        (pins(0) & 0x4000) ? "SWR INPUT LOW / HOLD" : "DRIVE INPUT LOW / HOLD");
+    return;
+  }
+  displayed_hold = 0;
+  if (key && clicks && sound == QUIET)
+    tone(CLICK, 2400, 25);
+  if (tick && sim_read(113)) {
+    /* Completed TMR4 gate. A multiplier of one or two selects 8 or 4 ms. */
+    u32 mult = sim_read(113), edges = sim_read(112);
+    if (mult > 2 || edges > 65535) {
+      fail(INVALID);
+      return;
+    }
+    /* Replacement-only counter correction. Match the stock trim scale
+     * without changing the interrupt period or UART timing. Round once.
+     * 65535 * 2 * 18020 + 9000 fits in an unsigned 32-bit word. */
+    u32 raw = edges * mult;
+    u32 interval = 18000u + sim_read(107); /* signed trim, modulo 2^32 */
+    if (interval < 17980u || interval > 18020u) {
+      fail(INVALID);
+      return;
+    }
+    sim_out(102, raw);
+    sim_out(171, sim_read(171) + 1); /* Completed gates, independent of UI polling. */
+    u32 fine = sim_read(177);
+    if (fine && (fine < 937 || fine > 3159)) {
+      fail(INVALID);
+      return;
+    }
+    sim_out(176, mult);
+    if (fine) {
+      int delta = (int)raw * ((int)fine - 2048);
+      sim_out(V_KHZ, raw + (delta + (delta < 0 ? -500000 : 500000)) / 1000000);
+    } else
+      sim_out(V_KHZ, (raw * interval + 9000u) / 18000u);
+    sim_out(113, 0);
+  }
+  u32 input = sim_read(37), rf = adc(2);
+  u32 busy = input || rf || (sim_read(96) & 2);
+  u32 viewer = sim_read(156);
+  if (viewer) {
+    if (busy || active || operate || mode != U_STANDBY || key == 12 ||
+        key == 13 || key == 9)
+      sim_out(156, 0);
+    else {
+      if (key == 15 || key == 16) {
+        sim_out(156, 1 + (viewer - 1 + (key == 15 ? 3 : 1)) % 4);
+        sim_out(159, 0);
+      } else if (key == 17)
+        sim_out(159, sim_read(159) + 1);
+      return;
+    }
+  }
+  if (active) {
+    if ((sim_read(168) && status.ms - search_started >= sim_read(168)) ||
+        busy || key == 9 || side != sim_read(41) ||
+        frequency() != sim_read(65) || !sim_read(57) || sim_read(42) ||
+        !sim_read(106)) {
+      cancel();
+      show(U_HOLD);
+      return;
+    }
+    if (tick) {
+      tune_tick(OFF | KEYED);
+      if (status.fault) {
+        cancel();
+        show(U_FAULT);
+        return;
+      }
+      if (sim_read(72) == 2) {
+        extern void telemetry_match(void);
+        telemetry_match();
+        cancel();
+        sim_out(114, 1);
+        show(U_STANDBY);
+      }
+    }
+    return;
+  }
+  if (sim_read(42))
+    return;
+  if (tick)
+    instruments();
+  u32 ready = !sim_read(96) && status.state == READY && status.good >= 2 &&
+              sim_read(60) && frequency() == routed_frequency() &&
+              !sim_read(56) && !checks;
+  if (!input)
+    blocked = 0;
+  if (!ready && input)
+    blocked = 1;
+  if (sim_read(116)) {
+    if (key == 12 && !busy) {
+      invalidate_route();
+      show(U_HOLD);
+      return;
+    }
+    if (key == 9) {
+      u32 ok = (sim_read(50) == 24 ? !busy : input == 1 + sim_read(41));
+      if (ok && ready && !blocked && !operate && sim_read(57) &&
+          !sim_read(96)) {
+        address_match();
+        if (manual_save(frequency())) {
+          sim_out(114, 2);
+          sim_out(116, 0);
+          lcd(1, "MANUAL SAVE PENDING");
+        } else
+          lcd(1, "SAVE REJECTED");
+        sim_out(71, 0);
+      } else
+        lcd(1, "SAVE CONDITIONS NOT MET");
+      return;
+    }
+    if (key == 17 || key == 14 || key == 13)
+      key = 0;
+  }
+  if (!busy && !operate && menu(key)) {
+    show(U_MENU);
+    return;
+  }
+  if (mode == U_MENU && busy) {
+    blocked = 1;
+    return;
+  }
+  if (!busy && mode != U_MENU) {
+    keys(key);
+    if (key >= 5 && key <= 8 && ready && !operate) {
+      trim(key);
+      ready = 0;
+    }
+  }
+  if (key == 12 && mode != U_MENU)
+    page ^= 1;
+  if (key == 1 && !busy && !sim_read(53)) {
+    sim_out(41, sim_read(41) ^ 1);
+    invalidate_route();
+    ready = 0;
+  }
+  if (key == 4 && !busy) {
+    standby_antenna();
+    ready = 0;
+  }
+  if (key == 13 && !busy && ready)
+    operate ^= 1;
+  if (key == 9 && !operate && !busy && ready && sim_read(57) && sim_read(106)) {
+    start();
+    return;
+  }
+  if (ready && !blocked && !operate && input == 1 + sim_read(41)) {
+    sim_out(144, 1);
+    show(rf ? U_THROUGH : U_HOLD);
+  } else if (!ready || blocked || (busy && !operate))
+    show(U_HOLD);
+  else if (input && operate && input == 1 + sim_read(41))
+    show(U_TX);
+  else
+    show(operate ? U_OPERATE : U_STANDBY);
+  if (redraw || key || (tick && paint_due())) {
+    live_display();
+    lcd(3, input == 1   ? "PTT IN1 / SIM ONLY"
+           : input == 2 ? "PTT IN2 / SIM ONLY"
+                        : "PTT IDLE");
+    if (mode == U_THROUGH)
+      lcd(1, "STANDBY TX / PA BYPASS");
+    else if (mode == U_TX)
+      lcd(1, "TX SIM / PA INHIBITED");
+    else if (mode == U_OPERATE)
+      lcd(1, "OPERATE / SIM ONLY");
+    else if (mode == U_HOLD)
+      lcd(1, "HOLD / PA INHIBITED");
+    if (sim_read(116))
+      lcd(1, "MANUAL / TUNE SAVE");
+    if (page)
+      lcd(3, sim_read(V_KHZ) ? "COUNTER / SPI ACTIVE" : "CAT / SPI ACTIVE");
+    redraw = 0;
+  }
+}

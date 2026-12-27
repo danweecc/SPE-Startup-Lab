@@ -1,0 +1,34 @@
+ENTRY(_start)
+SECTIONS {
+  .vector 0x9d000200 : { KEEP(*(.vector)) }
+  .ext3 0x9d0003e0 : { KEEP(*(.ext3)) }
+  .ext4 0x9d000460 : { KEEP(*(.ext4)) }
+  .uart1 0x9d000500 : { KEEP(*(.uart1)) }
+  .uart2 0x9d000600 : { KEEP(*(.uart2)) }
+  .work 0x9d001120 : { KEEP(*(.work)) }
+  .pump 0x9d001180 : { KEEP(*(.pump)) }
+  .start 0x9d001000 : { KEEP(*(.start)) }
+  .idle 0x9d001100 : { KEEP(*(.idle)) }
+  .text 0x9d002000 : { *(.text .text.*) }
+  .rodata : { *(.rodata .rodata.* .srodata*) }
+  .data : { *(.data .data.* .sdata .sdata.*) }
+  ASSERT(SIZEOF(.data) == 0, "Use explicit initialization")
+  .bss 0xa0000100 (NOLOAD) : {
+    __zero = .;
+    KEEP(*(.report))
+    __protection = .;
+    KEEP(*(.protection))
+    ASSERT(. == __protection || (__protection == 0xa0000130 && . == 0xa0000400), "Unexpected fault log layout")
+    *(.bss .bss.* .sbss .sbss.* COMMON)
+    . = ALIGN(4);
+    __end = .;
+  }
+  ASSERT(__end <= 0xa0003000 || SIZEOF(.panel)==0, "Panel overlap")
+  .panel 0xa0003000 (NOLOAD) : { KEEP(*(.panel)) }
+  ASSERT(SIZEOF(.panel)<=4096 && __end<=0xa0004000, "RAM overlap")
+  .staging 0xa0004400 (NOLOAD) : { KEEP(*(.staging)) }
+  ASSERT(SIZEOF(.staging)<=6656, "Staging overlap")
+  .tiles 0xa0007000 (NOLOAD) : { KEEP(*(.tiles)) }
+  ASSERT(SIZEOF(.tiles)<=4096, "Tile cache exceeds upper 4 KiB")
+  /DISCARD/ : { *(.MIPS.abiflags .reginfo .pdr .comment .note* .eh_frame* .got) }
+}

@@ -1,0 +1,228 @@
+/* Receive-only virtual CPU1. Settings writes only on the private offline bus.
+ * CPU2 clocks the link. Optional PC messages are confined to Unified. */
+#include "profile.h"
+#include "state.h"
+#include "supervisor.h"
+void standby_antenna(void);
+void combined(u32 tick);
+void live_display(void);
+volatile struct report status __attribute__((section(".report")));
+void settings_tick(void);
+void protection_init(void);
+void protection_service(void);
+u32 menu(u32 key);
+static u32 last_report, page;
+static volatile u32 half;
+static u32 sample_at, paint_at;
+u32 paint_due(void) {
+  if ((int)(status.ms - paint_at) < 0)
+    return 0;
+  paint_at = status.ms + 100;
+  return 1;
+}
+static void inhibit_all(void) {
+  status.permit = 0;
+  gpio(5, 2, 1);
+  gpio(0, 128, 0);
+}
+static void latch(u32 cause) {
+  if (!status.fault) {
+    status.state = FAULT;
+    lcd(1, "FAULT - RESET REQUIRED");
+    led(FAULT);
+  }
+  status.fault |= cause;
+}
+void fail(u32 cause) { latch(cause); }
+void state(u32 next) { status.state = next; }
+void boot(void) {
+  inhibit_all();
+  hal_init();
+  protection_init();
+  sample_at = 1;
+  paint_at = 100;
+  for (u32 dev = 32; dev <= 34; dev++) {
+    expander(dev, 0, 0);
+    expander(dev, 1, 0);
+  }
+  status.state = SYNC;
+  lcd(0, "CPU1 LAB / RX ONLY");
+  lcd(1, "WAIT FOR CPU2");
+  lcd(2, "PA LOCKED OUT");
+}
+void on_timer(void) {
+  inhibit_all();
+  if (++half == 2) {
+    ++status.ms;
+    half = 0;
+  }
+}
+static u32 pc_frame(void);
+static void service(void) {
+  protection_service();
+  u32 sample = (int)(status.ms - sample_at) >= 0;
+  if (sample)
+    sample_at = status.ms + 1;
+  u32 faults = supervisor();
+  if (faults)
+    latch(faults);
+  if (sim_read(63) && sim_read(128) == 2)
+    latch(PROTECT);
+  if (sim_read(V_ENABLE))
+    latch(INVALID);
+  if (sim_read(63) && sim_read(117)) {
+    sim_out(117, 0);
+    configure();
+    empty_target();
+    sim_out(42, 12);
+    extern void invalidate_route(void);
+    invalidate_route();
+  }
+  settings_tick();
+  u32 word = spi_read(), type = word >> 26;
+  if (word && !status.fault && !sim_read(56) && sim_read(38) == 1) {
+    u32 slot = status.sent % (sim_read(63) ? 4 : 3);
+    u32 config = sim_read(39 + (slot == 1));
+    if (config <= 0x7ffff && ((config >> 8) & 127) <= (sim_read(61) ? 7 : 6)) {
+      /* Standby only, no OPERATE or power bits. */
+      spi_send(slot == 3   ? pc_frame()
+               : slot == 2 ? 0x8c002202u | (sim_read(41) & 1)
+                           : ((33u + slot) << 26) | config);
+      ++status.sent;
+    } else
+      latch(INVALID);
+  }
+  if (word)
+    status.received = word;
+  if (type == 7) {
+    last_report = status.ms;
+    if (sim_read(61) && (word & 0x2000000))
+      latch(PEER);
+    sim_out(32, word & 0x3ffffff);
+    if (++status.good == 2 && !status.fault) {
+      status.state = READY;
+      lcd(1, sim_read(56) ? "CHECK SETTINGS" : "CPU2 REPORTS PRESENT");
+      led(READY);
+    }
+  } else if (type == 2) {
+    sim_out(33, word & 1023);
+    sim_out(34, (word >> 16) & 1023);
+  } else if (type == 5 || type == 6) {
+    sim_out(30 + type, word & 0x1ffff);
+    if (sim_read(63) && type == 5 + sim_read(41))
+      sim_out(178, (word >> 17) & 7);
+  } else if (type == 16) {
+    u32 ptt = word & 3;
+    sim_out(37, ptt);
+    if (!sim_read(63))
+      lcd(3, ptt == 1   ? "PTT IN1 / INHIBIT"
+             : ptt == 2 ? "PTT IN2 / INHIBIT"
+                        : "PTT IDLE");
+  }
+  /* The replacement peer reports every 2.5 ms. Do not complete a short
+   * search on stale PTT/health while waiting for the legacy timeout. */
+  u32 timeout = sim_read(63) ? 10 : 400;
+  if (last_report ? status.ms - last_report > timeout : status.ms > 2300)
+    latch(LINK);
+  if (sim_read(63)) {
+    combined(sample);
+    if (sample) {
+      extern void fit_tick(u32, u32);
+      u32 mode = sim_read(110);
+      fit_tick(status.ms, status.fault || mode == 4 || mode == 5 || mode == 6 ||
+               ((pins(0) & 0xc000) != 0xc000));
+    }
+    return;
+  }
+  if (sim_read(V_TUNE) || sim_read(8)) {
+    if (status.state != READY || sim_read(37) || adc(2) || !sim_read(60) ||
+        sim_read(57) || sim_read(42) || sim_read(V_TUNE) != 2)
+      latch(PROTECT);
+    if (!status.fault)
+      plateau_tick(OFF | KEYED);
+    return;
+  }
+  if (sample && !sim_read(42))
+    instruments();
+  if (sim_read(59)) {
+    lcd(4, sim_read(59) == 1 ? "SAVED" : "REJECTED / CHECK SET");
+    sim_out(59, 0);
+  }
+  u32 remote = remote_key();
+  u32 key = keypad();
+  if (!status.fault && menu(key ? key : remote))
+    return;
+  if (!status.fault && !page && sample && paint_due())
+    live_display();
+  if ((remote == 4 || key == 4) && !status.fault)
+    standby_antenna();
+  if (remote == 1 && !status.fault && !sim_read(53))
+    sim_out(41, sim_read(41) ^ 1);
+  if (key == 12 || remote == 12) {
+    page ^= 1;
+    lcd(2, page ? "DISPLAY / PEER MONITOR" : "PA LOCKED OUT");
+  }
+}
+void lcd_flush(void);
+/* Replacement pair only. The two low bytes use the original C8 layout.
+ * Bit 16 requests temporary control. Bit 17 identifies the selected input.
+ * The inactive byte is FF since it has no qualified route. */
+static u32 pc_frame(void) {
+  static u32 cached, level;
+  u32 side = sim_read(41) & 1, band = status.band, power = sim_read(118) % 3;
+  u32 valid = band && band <= 11 && status.state == READY && sim_read(60);
+  u32 mode = sim_read(110);
+  u32 allow =
+      valid && sim_read(153) && (mode == 2 || mode == 3) && !sim_read(137);
+  if (valid) {
+    u32 row = band == 3 ? 10 : band > 3 ? band - 2 : band - 1;
+    u32 tag = 1 + power + 3 * row + 64 * side;
+    if (tag != cached || sim_read(155) != 0) {
+      sim_out(155, 0);
+      u32 stride = ((profile->layout >> 8) & 255) == 12 ? 36 : 33;
+      u32 x = sim_read(50) == 24
+                  ? 255
+                  : ee_read(0x8200 + stride * side + 3 * row + power);
+      u32 override = sim_read(180 + 36 * side + 3 * row + power);
+      u32 early = sim_read(50) == 9, limit = early ? 50 : 100;
+      level = override && override <= limit + 1 ? override - 1
+              : x <= limit ? x
+                           : (early ? 1 : 20) * (power + 1);
+      cached = tag;
+    }
+  } else
+    cached = 0;
+  sim_out(154, valid ? level : 255);
+  return 0xc8000000u | (side << 17) | (allow << 16) |
+         (side ? (level << 8) | 255 : 0xff00 | level);
+}
+void foreground(void) {
+  extern void journal_recover(void);
+  if (sim_read(139)) {
+    if (sim_read(139) == 1) {
+      inhibit_all();
+      if (adc(2) || adc(0) || sim_read(37) || supervisor() || status.fault) {
+        sim_out(139, 3);
+        return;
+      }
+      journal_recover();
+    }
+    return;
+  }
+  service();
+  extern u32 protection_pending(void);
+  if (protection_pending())
+    protection_service();
+  panel_update();
+  if (!sim_read(63) || !(sim_read(133)&1))
+    lcd_flush();
+  if (sim_read(63)) {
+    extern void config_tick(void);
+    config_tick();
+    capture_state();
+    extern void telemetry_tick(void);
+    telemetry_tick();
+    if (sim_read(133) & 1)
+      draw_step();
+  }
+}

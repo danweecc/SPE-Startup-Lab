@@ -1,0 +1,18 @@
+# SPE Expert hardware reference
+
+[Quick start](../README.md) · [LCD bus](LCD.md) · [Buttons, LEDs and buzzer](PANEL.md) · [Relay inventory](RELAYS.md) · [Protection and control](CONTROL.md)
+
+Use this guide to follow a signal from an operating event to a processor pin, IC or relay. The reference is the [2011 2K-FA schematic set](https://speexpertamps.groups.io/g/main/attachment/18266/0/Expert+Exhibit+2K-FA_+Schematics.pdf) (group membership may be required). Numbers refer to PDF pages. The drawings identify two PIC32MX360F512L-80 devices. M denotes CPU1 and P denotes CPU2 in the [pin inventory](../gpio.csv).
+
+| Question | Start here | Supporting data |
+|---|---|---|
+| What actually reaches the LCD? | [PMP transactions and screen RAM](LCD.md) | [LCD timing study](../LCD-PMP-37.md) |
+| Why can an LED change without a screen redraw? | [U9 and the matrix](PANEL.md) | [Per-build transitions](stock-latch.csv) |
+| What is still connected in standby? | [RF routing](RELAYS.md) | [PTT switching](../c-lab/SWITCH-37.md) |
+| What can inhibit the PA? | [Control lines and warnings](CONTROL.md) | [Protection evidence](../PROTECTION.md) |
+| How are the processors linked? | [SPI2 messages](../SPI2.md) | [Loss of communication](../SPI-LOSS.md) |
+| What must survive an update? | [EEPROM devices](../c-lab/PHYSICAL-37.md) | [Rollback](../c-lab/REVERSIBLE-37.md) |
+
+**Evidence limits.** The 37 stock packages cover the 2K-FA, 1.3K-FA, 1.5K-FA and Taurus variants including the 1K Taurus. A matching trace supports a common software interface. Physical connections on other revisions remain inferred. The original [1K-FA](https://ok1hra.nagano.cz/Expert_Schematic_diagramsII.pdf) is a different generation. Individual linked studies report their own sample sizes.
+
+**Offline only.** Use disposable virtual boards. No RF, amplifier or programmer is needed. A software request does not prove the contact moved, bias disappeared or RF stopped. Neither the simulated delays nor inferred control levels establish safe timing for a physical amplifier. Keep original firmware, calibration and EEPROM backups private. [Recovery limitations](../RECOVERY.md) and [persistent service flags](../UNDOCUMENTED.md) apply.

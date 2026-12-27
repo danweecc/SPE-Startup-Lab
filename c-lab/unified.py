@@ -1,0 +1,994 @@
+"""Continuous offline CPU pair. Only the loopback LAB transport is exposed."""
+
+import counter_fit
+import argparse, math, os, sys, time
+from pathlib import Path
+from types import SimpleNamespace
+from settings_lab import Pair, Server, serve, front_panel
+from settings import SIM, build, create, defaults, transaction
+
+from tune_tables import tables, read
+from relay_bank import Contacts, Timing
+from rf_path import Monitor, PowerTail
+from plant import counts, gamma
+from reference_tune import MatchedDetector, Network, PROFILES
+from scalar_fit import probes
+from fit_bench import calibrate
+from flash import catalog
+
+MODES = [
+    "STARTING",
+    "STANDBY",
+    "OPERATE",
+    "TX",
+    "TUNING",
+    "OFF",
+    "FAULT",
+    "HOLD",
+    "MENU",
+    "STANDBY_TX",
+]
+SPANS, GUARDS = tables()
+CLOCK = {r["file"]: int(r["mult"]) for r in read("rf-clocks.csv")}
+IDENT = {
+    r["build"]: int(r["identity"])
+    for r in read("admission-37.csv")
+    if int(r["default"])
+}
+
+
+def new_workspace(path, i, emergency=False):
+    if not 0 <= i < len(catalog()):
+        raise ValueError("invalid profile")
+    image = bytearray(defaults(i))
+    image[179 if catalog()[i]["name"].endswith("pk1") else 156] = IDENT[
+        catalog()[i]["name"]
+    ]
+    create(path, i, bytes(image))
+    if emergency:
+        from page_bus import limit_journal
+
+        limit_journal(path)
+
+
+class Unified(Pair):
+    def recover_pages(self, path, snapshot):
+        from page_bus import boot
+
+        return boot(path, snapshot, stimulus=getattr(self, "recovery_input", None))
+
+    def __init__(self, path, write=False):
+        self.enabled = False
+        self.load = complex(82.81448, 27.41153)
+        self.counter = 0
+        self.network = Network()
+        self.carrier = True
+        self.lines = {2: False, 3: False}
+        self.mult = 1
+        super().__init__(None, path)
+        self.write = write
+        self.activate()
+
+    def get(self, k):
+        return self.m.c.get(SIM + 4 * k)
+
+    def put(self, k, v):
+        self.m.c.put(SIM + 4 * k, int(v))
+
+    def activate(self):
+        self.clock = None
+        if getattr(self,"features",0)&1:
+            self.attach_panel()
+        self.mult = CLOCK.get(catalog()[self.snapshot[0]]["name"], 2)
+        self.suppression = None
+        if not hasattr(self, "reset_reason"):
+            self.reset_reason = "power-on"
+        self.quiet_switch = False
+        self.silent_ticks = 0
+        self.forced = 0
+        self.auto_pins = 0
+        self.pa = None
+        self.thermal = None
+        self.contacts = Contacts(Timing(5, 3, 1))
+        self.rf_tail = PowerTail(1.5)
+        self.rf_monitor = Monitor(0.1)
+        self.bank_word = None
+        self.filters = SimpleNamespace(coil=0)
+        self.det = None
+        self.put(57, self.write)
+        self.put(106, self.carrier)
+        self.put(63, 1)
+        self.put(131, int.from_bytes(os.urandom(4), "little") or 1)
+        self.put(132, self.snapshot[1])
+        self.put(133, getattr(self, "features", 0))
+        import preferences
+
+        self.prefs = preferences.read(self.path, self.snapshot[0])
+        self.apply_preferences()
+        self.draft = None
+        self.loop_radio = False
+        self.radio_fault = "normal"
+        self.radio_cursor = [0, 0]
+        self.radio_power = [75, 75]
+        self.io.set = lambda tag, value: self.lines.update({tag: value})
+        self.enabled = True
+        from page_bus import Bus
+
+        self.saving = None
+        self.keyed_save = False
+        self.p.c.put(SIM + 4 * 148, 1)
+        self.pages = Bus(self.path, *self.snapshot[:2])
+        self.pages.attach(self.m)
+        self.advance(10)
+
+    def reset(self, reason=None):
+        if reason is None:
+            reason = (
+                "watchdog"
+                if self.m.dispatch.watchdog or self.p.dispatch.watchdog
+                else "manual"
+            )
+        if reason not in ("brownout", "watchdog", "manual", "power-on"):
+            raise ValueError(reason)
+        held = reason in ("watchdog", "brownout") and not (self.p.port[5] & 4096)
+        # Preserve external inhibit inputs during a pending recovery.
+        rf = self.m.adc[2]
+        pins = self.forced | self.auto_pins
+
+        def recovery_input(m, bus, tick):
+            m.adc[2] = rf
+            m.c.put(SIM + 37 * 4, int(held))
+            m.port[0] &= ~(pins << 14)
+
+        self.recovery_input = recovery_input
+        self.reset_reason = reason
+        self.recovery_failed = False
+        self.enabled = False
+        self.counter = 0
+        self.carrier = True
+        self.notice = ""
+        try:
+            super().reload()
+        except (RuntimeError, ValueError):
+            # Freeze the previous pair. Only a fresh recovery may resume it.
+            self.recovery_failed = True
+            self.put(110, 6)
+            self.put(149, 16)
+            self.put(137, 7)
+            self.m.c.put(0x118, 0)
+            raise
+        finally:
+            self.recovery_input = None
+        self.recovery_failed = False
+        if held:
+            self.p.port[5] &= ~4096
+            self.m.c.put(0x108, self.m.c.get(0x108) | 32)
+            self.m.c.put(0x104, 12)
+        self.activate()
+
+    def reload(self):
+        if not self.enabled:
+            return super().reload()
+        self.snapshot = transaction(self.path)
+        self.m.ee[:] = self.snapshot[2]
+        self.m.changes.clear()
+        self.put(117, 1)
+        self.advance(35)
+        self.fields = front_panel.fields(self.snapshot)
+        self.issues = [v for bit, v in front_panel.ISSUES.items() if self.get(56) & bit]
+        self.serial = bool(self.get(38))
+
+    def advance(self, ms):
+        for _ in range(int(ms * 2)):
+            self.step()
+
+    @property
+    def mode(self):
+        return MODES[self.get(110)]
+
+    def idle(self):
+        return self.mode in ("HOLD", "STANDBY", "MENU") and not (
+            self.get(37) or self.m.adc[2] or self.get(42) or self.get(109)
+        )
+
+    def frequency(self, khz):
+        if type(khz) != int or not 0 <= khz <= 60000:
+            raise ValueError("invalid counter kHz")
+        self.counter = khz
+        self.put(113, 0)
+        if not khz:
+            self.put(102, 0)
+            self.put(1, 0)
+
+    def apply_pins(self, auto=None):
+        if auto is not None:
+            self.auto_pins = auto
+        self.m.port[0] = (self.m.port[0] & ~0xC000) | (
+            (~(self.auto_pins | self.forced) & 3) << 14
+        )
+
+        self.m.sample_external()
+
+    def protection_history(self):
+        """Read CPU1's bounded volatile log, independent of virtual EEPROM."""
+        import struct
+
+        if not self.m.has_work:
+            return dict(count=0, interrupts=[0, 0], events=[])
+        data = self.m.u.mem_read(0x130, 16 + 16 * 44)
+        count, drive, swr, lost = struct.unpack_from("<4I", data)
+        events = []
+        for n in range(max(0, count - 16), count):
+            seq, source, tick, end, khz, watts, f, b, temp, mode, irq = (
+                struct.unpack_from("<11I", data, 16 + 44 * (n % 16))
+            )
+            if seq != n + 1:
+                continue
+            events.append(
+                dict(
+                    seq=seq,
+                    source="Drive" if source == 1 else "SWR",
+                    ms=tick / 2,
+                    duration=((end - tick) & 0xFFFFFFFF) / 2 if end else None,
+                    khz=khz,
+                    drive_w=watts,
+                    forward_w=round(f * f / 512, 2),
+                    swr=round((f + b) / (f - b), 2) if f > b else None,
+                    temp_c=round(temp / 3, 1),
+                    mode=MODES[mode],
+                    irq=bool(irq),
+                )
+            )
+        return dict(count=count, interrupts=[drive, swr], lost=lost, events=events)
+
+    def inspect_tick(self):
+        from state_backup import address, decode
+        from settings import summary
+
+        page = self.get(156)
+        i, n, data, _ = self.snapshot
+        index = self.get(159)
+        if getattr(self, "view_key", None) == (page, index, n):
+            return
+        self.view_key = (page, index, n)
+        two = catalog()[i]["name"].endswith("pk1")
+        bands = 10 if i == 24 else 11 if two or (i == 25 and page == 3) else 12
+        side, row = divmod(index % (2 * bands), bands)
+        values = [side + 1, row, 0, 0, 0, 0, 0, int(not two)]
+        if page == 1:
+            assignments = summary(*self.snapshot)["assignments"]
+            a = assignments[index % len(assignments)]
+            values[2:5] = ([x["port"] for x in a["slots"]] + [255])[:3]
+            values[5] = a["selected"]
+        elif page == 2:
+            # Interleave scopes and antennas so adjacent keys compare one frequency.
+            scope = index % 2
+            ant = 1 + (index // 2) % 6
+            lo, hi, _, _, slot = SPANS[i][index // 12 % len(SPANS[i])]
+            a = address(scope, ant, slot)
+            try:
+                record = decode(data[a : a + 3])
+            except ValueError:
+                record = None
+            values = [scope + 1, ant, lo, hi, *(record or [255, 0, 0]), int(not two)]
+        elif page == 3:
+            for power in range(3):
+                raw = data[0x8200 + (33 if two else 36) * side + row * 3 + power]
+                values[2 + power] = self.prefs["levels"].get(
+                    str(36 * side + row * 3 + power),
+                    raw
+                    if i != 24 and raw <= (50 if i == 9 else 100)
+                    else (1 if i == 9 else 20) * (power + 1),
+                )
+        for j, x in enumerate(values):
+            self.put(160 + j, x)
+
+    def radio_tick(self):
+        import exciter
+
+        exciter.tick(self)
+
+    def plant_tick(self):
+        if self.counter and self.time % (8 // self.mult) == 0:
+            edges = self.counter // self.mult
+            if self.clock:
+                edges = self.clock.edges(
+                    self.counter,
+                    self.mult,
+                    self.m.adc[5] / 3,
+                    not self.p.port[5] & 4096,
+                )
+            self.put(112, edges)
+            self.put(113, self.mult)
+        self.put(106, self.carrier)
+        self.contacts.update(self.time, self.m.i2c, self.filters)
+        # The smaller-board fixture uses expander 0x21 bits 10..15.
+        bank = self.m.i2c.word(33) >> 10
+        if bank != self.bank_word:
+            for bit in range(6):
+                self.contacts.set(self.time, "BANK" + str(bit), bank >> bit & 1)
+            self.bank_word = bank
+        dirty = bool(self.contacts.pending) or any(
+            self.contacts.actual.get(k, False) != v
+            for k, v in self.contacts.command.items()
+        )
+        self.put(96, dirty)
+        source = self.suppression
+        import exciter
+
+        keyed = not self.p.port[5] & 4096
+        if source:
+            if not self.pa or not self.pa.bridge or self.quiet_switch:
+                raise ValueError(
+                    "guard requires the PA bridge and a single switching policy"
+                )
+            self.pa.drive = source.step(self.get(130), keyed)
+        self.source_drive = exciter.drive(self) if self.pa else 0
+        self.put(122, round(self.source_drive))
+        # Independent synthetic input pickoff using RadioALC's voltage scale.
+        self.put(
+            151,
+            round(1023 * (self.source_drive / 242) ** 0.5) if keyed and self.pa else 0,
+        )
+        if self.pa:
+            self.pa.tick(self)
+            if self.prefs["alc"]:
+                self.put(151, self.pa.output["an4"])
+            self.put(157, int(self.pa.output["bias"]))
+            self.put(158, round(self.pa.output["reduction"] * 10))
+        else:
+            self.put(157, 0)
+            self.put(158, 0)
+        if self.pa or self.rf_tail.watts or self.rf_monitor.moving or dirty:
+            power = (
+                self.pa.output["watts"] + self.pa.output["through_w"] if self.pa else 0
+            )
+            residual = self.rf_tail.step(power)
+            if residual < 1e-6:
+                self.rf_tail.watts = 0.0
+            if not power and residual > self.rf_monitor.threshold:
+                self.put(96, int(dirty) | 2)
+            drive = (
+                self.pa.drive
+                if (self.quiet_switch or source) and self.pa and keyed
+                else 0
+            )
+            self.rf_monitor.sample(
+                self.time, self.contacts, lambda k: max(residual, drive)
+            )
+            if drive > 0 and dirty and self.quiet_switch:
+                self.silent_ticks = 0
+                self.put(128, 2)
+                return
+        if source:
+            silent = (
+                not self.pa.drive
+                and not self.m.adc[2]
+                and self.rf_tail.watts <= self.rf_monitor.threshold
+            )
+            self.put(
+                129, 1 | (int(source.ack) << 1) | (int(silent) << 2) | (int(keyed) << 3)
+            )
+        elif self.get(129):
+            self.put(129, 0)
+        quiet = (
+            self.quiet_switch
+            and self.pa
+            and self.pa.bridge
+            and self.mode == "HOLD"
+            and self.get(37)
+            and not self.p.port[5] & 4096
+            and self.pa.drive == 0
+            and not self.pa.output["watts"]
+            and not self.m.adc[2]
+            and self.rf_tail.watts <= self.rf_monitor.threshold
+            and not self.get(115)
+            and not self.m.dispatch.watchdog
+            and not self.p.dispatch.watchdog
+        )
+        self.silent_ticks = self.silent_ticks + 1 if quiet else 0
+        self.put(128, self.silent_ticks >= 10)
+        if not self.get(109):
+            if self.det is not None:
+                self.m.adc[:2] = [0, 0]
+                if self.notice == "Searching":
+                    self.notice = "Search stopped"
+            self.det = None
+            return
+        f = self.get(65)
+        if self.det is None:
+            self.notice = "Searching"
+            self.det = MatchedDetector(701, *PROFILES["nominal"])
+            x, y = calibrate(f, 701, 0.03, "nominal", *probes(f)[:2], self.network)
+            self.put(88, x)
+            self.put(89, y)
+        i, j, h = self.contacts.network
+        seen = self.network(f, self.load, i, j if h is not None else 0, h or 0)
+        watts = 10 if self.carrier else 0
+        self.m.adc[:2] = self.det.sample(watts, gamma(seen), 0.5)
+        fw, rv = counts(self.load, watts)
+        self.put(104, fw)
+        self.put(105, round(rv / 1.11))
+
+    def stage_local(self, img, label, manual=False):
+        from state_backup import masks, routes
+
+        i, n, old = self.snapshot[:3]
+        self.m.ee[:] = old
+        self.m.changes.clear()
+        if not self.write or self.get(137) or transaction(self.path)[:3] != (i, n, old):
+            raise ValueError("stale or busy workspace")
+        if img == old:
+            self.notice = label
+            if label == "SAVED":
+                self.put(59, 1)
+            return
+        fields = list(masks(i))
+        fields.extend(
+            (a + j, 255)
+            for a in routes(sorted({s[4] for s in SPANS[i]}))
+            for j in range(3)
+        )
+        delta = bytearray(old)
+        raw = bytearray()
+        first = len(fields)
+        end = 0
+        for j, (a, mask) in enumerate(fields):
+            raw.append(img[a] & mask)
+            if old[a] != img[a]:
+                delta[a] = (old[a] & ~mask) | raw[-1]
+                first = min(first, j)
+                end = j + 1
+        if delta != img:
+            raise ValueError("change outside CPU1 configuration and ATU masks")
+        self.m.u.mem_write(0x4400 + first, bytes(raw[first:end]))
+        self.keyed_save = manual and not (self.p.port[5] & 4096) and i != 24
+        self.saving = label
+        self.notice = "Saving"
+        self.put(146, end)
+        self.put(147, 2 if self.keyed_save else 1)
+        self.put(145, first + 1)
+        self.put(137, 1)
+
+    def persist(self, target):
+        if (
+            not self.idle()
+            or not self.p.port[5] & 4096
+            or self.m.changes
+            or bytes(self.m.ee) != self.snapshot[2]
+        ):
+            raise ValueError("idle standby required")
+        self.stage_local(target, "Verified")
+        for _ in range(20000):
+            if not self.get(137):
+                break
+            if self.get(137) == 7:
+                raise RuntimeError("EEPROM failure")
+            self.step()
+        if self.pages.internal:
+            from page_bus import RESERVE
+
+            expected = bytearray(target)
+            expected[RESERVE] = self.snapshot[2][RESERVE]
+            target = bytes(expected)
+        if self.get(137) or self.snapshot[2] != target:
+            raise ValueError("save interrupted")
+        self.advance(35)
+
+    def commit_match(self, manual):
+        i, n, old = self.snapshot[:3]
+        a = self.get(100)
+        slot = self.get(101)
+        bank, ant = self.get(92), self.get(93)
+        addr = (
+            65536
+            + bank * 32768
+            + (
+                ant * 1024 + slot * 3
+                if slot < 256
+                else 8192 + ant * 2048 + 3 * (slot - 256)
+            )
+        )
+        img = bytes(self.m.ee)
+        l, c, h = img[a : a + 3]
+        if not (
+            self.write
+            and not self.m.report()["fault"]
+            and 1 <= ant <= 6
+            and bank <= 1
+            and a == addr
+            and any(s == slot for *_, s in SPANS[i])
+            and l <= 127
+            and not h & 188
+            and self.contacts.network == (l, c + 256 * (h & 3), h >> 6)
+            and old[:a] == img[:a]
+            and old[a + 3 :] == img[a + 3 :]
+        ):
+            raise RuntimeError("invalid virtual ATU commit")
+        try:
+            self.stage_local(
+                img, "Manual match saved" if manual else "ATU saved", manual
+            )
+        except ValueError:
+            self.m.ee[:] = old
+            self.m.changes.clear()
+            self.notice = "Workspace changed. Restart before saving."
+            self.write = False
+            self.put(57, 0)
+            return
+
+    def step(self):
+        if getattr(self, "recovery_failed", False):
+            return
+        if not self.enabled:
+            return super().step()
+        if self.get(120):
+            self.frequency(self.get(120))
+            self.put(120, 0)
+        self.put(132, self.snapshot[1])
+        if self.draft and (
+            not self.get(156)
+            or self.get(156) != self.draft["page"]
+            or self.get(159) != self.draft["index"]
+        ):
+            import lcd_edit
+
+            lcd_edit.close(self)
+        if self.get(156) and not self.draft:
+            self.inspect_tick()
+        if self.loop_radio:
+            self.radio_tick()
+        self.plant_tick()
+        if self.get(137) == 1:
+            if not self.pages.persisted:
+                self.pages.revision = self.snapshot[1]
+            self.pages.tick()
+        if self.p.port[5] & 4096:
+            self.keyed_save = False
+        self.put(
+            138,
+            not self.write
+            or (not self.p.port[5] & 4096 and not self.keyed_save)
+            or bool(self.forced),
+        )
+        super().step()
+        if self.get(137) in (2, 3):
+            self.finish_transfer()
+        if self.m.dispatch.watchdog or self.p.dispatch.watchdog:
+            self.put(110, 6)
+            self.m.c.put(0x108, self.m.c.get(0x108) | 32)
+            self.m.c.put(0x104, 12)
+        if self.get(114):
+            manual = self.get(114) == 2
+            self.put(114, 0)
+            self.commit_match(manual)
+
+    def finish_transfer(self):
+        # CPU1 has already masked, written and read back the I2C changes.
+        # Persist only the complete transaction, never individual bus writes.
+        ok = self.get(137) == 2
+        self.snapshot = self.pages.publish(self.m.ee)
+        n = self.snapshot[1]
+        self.fields = front_panel.fields(self.snapshot)
+        self.m.changes.clear()
+        self.put(132, n)
+        if self.saving:
+            self.notice = self.saving if ok else "Save aborted"
+            if self.saving == "SAVED":
+                self.put(59, 1 if ok else 2)
+        if self.saving not in ("ATU saved", "Manual match saved") or not ok:
+            self.put(117, 1)
+        self.saving = None
+        self.keyed_save = False
+        self.put(137, 4 if ok else 5)
+
+    def info(self):
+        return dict(
+            mode=self.mode,
+            pc_level=self.get(154),
+            pc_status=[self.p.c.get(SIM + 4 * (153 + j)) for j in range(2)],
+            radio_power=self.radio_power if self.loop_radio else None,
+            editing=bool(self.get(169)),
+            explorer=self.get(156),
+            selftest=self.get(149),
+            saving=self.saving,
+            watchdog=[self.m.dispatch.watchdog, self.p.dispatch.watchdog],
+            mute_phase=self.get(130),
+            reset_reason=self.reset_reason,
+            ms=self.time,
+            frequency=self.get(108),
+            comparison=(
+                "waiting",
+                "within tolerance",
+                "frequency mismatch",
+                "band mismatch",
+                "outside supported bands",
+            )[self.get(142)],
+            measured_khz=self.get(1),
+            lamp_bits=self.m.led & 248,
+            panel_page=self.get(254), panel_frame=self.get(253), panel_timeout=self.get(252)==10,
+            buzzer_hz=self.get(179),
+            calibration=counter_fit.read(self),
+            fine_ppm=self.prefs["fine_ppm"],
+            raw_counter_khz=self.get(102),
+            counter_step_khz=self.mult,
+            counter_trim=self.prefs["counter_trim"],
+            stock_timer_trim=int.from_bytes(
+                self.snapshot[2][0x80D9:0x80DA], "little", signed=True
+            ),
+            cat_khz=self.get(35 + (self.get(41) & 1)),
+            tolerance_khz=self.get(255),
+            input=self.get(41) + 1,
+            power=("LOW", "MID", "MAX")[self.get(118)],
+            backlight=bool(self.get(119)),
+            dtr=self.lines[2],
+            rts=self.lines[3],
+            scope=self.get(52) if (self.get(48) >> 8) & 255 == 12 else self.get(41) & 1,
+            slot=(self.get(60) & 65535) - 1,
+            antenna=self.m.report()["antenna"],
+            pw_in_prot=not bool(self.m.port[0] & 0x4000),
+            swr1_prot=not bool(self.m.port[0] & 0x8000),
+            trip=self.get(115),
+            manual=bool(self.get(116)),
+            fault=self.m.report()["fault"],
+            address=self.get(100),
+            windows=self.get(84),
+            generation=self.snapshot[1],
+            notice=self.notice,
+            display_ip=".".join(map(str, self.get(127).to_bytes(4, "big"))),
+            rehearsal=dict(
+                cal=self.get(124), saved=self.get(125), working=self.get(126)
+            )
+            if self.get(123)
+            else None,
+            model=self.pa.output if self.pa else None,
+            protection=self.protection_history(),
+            residual_w=round(self.rf_tail.watts, 3),
+            overlap_count=sum(
+                e["first_overlap"] is not None for e in self.rf_monitor.events
+            ),
+            PA=bool(self.m.report()["permit"] or self.p.report()["permit"]),
+        )
+
+    def display_bitmap(self):
+        frame = self.get(134)
+        if not frame:
+            raise ValueError("no completed graphical frame")
+        return bytes(self.m.u.mem_read(0x3000 + 1920 * (frame & 1), 1920))
+
+    def apply_preferences(self):
+        self.lcd_dark(self.prefs["dark"])
+        self.put(
+            177, 0 if self.prefs["fine_ppm"] is None else self.prefs["fine_ppm"] + 2048
+        )
+        self.put(107, self.prefs["counter_trim"] & 0xFFFFFFFF)
+        self.put(255, self.prefs["tolerance"])
+        self.put(168, self.prefs["tune_ms"])
+        self.put(153, self.prefs["pc"])
+        for side, mode in enumerate(self.prefs["radios"]):
+            self.p.c.put(SIM + 4 * (160 + side), mode)
+        for j in range(72):
+            self.put(180 + j, self.prefs["levels"].get(str(j), -1) + 1)
+        self.put(155, 1)
+        self.view_key = None
+        self.put(156, 0)
+
+    def save_preferences(self, p):
+        import preferences
+
+        if not self.write or not self.idle() or self.get(137) or self.mode != "STANDBY":
+            raise ValueError("Writable idle standby required")
+        if self.loop_radio and p.get("radios") != self.prefs["radios"]:
+            raise ValueError("Stop virtual radio before changing profiles")
+        preferences.save(self.path, *self.snapshot[:2], p)
+        self.prefs = p
+        self.apply_preferences()
+
+    def lcd_dark(self, dark):
+        if type(dark) is not bool:
+            raise ValueError("Expected a boolean")
+        self.dark = dark
+        self.put(152, dark)
+
+    def attach_panel(self):
+        from panel_bus import PanelBus
+        if not self.m.panel_bus:
+            self.m.panel_bus=PanelBus(self.m,int(os.environ.get("SPE_LCD_HZ",2457600)))
+
+    def lcd_bitmap(self):
+        return self.m.panel_bus.bitmap() if self.m.panel_bus else self.display_bitmap()
+
+    def features_on(self, flags):
+        if flags&1:
+            self.attach_panel()
+        self.features = flags
+        self.put(133, flags)
+
+
+class CombinedServer(Server):
+    def consume(self, r, data):
+        if self.mode is None:
+            first = bytes(self.incoming) + data
+            if len(first) < 8 and any(
+                magic.startswith(first)
+                for magic in (b"SPELAB3\n", b"SPELAB2\n", b"SPELAB1\n")
+            ):
+                self.incoming[:] = first
+                return
+            if first.startswith(b"SPELAB3\n"):
+                if not r.enabled:
+                    raise ConnectionError("replacement pair required")
+                self.incoming.clear()
+                r.features_on(3)
+                super().consume(r, b"SPELAB2\n" + first[8:])
+                self.pending[:4] = b"LAB3"
+                return
+        super().consume(r, data)
+
+    def drop(self):
+        if self.rig and hasattr(self.rig, "features_on"):
+            self.rig.features_on(getattr(self.rig, "features", 0) & 1)
+        super().drop()
+
+    def record(self, r, q):
+        i, n, old = r.snapshot[:3]
+        bank, ant, slot = (q[k] for k in ("scope", "antenna", "slot"))
+        if not all(type(x) == int for x in (bank, ant, slot)) or not (
+            0 <= bank <= 1 and 1 <= ant <= 6 and any(row[4] == slot for row in SPANS[i])
+        ):
+            raise ValueError("unknown ATU route")
+        a = (
+            65536
+            + 32768 * bank
+            + (
+                ant * 1024 + slot * 3
+                if slot < 256
+                else 8192 + ant * 2048 + 3 * (slot - 256)
+            )
+        )
+        if transaction(r.path)[:3] != r.snapshot[:3]:
+            raise ValueError("stale workspace")
+        if q["action"] == "atu_store":
+            if not (
+                self.write
+                and r.write
+                and r.idle()
+                and r.mode == "STANDBY"
+                and type(q["generation"]) == int
+                and q["generation"] == n
+            ):
+                raise ValueError("requires writable standby and current revision")
+            v = q["record"]
+            if (
+                not isinstance(v, list)
+                or len(v) != 3
+                or not all(
+                    type(x) == int and 0 <= x <= top
+                    for x, top in zip(v, (127, 1023, 1))
+                )
+            ):
+                raise ValueError("invalid relay settings")
+            l, c, h = v
+            data = bytes([l, c & 255, (c >> 8) | (h << 6)])
+            if data != old[a : a + 3]:
+                r.persist(old[:a] + data + old[a + 3 :])
+                r.advance(70)
+        l, c, h = r.snapshot[2][a : a + 3]
+        return dict(
+            generation=r.snapshot[1],
+            address=a,
+            record=[l, c + 256 * (h & 3), h >> 6] if l <= 127 and not h & 188 else None,
+        )
+
+    def request(self, r, q):
+        action = q["action"]
+        if (
+            r.get(137)
+            and action != "lab"
+            and not (
+                action == "control"
+                and q.get("command") in ("ptt", "frequency", "fault")
+            )
+        ):
+            raise ValueError("serial commit busy")
+        if action in ("config_export", "config_preview", "config_restore"):
+            import state_backup
+
+            return state_backup.request(self, r, q, SPANS)
+        if action in ("start_fit", "clear_fit"):
+            if action == "start_fit" and (
+                not r.idle() or r.mode != "STANDBY" or not r.p.port[5] & 4096
+            ):
+                raise ValueError("Start calibration in idle standby")
+            if action == "start_fit":
+                noisy = q.get("statistical", False)
+                if type(noisy) != bool:
+                    raise ValueError("Invalid estimator")
+                r.clock = (
+                    counter_fit.Clock(
+                        q.get("offset", 0), q.get("slope", 0), q.get("jitter", 0)
+                    )
+                    if noisy
+                    else None
+                )
+                r.put(172, 2 if noisy else 1)
+            else:
+                r.put(172, 3)
+            r.advance(3)
+            return counter_fit.read(r)
+        if action == "lab":
+            return r.info()
+        if action == "stimulus":
+            from dashboard import request
+
+            return request(r, self, dict(q, generation=r.snapshot[1]))
+        if action in ("atu_read", "atu_store"):
+            return self.record(r, q)
+
+        if action == "control":
+            cmd = q["command"]
+            if cmd == "reset":
+                if r.mode not in ("FAULT", "OFF"):
+                    raise ValueError("shutdown first")
+                r.reset()
+            elif cmd == "cancel":
+                if r.mode == "TUNING":
+                    r.put(111, 9)
+                    r.advance(2)
+            elif cmd == "ptt":
+                if type(q["on"]) != bool:
+                    raise ValueError("Expected on/off")
+                r.p.port[5] = 0 if q["on"] else 4096
+                r.advance(10)
+            elif cmd == "pa":
+                from virtual_pa import VirtualPA
+
+                if (
+                    r.mode not in ("STANDBY", "OPERATE", "HOLD")
+                    or r.get(37)
+                    or not r.p.port[5] & 4096
+                    or r.m.adc[2]
+                ):
+                    raise ValueError("Release PTT first")
+                if type(q["on"]) != bool:
+                    raise ValueError("Expected on/off")
+                r.pa = (
+                    VirtualPA(
+                        catalog()[r.snapshot[0]]["name"],
+                        q["drive"],
+                        q["cooling"],
+                        q["temp"],
+                    )
+                    if q["on"]
+                    else None
+                )
+                r.apply_pins(0)
+                if r.pa:
+                    r.pa.bridge = q.get("comparators") is True
+                r.thermal = None
+                if not r.pa:
+                    r.m.adc[2:8] = [0, 0, 0, 75, 480, 0]
+            elif cmd == "rehearsal":
+                if type(q["on"]) != bool or (
+                    q["on"] and (not r.idle() or r.mode != "STANDBY")
+                ):
+                    raise ValueError("Requires an idle simulator and a boolean switch")
+                # Separate virtual registers. Never change the session EEPROM.
+                r.put(123, 0)
+                sn = min(9999, int.from_bytes(r.snapshot[2][197:199], "little"))
+                r.put(124, r.snapshot[2][196] if q["on"] else 0)
+                r.put(125, sn if q["on"] else 0)
+                r.put(126, sn if q["on"] else 0)
+                r.put(123, q["on"])
+            elif cmd == "inputs":
+                if type(q["bits"]) != int or not 0 <= q["bits"] <= 7:
+                    raise ValueError("Expected three input bits")
+                r.put(121, q["bits"])
+            elif cmd == "frequency":
+                r.frequency(q["khz"])
+            elif cmd == "fault":
+                event = q["kind"]
+                if event == "link":
+                    from collections import deque
+
+                    r.p.partner = SimpleNamespace(spi=deque(maxlen=1))
+                elif event == "contact":
+                    r.contacts.stuck.update(
+                        ["L" + str(k) for k in range(7)]
+                        + ["C" + str(k) for k in range(10)]
+                    )
+                elif event in ("drive_pulse", "swr_pulse", "both_pulse"):
+                    # Both edges reach the virtual controller before CPU execution.
+                    previous = r.forced
+                    r.forced |= {"drive_pulse": 1, "swr_pulse": 2, "both_pulse": 3}[
+                        event
+                    ]
+                    r.apply_pins()
+                    r.forced = previous
+                    r.apply_pins()
+                elif event in ("protect", "drive", "swr", "release"):
+                    r.forced = {"protect": 3, "drive": 1, "swr": 2, "release": 0}[event]
+                    r.apply_pins()
+                elif event in ("hot", "supply"):
+                    r.pa = None
+                    r.apply_pins(0)
+                    r.m.adc[5 if event == "hot" else 6] = 500 if event == "hot" else 100
+                else:
+                    raise ValueError("Unknown virtual fault")
+                r.advance(20)
+            elif cmd == "load":
+                if r.mode == "TUNING":
+                    raise ValueError("stop the active tune first")
+                z = complex(float(q["r"]), float(q["x"]))
+                if not (0 < z.real < 10000 and abs(z.imag) < 10000):
+                    raise ValueError("invalid load")
+                r.load = z
+            elif cmd == "carrier":
+                r.carrier = bool(q["on"])
+            else:
+                key = {
+                    "operate": 13,
+                    "manual_save": 9,
+                    "level": 11,
+                    "l_minus": 5,
+                    "l_plus": 6,
+                    "c_minus": 7,
+                    "c_plus": 8,
+                    "display": 12,
+                    "shutdown": 10,
+                    "tune": 9,
+                    "antenna": 4,
+                    "input": 1,
+                }[cmd]
+                if key == 9 and ((cmd == "manual_save") != bool(r.get(116))):
+                    raise ValueError(
+                        "Select the matching automatic or manual tuning control"
+                    )
+                if key == 9 and not self.write:
+                    raise ValueError("tune requires --write")
+                r.put(111, key)
+                r.advance(2)
+            return r.info()
+        if action in ("apply", "restore") and not r.idle():
+            raise ValueError("standby required")
+        return super().request(r, q)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("workspace", type=Path)
+    parser.add_argument(
+        "--emergency",
+        action="store_true",
+        help="new workspace with only two separate journal pages",
+    )
+    parser.add_argument("--new", type=int, metavar="PROFILE")
+    parser.add_argument("--write", action="store_true")
+    parser.add_argument("--port", type=int, default=17332)
+    parser.add_argument("--graphics", action="store_true")
+    parser.add_argument(
+        "--dark", action="store_true", help="Enable inverted graphical LCD"
+    )
+    parser.add_argument("--web-port", type=int, default=17333)
+    a = parser.parse_args()
+    build(watch=True)
+    if a.new is not None:
+        new_workspace(a.workspace, a.new, a.emergency)
+    elif a.emergency:
+        parser.error("--emergency requires --new")
+    r = Unified(a.workspace, a.write)
+    if a.graphics or a.dark:
+        r.features_on(1)
+        if a.dark:
+            r.lcd_dark(True)
+    from dashboard import Web
+
+    server = CombinedServer(a.port, a.write)
+    web = Web(a.web_port) if a.web_port else None
+    print(
+        "LAB2 on loopback", a.port, "panel", web.host if web else "disabled", flush=True
+    )
+    try:
+        serve(r, server, web=web)
+    except KeyboardInterrupt:
+        pass

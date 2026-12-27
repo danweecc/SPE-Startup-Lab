@@ -1,0 +1,322 @@
+/* Replacement CPU1 only. 8 KiB T6963 layout in six-dot mode.
+ * Two graphics pages at 0 and 2560, two text pages at 5120 and 5440,
+ * emergency ROM text at 6144, 128 custom characters at 7168.
+ * Only the idle scheduler calls lcd_pump. No waits in interrupts. */
+#include "lab.h"
+#define REG(x) (*(volatile u32 *)(0xbf800000u + (x)))
+#define MODE REG(0x7010)
+#define ADDR REG(0x7020)
+#define DATA REG(0x7040)
+enum {
+  OFFLINE,
+  INIT,
+  RESERVE,
+  IDLE_LCD,
+  PLAN,
+  UPLOAD,
+  MAP,
+  BITMAP,
+  FLIP,
+  ALERT,
+  LOST
+};
+enum { TEXT = 1, GRAPH = 2, WARNING = 3 };
+static struct {
+  u8 glyph[128][8], valid[128], dirty[128], live[128], used[128];
+  u8 target[320], shadow[2][320], index[256], next[128], hash[128];
+} cache __attribute__((section(".tiles")));
+static u32 phase, pos, visible, page, dest, valid_pages, victim, urgent, alarm;
+static u32 until, submitted, rxphase, head, tail, auto_mode, full;
+static const u8 *source;
+static u32 op[40];
+
+static void command(u32 v) { op[tail++] = 256 | v; }
+static void arg(u32 n, u32 code) {
+  op[tail++] = n & 255;
+  op[tail++] = n >> 8;
+  command(code);
+}
+static void block(u32 addr, const u8 *bytes, u32 len) {
+  arg(addr, 0x24);
+  if (len > 2)
+    command(0xb0);
+  for (u32 j = 0; j < len; j++) {
+    op[tail++] = bytes[j];
+    if (len <= 2)
+      command(0xc0);
+  }
+  if (len > 2)
+    command(0xb2);
+}
+
+static u8 dots(u32 i) {
+  u32 x = i * 6;
+  u32 j = x >> 3;
+  u32 word = (u32)source[j] << 8;
+  if ((x & 7) > 2)
+    word |= source[j + 1];
+  return (word >> (10 - (x & 7))) & 63;
+}
+
+static int tile(u32 i) {
+  u8 g[8];
+  u32 h = 0, ink = 0, base = i % 40 + i / 40 * 320;
+  for (u32 j = 0; j < 8; j++) {
+    g[j] = dots(base + 40 * j);
+    h = (h * 33 + g[j]) & 255;
+    ink |= g[j];
+  }
+  if (!ink)
+    return 0;
+  for (u32 k = cache.index[h]; k; k = cache.next[k - 1]) {
+    u32 j = 0;
+    while (j < 8 && cache.glyph[k - 1][j] == g[j])
+      ++j;
+    if (j == 8) {
+      cache.used[k - 1] = 1;
+      return 127 + k;
+    }
+  }
+  for (u32 n = 0; n < 128; n++) {
+    u32 k = victim;
+    victim = (victim + 1) & 127;
+    if (cache.live[k] || cache.used[k])
+      continue;
+    if (cache.valid[k]) {
+      u8 *link = &cache.index[cache.hash[k]];
+      while (*link && *link != k + 1)
+        link = &cache.next[*link - 1];
+      *link = cache.next[k];
+    }
+    for (u32 j = 0; j < 8; j++)
+      cache.glyph[k][j] = g[j];
+    cache.hash[k] = h;
+    cache.next[k] = cache.index[h];
+    cache.index[h] = k + 1;
+    cache.valid[k] = cache.dirty[k] = cache.used[k] = 1;
+    return 128 + k;
+  }
+  return -1;
+}
+
+static void wake(void) {
+  until = status.ms + 10;
+  sim_out(252, phase == PLAN && !urgent ? 0 : phase);
+}
+static void finish(u32 kind) {
+  visible = kind;
+  page = dest;
+  for (u32 i = 0; i < 128; i++)
+    cache.live[i] = kind == TEXT ? cache.used[i] : 0;
+  if (kind == TEXT)
+    valid_pages |= 1u << page;
+  phase = IDLE_LCD;
+  sim_out(254, kind);
+  if (kind != WARNING)
+    sim_out(253, submitted);
+  sim_out(252, urgent ? IDLE_LCD : 0);
+}
+
+/* Each transaction is indivisible only for display ordering. It is still
+ * interruptible between any two MIPS instructions. */
+static void schedule(void) {
+  if (urgent && phase >= PLAN && phase <= BITMAP) {
+    // An abandoned map may have a partially updated shadow.
+    valid_pages &= ~(1u << dest);
+    phase = IDLE_LCD;
+  }
+  if (urgent && phase == IDLE_LCD) {
+    urgent = 0;
+    arg(6144, 0x40);
+    command(0x94);
+    phase = ALERT;
+    return;
+  }
+  switch (phase) {
+  case INIT:
+    command(0x90);
+    command(0x80);
+    arg(40, 0x41);
+    arg(40, 0x43);
+    arg(3, 0x22);
+    phase = RESERVE;
+    pos = 0;
+    return;
+  case RESERVE: {
+    static const char warning[] = "PROTECTION / PA INHIBITED";
+    if (pos < 320) {
+      u8 buf[32];
+      for (u32 j = 0; j < 32; j++) {
+        u32 t = pos + j - 127;
+        buf[j] = t < sizeof(warning) - 1 ? warning[t] - 32 : 0;
+      }
+      block(6144 + pos, buf, 32);
+      pos += 32;
+      return;
+    }
+    phase = IDLE_LCD;
+    if (!urgent)
+      sim_out(252, urgent ? IDLE_LCD : 0);
+    return;
+  }
+  case ALERT:
+    finish(WARNING);
+    return;
+  case UPLOAD:
+    while (pos < 128 && !(cache.used[pos] && cache.dirty[pos]))
+      pos++;
+    if (pos < 128) {
+      block(7168 + pos * 8, cache.glyph[pos], 8);
+      cache.dirty[pos++] = 0;
+      return;
+    }
+    pos = 0;
+    phase = MAP;
+    return;
+  case MAP: {
+    u8 *shadow = cache.shadow[dest];
+    u32 end = pos + 32;
+    if (end > 320)
+      end = 320;
+    while (pos < end && (valid_pages & (1u << dest)) &&
+           shadow[pos] == cache.target[pos])
+      pos++;
+    if (pos == 320) {
+      arg(5120 + dest * 320, 0x40);
+      if (visible != TEXT)
+        command(0x94);
+      phase = FLIP;
+      return;
+    }
+    if (pos == end)
+      return;
+    u32 start = pos;
+    while (pos < end && (!(valid_pages & (1u << dest)) ||
+                         shadow[pos] != cache.target[pos])) {
+      shadow[pos] = cache.target[pos];
+      pos++;
+    }
+    block(5120 + dest * 320 + start, shadow + start, pos - start);
+    return;
+  }
+  case BITMAP: {
+    if (pos == 2560) {
+      arg(dest * 2560, 0x42);
+      if (visible != GRAPH)
+        command(0x98);
+      phase = FLIP;
+      return;
+    }
+    u8 buf[32];
+    for (u32 j = 0; j < 32; j++)
+      buf[j] = dots(pos + j);
+    block(dest * 2560 + pos, buf, 32);
+    pos += 32;
+    return;
+  }
+  case FLIP:
+    finish(full ? GRAPH : TEXT);
+    return;
+  }
+}
+
+/* Called once per foreground pass. Keep the source buffer pinned during
+ * the transfer. A trip can supersede an in-flight frame at a block boundary. */
+int tile_pending(void) {
+  if (!phase) {
+    REG(0x7000) = 0x8f20;
+    MODE = 0x02e3;
+    REG(0x7050) = 1;
+    for (u32 j = 0; j < 256; j++)
+      cache.index[j] = 0;
+    for (u32 j = 0; j < 128; j++)
+      cache.valid[j] = cache.live[j] = 0;
+    phase = INIT;
+    wake();
+  }
+  if (phase == LOST)
+    return 0;
+  if (status.fault && !alarm) {
+    alarm = urgent = 1;
+    wake();
+  }
+  if (phase == PLAN && !urgent) {
+    for (u32 j = 0; j < 10; j++) {
+      int code = tile(pos);
+      if (code < 0) {
+        full = 1;
+        pos = 0;
+        phase = BITMAP;
+        break;
+      }
+      cache.target[pos++] = code;
+      if (pos == 320) {
+        phase = UPLOAD;
+        pos = 0;
+        break;
+      }
+    }
+    wake();
+  }
+  return phase != IDLE_LCD || urgent;
+}
+
+void tile_submit(const u8 *buf, u32 frame) {
+  if (phase != IDLE_LCD || urgent)
+    return;
+  source = buf;
+  submitted = frame;
+  dest = page ^ 1;
+  for (u32 i = 0; i < 128; i++)
+    cache.used[i] = 0;
+  pos = full = 0;
+  phase = PLAN;
+  wake();
+}
+
+/* A posted PMDIN read returns the preceding result. Check BUSY at every
+ * boundary, return on the first not-ready sample and time out off-line. */
+void lcd_pump(void) {
+  if (!phase || phase == LOST || (phase == PLAN && !urgent))
+    return;
+  if ((int)(status.ms - until) >= 0) {
+    phase = LOST;
+    sim_out(252, LOST);
+    return;
+  }
+  if (head == tail) {
+    head = tail = 0;
+    schedule();
+    if (!tail)
+      return;
+  }
+  if (MODE & 0x8000)
+    return;
+  if (!rxphase) {
+    ADDR = panel_lamps() | 5;
+    (void)DATA;
+    rxphase = 1;
+  }
+  if (MODE & 0x8000)
+    return;
+  if (rxphase == 1) {
+    u32 mask = auto_mode ? 8 : 3;
+    u32 s = DATA;
+    if ((s & mask) != mask) {
+      rxphase = 0;
+      return;
+    }
+    rxphase = 2;
+  }
+  if (MODE & 0x8000)
+    return;
+  u32 v = op[head++];
+  ADDR = panel_lamps() | (4 + (v >> 8));
+  DATA = v & 255;
+  if (v == 0x1b0)
+    auto_mode = 1;
+  if (v == 0x1b2)
+    auto_mode = 0;
+  rxphase = 0;
+  until = status.ms + 10;
+}
