@@ -1,5 +1,7 @@
 # SPE Expert hardware reference
 
+[Does firmware wait for RF to cease? 37-build ADC, SPI and PTT traces](RF-GATE.md)
+
 [RF at the relay contacts, timer mode 2 and simulated transfer interlock](CONTACT-EXPOSURE.md)
 
 [37-build switching audit, antenna and PTT timing, and CPU1 relay interlock](SWITCH-AUDIT.md)

@@ -1,5 +1,7 @@
 # Can RF reach a moving relay during counter tracking?
 
+[Does firmware wait for RF to cease? 37-build ADC, SPI and PTT traces](RF-GATE.md)
+
 [Hardware index](README.md) · [Switching audit](SWITCH-AUDIT.md) · [Synchronized pins](rf-study/exposure-pins.csv) · [Contact scenarios](rf-study/exposure.csv)
 
 **The 16 flagged builds have two different exposure mechanisms.** Nine commanded the input transfer relay away from the PA before changing L/C. Seven kept both transfer commands asserted and requested supply shutdown. No available trace measures RF at a real contact. The results identify when the amplifier depends on other hardware or on the exciter going quiet. They cannot establish that any unit actually hot-switches, arcs or suffers damage.

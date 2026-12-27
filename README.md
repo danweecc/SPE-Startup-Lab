@@ -1,5 +1,7 @@
 # SPE Startup Lab
 
+[Does firmware wait for RF to cease? 37-build ADC, SPI and PTT traces](hardware/RF-GATE.md)
+
 [RF at the relay contacts, timer mode 2 and simulated transfer interlock](hardware/CONTACT-EXPOSURE.md)
 
 [37-build switching audit, antenna and PTT timing, and CPU1 relay interlock](hardware/SWITCH-AUDIT.md)
