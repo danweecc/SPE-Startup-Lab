@@ -1,5 +1,7 @@
 # SPE Expert hardware reference
 
+[TX inhibit across 37 builds, CAT cables and the replacement SPI handshake](TX-INHIBIT.md)
+
 [Analog bias circuit, SPI scheduling and CAT transmit inhibit across 37 builds](BIAS-READINESS.md)
 
 [PTT before PA voltage stabilises across 37 original firmware pairs](EARLY-PTT.md)

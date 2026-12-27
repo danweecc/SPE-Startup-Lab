@@ -321,9 +321,11 @@ void on_timer(void) {
   gpio(5, 1, model ? model == 1 : sim_read(51) == 0);
   status.ms = ++phase / 2;
 }
+#include "safety_link.h"
 void foreground(void) {
   if (sim_read(950)) board_probe();
   u32 w = spi_read(), type = w >> 26;
+  receive_command(w);
   if (type == 33 || type == 34) {
     struct parser *p = port + type - 33;
     if (!p->configured || p->config != (w & 0xffffff)) {
@@ -350,16 +352,17 @@ void foreground(void) {
   receive(0);
   receive(1);
   static u32 last_config;
-  if (type >= 33 && type <= 35)
+  if ((type >= 33 && type <= 35) || type == 60)
     last_config = status.ms;
   status.fault |= supervisor();
   if (sim_read(61) && status.ms - last_config > 400)
     status.fault |= LINK;
+  u32 report = link_report(active);
   u32 slot = phase % 5;
   if (slot < 2)
     spi_send(((5 + slot) << 26) | port[slot].khz | (port[slot].evidence << 17));
   else if (slot == 2)
-    spi_send((7u << 26) | (status.fault ? 0x2000000 : 0) | 1);
+    spi_send((7u << 26) | (status.fault ? 0x2000000 : 0) | report | 1);
   else if (slot == 3)
     spi_send((16u << 26) | ((pins(5) & 4096) ? 0 : 1 + active));
   else {

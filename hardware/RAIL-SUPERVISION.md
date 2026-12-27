@@ -18,7 +18,7 @@ The adjustable standby time constant defaults to 500 ms. Each time constant leav
 
 ## Replacement pair
 
-CPU1 publishes the requested level and waits for CPU2 readiness before simulated TX. CPU2 independently evaluates AN1 and elapsed milliseconds. The host transports requests, sample numbers and state through simulator registers. The fault reaches CPU1 over the replacement peer link. This does not reproduce the electrical enable circuit. Both physical permit fields remain zero. No EEPROM changes are needed.
+CPU1 publishes the requested level and waits for CPU2 readiness before simulated TX. CPU2 independently evaluates AN1 and elapsed milliseconds. The two replacement guests exchange requests and acknowledgements over their [SPI extension](../c-lab/SAFETY-LINK.md). The host provides ADC samples and sequence numbers. The fault reaches CPU1 over the replacement peer link. This does not reproduce the electrical enable circuit. Both physical permit fields remain zero. No EEPROM changes are needed.
 
 | Condition | Experimental policy |
 |---|---|

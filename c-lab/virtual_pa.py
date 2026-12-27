@@ -45,6 +45,9 @@ class VirtualPA:
         self.sink.temp = temp
         self.sink.speed = 1
         self.rail = 0.0 if supervised else 48.0
+        from pa_modules import Modules
+
+        self.modules = Modules(6 if self.two else 1, temp)
         self.bias_ms = 0
         self.gain_control = 1.0
         self.output = {}
@@ -62,14 +65,13 @@ class VirtualPA:
         if self.supervised:
             from settings import SIM
 
-            cmd = r.get(960)
+            cmd = r.p.c.get(SIM + 960 * 4)
             target = self.rails[cmd - 1] if 1 <= cmd <= 3 else 0.0
             state = r.p.c.get(SIM + 972 * 4)
             reason = r.p.c.get(SIM + 976 * 4)
-            r.put(965, state)
+            mask = r.p.c.get(SIM + 988 * 4)
             qualified = r.p.c.get(SIM + 984 * 4)
-            r.put(966, qualified)
-            r.p.c.put(SIM + 960 * 4, cmd)
+
             for i, x in enumerate(self.rails):
                 r.p.c.put(SIM + (961 + i) * 4, round(10 * x))
         tau = 60 if target > self.rail else 300
@@ -101,7 +103,12 @@ class VirtualPA:
 
         request = tx and (
             not self.supervised
-            or (state == 3 and qualified == cmd == level + 1 and not reason)
+            or (
+                state == 3
+                and mask == 1 + r.get(41)
+                and qualified == cmd == level + 1
+                and not reason
+            )
         )
         gate = bias_path(request, self.trips.inhibit, self.rail)
         tx = gate.drain_available and (r.m.port[0] & 0xC000) == 0xC000
@@ -118,7 +125,13 @@ class VirtualPA:
         actual = drive * (self.gain_control if feedback else 1.0)
         requested = actual * 50 if self.bias_ms >= 8 else 0.0
         watts = min(ceiling, requested)
-        current = 0.5 if bias else 0.0
+        idle = 0.5 if bias else 0.0
+        if self.supervised:
+            idle = self.modules.update(0.0005, gate.positive and tx, self.rail)
+            watts *= sum(self.modules.connected) / len(self.modules.temp)
+            if not any(self.modules.connected):
+                bias = False
+        current = idle
         for _ in range(5):
             v = max(0.0, self.rail - 0.05 * current)
             eff = (
@@ -128,16 +141,18 @@ class VirtualPA:
             )
             current = min(
                 55.0,
-                (0.5 if bias else 0.0) + (watts / (eff * v) if v and watts else 0.0),
+                idle + (watts / (eff * v) if v and watts else 0.0),
             )
         v = max(0.0, self.rail - 0.05 * current)
-        watts = min(watts, eff * v * max(0, current - 0.5))
+        watts = min(watts, eff * v * max(0, current - idle))
         heat = 4 + v * current - watts + (actual if self.supervised and watts else 0)
         if self.supervised and not self.freeze_samples:
             self.sample_count = self.sample_count % 0xFFFFFF + 1
             r.p.adc[1] = min(1023, round(v / 0.0782))
             r.p.c.put(SIM + 964 * 4, self.sample_count)
         self.sink.heat(0.0005, heat, self.cooling)
+        if self.supervised:
+            self.modules.heat(0.0005, self.sink.temp, max(0, heat - 4))
         through = (
             drive
             if r.get(144)
@@ -188,6 +203,10 @@ class VirtualPA:
             swr_ant=round((f + reflection(r.load)) / max(1, f - reflection(r.load)), 2)
             if f
             else None,
+            inhibit_mask=mask if self.supervised else None,
+            branch_temp=[round(t, 2) for t in self.modules.temp],
+            quiescent_a=round(idle, 3),
+            gate_fraction=round(self.modules.gate, 4),
             bias_request=request,
             gate_command=gate.positive,
             bias=bias,

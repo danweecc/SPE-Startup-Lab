@@ -1,5 +1,7 @@
 # Dual PIC32 C lab
 
+[TX inhibit across 37 builds, CAT cables and the replacement SPI handshake](../hardware/TX-INHIBIT.md)
+
 [PA supervision, STANDBY discharge and voltage telemetry across 37 builds](../hardware/RAIL-SUPERVISION.md)
 
 [USB DTR/RTS, wake sources and PA supply control across 37 builds](../hardware/SUPPLY.md)

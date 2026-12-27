@@ -73,6 +73,11 @@ enum {
 };
 static u32 search_started, mode, operate, active, side, blocked, redraw, page;
 static void show(u32 next) {
+  if (sim_read(968)) {
+    sim_out(992, next == U_TX);
+    if (next == U_TX && sim_read(988) != 1 + sim_read(41))
+      next = U_HOLD;
+  }
   if (mode != next)
     redraw = 1;
   mode = next;
@@ -282,7 +287,7 @@ void combined(u32 tick) {
   /* A premature PTT must be released, including during a level change.
    * CPU2 echoes the qualified command, so an old STABLE cannot qualify a new level. */
   u32 qualified = !sim_read(968) ||
-                  (sim_read(965) == 3 && sim_read(966) == sim_read(118) + 1);
+                  (sim_read(1000) == 3 && sim_read(1004) == sim_read(118) + 1);
   if (input && (!ready || (operate && !qualified)))
     blocked = 1;
   if (sim_read(116)) {
@@ -337,7 +342,7 @@ void combined(u32 tick) {
     ready = 0;
   }
   if (key == 13 && !busy && ready &&
-      (operate || !sim_read(968) || sim_read(965) != 4))
+      (operate || !sim_read(968) || sim_read(1000) != 4))
     operate ^= 1;
   if (key == 9 && !operate && !busy && ready && sim_read(57) && sim_read(106)) {
     start();

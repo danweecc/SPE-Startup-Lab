@@ -271,6 +271,7 @@ async function monitor(){
        el('paMonitor').textContent=pa?
           (pa.through_w?'STANDBY TX / PA BYPASS    '+pa.through_w+' W    SWR ATU '+pa.swr_atu+'    ANT '+pa.swr_ant+'\n':'')+
          'Supply '+pa.rail+' V    Current '+pa.amps+' A    RF '+pa.watts+' W\n'+
+         (pa.inhibit_mask==null?'':'CAT inhibit '+(['unknown','IN2','IN1','both'][pa.inhibit_mask])+'   Gate response '+(100*pa.gate_fraction).toFixed(1)+'%   Idle '+pa.quiescent_a+' A\n'+'Module temperatures (C) '+pa.branch_temp.join(' / ')+'\n')+
          'Request '+(pa.bias_request?'on':'off')+'   Gate command '+(pa.gate_command?'+':'off')+'   Bias '+(pa.bias?'on':'off')+'    ALC reduction '+pa.alc+' W\n'+
          'Rail '+pa.supervision+' / '+pa.rail_fault+'   Target '+pa.target_v+' V   Efficiency '+pa.efficiency_pct+'%\n'+
          'Heat '+pa.heat+' W    Temperature '+pa.temp.toFixed(1)+' C':'Manual detectors';

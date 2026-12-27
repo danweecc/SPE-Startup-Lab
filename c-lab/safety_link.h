@@ -1,0 +1,89 @@
+/* Private simulator SPI extension. No access to PA enable pins.
+ * 3C: marker, sequence[15:8], release[3], input[2], supply[1:0].
+ * 07: fault[25], marker[24], echo[23:16], mask[13:12], command[11:10],
+ *     qualified[9:8], state[6:4], alive[0]. Mask 3 inhibits both. */
+#pragma once
+#define SAFE_TAG (1u << 24)
+#define SAFE_MS 10u
+#if ROLE == 1
+static u32 serial_no, previous, armed, last_ack, echoed;
+static u32 intent(void) {
+  return status.fault ? 0 : (sim_read(960) & 3) |
+           ((sim_read(41) & 1) << 2) | (sim_read(992) ? 8 : 0);
+}
+static void observe_ack(u32 w) {
+  if (!sim_read(968)) {
+    armed = previous = echoed = serial_no = 0;
+    return;
+  }
+  if (!armed) {
+    armed = 1;
+    previous = 16;
+    last_ack = status.ms;
+    sim_out(1000, 0);
+    sim_out(1004, 0);
+    sim_out(988, 3);
+  }
+  u32 seq = (w >> 16) & 255;
+  if ((w >> 26) == 7 && (w & SAFE_TAG) && seq != echoed &&
+      ((serial_no - seq) & 255) < 5 && ((seq - echoed) & 255) < 128) {
+    echoed = seq;
+    last_ack = status.ms;
+    u32 match = ((w >> 10) & 3) == (intent() & 3);
+    sim_out(1000, (w >> 4) & 7);
+    sim_out(1004, match ? (w >> 8) & 3 : 0);
+    sim_out(988, match ? (w >> 12) & 3 : 3);
+  }
+  if (status.ms - last_ack > SAFE_MS) {
+    sim_out(988, 3);
+    sim_out(1004, 0);
+    fail(LINK);
+  }
+}
+static u32 safety_word(void) {
+  if (previous != intent()) sim_out(988, 3);
+  previous = intent();
+  serial_no = (serial_no + 1) & 255;
+  return (60u << 26) | SAFE_TAG | (serial_no << 8) | previous;
+}
+#else
+static u32 command_bits, seen_seq, last_command, enabled, inhibit_mask;
+static void receive_command(u32 w) {
+  if (!sim_read(968)) {
+    if (enabled) sim_out(960, 0);
+    enabled = command_bits = seen_seq = 0;
+    return;
+  }
+  if (!enabled) {
+    enabled = 1;
+    last_command = status.ms;
+  }
+  if ((w >> 26) == 60 && (w & SAFE_TAG) && !(w & 0x2ff00f0u)) {
+    u32 seq = (w >> 8) & 255;
+    if (seq != seen_seq && (((seq - seen_seq) & 255) < 128)) {
+      last_command = status.ms;
+      seen_seq = seq;
+      command_bits = w & 15;
+      active = (command_bits >> 2) & 1;
+      sim_out(960, command_bits & 3);
+    }
+  }
+  if (status.ms - last_command > SAFE_MS)
+    status.fault |= LINK;
+}
+static u32 link_report(u32 active) {
+  if (!enabled) return 0;
+  u32 cmd = command_bits & 3;
+  u32 ok = sim_read(984);
+  inhibit_mask = 3;
+  if (status.fault) {
+    sim_out(960, 0);
+    ok = 0;
+  } else if (cmd && cmd == ok && (command_bits & 8) &&
+             ((command_bits >> 2) & 1) == active && !(pins(5) & 4096))
+    inhibit_mask = active + 1;
+  sim_out(988, inhibit_mask);
+  return SAFE_TAG | (seen_seq << 16) | (inhibit_mask << 12) |
+         (cmd << 10) | (ok << 8) | (sim_read(972) << 4);
+}
+#endif

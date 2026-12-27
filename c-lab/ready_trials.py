@@ -46,7 +46,7 @@ def trial(i):
                     peak,
                     out["watts"],
                     int(out["analog_inhibit"]),
-                    r.get(966),
+                    r.get(1004),
                     r.m.report()["permit"],
                     r.p.report()["permit"],
                 ]

@@ -1,5 +1,7 @@
 # SPI2 between the two PIC32 applications
 
+[TX inhibit across 37 builds, CAT cables and the replacement SPI handshake](hardware/TX-INHIBIT.md)
+
 [Analog bias circuit, SPI scheduling and CAT transmit inhibit across 37 builds](hardware/BIAS-READINESS.md)
 
 [USB DTR/RTS, wake sources and PA supply control across 37 builds](hardware/SUPPLY.md)

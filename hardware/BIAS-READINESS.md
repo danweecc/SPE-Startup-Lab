@@ -1,5 +1,7 @@
 # Can the 2K-FA apply gate bias before the drain supply settles?
 
+[TX inhibit across 37 builds, CAT cables and the replacement SPI handshake](TX-INHIBIT.md)
+
 [Hardware index](README.md) · [Earlier PTT experiment](EARLY-PTT.md) · [Power supervision](RAIL-SUPERVISION.md) · [Schematic source, 2011 2K-FA](https://speexpertamps.groups.io/g/main/attachment/18266/0/Expert+Exhibit+2K-FA_+Schematics.pdf)
 
 **There is no VPA-ready comparison in the illustrated gate-bias path.** With healthy auxiliary rails, a positive bias command appears possible while the drain supply is still off or rising. Gate voltage, drain current and RF gain are three different quantities. The evidence cannot establish a particular gate voltage, the supply module's internal behaviour or the physical sequence on a later board. All timings below are simulated. Do not use them to sequence equipment.
@@ -67,7 +69,7 @@ Pages 21, 25 and 26 show an additional **crossed inhibit path**. CPU2 RB14 pin 4
 
 ## Replacement behaviour and reproduction
 
-With **CPU2 supply supervision** enabled, CPU2 reports the qualified level through virtual register 984, relayed to CPU1 register 966. A stable state alone cannot qualify a different level. An out-of-window sample withdraws qualification during the running fault debounce. CPU1 combines this with route validity, settled simulated contacts, protection and peer status. Early PTT latches HOLD until release. A fresh press is required after readiness returns. STANDBY bypass remains separate. The qualification handoff is simulator instrumentation, not an implementation of stock SPI or a hardware permit.
+With **CPU2 supply supervision** enabled, CPU2 reports the qualified level over the [replacement SPI handshake](../c-lab/SAFETY-LINK.md). A stable state alone cannot qualify a different level. An out-of-window sample withdraws qualification during the running fault debounce. CPU1 combines this with route validity, settled simulated contacts, protection and peer status. Early PTT latches HOLD until release. A fresh press is required after readiness returns. STANDBY bypass remains separate. The qualification handoff is private to the replacement simulator pair.
 
 [Replacement runs](rail-study/ready-check.csv) cover 37 profiles. For each, PTT during startup and level change gave no TX request or RF throughout the wait. Both re-key tests succeeded. A 5 ms synthetic dip to 10 V followed by an immediate voltage restoration suppressed output and required re-keying. A simulated 95 W input activated the comparator and suppressed output. Both physical permit fields stayed zero. The existing 99 rail trials reproduced their prior CSV values.
 

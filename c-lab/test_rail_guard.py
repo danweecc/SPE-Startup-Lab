@@ -79,7 +79,11 @@ class RailStudy(unittest.TestCase):
                 get=lambda addr: (
                     3
                     if addr == SIM + 972 * 4
-                    else (level + 1 if addr == SIM + 984 * 4 else 0)
+                    else (
+                        level + 1
+                        if addr in (SIM + 984 * 4, SIM + 960 * 4)
+                        else int(addr == SIM + 988 * 4)
+                    )
                 ),
                 put=noop,
             )
@@ -100,6 +104,7 @@ class RailStudy(unittest.TestCase):
             self.assertLess(values[0][key], values[1][key])
             self.assertLess(values[1][key], values[2][key])
         self.assertGreater(values[0]["efficiency_pct"], values[2]["efficiency_pct"])
+        cpu.get = lambda addr: 0
         r.mode = "STANDBY"
         r.get = lambda i: 0
         for _ in range(2000):

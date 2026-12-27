@@ -1,5 +1,7 @@
 # Warnings, control signals and peripheral ICs
 
+[TX inhibit across 37 builds, CAT cables and the replacement SPI handshake](TX-INHIBIT.md)
+
 [Analog bias circuit, SPI scheduling and CAT transmit inhibit across 37 builds](BIAS-READINESS.md)
 
 [Remote shutdown arming, ADC timing and power control](ARMING.md) · [Per-build wiring](wiring.csv)
