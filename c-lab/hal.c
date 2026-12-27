@@ -1,4 +1,7 @@
 #include "lab.h"
+#if WATCH && ROLE == 1
+#include "relay_lock.h"
+#endif
 #define REG(x) (*(volatile u32 *)(0xbf800000u + (x)))
 /* Private virtual test ports. No board pin or physical address is inferred. */
 u32 sim_read(u32 index) { return REG(0x70000 + 4 * index); }
@@ -257,6 +260,9 @@ void expander(u32 dev, u32 reg, u8 value) {
   REG(0x5050) = reg;
   REG(0x5050) = value;
   REG(0x5008) = 4;
+#if WATCH && ROLE == 1
+  if (sim_read(63)) relay_command(dev, reg, value);
+#endif
 }
 u32 ee_read(u32 addr) {
   u32 dev = 0xa0 | ((addr >> 14) & 14);

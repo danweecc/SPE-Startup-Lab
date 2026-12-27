@@ -34,7 +34,7 @@ Bias columns are raw CPU1 RF1. A 0 requests bias, a 1 withdraws it. RF0 is CPU2 
 | POWER or input key during settled PTT | No extra inhibit transition in the extra trials. Test of the key, not proof a new selection took effect |
 | Counter 14.060 → 7.140 MHz during PTT | All 37 changed routing words. No inhibit edge. State 1 on 33 and 3 on four |
 | Counter 7.140 → 7.160 MHz | Same inhibit result. 36 changed expander words. No changed word for 08_06_26_A_T.pk5 |
-| Standby TUNE with synthetic RF | All 37 remained at 1 through arming, the 1550 ms stimulus and signal loss. 36 had at least four distinct x20/x21 pairs. 17_05_11_A.pk1 had less activity |
+| Standby TUNE with synthetic RF | All 37 kept CAT inhibit state 1 through arming, the 1550 ms stimulus and signal loss. Separately, [seven builds requested RF1 low with KIN and K_OUT both low](SWITCH-AUDIT.md). 36 had at least four distinct x20/x21 pairs. 17_05_11_A.pk1 had less activity |
 | TUNE key from OPERATE | Both inhibited during the key window. During subsequent PTT the usual 33/4 split appeared. These traces alone do not prove an automatic search began from OPERATE |
 
 The manual band key with CAT configured did not establish a band change. The frequency-counter runs provide the interband evidence. For the 7140 phase, 36 builds withdrew and restored the bias command inside 850 ms. 17_04_20_A.pk3 restored it in the following phase. Twelve dropped KIN at some point and 13 changed RF0. These are overlapping groups. The optional external inhibit stayed constant through the switching window.

@@ -11,6 +11,7 @@ extern u32 tune_filter(void);
 #endif
 #include "match.h"
 #if WATCH
+#include "relay_lock.h"
 static int pulse;
 #endif
 static int mapped, recall, cutoff, route_bits;
@@ -306,6 +307,7 @@ void tune_tick(u32 flags) {
       if (age >= 24) {
         if (sim_read(32)) { fail(PROTECT); return; }
         if (!sim_read(956)) {
+          if (relay_pending()) { fail(PROTECT); return; }
           waiting = 1;
           sim_out(956,1);
           return;

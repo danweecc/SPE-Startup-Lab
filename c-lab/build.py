@@ -81,6 +81,7 @@ def build(watch=False, quiet=False):
                 "startup.S",
                 "hal.c",
                 "watch.c",
+                "relay_lock.c",
                 "board_probe.c",
                 "telemetry.c",
                 "transfer.c",

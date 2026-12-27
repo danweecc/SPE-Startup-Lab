@@ -1,5 +1,7 @@
 # SPE Expert hardware reference
 
+[37-build switching audit, antenna and PTT timing, and CPU1 relay interlock](SWITCH-AUDIT.md)
+
 [2K-FA bias timing in 2011 and 2016, PA feedback and virtual radio transactions](BIAS-DIFF.md)
 
 [Analog ALC, passive RF feedthrough, fine timing and TR0003 pulsed tuning](ALC-FEEDTHROUGH.md)

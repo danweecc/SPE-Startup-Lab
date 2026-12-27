@@ -38,9 +38,16 @@ def trial(task):
             a.reject = True
         if case == "late":
             a.delay = 160
+        from radio_wire import Wire
+        wire = Wire(a)
         q.begin()
         event = None
         for t in range(10000):
+            if case == "wire" and t == 70:
+                wire.feed("second", b"PC0")
+                wire.feed("second", b"33;PC;")
+            if case == "wire":
+                wire.advance(0.5)
             if q.phase == "ready":
                 q.launch(r)
             if event is None:
@@ -68,8 +75,11 @@ def trial(task):
             if q.phase in ("done", "unresolved"):
                 break
         r.advance(350)
-        if case == "edit":
+        if case in ("edit", "wire"):
             old["power"] = 33
+        if case == "wire":
+            wire.advance(350)
+            assert wire.read("second") == b"PC033;" and q.failure == "conflict"
         row = [
             build,
             name,

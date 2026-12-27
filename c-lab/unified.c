@@ -1,5 +1,6 @@
 /* Replacement simulation only. Modes are indications, never a PA grant. */
 #include "profile.h"
+#include "relay_lock.h"
 void reset_search(void);
 void trim(u32 k);
 int manual_save(u32 f);
@@ -73,6 +74,7 @@ enum {
 };
 static u32 search_started, mode, operate, active, side, blocked, redraw, page;
 static void show(u32 next) {
+  if (next == U_TX && relay_pending()) next = U_HOLD;
   if (sim_read(968)) {
     /* Diagnostic policy: normal, standby bypass, offline ATU or shutdown. */
     sim_out(1012, next == U_FAULT || next == U_OFF ? 4 :
@@ -148,6 +150,7 @@ void combined(u32 tick) {
                (status.good < 2 ? 4 : 0) |
                (status.fault || ((pins(0) & 0xc000) != 0xc000) ? 8 : 0);
   sim_out(149, checks);
+  if (tick) relay_pending();
   /* Virtual contact feedback. Never let an unsettled bank wait forever. */
   if (!sim_read(96))
     dirty_since = 0;
@@ -295,7 +298,7 @@ void combined(u32 tick) {
   if (tick)
     instruments();
   if (status.fault) { show(U_FAULT); return; }
-  u32 ready = !sim_read(96) && status.state == READY && status.good >= 2 &&
+  u32 ready = !relay_pending() && !sim_read(96) && status.state == READY && status.good >= 2 &&
               sim_read(60) && frequency() == routed_frequency() &&
               !sim_read(56) && !checks;
   if (!input)
