@@ -15,6 +15,7 @@ typedef struct {
     uint32_t used, outside;
     uint8_t visited[65536];
     uint32_t added[65536];
+    uint32_t deferred;
 } Tracker;
 
 EXPORT void track(void *uc, uint64_t pc, uint32_t size, Tracker *s) {
@@ -33,6 +34,12 @@ EXPORT void track(void *uc, uint64_t pc, uint32_t size, Tracker *s) {
     s->remaining -= (int32_t)(size / 4);
     // Complete the continuation of a branch delay slot at a page boundary.
     if (!(pc & 4095) && size == 4 && s->remaining == -1) return;
+    // Unicorn stops before executing the current block. Save only the
+    // unused foreground budget, never ISR time or an intentional wait.
+    if (s->remaining < 0 && s->wait && pc != s->wait) {
+        int32_t unused = s->remaining + (int32_t)(size / 4);
+        s->deferred = unused > 0 ? (uint32_t)unused : 0;
+    }
     if (s->remaining < 0 || (pc == s->wait && s->remaining < s->limit - 50))
         s->stop(uc);
 }

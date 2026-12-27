@@ -1,5 +1,7 @@
 # How quickly can RF return after RF1 goes low?
 
+[Analog ALC, passive RF feedthrough, fine timing and TR0003 pulsed tuning](ALC-FEEDTHROUGH.md)
+
 [Hardware index](README.md) · [Bias circuit and distribution](BIAS-READINESS.md) · [RF contacts and stock traces](RF-ROUTING.md) · [2011 2K-FA drawings](https://speexpertamps.groups.io/g/main/attachment/18266/0/Expert+Exhibit+2K-FA_+Schematics.pdf)
 
 **The schematic does not establish a 6 ms hold-off.** The local trim network can recover much faster. In one illustrative case the wiper reaches +2 V in 0.43 ms after an ideal regulator step. Neither the step time nor the threshold for significant RF output is known. The interval from the processor command to actual gain remains unmeasured.

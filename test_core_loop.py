@@ -59,6 +59,24 @@ def enable(c, vec):
 
 @unittest.skipUnless(LIB.is_file(), "build native helper")
 class CoreTest(unittest.TestCase):
+    def test_fine_quantum_progress(self):
+        for parallel in (False, True):
+            r = rig()
+            for c in (r.m, r.p):
+                # A 64-NOP block followed by a branch to the wait loop.
+                c.u.mem_write(0x1D000C00, bytes(256) + bytes.fromhex("bf00001000000000"))
+                c.u.reg_write(PC, BASE + 0xC00)
+            with cores(r, parallel):
+                r._parallel(360)
+                for c in (r.m,r.p):
+                    self.assertEqual(c.tracker.deferred, 50)
+                r._parallel(360)
+                for c in (r.m,r.p):
+                    self.assertEqual(c.u.reg_read(PC), BASE + 4096)
+                r._parallel(18000)
+                for c in (r.m,r.p):
+                    self.assertEqual(c.tracker.deferred, 0)
+
     def test_count_wrap_priority_and_peer(self):
         for parallel in (False, True):
             r = rig()

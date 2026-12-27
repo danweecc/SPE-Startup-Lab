@@ -191,12 +191,12 @@ static void advance_search(void) {
 #if WATCH
 /* Private supervised pulse source. Addresses below include the 64-word
  * tuning mailbox offset. No transmit grant, serial or physical pin writes. */
-static int pulse, drain, warm;
+static int pulse, drain, warm, waiting;
 #endif
 void reset_search(void) {
 #if WATCH
   pulse = !!(sim_read(952) & 65536);
-  drain = warm = 0;
+  drain = warm = waiting = 0;
   sim_out(956,0);
 #endif
   phase=PROBE;
@@ -286,7 +286,15 @@ void tune_tick(u32 flags) {
       }
       if (age >= 24) {
         if (sim_read(32)) { fail(PROTECT); return; }
-        if (!sim_read(956)) { sim_out(956,1); return; }
+        if (!sim_read(956)) {
+          waiting = 1;
+          sim_out(956,1);
+          return;
+        }
+        /* Allow a bounded start latency only before the first valid sample.
+         * A lost carrier during acquisition must still abort immediately. */
+        if (waiting && !dw && waiting++ < 50) return;
+        waiting = 0;
         if (dw < 40) { fail(PROTECT); return; }
         if (warm < 8) { ++warm; return; }
       }

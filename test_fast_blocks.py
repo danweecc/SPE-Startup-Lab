@@ -58,6 +58,7 @@ class FastTests(unittest.TestCase):
             d.adc = list(range(16))
             d.port = {3: 0x4000, 5: 0x1000}
             d.overrides = {}
+            d.pending_led = 0
             d.recent = deque(maxlen=10)
             return d
 

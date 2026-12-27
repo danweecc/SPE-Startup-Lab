@@ -1,5 +1,7 @@
 # Which contacts can see RF?
 
+[Analog ALC, passive RF feedthrough, fine timing and TR0003 pulsed tuning](ALC-FEEDTHROUGH.md)
+
 [Bias recovery, ATU shunt wiring, RF returning during travel and pulsed tuning](BIAS-RECOVERY.md)
 
 [Relay inventory](RELAYS.md) · [Interlocks and CAT](TX-INHIBIT.md) · [Analog bias](BIAS-READINESS.md) · [Stock pin samples](rf-study/rf-live.csv) · [2K contact timeline](rf-study/parts.csv) · [37-build replay](rf-study/contacts.csv)

@@ -66,7 +66,13 @@ static int slice(Core *c, uint32_t delta) {
     uint32_t pc = 0;
     int err = s->read(c->uc, c->pc_reg, &pc);
     if (err) return err;
-    return execute(c, pc, (int)(2500ULL * delta / 18000), c->wait);
+    // Preserve the established 250/500 us schedule. Finer slices can
+    // otherwise stall permanently on a single oversized basic block.
+    uint32_t carry = delta < 9000 ? c->track->deferred : 0;
+    c->track->deferred = 0;
+    err = execute(c, pc, (int)(2500ULL * delta / 18000 + carry), c->wait);
+    if (delta >= 9000) c->track->deferred = 0;
+    return err;
 }
 
 void core_exec(void *ptr, int delta) {

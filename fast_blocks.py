@@ -24,6 +24,7 @@ class Tracker(ct.Structure):
         ("outside", ct.c_uint32),
         ("visited", ct.c_uint8 * 65536),
         ("added", ct.c_uint32 * 65536),
+        ("deferred", ct.c_uint32),
     ]
 
 

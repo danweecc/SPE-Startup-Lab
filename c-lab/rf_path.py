@@ -24,6 +24,7 @@ class Fixture:
     decoder: bool = False
     shunt: str = "insert"
     recovery_ms: float = 0
+    off_ratio: float = 0
 
     def __post_init__(self):
         if self.shunt not in ("insert", "direct", "open"):
@@ -33,6 +34,7 @@ class Fixture:
                 isfinite(x) and x >= 0
                 for x in (
                     self.recovery_ms,
+                    self.off_ratio,
                     self.drive,
                     self.gain,
                     self.ceiling,
@@ -44,6 +46,7 @@ class Fixture:
                     self.filter_loss,
                 )
             )
+            or self.off_ratio > 1
             or self.filter_loss > 1
             or self.cable not in ("Connected", "Slow radio", "Open cable")
         ):
@@ -163,6 +166,9 @@ class PathModel:
         pa = self.tail.step(
             min(pa_in * spec.gain, spec.ceiling) * rail if enabled else 0.0
         )
+        # A passive branch remains possible even with the bias withdrawn.
+        if not enabled:
+            pa = max(pa, pa_in * spec.off_ratio)
         bypass = drive - pa_in
         filtered = pa * spec.filter_loss
         if spec.decoder and not c.bits("F", 7):
