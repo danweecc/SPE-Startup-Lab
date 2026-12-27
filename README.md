@@ -1,5 +1,7 @@
 # SPE Startup Lab
 
+[Power levels, P1, voltage feedback and the measured 1.3K RX preset](hardware/POWER-PATH.md)
+
 [Supply failures, CPU2 alarm polarity, ADC and fan timing](hardware/SUPPLY-FAULTS.md)
 
 [PORT reads, interrupt handlers, fault tests and PA supply models](hardware/PORTS.md)

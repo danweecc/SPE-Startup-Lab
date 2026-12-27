@@ -1,5 +1,7 @@
 # SPE PA supply selection and protection
 
+[37-build update and measured 1.3K RX preset](hardware/POWER-PATH.md)
+
 Offline study of 25 dual-PIC32 application pairs. **The sampled firmware switches supply commands by power level. Its protection comparisons do not provide a three-entry table of nominal volts.** This separates published voltages, user observations, synthetic ADC measurements and unverified circuit models. No amplifier was connected. These findings are for simulation, not service adjustments.
 
 ## Supported voltage estimates
