@@ -1,5 +1,7 @@
 # Transmitter inhibit during switching and protection
 
+[Rapid PTT re-keying, CPU2 countdown and transfer commands across 37 builds](PTT-REKEY.md)
+
 [37-build table](inhibit-study/summary.csv) · [Bias circuit and initial 0x30 tests](BIAS-READINESS.md) · [Hardware index](README.md) · [Replacement SPI and PA model](../c-lab/SAFETY-LINK.md)
 
 **On these original applications the CAT inhibit outputs primarily select the exciter and control key-up. They did not provide a general RF mute around relay changes.** An amplifier can withdraw its own bias while the exciter still has permission to transmit. This is evidence from a simulator, not a measurement of relay contacts, RF voltage, analog protection or safe switching intervals.

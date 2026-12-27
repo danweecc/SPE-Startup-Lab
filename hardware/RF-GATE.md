@@ -1,5 +1,7 @@
 # Does stock firmware wait for RF to cease?
 
+[Rapid PTT re-keying, CPU2 countdown and transfer commands across 37 builds](PTT-REKEY.md)
+
 [Hardware reference](README.md) · [Contact exposure](CONTACT-EXPOSURE.md) · [Detector conversion and protection](RF-CHAIN.md) · [Events](rf-study/gate.csv) · [Executed load sites](rf-study/gate-loads.csv)
 
 **None of the 37 stock pairs required a zero RF indication before the tested filter commands or PTT release.** All 36 with distinct adjacent L/C memories also changed tuning with sustained RF readings. There was no evidence that an idle PA current or discharged rail was required. This applies to the tested paths. It cannot exclude a conditional wait with a timeout, another protection path or an independent electrical interlock.

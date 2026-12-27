@@ -35,7 +35,7 @@ def state(r, large):
     )
 
 
-def run(job, settled=False, probe=None, release=False):
+def keyed(job, probe=None):
     i, name, a, _ = job
     r = configured(job, cat=False, tuner=True)
     m, p = r.m, r.p
@@ -61,6 +61,14 @@ def run(job, settled=False, probe=None, release=False):
         q.forward = q.drive = True
         r.delta = 3600
         r.advance(r.time + 700)
+    return r
+
+
+def run(job, settled=False, probe=None, release=False):
+    i, name, a, _ = job
+    r = keyed(job, probe)
+    m, p = r.m, r.p
+    zero = 512 if name.endswith(("pk4", "pk5")) else 0
     gp = m.u.reg_read(UC_MIPS_REG_GP) & 65535
     f = fields(dis(a))
     addresses = [gp + f[k] for k in "viVI"] + [
