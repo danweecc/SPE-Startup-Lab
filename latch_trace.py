@@ -4,7 +4,7 @@ from lcd_bus_trace import Trace, jobs, configured, UC_MEM_READ, UC_MIPS_REG_PC
 from collections import Counter
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
-import sys, json
+import sys, json, os
 
 
 class Latch(Trace):
@@ -84,9 +84,10 @@ def trial(job):
 
 
 if __name__ == "__main__":
+    os.environ["SPE_FAST"] = "native"
     seq = list(jobs(Path(sys.argv[1])))
     if len(sys.argv) == 2:
-        print(json.dumps(trial(seq[7])))
+        print(json.dumps(trial(seq[7] if len(seq) > 7 else seq[0])))
     else:
         with ProcessPoolExecutor(5) as pool, open(sys.argv[2], "w") as f:
             for item in pool.map(trial, seq):

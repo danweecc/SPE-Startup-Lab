@@ -83,6 +83,12 @@ if __name__ == "__main__":
         list(map(json.loads, Path(f).read_text().splitlines())) for f in sys.argv[1:3]
     ]
     jobs = [(i, a, b) for i, (a, b) in enumerate(zip(*traces, strict=True))]
+    from flash import catalog
+    if len(jobs) != len(catalog()) or any(
+        a["name"] != b["name"] or a["name"] != catalog()[i]["name"]
+        for i,a,b in jobs
+    ):
+        raise ValueError("Supply both traces in full catalogue order")
     if len(sys.argv) == 3:
         print(trial(jobs[7]))
     else:
