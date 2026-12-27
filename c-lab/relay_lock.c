@@ -35,3 +35,37 @@ u32 relay_pending(void) {
   sim_out(180, pending);
   return pending;
 }
+
+/* Virtual transfer pair only. Bit 0 is K_OUT, bit 1 is KIN.
+ * Never move contacts solely on the strength of a software mute. */
+u32 transfer_step(u32 tx) {
+  static u32 cmd, changed, last_rf, mismatch, returning, granted;
+  u32 now = status.ms, sense = sim_read(183);
+  u32 rf = adc(2) || sim_read(151) || (sim_read(96) & 2) ||
+           (sim_read(1016) & 65535);
+  if (rf) last_rf = now;
+  if (sense != cmd) {
+    if (!mismatch) mismatch = now;
+    if (now - mismatch > 100) fail(BUS);
+  } else mismatch = 0;
+  if (tx && granted && sense == 3 && cmd == 3 && !status.fault) return 1;
+  if (!tx || status.fault || returning || rf || granted) {
+    if (cmd) returning = 1;
+    if (!cmd && !sense && !sim_read(37)) returning = 0;
+    if (rf && tx) returning = 1;
+    granted = 0;
+    tx = 0;
+  }
+  sim_out(184, returning);
+  if (rf || now - last_rf < 6 || sense != cmd || now - changed < 13 ||
+      !sim_read(1008) || sim_read(988) != 3 || sim_read(96)) return 0;
+  if (tx && cmd == 3) {
+    granted = 1;
+    return 1;
+  }
+  if (!tx && !cmd) return 0;
+  cmd = tx ? (cmd ? 3 : 1) : (cmd == 3 ? 1 : 0);
+  changed = now;
+  sim_out(182, cmd);
+  return 0;
+}

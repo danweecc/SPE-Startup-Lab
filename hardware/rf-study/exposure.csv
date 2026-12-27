@@ -1,0 +1,625 @@
+build,order,scenario,group,first_edge_us,edges,above_point_one_W,peak_W,contacts,illustrative_ALC_onset_W
+24_01_24_A_V3.pk3,low before write,base,C,223680,9,9,296.980161,C2 C3 C6,20.35
+24_01_24_A_V3.pk3,low before write,base,L,225260,3,3,296.043185,L3,20.35
+24_01_24_A_V3.pk3,low before write,quiet,C,223680,9,0,0,C2 C3 C6,20.35
+24_01_24_A_V3.pk3,low before write,quiet,L,225260,3,0,0,L3,20.35
+24_01_24_A_V3.pk3,low before write,RA7 gate,C,223680,9,0,0,C2 C3 C6,20.35
+24_01_24_A_V3.pk3,low before write,RA7 gate,L,225260,3,0,0,L3,20.35
+24_01_24_A_V3.pk3,low before write,RF0 gate,C,223680,9,0,0,C2 C3 C6,20.35
+24_01_24_A_V3.pk3,low before write,RF0 gate,L,225260,3,0,0,L3,20.35
+24_01_24_A_V3.pk3,low before write,fast discharge,C,223680,9,0,0.052323,C2 C3 C6,20.35
+24_01_24_A_V3.pk3,low before write,fast discharge,L,225260,3,0,0.047092,L3,20.35
+24_01_24_A_V3.pk3,low before write,slow transfer,C,223680,9,9,296.980161,C2 C3 C6,20.35
+24_01_24_A_V3.pk3,low before write,slow transfer,L,225260,3,3,296.043185,L3,20.35
+24_01_24_A_V3.pk3,low before write,tail,C,223680,9,9,296.980161,C2 C3 C6,20.35
+24_01_24_A_V3.pk3,low before write,tail,L,225260,3,3,296.043185,L3,20.35
+24_01_24_A_V3.pk3,low before write,leakage,C,223680,9,9,296.980161,C2 C3 C6,20.35
+24_01_24_A_V3.pk3,low before write,leakage,L,225260,3,3,296.043185,L3,20.35
+24_01_24_A_V3.pk3,low before write,storage 1,C,223680,9,0,0.0,C2 C3 C6,20.35
+24_01_24_A_V3.pk3,low before write,storage 1,L,225260,3,0,0.0,L3,20.35
+24_01_24_A_V3.pk3,low before write,storage 5,C,223680,9,9,1.028928,C2 C3 C6,20.35
+24_01_24_A_V3.pk3,low before write,storage 5,L,225260,3,3,0.868341,L3,20.35
+24_01_24_A_V3.pk3,low before write,storage 10,C,223680,9,9,17.480597,C2 C3 C6,20.35
+24_01_24_A_V3.pk3,low before write,storage 10,L,225260,3,3,16.033288,L3,20.35
+24_01_24_A_V3.pk3,low before write,storage 20,C,223680,9,9,72.051305,C2 C3 C6,20.35
+24_01_24_A_V3.pk3,low before write,storage 20,L,225260,3,3,68.895178,L3,20.35
+24_01_24_A_V3.pk3,low before write,storage 50,C,223680,9,9,168.536202,C2 C3 C6,20.35
+24_01_24_A_V3.pk3,low before write,storage 50,L,225260,3,3,165.229874,L3,20.35
+13_05_21_A.pk3,low at entry,base,KIN,189500,6,6,8,KIN,32.02
+13_05_21_A.pk3,low at entry,base,C,203910,9,0,0,C2 C3 C6,32.02
+13_05_21_A.pk3,low at entry,base,L,205590,3,0,0,L3,32.02
+13_05_21_A.pk3,low at entry,base,KOUT,213500,6,6,388.0,KOUT,32.02
+13_05_21_A.pk3,low at entry,quiet,KIN,189500,6,0,0,KIN,32.02
+13_05_21_A.pk3,low at entry,quiet,C,203910,9,0,0,C2 C3 C6,32.02
+13_05_21_A.pk3,low at entry,quiet,L,205590,3,0,0,L3,32.02
+13_05_21_A.pk3,low at entry,quiet,KOUT,213500,6,0,0,KOUT,32.02
+13_05_21_A.pk3,low at entry,RA7 gate,KIN,189500,6,6,8,KIN,32.02
+13_05_21_A.pk3,low at entry,RA7 gate,C,203910,9,0,0,C2 C3 C6,32.02
+13_05_21_A.pk3,low at entry,RA7 gate,L,205590,3,0,0,L3,32.02
+13_05_21_A.pk3,low at entry,RA7 gate,KOUT,213500,6,4,8,KOUT,32.02
+13_05_21_A.pk3,low at entry,RF0 gate,KIN,189500,6,6,8,KIN,32.02
+13_05_21_A.pk3,low at entry,RF0 gate,C,203910,9,0,0,C2 C3 C6,32.02
+13_05_21_A.pk3,low at entry,RF0 gate,L,205590,3,0,0,L3,32.02
+13_05_21_A.pk3,low at entry,RF0 gate,KOUT,213500,6,6,388.0,KOUT,32.02
+13_05_21_A.pk3,low at entry,fast discharge,KIN,189500,6,6,8,KIN,32.02
+13_05_21_A.pk3,low at entry,fast discharge,C,203910,9,0,0,C2 C3 C6,32.02
+13_05_21_A.pk3,low at entry,fast discharge,L,205590,3,0,0,L3,32.02
+13_05_21_A.pk3,low at entry,fast discharge,KOUT,213500,6,6,388.0,KOUT,32.02
+13_05_21_A.pk3,low at entry,slow transfer,KIN,198500,6,6,8,KIN,32.02
+13_05_21_A.pk3,low at entry,slow transfer,C,203910,9,0,0,C2 C3 C6,32.02
+13_05_21_A.pk3,low at entry,slow transfer,L,205590,3,0,0,L3,32.02
+13_05_21_A.pk3,low at entry,slow transfer,KOUT,222500,6,6,388.0,KOUT,32.02
+13_05_21_A.pk3,low at entry,tail,KIN,189500,6,6,8,KIN,32.02
+13_05_21_A.pk3,low at entry,tail,C,203910,9,0,0.050844,C2 C3 C6,32.02
+13_05_21_A.pk3,low at entry,tail,L,205590,3,0,0.016589,L3,32.02
+13_05_21_A.pk3,low at entry,tail,KOUT,213500,6,6,388.0,KOUT,32.02
+13_05_21_A.pk3,low at entry,leakage,KIN,189500,6,6,8,KIN,32.02
+13_05_21_A.pk3,low at entry,leakage,C,203910,9,0,0,C2 C3 C6,32.02
+13_05_21_A.pk3,low at entry,leakage,L,205590,3,0,0,L3,32.02
+13_05_21_A.pk3,low at entry,leakage,KOUT,213500,6,6,388.0,KOUT,32.02
+13_05_21_A.pk3,low at entry,storage 1,KIN,189500,6,6,8,KIN,32.02
+13_05_21_A.pk3,low at entry,storage 1,C,203910,9,0,0,C2 C3 C6,32.02
+13_05_21_A.pk3,low at entry,storage 1,L,205590,3,0,0,L3,32.02
+13_05_21_A.pk3,low at entry,storage 1,KOUT,213500,6,6,388.0,KOUT,32.02
+13_05_21_A.pk3,low at entry,storage 5,KIN,189500,6,6,8,KIN,32.02
+13_05_21_A.pk3,low at entry,storage 5,C,203910,9,0,0,C2 C3 C6,32.02
+13_05_21_A.pk3,low at entry,storage 5,L,205590,3,0,0,L3,32.02
+13_05_21_A.pk3,low at entry,storage 5,KOUT,213500,6,6,388.0,KOUT,32.02
+13_05_21_A.pk3,low at entry,storage 10,KIN,189500,6,6,8,KIN,32.02
+13_05_21_A.pk3,low at entry,storage 10,C,203910,9,0,0,C2 C3 C6,32.02
+13_05_21_A.pk3,low at entry,storage 10,L,205590,3,0,0,L3,32.02
+13_05_21_A.pk3,low at entry,storage 10,KOUT,213500,6,6,388.0,KOUT,32.02
+13_05_21_A.pk3,low at entry,storage 20,KIN,189500,6,6,8,KIN,32.02
+13_05_21_A.pk3,low at entry,storage 20,C,203910,9,0,0,C2 C3 C6,32.02
+13_05_21_A.pk3,low at entry,storage 20,L,205590,3,0,0,L3,32.02
+13_05_21_A.pk3,low at entry,storage 20,KOUT,213500,6,6,388.0,KOUT,32.02
+13_05_21_A.pk3,low at entry,storage 50,KIN,189500,6,6,8,KIN,32.02
+13_05_21_A.pk3,low at entry,storage 50,C,203910,9,0,0,C2 C3 C6,32.02
+13_05_21_A.pk3,low at entry,storage 50,L,205590,3,0,0,L3,32.02
+13_05_21_A.pk3,low at entry,storage 50,KOUT,213500,6,6,388.0,KOUT,32.02
+30_09_20_D.pk2,low at entry,base,KIN,96500,6,6,8,KIN,32.02
+30_09_20_D.pk2,low at entry,base,C,105950,9,0,0,C2 C3 C6,32.02
+30_09_20_D.pk2,low at entry,base,L,107630,3,0,0,L3,32.02
+30_09_20_D.pk2,low at entry,quiet,KIN,96500,6,0,0,KIN,32.02
+30_09_20_D.pk2,low at entry,quiet,C,105950,9,0,0,C2 C3 C6,32.02
+30_09_20_D.pk2,low at entry,quiet,L,107630,3,0,0,L3,32.02
+30_09_20_D.pk2,low at entry,RA7 gate,KIN,96500,6,6,8,KIN,32.02
+30_09_20_D.pk2,low at entry,RA7 gate,C,105950,9,0,0,C2 C3 C6,32.02
+30_09_20_D.pk2,low at entry,RA7 gate,L,107630,3,0,0,L3,32.02
+30_09_20_D.pk2,low at entry,RF0 gate,KIN,96500,6,6,8,KIN,32.02
+30_09_20_D.pk2,low at entry,RF0 gate,C,105950,9,0,0,C2 C3 C6,32.02
+30_09_20_D.pk2,low at entry,RF0 gate,L,107630,3,0,0,L3,32.02
+30_09_20_D.pk2,low at entry,fast discharge,KIN,96500,6,6,8,KIN,32.02
+30_09_20_D.pk2,low at entry,fast discharge,C,105950,9,0,0,C2 C3 C6,32.02
+30_09_20_D.pk2,low at entry,fast discharge,L,107630,3,0,0,L3,32.02
+30_09_20_D.pk2,low at entry,slow transfer,KIN,105500,6,6,8,KIN,32.02
+30_09_20_D.pk2,low at entry,slow transfer,C,105950,9,1,388.0,C2 C3 C6,32.02
+30_09_20_D.pk2,low at entry,slow transfer,L,107630,3,0,0,L3,32.02
+30_09_20_D.pk2,low at entry,tail,KIN,96500,6,6,8,KIN,32.02
+30_09_20_D.pk2,low at entry,tail,C,105950,9,9,1.387734,C2 C3 C6,32.02
+30_09_20_D.pk2,low at entry,tail,L,107630,3,3,0.452789,L3,32.02
+30_09_20_D.pk2,low at entry,leakage,KIN,96500,6,6,8,KIN,32.02
+30_09_20_D.pk2,low at entry,leakage,C,105950,9,0,0,C2 C3 C6,32.02
+30_09_20_D.pk2,low at entry,leakage,L,107630,3,0,0,L3,32.02
+30_09_20_D.pk2,low at entry,storage 1,KIN,96500,6,6,8,KIN,32.02
+30_09_20_D.pk2,low at entry,storage 1,C,105950,9,0,0,C2 C3 C6,32.02
+30_09_20_D.pk2,low at entry,storage 1,L,107630,3,0,0,L3,32.02
+30_09_20_D.pk2,low at entry,storage 5,KIN,96500,6,6,8,KIN,32.02
+30_09_20_D.pk2,low at entry,storage 5,C,105950,9,0,0,C2 C3 C6,32.02
+30_09_20_D.pk2,low at entry,storage 5,L,107630,3,0,0,L3,32.02
+30_09_20_D.pk2,low at entry,storage 10,KIN,96500,6,6,8,KIN,32.02
+30_09_20_D.pk2,low at entry,storage 10,C,105950,9,0,0,C2 C3 C6,32.02
+30_09_20_D.pk2,low at entry,storage 10,L,107630,3,0,0,L3,32.02
+30_09_20_D.pk2,low at entry,storage 20,KIN,96500,6,6,8,KIN,32.02
+30_09_20_D.pk2,low at entry,storage 20,C,105950,9,0,0,C2 C3 C6,32.02
+30_09_20_D.pk2,low at entry,storage 20,L,107630,3,0,0,L3,32.02
+30_09_20_D.pk2,low at entry,storage 50,KIN,96500,6,6,8,KIN,32.02
+30_09_20_D.pk2,low at entry,storage 50,C,105950,9,0,0,C2 C3 C6,32.02
+30_09_20_D.pk2,low at entry,storage 50,L,107630,3,0,0,L3,32.02
+02_12_20_C.pk2,low at entry,base,KIN,96500,6,6,8,KIN,32.02
+02_12_20_C.pk2,low at entry,base,C,113430,9,0,0,C2 C3 C6,32.02
+02_12_20_C.pk2,low at entry,base,L,115110,3,0,0,L3,32.02
+02_12_20_C.pk2,low at entry,base,KOUT,121000,6,6,388.0,KOUT,32.02
+02_12_20_C.pk2,low at entry,quiet,KIN,96500,6,0,0,KIN,32.02
+02_12_20_C.pk2,low at entry,quiet,C,113430,9,0,0,C2 C3 C6,32.02
+02_12_20_C.pk2,low at entry,quiet,L,115110,3,0,0,L3,32.02
+02_12_20_C.pk2,low at entry,quiet,KOUT,121000,6,0,0,KOUT,32.02
+02_12_20_C.pk2,low at entry,RA7 gate,KIN,96500,6,6,8,KIN,32.02
+02_12_20_C.pk2,low at entry,RA7 gate,C,113430,9,0,0,C2 C3 C6,32.02
+02_12_20_C.pk2,low at entry,RA7 gate,L,115110,3,0,0,L3,32.02
+02_12_20_C.pk2,low at entry,RA7 gate,KOUT,121000,6,4,8,KOUT,32.02
+02_12_20_C.pk2,low at entry,RF0 gate,KIN,96500,6,6,8,KIN,32.02
+02_12_20_C.pk2,low at entry,RF0 gate,C,113430,9,0,0,C2 C3 C6,32.02
+02_12_20_C.pk2,low at entry,RF0 gate,L,115110,3,0,0,L3,32.02
+02_12_20_C.pk2,low at entry,RF0 gate,KOUT,121000,6,6,388.0,KOUT,32.02
+02_12_20_C.pk2,low at entry,fast discharge,KIN,96500,6,6,8,KIN,32.02
+02_12_20_C.pk2,low at entry,fast discharge,C,113430,9,0,0,C2 C3 C6,32.02
+02_12_20_C.pk2,low at entry,fast discharge,L,115110,3,0,0,L3,32.02
+02_12_20_C.pk2,low at entry,fast discharge,KOUT,121000,6,6,388.0,KOUT,32.02
+02_12_20_C.pk2,low at entry,slow transfer,KIN,105500,6,6,8,KIN,32.02
+02_12_20_C.pk2,low at entry,slow transfer,C,113430,9,0,0,C2 C3 C6,32.02
+02_12_20_C.pk2,low at entry,slow transfer,L,115110,3,0,0,L3,32.02
+02_12_20_C.pk2,low at entry,slow transfer,KOUT,141500,3,3,388.0,KOUT,32.02
+02_12_20_C.pk2,low at entry,tail,KIN,96500,6,6,8,KIN,32.02
+02_12_20_C.pk2,low at entry,tail,C,113430,9,0,0.009476,C2 C3 C6,32.02
+02_12_20_C.pk2,low at entry,tail,L,115110,3,0,0.003092,L3,32.02
+02_12_20_C.pk2,low at entry,tail,KOUT,121000,6,6,388.0,KOUT,32.02
+02_12_20_C.pk2,low at entry,leakage,KIN,96500,6,6,8,KIN,32.02
+02_12_20_C.pk2,low at entry,leakage,C,113430,9,0,0,C2 C3 C6,32.02
+02_12_20_C.pk2,low at entry,leakage,L,115110,3,0,0,L3,32.02
+02_12_20_C.pk2,low at entry,leakage,KOUT,121000,6,6,388.0,KOUT,32.02
+02_12_20_C.pk2,low at entry,storage 1,KIN,96500,6,6,8,KIN,32.02
+02_12_20_C.pk2,low at entry,storage 1,C,113430,9,0,0,C2 C3 C6,32.02
+02_12_20_C.pk2,low at entry,storage 1,L,115110,3,0,0,L3,32.02
+02_12_20_C.pk2,low at entry,storage 1,KOUT,121000,6,6,388.0,KOUT,32.02
+02_12_20_C.pk2,low at entry,storage 5,KIN,96500,6,6,8,KIN,32.02
+02_12_20_C.pk2,low at entry,storage 5,C,113430,9,0,0,C2 C3 C6,32.02
+02_12_20_C.pk2,low at entry,storage 5,L,115110,3,0,0,L3,32.02
+02_12_20_C.pk2,low at entry,storage 5,KOUT,121000,6,6,388.0,KOUT,32.02
+02_12_20_C.pk2,low at entry,storage 10,KIN,96500,6,6,8,KIN,32.02
+02_12_20_C.pk2,low at entry,storage 10,C,113430,9,0,0,C2 C3 C6,32.02
+02_12_20_C.pk2,low at entry,storage 10,L,115110,3,0,0,L3,32.02
+02_12_20_C.pk2,low at entry,storage 10,KOUT,121000,6,6,388.0,KOUT,32.02
+02_12_20_C.pk2,low at entry,storage 20,KIN,96500,6,6,8,KIN,32.02
+02_12_20_C.pk2,low at entry,storage 20,C,113430,9,0,0,C2 C3 C6,32.02
+02_12_20_C.pk2,low at entry,storage 20,L,115110,3,0,0,L3,32.02
+02_12_20_C.pk2,low at entry,storage 20,KOUT,121000,6,6,388.0,KOUT,32.02
+02_12_20_C.pk2,low at entry,storage 50,KIN,96500,6,6,8,KIN,32.02
+02_12_20_C.pk2,low at entry,storage 50,C,113430,9,0,0,C2 C3 C6,32.02
+02_12_20_C.pk2,low at entry,storage 50,L,115110,3,0,0,L3,32.02
+02_12_20_C.pk2,low at entry,storage 50,KOUT,121000,6,6,388.0,KOUT,32.02
+09_03_21_A.pk2,low at entry,base,KIN,95500,6,6,8,KIN,32.02
+09_03_21_A.pk2,low at entry,base,C,109450,9,0,0,C2 C3 C6,32.02
+09_03_21_A.pk2,low at entry,base,L,111130,3,0,0,L3,32.02
+09_03_21_A.pk2,low at entry,base,KOUT,120000,6,6,388.0,KOUT,32.02
+09_03_21_A.pk2,low at entry,quiet,KIN,95500,6,0,0,KIN,32.02
+09_03_21_A.pk2,low at entry,quiet,C,109450,9,0,0,C2 C3 C6,32.02
+09_03_21_A.pk2,low at entry,quiet,L,111130,3,0,0,L3,32.02
+09_03_21_A.pk2,low at entry,quiet,KOUT,120000,6,0,0,KOUT,32.02
+09_03_21_A.pk2,low at entry,RA7 gate,KIN,95500,6,6,8,KIN,32.02
+09_03_21_A.pk2,low at entry,RA7 gate,C,109450,9,0,0,C2 C3 C6,32.02
+09_03_21_A.pk2,low at entry,RA7 gate,L,111130,3,0,0,L3,32.02
+09_03_21_A.pk2,low at entry,RA7 gate,KOUT,120000,6,4,8,KOUT,32.02
+09_03_21_A.pk2,low at entry,RF0 gate,KIN,95500,6,6,8,KIN,32.02
+09_03_21_A.pk2,low at entry,RF0 gate,C,109450,9,0,0,C2 C3 C6,32.02
+09_03_21_A.pk2,low at entry,RF0 gate,L,111130,3,0,0,L3,32.02
+09_03_21_A.pk2,low at entry,RF0 gate,KOUT,120000,6,6,388.0,KOUT,32.02
+09_03_21_A.pk2,low at entry,fast discharge,KIN,95500,6,6,8,KIN,32.02
+09_03_21_A.pk2,low at entry,fast discharge,C,109450,9,0,0,C2 C3 C6,32.02
+09_03_21_A.pk2,low at entry,fast discharge,L,111130,3,0,0,L3,32.02
+09_03_21_A.pk2,low at entry,fast discharge,KOUT,120000,6,6,388.0,KOUT,32.02
+09_03_21_A.pk2,low at entry,slow transfer,KIN,104500,6,6,8,KIN,32.02
+09_03_21_A.pk2,low at entry,slow transfer,C,109450,9,0,0,C2 C3 C6,32.02
+09_03_21_A.pk2,low at entry,slow transfer,L,111130,3,0,0,L3,32.02
+09_03_21_A.pk2,low at entry,slow transfer,KOUT,129000,6,6,388.0,KOUT,32.02
+09_03_21_A.pk2,low at entry,tail,KIN,95500,6,6,8,KIN,32.02
+09_03_21_A.pk2,low at entry,tail,C,109450,9,0,0.069091,C2 C3 C6,32.02
+09_03_21_A.pk2,low at entry,tail,L,111130,3,0,0.022543,L3,32.02
+09_03_21_A.pk2,low at entry,tail,KOUT,120000,6,6,388.0,KOUT,32.02
+09_03_21_A.pk2,low at entry,leakage,KIN,95500,6,6,8,KIN,32.02
+09_03_21_A.pk2,low at entry,leakage,C,109450,9,0,0,C2 C3 C6,32.02
+09_03_21_A.pk2,low at entry,leakage,L,111130,3,0,0,L3,32.02
+09_03_21_A.pk2,low at entry,leakage,KOUT,120000,6,6,388.0,KOUT,32.02
+09_03_21_A.pk2,low at entry,storage 1,KIN,95500,6,6,8,KIN,32.02
+09_03_21_A.pk2,low at entry,storage 1,C,109450,9,0,0,C2 C3 C6,32.02
+09_03_21_A.pk2,low at entry,storage 1,L,111130,3,0,0,L3,32.02
+09_03_21_A.pk2,low at entry,storage 1,KOUT,120000,6,6,388.0,KOUT,32.02
+09_03_21_A.pk2,low at entry,storage 5,KIN,95500,6,6,8,KIN,32.02
+09_03_21_A.pk2,low at entry,storage 5,C,109450,9,0,0,C2 C3 C6,32.02
+09_03_21_A.pk2,low at entry,storage 5,L,111130,3,0,0,L3,32.02
+09_03_21_A.pk2,low at entry,storage 5,KOUT,120000,6,6,388.0,KOUT,32.02
+09_03_21_A.pk2,low at entry,storage 10,KIN,95500,6,6,8,KIN,32.02
+09_03_21_A.pk2,low at entry,storage 10,C,109450,9,0,0,C2 C3 C6,32.02
+09_03_21_A.pk2,low at entry,storage 10,L,111130,3,0,0,L3,32.02
+09_03_21_A.pk2,low at entry,storage 10,KOUT,120000,6,6,388.0,KOUT,32.02
+09_03_21_A.pk2,low at entry,storage 20,KIN,95500,6,6,8,KIN,32.02
+09_03_21_A.pk2,low at entry,storage 20,C,109450,9,0,0,C2 C3 C6,32.02
+09_03_21_A.pk2,low at entry,storage 20,L,111130,3,0,0,L3,32.02
+09_03_21_A.pk2,low at entry,storage 20,KOUT,120000,6,6,388.0,KOUT,32.02
+09_03_21_A.pk2,low at entry,storage 50,KIN,95500,6,6,8,KIN,32.02
+09_03_21_A.pk2,low at entry,storage 50,C,109450,9,0,0,C2 C3 C6,32.02
+09_03_21_A.pk2,low at entry,storage 50,L,111130,3,0,0,L3,32.02
+09_03_21_A.pk2,low at entry,storage 50,KOUT,120000,6,6,388.0,KOUT,32.02
+19_09_23_A_V3.pk2,low before write,base,C,223650,9,9,296.997981,C2 C3 C6,20.35
+19_09_23_A_V3.pk2,low before write,base,L,225230,3,3,296.060948,L3,20.35
+19_09_23_A_V3.pk2,low before write,quiet,C,223650,9,0,0,C2 C3 C6,20.35
+19_09_23_A_V3.pk2,low before write,quiet,L,225230,3,0,0,L3,20.35
+19_09_23_A_V3.pk2,low before write,RA7 gate,C,223650,9,0,0,C2 C3 C6,20.35
+19_09_23_A_V3.pk2,low before write,RA7 gate,L,225230,3,0,0,L3,20.35
+19_09_23_A_V3.pk2,low before write,RF0 gate,C,223650,9,0,0,C2 C3 C6,20.35
+19_09_23_A_V3.pk2,low before write,RF0 gate,L,225230,3,0,0,L3,20.35
+19_09_23_A_V3.pk2,low before write,fast discharge,C,223650,9,0,0.052427,C2 C3 C6,20.35
+19_09_23_A_V3.pk2,low before write,fast discharge,L,225230,3,0,0.047186,L3,20.35
+19_09_23_A_V3.pk2,low before write,slow transfer,C,223650,9,9,296.997981,C2 C3 C6,20.35
+19_09_23_A_V3.pk2,low before write,slow transfer,L,225230,3,3,296.060948,L3,20.35
+19_09_23_A_V3.pk2,low before write,tail,C,223650,9,9,296.997981,C2 C3 C6,20.35
+19_09_23_A_V3.pk2,low before write,tail,L,225230,3,3,296.060948,L3,20.35
+19_09_23_A_V3.pk2,low before write,leakage,C,223650,9,9,296.997981,C2 C3 C6,20.35
+19_09_23_A_V3.pk2,low before write,leakage,L,225230,3,3,296.060948,L3,20.35
+19_09_23_A_V3.pk2,low before write,storage 1,C,223650,9,0,0.0,C2 C3 C6,20.35
+19_09_23_A_V3.pk2,low before write,storage 1,L,225230,3,0,0.0,L3,20.35
+19_09_23_A_V3.pk2,low before write,storage 5,C,223650,9,9,1.032249,C2 C3 C6,20.35
+19_09_23_A_V3.pk2,low before write,storage 5,L,225230,3,3,0.871143,L3,20.35
+19_09_23_A_V3.pk2,low before write,storage 10,C,223650,9,9,17.509306,C2 C3 C6,20.35
+19_09_23_A_V3.pk2,low before write,storage 10,L,225230,3,3,16.059619,L3,20.35
+19_09_23_A_V3.pk2,low before write,storage 20,C,223650,9,9,72.11261,C2 C3 C6,20.35
+19_09_23_A_V3.pk2,low before write,storage 20,L,225230,3,3,68.953797,L3,20.35
+19_09_23_A_V3.pk2,low before write,storage 50,C,223650,9,9,168.599617,C2 C3 C6,20.35
+19_09_23_A_V3.pk2,low before write,storage 50,L,225230,3,3,165.292044,L3,20.35
+26_07_24_A_V3.pk2,low before write,base,C,223670,9,9,296.986101,C2 C3 C6,20.35
+26_07_24_A_V3.pk2,low before write,base,L,225260,3,3,296.043185,L3,20.35
+26_07_24_A_V3.pk2,low before write,quiet,C,223670,9,0,0,C2 C3 C6,20.35
+26_07_24_A_V3.pk2,low before write,quiet,L,225260,3,0,0,L3,20.35
+26_07_24_A_V3.pk2,low before write,RA7 gate,C,223670,9,0,0,C2 C3 C6,20.35
+26_07_24_A_V3.pk2,low before write,RA7 gate,L,225260,3,0,0,L3,20.35
+26_07_24_A_V3.pk2,low before write,RF0 gate,C,223670,9,0,0,C2 C3 C6,20.35
+26_07_24_A_V3.pk2,low before write,RF0 gate,L,225260,3,0,0,L3,20.35
+26_07_24_A_V3.pk2,low before write,fast discharge,C,223670,9,0,0.052357,C2 C3 C6,20.35
+26_07_24_A_V3.pk2,low before write,fast discharge,L,225260,3,0,0.047092,L3,20.35
+26_07_24_A_V3.pk2,low before write,slow transfer,C,223670,9,9,296.986101,C2 C3 C6,20.35
+26_07_24_A_V3.pk2,low before write,slow transfer,L,225260,3,3,296.043185,L3,20.35
+26_07_24_A_V3.pk2,low before write,tail,C,223670,9,9,296.986101,C2 C3 C6,20.35
+26_07_24_A_V3.pk2,low before write,tail,L,225260,3,3,296.043185,L3,20.35
+26_07_24_A_V3.pk2,low before write,leakage,C,223670,9,9,296.986101,C2 C3 C6,20.35
+26_07_24_A_V3.pk2,low before write,leakage,L,225260,3,3,296.043185,L3,20.35
+26_07_24_A_V3.pk2,low before write,storage 1,C,223670,9,0,0.0,C2 C3 C6,20.35
+26_07_24_A_V3.pk2,low before write,storage 1,L,225260,3,0,0.0,L3,20.35
+26_07_24_A_V3.pk2,low before write,storage 5,C,223670,9,9,1.030034,C2 C3 C6,20.35
+26_07_24_A_V3.pk2,low before write,storage 5,L,225260,3,3,0.868341,L3,20.35
+26_07_24_A_V3.pk2,low before write,storage 10,C,223670,9,9,17.490161,C2 C3 C6,20.35
+26_07_24_A_V3.pk2,low before write,storage 10,L,225260,3,3,16.033288,L3,20.35
+26_07_24_A_V3.pk2,low before write,storage 20,C,223670,9,9,72.071734,C2 C3 C6,20.35
+26_07_24_A_V3.pk2,low before write,storage 20,L,225260,3,3,68.895178,L3,20.35
+26_07_24_A_V3.pk2,low before write,storage 50,C,223670,9,9,168.557338,C2 C3 C6,20.35
+26_07_24_A_V3.pk2,low before write,storage 50,L,225260,3,3,165.229874,L3,20.35
+22_10_24_A_V3.pk2,low before write,base,C,223670,9,9,296.986101,C2 C3 C6,20.35
+22_10_24_A_V3.pk2,low before write,base,L,225260,3,3,296.043185,L3,20.35
+22_10_24_A_V3.pk2,low before write,quiet,C,223670,9,0,0,C2 C3 C6,20.35
+22_10_24_A_V3.pk2,low before write,quiet,L,225260,3,0,0,L3,20.35
+22_10_24_A_V3.pk2,low before write,RA7 gate,C,223670,9,0,0,C2 C3 C6,20.35
+22_10_24_A_V3.pk2,low before write,RA7 gate,L,225260,3,0,0,L3,20.35
+22_10_24_A_V3.pk2,low before write,RF0 gate,C,223670,9,0,0,C2 C3 C6,20.35
+22_10_24_A_V3.pk2,low before write,RF0 gate,L,225260,3,0,0,L3,20.35
+22_10_24_A_V3.pk2,low before write,fast discharge,C,223670,9,0,0.052357,C2 C3 C6,20.35
+22_10_24_A_V3.pk2,low before write,fast discharge,L,225260,3,0,0.047092,L3,20.35
+22_10_24_A_V3.pk2,low before write,slow transfer,C,223670,9,9,296.986101,C2 C3 C6,20.35
+22_10_24_A_V3.pk2,low before write,slow transfer,L,225260,3,3,296.043185,L3,20.35
+22_10_24_A_V3.pk2,low before write,tail,C,223670,9,9,296.986101,C2 C3 C6,20.35
+22_10_24_A_V3.pk2,low before write,tail,L,225260,3,3,296.043185,L3,20.35
+22_10_24_A_V3.pk2,low before write,leakage,C,223670,9,9,296.986101,C2 C3 C6,20.35
+22_10_24_A_V3.pk2,low before write,leakage,L,225260,3,3,296.043185,L3,20.35
+22_10_24_A_V3.pk2,low before write,storage 1,C,223670,9,0,0.0,C2 C3 C6,20.35
+22_10_24_A_V3.pk2,low before write,storage 1,L,225260,3,0,0.0,L3,20.35
+22_10_24_A_V3.pk2,low before write,storage 5,C,223670,9,9,1.030034,C2 C3 C6,20.35
+22_10_24_A_V3.pk2,low before write,storage 5,L,225260,3,3,0.868341,L3,20.35
+22_10_24_A_V3.pk2,low before write,storage 10,C,223670,9,9,17.490161,C2 C3 C6,20.35
+22_10_24_A_V3.pk2,low before write,storage 10,L,225260,3,3,16.033288,L3,20.35
+22_10_24_A_V3.pk2,low before write,storage 20,C,223670,9,9,72.071734,C2 C3 C6,20.35
+22_10_24_A_V3.pk2,low before write,storage 20,L,225260,3,3,68.895178,L3,20.35
+22_10_24_A_V3.pk2,low before write,storage 50,C,223670,9,9,168.557338,C2 C3 C6,20.35
+22_10_24_A_V3.pk2,low before write,storage 50,L,225260,3,3,165.229874,L3,20.35
+01_07_21_A.pk3,low at entry,base,KIN,189500,6,6,8,KIN,32.02
+01_07_21_A.pk3,low at entry,base,C,203930,9,0,0,C2 C3 C6,32.02
+01_07_21_A.pk3,low at entry,base,L,205600,3,0,0,L3,32.02
+01_07_21_A.pk3,low at entry,base,KOUT,214000,6,5,388.0,KOUT,32.02
+01_07_21_A.pk3,low at entry,quiet,KIN,189500,6,0,0,KIN,32.02
+01_07_21_A.pk3,low at entry,quiet,C,203930,9,0,0,C2 C3 C6,32.02
+01_07_21_A.pk3,low at entry,quiet,L,205600,3,0,0,L3,32.02
+01_07_21_A.pk3,low at entry,quiet,KOUT,214000,6,0,0,KOUT,32.02
+01_07_21_A.pk3,low at entry,RA7 gate,KIN,189500,6,6,8,KIN,32.02
+01_07_21_A.pk3,low at entry,RA7 gate,C,203930,9,0,0,C2 C3 C6,32.02
+01_07_21_A.pk3,low at entry,RA7 gate,L,205600,3,0,0,L3,32.02
+01_07_21_A.pk3,low at entry,RA7 gate,KOUT,214000,6,4,8,KOUT,32.02
+01_07_21_A.pk3,low at entry,RF0 gate,KIN,189500,6,6,8,KIN,32.02
+01_07_21_A.pk3,low at entry,RF0 gate,C,203930,9,0,0,C2 C3 C6,32.02
+01_07_21_A.pk3,low at entry,RF0 gate,L,205600,3,0,0,L3,32.02
+01_07_21_A.pk3,low at entry,RF0 gate,KOUT,214000,6,5,388.0,KOUT,32.02
+01_07_21_A.pk3,low at entry,fast discharge,KIN,189500,6,6,8,KIN,32.02
+01_07_21_A.pk3,low at entry,fast discharge,C,203930,9,0,0,C2 C3 C6,32.02
+01_07_21_A.pk3,low at entry,fast discharge,L,205600,3,0,0,L3,32.02
+01_07_21_A.pk3,low at entry,fast discharge,KOUT,214000,6,5,388.0,KOUT,32.02
+01_07_21_A.pk3,low at entry,slow transfer,KIN,198500,6,6,8,KIN,32.02
+01_07_21_A.pk3,low at entry,slow transfer,C,203930,9,0,0,C2 C3 C6,32.02
+01_07_21_A.pk3,low at entry,slow transfer,L,205600,3,0,0,L3,32.02
+01_07_21_A.pk3,low at entry,slow transfer,KOUT,223000,6,6,388.0,KOUT,32.02
+01_07_21_A.pk3,low at entry,tail,KIN,189500,6,6,8,KIN,32.02
+01_07_21_A.pk3,low at entry,tail,C,203930,9,0,0.050171,C2 C3 C6,32.02
+01_07_21_A.pk3,low at entry,tail,L,205600,3,0,0.016479,L3,32.02
+01_07_21_A.pk3,low at entry,tail,KOUT,214000,6,5,388.0,KOUT,32.02
+01_07_21_A.pk3,low at entry,leakage,KIN,189500,6,6,8,KIN,32.02
+01_07_21_A.pk3,low at entry,leakage,C,203930,9,0,0,C2 C3 C6,32.02
+01_07_21_A.pk3,low at entry,leakage,L,205600,3,0,0,L3,32.02
+01_07_21_A.pk3,low at entry,leakage,KOUT,214000,6,5,388.0,KOUT,32.02
+01_07_21_A.pk3,low at entry,storage 1,KIN,189500,6,6,8,KIN,32.02
+01_07_21_A.pk3,low at entry,storage 1,C,203930,9,0,0,C2 C3 C6,32.02
+01_07_21_A.pk3,low at entry,storage 1,L,205600,3,0,0,L3,32.02
+01_07_21_A.pk3,low at entry,storage 1,KOUT,214000,6,5,388.0,KOUT,32.02
+01_07_21_A.pk3,low at entry,storage 5,KIN,189500,6,6,8,KIN,32.02
+01_07_21_A.pk3,low at entry,storage 5,C,203930,9,0,0,C2 C3 C6,32.02
+01_07_21_A.pk3,low at entry,storage 5,L,205600,3,0,0,L3,32.02
+01_07_21_A.pk3,low at entry,storage 5,KOUT,214000,6,5,388.0,KOUT,32.02
+01_07_21_A.pk3,low at entry,storage 10,KIN,189500,6,6,8,KIN,32.02
+01_07_21_A.pk3,low at entry,storage 10,C,203930,9,0,0,C2 C3 C6,32.02
+01_07_21_A.pk3,low at entry,storage 10,L,205600,3,0,0,L3,32.02
+01_07_21_A.pk3,low at entry,storage 10,KOUT,214000,6,5,388.0,KOUT,32.02
+01_07_21_A.pk3,low at entry,storage 20,KIN,189500,6,6,8,KIN,32.02
+01_07_21_A.pk3,low at entry,storage 20,C,203930,9,0,0,C2 C3 C6,32.02
+01_07_21_A.pk3,low at entry,storage 20,L,205600,3,0,0,L3,32.02
+01_07_21_A.pk3,low at entry,storage 20,KOUT,214000,6,5,388.0,KOUT,32.02
+01_07_21_A.pk3,low at entry,storage 50,KIN,189500,6,6,8,KIN,32.02
+01_07_21_A.pk3,low at entry,storage 50,C,203930,9,0,0,C2 C3 C6,32.02
+01_07_21_A.pk3,low at entry,storage 50,L,205600,3,0,0,L3,32.02
+01_07_21_A.pk3,low at entry,storage 50,KOUT,214000,6,5,388.0,KOUT,32.02
+28_09_21_A_V3.pk3,low at entry,base,KIN,190000,6,6,8,KIN,31.68
+28_09_21_A_V3.pk3,low at entry,base,C,204410,9,0,0,C2 C3 C6,31.68
+28_09_21_A_V3.pk3,low at entry,base,L,206100,3,0,0,L3,31.68
+28_09_21_A_V3.pk3,low at entry,base,KOUT,214000,6,6,8,KOUT,31.68
+28_09_21_A_V3.pk3,low at entry,quiet,KIN,190000,6,0,0,KIN,31.68
+28_09_21_A_V3.pk3,low at entry,quiet,C,204410,9,0,0,C2 C3 C6,31.68
+28_09_21_A_V3.pk3,low at entry,quiet,L,206100,3,0,0,L3,31.68
+28_09_21_A_V3.pk3,low at entry,quiet,KOUT,214000,6,0,0,KOUT,31.68
+28_09_21_A_V3.pk3,low at entry,RA7 gate,KIN,190000,6,6,8,KIN,31.68
+28_09_21_A_V3.pk3,low at entry,RA7 gate,C,204410,9,0,0,C2 C3 C6,31.68
+28_09_21_A_V3.pk3,low at entry,RA7 gate,L,206100,3,0,0,L3,31.68
+28_09_21_A_V3.pk3,low at entry,RA7 gate,KOUT,214000,6,6,8,KOUT,31.68
+28_09_21_A_V3.pk3,low at entry,RF0 gate,KIN,190000,6,6,8,KIN,31.68
+28_09_21_A_V3.pk3,low at entry,RF0 gate,C,204410,9,0,0,C2 C3 C6,31.68
+28_09_21_A_V3.pk3,low at entry,RF0 gate,L,206100,3,0,0,L3,31.68
+28_09_21_A_V3.pk3,low at entry,RF0 gate,KOUT,214000,6,6,8,KOUT,31.68
+28_09_21_A_V3.pk3,low at entry,fast discharge,KIN,190000,6,6,8,KIN,31.68
+28_09_21_A_V3.pk3,low at entry,fast discharge,C,204410,9,0,0,C2 C3 C6,31.68
+28_09_21_A_V3.pk3,low at entry,fast discharge,L,206100,3,0,0,L3,31.68
+28_09_21_A_V3.pk3,low at entry,fast discharge,KOUT,214000,6,6,8,KOUT,31.68
+28_09_21_A_V3.pk3,low at entry,slow transfer,KIN,199000,6,6,8,KIN,31.68
+28_09_21_A_V3.pk3,low at entry,slow transfer,C,204410,9,0,0,C2 C3 C6,31.68
+28_09_21_A_V3.pk3,low at entry,slow transfer,L,206100,3,0,0,L3,31.68
+28_09_21_A_V3.pk3,low at entry,slow transfer,KOUT,223000,6,6,8,KOUT,31.68
+28_09_21_A_V3.pk3,low at entry,tail,KIN,190000,6,6,8,KIN,31.68
+28_09_21_A_V3.pk3,low at entry,tail,C,204410,9,0,0.050844,C2 C3 C6,31.68
+28_09_21_A_V3.pk3,low at entry,tail,L,206100,3,0,0.016479,L3,31.68
+28_09_21_A_V3.pk3,low at entry,tail,KOUT,214000,6,6,8,KOUT,31.68
+28_09_21_A_V3.pk3,low at entry,leakage,KIN,190000,6,6,8,KIN,31.68
+28_09_21_A_V3.pk3,low at entry,leakage,C,204410,9,0,0,C2 C3 C6,31.68
+28_09_21_A_V3.pk3,low at entry,leakage,L,206100,3,0,0,L3,31.68
+28_09_21_A_V3.pk3,low at entry,leakage,KOUT,214000,6,6,8,KOUT,31.68
+28_09_21_A_V3.pk3,low at entry,storage 1,KIN,190000,6,6,8,KIN,31.68
+28_09_21_A_V3.pk3,low at entry,storage 1,C,204410,9,0,0,C2 C3 C6,31.68
+28_09_21_A_V3.pk3,low at entry,storage 1,L,206100,3,0,0,L3,31.68
+28_09_21_A_V3.pk3,low at entry,storage 1,KOUT,214000,6,6,8,KOUT,31.68
+28_09_21_A_V3.pk3,low at entry,storage 5,KIN,190000,6,6,8,KIN,31.68
+28_09_21_A_V3.pk3,low at entry,storage 5,C,204410,9,0,0,C2 C3 C6,31.68
+28_09_21_A_V3.pk3,low at entry,storage 5,L,206100,3,0,0,L3,31.68
+28_09_21_A_V3.pk3,low at entry,storage 5,KOUT,214000,6,6,8,KOUT,31.68
+28_09_21_A_V3.pk3,low at entry,storage 10,KIN,190000,6,6,8,KIN,31.68
+28_09_21_A_V3.pk3,low at entry,storage 10,C,204410,9,0,0,C2 C3 C6,31.68
+28_09_21_A_V3.pk3,low at entry,storage 10,L,206100,3,0,0,L3,31.68
+28_09_21_A_V3.pk3,low at entry,storage 10,KOUT,214000,6,6,8,KOUT,31.68
+28_09_21_A_V3.pk3,low at entry,storage 20,KIN,190000,6,6,8,KIN,31.68
+28_09_21_A_V3.pk3,low at entry,storage 20,C,204410,9,0,0,C2 C3 C6,31.68
+28_09_21_A_V3.pk3,low at entry,storage 20,L,206100,3,0,0,L3,31.68
+28_09_21_A_V3.pk3,low at entry,storage 20,KOUT,214000,6,6,8,KOUT,31.68
+28_09_21_A_V3.pk3,low at entry,storage 50,KIN,190000,6,6,8,KIN,31.68
+28_09_21_A_V3.pk3,low at entry,storage 50,C,204410,9,0,0,C2 C3 C6,31.68
+28_09_21_A_V3.pk3,low at entry,storage 50,L,206100,3,0,0,L3,31.68
+28_09_21_A_V3.pk3,low at entry,storage 50,KOUT,214000,6,6,8,KOUT,31.68
+02_05_24_A_T.pk4,low before write,base,C,223650,9,9,296.997981,C2 C3 C6,20.35
+02_05_24_A_T.pk4,low before write,base,L,225240,3,3,296.055027,L3,20.35
+02_05_24_A_T.pk4,low before write,quiet,C,223650,9,0,0,C2 C3 C6,20.35
+02_05_24_A_T.pk4,low before write,quiet,L,225240,3,0,0,L3,20.35
+02_05_24_A_T.pk4,low before write,RA7 gate,C,223650,9,0,0,C2 C3 C6,20.35
+02_05_24_A_T.pk4,low before write,RA7 gate,L,225240,3,0,0,L3,20.35
+02_05_24_A_T.pk4,low before write,RF0 gate,C,223650,9,0,0,C2 C3 C6,20.35
+02_05_24_A_T.pk4,low before write,RF0 gate,L,225240,3,0,0,L3,20.35
+02_05_24_A_T.pk4,low before write,fast discharge,C,223650,9,0,0.052427,C2 C3 C6,20.35
+02_05_24_A_T.pk4,low before write,fast discharge,L,225240,3,0,0.047154,L3,20.35
+02_05_24_A_T.pk4,low before write,slow transfer,C,223650,9,9,296.997981,C2 C3 C6,20.35
+02_05_24_A_T.pk4,low before write,slow transfer,L,225240,3,3,296.055027,L3,20.35
+02_05_24_A_T.pk4,low before write,tail,C,223650,9,9,296.997981,C2 C3 C6,20.35
+02_05_24_A_T.pk4,low before write,tail,L,225240,3,3,296.055027,L3,20.35
+02_05_24_A_T.pk4,low before write,leakage,C,223650,9,9,296.997981,C2 C3 C6,20.35
+02_05_24_A_T.pk4,low before write,leakage,L,225240,3,3,296.055027,L3,20.35
+02_05_24_A_T.pk4,low before write,storage 1,C,223650,9,0,0.0,C2 C3 C6,20.35
+02_05_24_A_T.pk4,low before write,storage 1,L,225240,3,0,0.0,L3,20.35
+02_05_24_A_T.pk4,low before write,storage 5,C,223650,9,9,1.032249,C2 C3 C6,20.35
+02_05_24_A_T.pk4,low before write,storage 5,L,225240,3,3,0.870208,L3,20.35
+02_05_24_A_T.pk4,low before write,storage 10,C,223650,9,9,17.509306,C2 C3 C6,20.35
+02_05_24_A_T.pk4,low before write,storage 10,L,225240,3,3,16.050837,L3,20.35
+02_05_24_A_T.pk4,low before write,storage 20,C,223650,9,9,72.11261,C2 C3 C6,20.35
+02_05_24_A_T.pk4,low before write,storage 20,L,225240,3,3,68.934252,L3,20.35
+02_05_24_A_T.pk4,low before write,storage 50,C,223650,9,9,168.599617,C2 C3 C6,20.35
+02_05_24_A_T.pk4,low before write,storage 50,L,225240,3,3,165.271318,L3,20.35
+09_04_21_B.pk3,low at entry,base,KIN,95500,6,6,8,KIN,32.02
+09_04_21_B.pk3,low at entry,base,C,109440,9,0,0,C2 C3 C6,32.02
+09_04_21_B.pk3,low at entry,base,L,111120,3,0,0,L3,32.02
+09_04_21_B.pk3,low at entry,base,KOUT,120000,6,6,388.0,KOUT,32.02
+09_04_21_B.pk3,low at entry,quiet,KIN,95500,6,0,0,KIN,32.02
+09_04_21_B.pk3,low at entry,quiet,C,109440,9,0,0,C2 C3 C6,32.02
+09_04_21_B.pk3,low at entry,quiet,L,111120,3,0,0,L3,32.02
+09_04_21_B.pk3,low at entry,quiet,KOUT,120000,6,0,0,KOUT,32.02
+09_04_21_B.pk3,low at entry,RA7 gate,KIN,95500,6,6,8,KIN,32.02
+09_04_21_B.pk3,low at entry,RA7 gate,C,109440,9,0,0,C2 C3 C6,32.02
+09_04_21_B.pk3,low at entry,RA7 gate,L,111120,3,0,0,L3,32.02
+09_04_21_B.pk3,low at entry,RA7 gate,KOUT,120000,6,4,8,KOUT,32.02
+09_04_21_B.pk3,low at entry,RF0 gate,KIN,95500,6,6,8,KIN,32.02
+09_04_21_B.pk3,low at entry,RF0 gate,C,109440,9,0,0,C2 C3 C6,32.02
+09_04_21_B.pk3,low at entry,RF0 gate,L,111120,3,0,0,L3,32.02
+09_04_21_B.pk3,low at entry,RF0 gate,KOUT,120000,6,6,388.0,KOUT,32.02
+09_04_21_B.pk3,low at entry,fast discharge,KIN,95500,6,6,8,KIN,32.02
+09_04_21_B.pk3,low at entry,fast discharge,C,109440,9,0,0,C2 C3 C6,32.02
+09_04_21_B.pk3,low at entry,fast discharge,L,111120,3,0,0,L3,32.02
+09_04_21_B.pk3,low at entry,fast discharge,KOUT,120000,6,6,388.0,KOUT,32.02
+09_04_21_B.pk3,low at entry,slow transfer,KIN,104500,6,6,8,KIN,32.02
+09_04_21_B.pk3,low at entry,slow transfer,C,109440,9,0,0,C2 C3 C6,32.02
+09_04_21_B.pk3,low at entry,slow transfer,L,111120,3,0,0,L3,32.02
+09_04_21_B.pk3,low at entry,slow transfer,KOUT,129000,6,6,388.0,KOUT,32.02
+09_04_21_B.pk3,low at entry,tail,KIN,95500,6,6,8,KIN,32.02
+09_04_21_B.pk3,low at entry,tail,C,109440,9,0,0.069553,C2 C3 C6,32.02
+09_04_21_B.pk3,low at entry,tail,L,111120,3,0,0.022694,L3,32.02
+09_04_21_B.pk3,low at entry,tail,KOUT,120000,6,6,388.0,KOUT,32.02
+09_04_21_B.pk3,low at entry,leakage,KIN,95500,6,6,8,KIN,32.02
+09_04_21_B.pk3,low at entry,leakage,C,109440,9,0,0,C2 C3 C6,32.02
+09_04_21_B.pk3,low at entry,leakage,L,111120,3,0,0,L3,32.02
+09_04_21_B.pk3,low at entry,leakage,KOUT,120000,6,6,388.0,KOUT,32.02
+09_04_21_B.pk3,low at entry,storage 1,KIN,95500,6,6,8,KIN,32.02
+09_04_21_B.pk3,low at entry,storage 1,C,109440,9,0,0,C2 C3 C6,32.02
+09_04_21_B.pk3,low at entry,storage 1,L,111120,3,0,0,L3,32.02
+09_04_21_B.pk3,low at entry,storage 1,KOUT,120000,6,6,388.0,KOUT,32.02
+09_04_21_B.pk3,low at entry,storage 5,KIN,95500,6,6,8,KIN,32.02
+09_04_21_B.pk3,low at entry,storage 5,C,109440,9,0,0,C2 C3 C6,32.02
+09_04_21_B.pk3,low at entry,storage 5,L,111120,3,0,0,L3,32.02
+09_04_21_B.pk3,low at entry,storage 5,KOUT,120000,6,6,388.0,KOUT,32.02
+09_04_21_B.pk3,low at entry,storage 10,KIN,95500,6,6,8,KIN,32.02
+09_04_21_B.pk3,low at entry,storage 10,C,109440,9,0,0,C2 C3 C6,32.02
+09_04_21_B.pk3,low at entry,storage 10,L,111120,3,0,0,L3,32.02
+09_04_21_B.pk3,low at entry,storage 10,KOUT,120000,6,6,388.0,KOUT,32.02
+09_04_21_B.pk3,low at entry,storage 20,KIN,95500,6,6,8,KIN,32.02
+09_04_21_B.pk3,low at entry,storage 20,C,109440,9,0,0,C2 C3 C6,32.02
+09_04_21_B.pk3,low at entry,storage 20,L,111120,3,0,0,L3,32.02
+09_04_21_B.pk3,low at entry,storage 20,KOUT,120000,6,6,388.0,KOUT,32.02
+09_04_21_B.pk3,low at entry,storage 50,KIN,95500,6,6,8,KIN,32.02
+09_04_21_B.pk3,low at entry,storage 50,C,109440,9,0,0,C2 C3 C6,32.02
+09_04_21_B.pk3,low at entry,storage 50,L,111120,3,0,0,L3,32.02
+09_04_21_B.pk3,low at entry,storage 50,KOUT,120000,6,6,388.0,KOUT,32.02
+30_09_20_D.pk3,low at entry,base,KIN,96500,6,6,8,KIN,32.02
+30_09_20_D.pk3,low at entry,base,C,104960,9,0,0,C2 C3 C6,32.02
+30_09_20_D.pk3,low at entry,base,L,106630,3,0,0,L3,32.02
+30_09_20_D.pk3,low at entry,quiet,KIN,96500,6,0,0,KIN,32.02
+30_09_20_D.pk3,low at entry,quiet,C,104960,9,0,0,C2 C3 C6,32.02
+30_09_20_D.pk3,low at entry,quiet,L,106630,3,0,0,L3,32.02
+30_09_20_D.pk3,low at entry,RA7 gate,KIN,96500,6,6,8,KIN,32.02
+30_09_20_D.pk3,low at entry,RA7 gate,C,104960,9,0,0,C2 C3 C6,32.02
+30_09_20_D.pk3,low at entry,RA7 gate,L,106630,3,0,0,L3,32.02
+30_09_20_D.pk3,low at entry,RF0 gate,KIN,96500,6,6,8,KIN,32.02
+30_09_20_D.pk3,low at entry,RF0 gate,C,104960,9,0,0,C2 C3 C6,32.02
+30_09_20_D.pk3,low at entry,RF0 gate,L,106630,3,0,0,L3,32.02
+30_09_20_D.pk3,low at entry,fast discharge,KIN,96500,6,6,8,KIN,32.02
+30_09_20_D.pk3,low at entry,fast discharge,C,104960,9,0,0,C2 C3 C6,32.02
+30_09_20_D.pk3,low at entry,fast discharge,L,106630,3,0,0,L3,32.02
+30_09_20_D.pk3,low at entry,slow transfer,C,104960,9,2,388.0,C2 C3 C6,32.02
+30_09_20_D.pk3,low at entry,slow transfer,KIN,105500,6,6,8,KIN,32.02
+30_09_20_D.pk3,low at entry,slow transfer,L,106630,3,0,0,L3,32.02
+30_09_20_D.pk3,low at entry,tail,KIN,96500,6,6,8,KIN,32.02
+30_09_20_D.pk3,low at entry,tail,C,104960,9,9,2.684977,C2 C3 C6,32.02
+30_09_20_D.pk3,low at entry,tail,L,106630,3,3,0.881913,L3,32.02
+30_09_20_D.pk3,low at entry,leakage,KIN,96500,6,6,8,KIN,32.02
+30_09_20_D.pk3,low at entry,leakage,C,104960,9,0,0,C2 C3 C6,32.02
+30_09_20_D.pk3,low at entry,leakage,L,106630,3,0,0,L3,32.02
+30_09_20_D.pk3,low at entry,storage 1,KIN,96500,6,6,8,KIN,32.02
+30_09_20_D.pk3,low at entry,storage 1,C,104960,9,0,0,C2 C3 C6,32.02
+30_09_20_D.pk3,low at entry,storage 1,L,106630,3,0,0,L3,32.02
+30_09_20_D.pk3,low at entry,storage 5,KIN,96500,6,6,8,KIN,32.02
+30_09_20_D.pk3,low at entry,storage 5,C,104960,9,0,0,C2 C3 C6,32.02
+30_09_20_D.pk3,low at entry,storage 5,L,106630,3,0,0,L3,32.02
+30_09_20_D.pk3,low at entry,storage 10,KIN,96500,6,6,8,KIN,32.02
+30_09_20_D.pk3,low at entry,storage 10,C,104960,9,0,0,C2 C3 C6,32.02
+30_09_20_D.pk3,low at entry,storage 10,L,106630,3,0,0,L3,32.02
+30_09_20_D.pk3,low at entry,storage 20,KIN,96500,6,6,8,KIN,32.02
+30_09_20_D.pk3,low at entry,storage 20,C,104960,9,0,0,C2 C3 C6,32.02
+30_09_20_D.pk3,low at entry,storage 20,L,106630,3,0,0,L3,32.02
+30_09_20_D.pk3,low at entry,storage 50,KIN,96500,6,6,8,KIN,32.02
+30_09_20_D.pk3,low at entry,storage 50,C,104960,9,0,0,C2 C3 C6,32.02
+30_09_20_D.pk3,low at entry,storage 50,L,106630,3,0,0,L3,32.02
+02_12_20_C.pk3,low at entry,base,KIN,96500,6,6,8,KIN,32.02
+02_12_20_C.pk3,low at entry,base,C,113420,9,0,0,C2 C3 C6,32.02
+02_12_20_C.pk3,low at entry,base,L,115100,3,0,0,L3,32.02
+02_12_20_C.pk3,low at entry,base,KOUT,121000,6,6,388.0,KOUT,32.02
+02_12_20_C.pk3,low at entry,quiet,KIN,96500,6,0,0,KIN,32.02
+02_12_20_C.pk3,low at entry,quiet,C,113420,9,0,0,C2 C3 C6,32.02
+02_12_20_C.pk3,low at entry,quiet,L,115100,3,0,0,L3,32.02
+02_12_20_C.pk3,low at entry,quiet,KOUT,121000,6,0,0,KOUT,32.02
+02_12_20_C.pk3,low at entry,RA7 gate,KIN,96500,6,6,8,KIN,32.02
+02_12_20_C.pk3,low at entry,RA7 gate,C,113420,9,0,0,C2 C3 C6,32.02
+02_12_20_C.pk3,low at entry,RA7 gate,L,115100,3,0,0,L3,32.02
+02_12_20_C.pk3,low at entry,RA7 gate,KOUT,121000,6,4,8,KOUT,32.02
+02_12_20_C.pk3,low at entry,RF0 gate,KIN,96500,6,6,8,KIN,32.02
+02_12_20_C.pk3,low at entry,RF0 gate,C,113420,9,0,0,C2 C3 C6,32.02
+02_12_20_C.pk3,low at entry,RF0 gate,L,115100,3,0,0,L3,32.02
+02_12_20_C.pk3,low at entry,RF0 gate,KOUT,121000,6,6,388.0,KOUT,32.02
+02_12_20_C.pk3,low at entry,fast discharge,KIN,96500,6,6,8,KIN,32.02
+02_12_20_C.pk3,low at entry,fast discharge,C,113420,9,0,0,C2 C3 C6,32.02
+02_12_20_C.pk3,low at entry,fast discharge,L,115100,3,0,0,L3,32.02
+02_12_20_C.pk3,low at entry,fast discharge,KOUT,121000,6,6,388.0,KOUT,32.02
+02_12_20_C.pk3,low at entry,slow transfer,KIN,105500,6,6,8,KIN,32.02
+02_12_20_C.pk3,low at entry,slow transfer,C,113420,9,0,0,C2 C3 C6,32.02
+02_12_20_C.pk3,low at entry,slow transfer,L,115100,3,0,0,L3,32.02
+02_12_20_C.pk3,low at entry,slow transfer,KOUT,141500,3,3,388.0,KOUT,32.02
+02_12_20_C.pk3,low at entry,tail,KIN,96500,6,6,8,KIN,32.02
+02_12_20_C.pk3,low at entry,tail,C,113420,9,0,0.009539,C2 C3 C6,32.02
+02_12_20_C.pk3,low at entry,tail,L,115100,3,0,0.003113,L3,32.02
+02_12_20_C.pk3,low at entry,tail,KOUT,121000,6,6,388.0,KOUT,32.02
+02_12_20_C.pk3,low at entry,leakage,KIN,96500,6,6,8,KIN,32.02
+02_12_20_C.pk3,low at entry,leakage,C,113420,9,0,0,C2 C3 C6,32.02
+02_12_20_C.pk3,low at entry,leakage,L,115100,3,0,0,L3,32.02
+02_12_20_C.pk3,low at entry,leakage,KOUT,121000,6,6,388.0,KOUT,32.02
+02_12_20_C.pk3,low at entry,storage 1,KIN,96500,6,6,8,KIN,32.02
+02_12_20_C.pk3,low at entry,storage 1,C,113420,9,0,0,C2 C3 C6,32.02
+02_12_20_C.pk3,low at entry,storage 1,L,115100,3,0,0,L3,32.02
+02_12_20_C.pk3,low at entry,storage 1,KOUT,121000,6,6,388.0,KOUT,32.02
+02_12_20_C.pk3,low at entry,storage 5,KIN,96500,6,6,8,KIN,32.02
+02_12_20_C.pk3,low at entry,storage 5,C,113420,9,0,0,C2 C3 C6,32.02
+02_12_20_C.pk3,low at entry,storage 5,L,115100,3,0,0,L3,32.02
+02_12_20_C.pk3,low at entry,storage 5,KOUT,121000,6,6,388.0,KOUT,32.02
+02_12_20_C.pk3,low at entry,storage 10,KIN,96500,6,6,8,KIN,32.02
+02_12_20_C.pk3,low at entry,storage 10,C,113420,9,0,0,C2 C3 C6,32.02
+02_12_20_C.pk3,low at entry,storage 10,L,115100,3,0,0,L3,32.02
+02_12_20_C.pk3,low at entry,storage 10,KOUT,121000,6,6,388.0,KOUT,32.02
+02_12_20_C.pk3,low at entry,storage 20,KIN,96500,6,6,8,KIN,32.02
+02_12_20_C.pk3,low at entry,storage 20,C,113420,9,0,0,C2 C3 C6,32.02
+02_12_20_C.pk3,low at entry,storage 20,L,115100,3,0,0,L3,32.02
+02_12_20_C.pk3,low at entry,storage 20,KOUT,121000,6,6,388.0,KOUT,32.02
+02_12_20_C.pk3,low at entry,storage 50,KIN,96500,6,6,8,KIN,32.02
+02_12_20_C.pk3,low at entry,storage 50,C,113420,9,0,0,C2 C3 C6,32.02
+02_12_20_C.pk3,low at entry,storage 50,L,115100,3,0,0,L3,32.02
+02_12_20_C.pk3,low at entry,storage 50,KOUT,121000,6,6,388.0,KOUT,32.02
+28_03_25_A_T.pk4,low before write,base,C,223680,9,9,296.980161,C2 C3 C6,24.94
+28_03_25_A_T.pk4,low before write,base,L,225260,3,3,296.043185,L3,24.94
+28_03_25_A_T.pk4,low before write,quiet,C,223680,9,0,0,C2 C3 C6,24.94
+28_03_25_A_T.pk4,low before write,quiet,L,225260,3,0,0,L3,24.94
+28_03_25_A_T.pk4,low before write,RA7 gate,C,223680,9,9,296.980161,C2 C3 C6,24.94
+28_03_25_A_T.pk4,low before write,RA7 gate,L,225260,3,3,296.043185,L3,24.94
+28_03_25_A_T.pk4,low before write,RF0 gate,C,223680,9,0,0,C2 C3 C6,24.94
+28_03_25_A_T.pk4,low before write,RF0 gate,L,225260,3,0,0,L3,24.94
+28_03_25_A_T.pk4,low before write,fast discharge,C,223680,9,0,0.052323,C2 C3 C6,24.94
+28_03_25_A_T.pk4,low before write,fast discharge,L,225260,3,0,0.047092,L3,24.94
+28_03_25_A_T.pk4,low before write,slow transfer,C,223680,9,9,296.980161,C2 C3 C6,24.94
+28_03_25_A_T.pk4,low before write,slow transfer,L,225260,3,3,296.043185,L3,24.94
+28_03_25_A_T.pk4,low before write,tail,C,223680,9,9,296.980161,C2 C3 C6,24.94
+28_03_25_A_T.pk4,low before write,tail,L,225260,3,3,296.043185,L3,24.94
+28_03_25_A_T.pk4,low before write,leakage,C,223680,9,9,296.980161,C2 C3 C6,24.94
+28_03_25_A_T.pk4,low before write,leakage,L,225260,3,3,296.043185,L3,24.94
+28_03_25_A_T.pk4,low before write,storage 1,C,223680,9,0,0.0,C2 C3 C6,24.94
+28_03_25_A_T.pk4,low before write,storage 1,L,225260,3,0,0.0,L3,24.94
+28_03_25_A_T.pk4,low before write,storage 5,C,223680,9,9,1.028928,C2 C3 C6,24.94
+28_03_25_A_T.pk4,low before write,storage 5,L,225260,3,3,0.868341,L3,24.94
+28_03_25_A_T.pk4,low before write,storage 10,C,223680,9,9,17.480597,C2 C3 C6,24.94
+28_03_25_A_T.pk4,low before write,storage 10,L,225260,3,3,16.033288,L3,24.94
+28_03_25_A_T.pk4,low before write,storage 20,C,223680,9,9,72.051305,C2 C3 C6,24.94
+28_03_25_A_T.pk4,low before write,storage 20,L,225260,3,3,68.895178,L3,24.94
+28_03_25_A_T.pk4,low before write,storage 50,C,223680,9,9,168.536202,C2 C3 C6,24.94
+28_03_25_A_T.pk4,low before write,storage 50,L,225260,3,3,165.229874,L3,24.94
+29_04_25_A_T.pk4,low before write,base,C,223670,9,9,296.986101,C2 C3 C6,24.94
+29_04_25_A_T.pk4,low before write,base,L,225250,3,3,296.049106,L3,24.94
+29_04_25_A_T.pk4,low before write,quiet,C,223670,9,0,0,C2 C3 C6,24.94
+29_04_25_A_T.pk4,low before write,quiet,L,225250,3,0,0,L3,24.94
+29_04_25_A_T.pk4,low before write,RA7 gate,C,223670,9,9,296.986101,C2 C3 C6,24.94
+29_04_25_A_T.pk4,low before write,RA7 gate,L,225250,3,3,296.049106,L3,24.94
+29_04_25_A_T.pk4,low before write,RF0 gate,C,223670,9,0,0,C2 C3 C6,24.94
+29_04_25_A_T.pk4,low before write,RF0 gate,L,225250,3,0,0,L3,24.94
+29_04_25_A_T.pk4,low before write,fast discharge,C,223670,9,0,0.052357,C2 C3 C6,24.94
+29_04_25_A_T.pk4,low before write,fast discharge,L,225250,3,0,0.047123,L3,24.94
+29_04_25_A_T.pk4,low before write,slow transfer,C,223670,9,9,296.986101,C2 C3 C6,24.94
+29_04_25_A_T.pk4,low before write,slow transfer,L,225250,3,3,296.049106,L3,24.94
+29_04_25_A_T.pk4,low before write,tail,C,223670,9,9,296.986101,C2 C3 C6,24.94
+29_04_25_A_T.pk4,low before write,tail,L,225250,3,3,296.049106,L3,24.94
+29_04_25_A_T.pk4,low before write,leakage,C,223670,9,9,296.986101,C2 C3 C6,24.94
+29_04_25_A_T.pk4,low before write,leakage,L,225250,3,3,296.049106,L3,24.94
+29_04_25_A_T.pk4,low before write,storage 1,C,223670,9,0,0.0,C2 C3 C6,24.94
+29_04_25_A_T.pk4,low before write,storage 1,L,225250,3,0,0.0,L3,24.94
+29_04_25_A_T.pk4,low before write,storage 5,C,223670,9,9,1.030034,C2 C3 C6,24.94
+29_04_25_A_T.pk4,low before write,storage 5,L,225250,3,3,0.869274,L3,24.94
+29_04_25_A_T.pk4,low before write,storage 10,C,223670,9,9,17.490161,C2 C3 C6,24.94
+29_04_25_A_T.pk4,low before write,storage 10,L,225250,3,3,16.04206,L3,24.94
+29_04_25_A_T.pk4,low before write,storage 20,C,223670,9,9,72.071734,C2 C3 C6,24.94
+29_04_25_A_T.pk4,low before write,storage 20,L,225250,3,3,68.914712,L3,24.94
+29_04_25_A_T.pk4,low before write,storage 50,C,223670,9,9,168.557338,C2 C3 C6,24.94
+29_04_25_A_T.pk4,low before write,storage 50,L,225250,3,3,165.250595,L3,24.94

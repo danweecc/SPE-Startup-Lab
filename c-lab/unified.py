@@ -90,6 +90,7 @@ class Unified(Pair):
         self.auto_pins = 0
         self.pa = None
         self.thermal = None
+        self.transfer = None
         self.contacts = Contacts(Timing(5, 3, 1))
         self.rf_tail = PowerTail(1.5)
         self.rf_monitor = Monitor(0.1)
@@ -289,7 +290,23 @@ class Unified(Pair):
 
         exciter.tick(self)
 
+    def enable_transfer(self, timing=Timing(5, 3, 1)):
+        if self.transfer is not None or self.mode != "STANDBY" or not (
+            self.pa and self.pa.supervised and self.pa.bridge and self.p.port[5] & 4096
+        ):
+            raise ValueError("Transfer fixture requires idle supervised standby")
+        self.transfer = Contacts(timing)
+        self.put(181, 1)
+
     def plant_tick(self):
+        if self.transfer is not None:
+            x = self.transfer
+            x.advance(self.time)
+            cmd = self.get(182)
+            for i, line in enumerate(("K_OUT", "KIN")):
+                x.set(self.time, line, (cmd >> i) & 1)
+            actual = int(x.k_out) | (int(x.actual.get("KIN", False)) << 1)
+            self.put(183, actual | (4 if x.pending or actual != cmd else 0))
         if self.counter and self.time % (8 // self.mult) == 0:
             edges = self.counter // self.mult
             if self.clock:

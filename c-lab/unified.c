@@ -79,6 +79,8 @@ static void show(u32 next) {
     /* Diagnostic policy: normal, standby bypass, offline ATU or shutdown. */
     sim_out(1012, next == U_FAULT || next == U_OFF ? 4 :
                   active ? 3 : operate ? 1 : 2);
+    if (sim_read(181) && !transfer_step(next == U_TX) && next == U_TX)
+      next = U_HOLD;
     sim_out(992, next == U_TX);
     if (next == U_TX && sim_read(988) != 1 + sim_read(41))
       next = U_HOLD;
@@ -188,8 +190,10 @@ void combined(u32 tick) {
     }
     return;
   }
-  if (mode == U_OFF)
+  if (mode == U_OFF) {
+    if (sim_read(181)) transfer_step(0);
     return;
+  }
   if (key == 10) {
     tone(QUIET, 0, 0);
     cancel();
@@ -303,10 +307,13 @@ void combined(u32 tick) {
               !sim_read(56) && !checks;
   if (!input)
     blocked = 0;
+  if (sim_read(181) && (sim_read(182) || sim_read(183)) && !input)
+    ready = 0;
   /* A premature PTT must be released, including during a level change.
    * CPU2 echoes the qualified command, so an old STABLE cannot qualify a new level. */
   u32 qualified = !sim_read(968) ||
                   (sim_read(1000) == 3 && sim_read(1004) == sim_read(118) + 1);
+  if (input && sim_read(181) && sim_read(184)) blocked = 1;
   if (input && (!ready || (operate && !qualified)))
     blocked = 1;
   if (sim_read(116)) {

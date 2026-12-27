@@ -81,6 +81,8 @@ class VirtualPA:
         if self.supervised and self.override_v is not None:
             self.rail = self.override_v
         tx = r.mode == "TX" and not (r.p.port[5] & 4096) and not r.get(96)
+        if getattr(r, "transfer", None) is not None:
+            tx = tx and r.get(182) == r.get(183) == 3 and not r.get(180)
         if self.bridge:
             from comparators import DRIVE, SWR
 

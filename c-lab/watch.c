@@ -82,7 +82,10 @@ static void service(void) {
   settings_tick();
   u32 word = spi_read(), type = word >> 26;
   observe_ack(word);
-  if (armed && previous != intent()) {
+  /* Configuration refresh can outlast the peer timeout. During that
+   * interval continue only the inhibited safety report. */
+  if (armed && (previous != intent() ||
+                (word && sim_read(42) && !sim_read(38) && !(intent() & 8)))) {
     spi_send(safety_word());
   } else if (word && !status.fault && !sim_read(56) && sim_read(38) == 1) {
     u32 slot = status.sent % (sim_read(63) ? 4 : 3);

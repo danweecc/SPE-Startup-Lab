@@ -1,5 +1,7 @@
 # SPE Startup Lab
 
+[RF at the relay contacts, timer mode 2 and simulated transfer interlock](hardware/CONTACT-EXPOSURE.md)
+
 [37-build switching audit, antenna and PTT timing, and CPU1 relay interlock](hardware/SWITCH-AUDIT.md)
 
 [2K-FA bias timing in 2011 and 2016, PA feedback and virtual radio transactions](hardware/BIAS-DIFF.md)

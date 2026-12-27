@@ -12,7 +12,7 @@ from core_matrix import jobs
 from rx28 import configured
 
 
-def capture(job, zoom=False, antenna=False):
+def capture(job, zoom=False, antenna=False, observer=None, variant=None):
     i, name, *_ = job
     out = []
 
@@ -32,6 +32,8 @@ def capture(job, zoom=False, antenna=False):
                 m.i2c.word(34),
                 r.ptt,
             )
+            if observer:
+                s += observer(r)
             if s != old:
                 out.append([name, group, tag, (r.elapsed - origin) // 36, *s])
                 old = s
@@ -43,6 +45,12 @@ def capture(job, zoom=False, antenna=False):
     for cat in (True,) if antenna else (False,) if zoom else (False, True):
         r = configured(job, cat=cat, tuner=True)
         m, p = r.m, r.p
+        if variant == "bypass":
+            m.ee[0x8100:0x8128] = bytes([9,0])*20
+        if variant == "same":
+            m.ee[0x104B7:0x104BA] = m.ee[0x104B4:0x104B7]
+        if variant == "zero":
+            m.ee[0x104B4:0x104BA] = bytes(6)
         m.adc[5] = p.adc[0] = p.adc[8] = 75
         p.adc[1:3] = [500, 512 if name.endswith(("pk4", "pk5")) else 0]
         if cat:
@@ -61,11 +69,11 @@ def capture(job, zoom=False, antenna=False):
                 r.plant = q
                 r.board.counter = True
                 origin = r.elapsed
-                phase("operate", 800, 13)
+                phase("operate", 800, None if variant == "standby" else 13)
                 tx(True)
                 phase("key", 160)
                 q.drive = q.forward = True
-                r.delta = 360 if zoom else 3600
+                r.delta = 360 if zoom and not variant else 3600
                 for tag, f, ms in [
                     ("lock", 7140, 700),
                     ("adjacent", 7160, 600),

@@ -422,6 +422,14 @@ void instruments(void) {
     return;
   if (sim_read(63)) {
     u32 input = sim_read(129);
+    if (sim_read(181)) {
+      /* A silent premature PTT without a cooperating exciter is a hold.
+       * Never extend it to RF present, a failed handshake or peer loss. */
+      if (status.state != READY && sim_read(37) && !phase_rf &&
+          !input && !f && !(feedback & 2) && !sim_read(151) &&
+          sim_read(1008) && sim_read(988) == 3) return;
+      if (status.state != READY && (sim_read(182) || sim_read(183))) return;
+    }
     if (sim_read(968)) {
       /* No cooperating source means no keyed route changes. */
       input |= 1;
