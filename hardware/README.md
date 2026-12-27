@@ -1,5 +1,7 @@
 # SPE Expert hardware reference
 
+[How stock firmware renders the LCD](RENDERING.md) · [Cell update maps](render-map.svg) · [37-build redraw data](render-phases.csv)
+
 [Quick start](../README.md) · [LCD bus](LCD.md) · [Buttons, LEDs and buzzer](PANEL.md) · [Relay inventory](RELAYS.md) · [Protection and control](CONTROL.md)
 
 **[Compare all 200 CPU pins by model](PINS.md)** · [Downloadable filter](pins.html) · [Expander pins](expander-pins.csv)

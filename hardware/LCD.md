@@ -1,5 +1,7 @@
 # How CPU1 drives the LCD
 
+[How stock firmware renders the LCD](RENDERING.md) · [Cell update maps](render-map.svg) · [37-build redraw data](render-phases.csv)
+
 [Hardware index](README.md) · [Shared LED latch](PANEL.md) · [Stock trace by build](stock-latch.csv)
 
 ## Wiring and bus cycles
