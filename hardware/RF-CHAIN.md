@@ -1,5 +1,7 @@
 # From the directional couplers to the LCD and PA inhibit
 
+[Power meter calibration, verification procedure and protection thresholds across 37 builds](POWER-CALIBRATION.md)
+
 [Hardware index](README.md) · [Per-pin table](wiring.csv) · [Detector trials](chain.csv) · [Identity sweep](rf-ident.csv) · [Protection trials](pa-full.csv) · [Fan trials](fan-matrix.csv)
 
 All 37 stock CPU1/CPU2 pairs ran offline at the lab's 40 m setup. This includes six 2K packages and 31 smaller builds including 1K Taurus. The earlier non-Taurus 1K is outside this study. The experiments supplied ADC counts, input levels and capture flags directly. This separates firmware decisions from the simulator's assumed RF plant. It does not measure physical shutdown speed, photo-coupler delay, detector linearity or safe operating limits. No amplifier, real EEPROM or serial device was used.

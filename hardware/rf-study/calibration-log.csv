@@ -1,0 +1,1 @@
+date,technician,model,serial,series,firmware,input,frequency_MHz,level,mode,meter_page,tuner_state,temperature_C,reference_meter_and_sensor,calibration_due,load,measurement_plane,loss_correction_dB,waveform,reference_mode,forward_W,reflected_W,reference_at_plane_W,indicated_W,error_percent,uncertainty_percent,repeat_number,as_found_or_as_left,service_record,notes

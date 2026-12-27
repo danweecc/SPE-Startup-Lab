@@ -1,5 +1,7 @@
 # Undocumented functions and hidden menus
 
+[Power meter calibration, verification procedure and protection thresholds across 37 builds](hardware/POWER-CALIBRATION.md)
+
 > [!WARNING]
 > **On 23 of 25 tested firmware packages, accepting the hidden settings warning with YES and SAVE wrote a persistent flag before the first adjustment.** Some editors can also write calibration immediately, without displaying a warning. Do not try these shortcuts on a working amplifier. Use the recorded screens below or a disposable virtual board.
 

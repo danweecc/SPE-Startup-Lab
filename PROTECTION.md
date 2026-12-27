@@ -1,5 +1,7 @@
 # PA protection, calibration and supply simulation
 
+[Power meter calibration, verification procedure and protection thresholds across 37 builds](hardware/POWER-CALIBRATION.md)
+
 [Native I/O and worker benchmarks, the 2011 ATU round limit and alarm controls](IO-AND-TUNING.md)
 
 Startup Lab 0.9.0 · Offline study of 25 paired PIC32 application packages
