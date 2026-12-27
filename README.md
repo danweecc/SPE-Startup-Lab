@@ -1,5 +1,7 @@
 # SPE Startup Lab
 
+**[Compare all 200 CPU pins by model](hardware/PINS.md)** · [Downloadable filter](hardware/pins.html) · [Expander pins](hardware/expander-pins.csv)
+
 An offline simulator for the two PIC32 processors in SPE Expert amplifiers. Explore original application behaviour with your own supported package, or compile the experimental replacement pair without vendor firmware. The simulator has its own repository. [SPE-dash](https://github.com/danweecc/SPE-dash) remains the separate dashboard and remote-control client.
 
 **[Hardware guide](hardware/README.md)** · [LCD bus](hardware/LCD.md) · [Buttons, LEDs and buzzer](hardware/PANEL.md) · [Relay inventory](hardware/RELAYS.md) · [Warnings, control lines, pots and expanders](hardware/CONTROL.md)

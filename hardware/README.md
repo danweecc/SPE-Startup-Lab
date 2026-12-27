@@ -2,6 +2,8 @@
 
 [Quick start](../README.md) · [LCD bus](LCD.md) · [Buttons, LEDs and buzzer](PANEL.md) · [Relay inventory](RELAYS.md) · [Protection and control](CONTROL.md)
 
+**[Compare all 200 CPU pins by model](PINS.md)** · [Downloadable filter](pins.html) · [Expander pins](expander-pins.csv)
+
 Use this guide to follow a signal from an operating event to a processor pin, IC or relay. The reference is the [2011 2K-FA schematic set](https://speexpertamps.groups.io/g/main/attachment/18266/0/Expert+Exhibit+2K-FA_+Schematics.pdf) (group membership may be required). Numbers refer to PDF pages. The drawings identify two PIC32MX360F512L-80 devices. M denotes CPU1 and P denotes CPU2 in the [pin inventory](../gpio.csv).
 
 | Question | Start here | Supporting data |
