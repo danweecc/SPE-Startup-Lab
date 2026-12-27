@@ -3,6 +3,7 @@
 #include "lab.h"
 /* Only CPU1 owns the two active-low RF comparator inputs. */
 #if ROLE == 2
+#include "rail_guard.h"
 static u32 peer_protection(void) {
   u32 a = pins(0);
   /* Bit zero is the independent legacy lab interlock, not a PCB net. */
@@ -33,7 +34,7 @@ static u32 supervisor(void) {
   if (id >= sizeof trip)
     return INVALID;
 #if ROLE == 2
-  faults |= peer_protection();
+  faults |= peer_protection() | rail_service();
   /* In the board probe AN5 is an auxiliary voltage on 2K. The legacy
      shared fixture below uses synthetic thermal and power channels. */
   if (board_fixture())
@@ -56,7 +57,7 @@ static u32 supervisor(void) {
   if (adc(5) >= 3u * trip[id])
     faults |= HOT;
   if (sim_read(61)) {
-    if (adc(6) < 280 || adc(6) > 550 || adc(7) >= 600)
+    if ((!sim_read(968) && adc(6) < 280) || adc(6) > 550 || adc(7) >= 600)
       faults |= POWER;
     if (f >= 26 && (3 * adc(3) > f || 3 * adc(4) > f))
       faults |= PROTECT;

@@ -330,6 +330,10 @@ class Unified(Pair):
             151,
             round(1023 * (self.source_drive / 242) ** 0.5) if keyed and self.pa else 0,
         )
+        armed = int(bool(self.pa and getattr(self.pa, "supervised", False)))
+        if armed or self.get(968):
+            self.put(968, armed)
+            self.p.c.put(SIM + 968 * 4, armed)
         if self.pa:
             self.pa.tick(self)
             if self.prefs["alc"]:
@@ -858,6 +862,8 @@ class CombinedServer(Server):
                         q["drive"],
                         q["cooling"],
                         q["temp"],
+                        supervised=q.get("supervised") is True,
+                        discharge_ms=q.get("discharge_ms", 500),
                     )
                     if q["on"]
                     else None

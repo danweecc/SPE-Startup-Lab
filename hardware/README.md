@@ -1,5 +1,7 @@
 # SPE Expert hardware reference
 
+[PA supervision, STANDBY discharge and voltage telemetry across 37 builds](RAIL-SUPERVISION.md)
+
 [Power levels, P1, voltage feedback and the measured 1.3K RX preset](POWER-PATH.md)
 
 [Supply failures, CPU2 alarm polarity, ADC and fan timing](SUPPLY-FAULTS.md)

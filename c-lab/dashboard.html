@@ -72,6 +72,8 @@ nav{position:sticky;top:0;background:#10161df5;padding:8px 0;z-index:1}
 <details><summary>PA model and fault tests</summary>
 <p>Apply frequency first. Setting virtual inputs again restores manual detector readings. Modeled bias and ALC are indications only.</p>
 <label>Drive (W)<input id="paDrive" type="number" min="0" max="100" value="8"></label>
+<label><input type="checkbox" id="railGuard">CPU2 supply supervision and variable efficiency</label>
+<label>Standby decay constant (ms) <input id="drainMs" type="number" min="50" max="2000" value="500"></label>
 <label><input type="checkbox" id="comparators">2K comparator assumptions (simulator only)</label>
 <div id="signals"></div>
 <button id="modelOn">Use PA model</button><button id="modelOff">Manual detectors</button>
@@ -227,7 +229,7 @@ bind(el('search'),async()=>{
  const m=await control('tune');if(m.mode!=='TUNING')throw Error('Select a valid route in STANDBY before tuning.');
 });
 for(const on of [true,false]){
- bind(el(on?'modelOn':'modelOff'),()=>control('pa',{on,comparators:el('comparators').checked,drive:+el('paDrive').value,temp:+el('temp').value,cooling:+el('cooling').value}));
+ bind(el(on?'modelOn':'modelOff'),()=>control('pa',{on,supervised:el('railGuard').checked,discharge_ms:+el('drainMs').value,comparators:el('comparators').checked,drive:+el('paDrive').value,temp:+el('temp').value,cooling:+el('cooling').value}));
  bind(el(on?'keyPTT':'unkeyPTT'),()=>control('ptt',{on}));
 }
 bind(el('inject'),()=>control('fault',{kind:el('faultKind').value}));
@@ -270,6 +272,7 @@ async function monitor(){
           (pa.through_w?'STANDBY TX / PA BYPASS    '+pa.through_w+' W    SWR ATU '+pa.swr_atu+'    ANT '+pa.swr_ant+'\n':'')+
          'Supply '+pa.rail+' V    Current '+pa.amps+' A    RF '+pa.watts+' W\n'+
          'Bias '+(pa.bias?'on':'off')+'    ALC reduction '+pa.alc+' W\n'+
+         'Rail '+pa.supervision+' / '+pa.rail_fault+'   Target '+pa.target_v+' V   Efficiency '+pa.efficiency_pct+'%\n'+
          'Heat '+pa.heat+' W    Temperature '+pa.temp.toFixed(1)+' C':'Manual detectors';
        const raw=t.raw_counter_khz,stored=t.stock_timer_trim;
        const canCopy=Number.isInteger(stored)&&Math.abs(stored)<=20;

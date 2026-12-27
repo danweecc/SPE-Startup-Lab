@@ -40,7 +40,7 @@ static void buzzer_tick(void) {
 static void keys(u32 k) {
   if (k == 0x82 || k == 0x83)
     sim_out(119, k == 0x82);
-  if (k == 11)
+  if (k == 11 && (!sim_read(968) || !sim_read(37)))
     sim_out(118, (sim_read(118) + 1) % (sim_read(50) == 25 ? 2 : 3));
   if (k == 2 || k == 3) {
     static const u32 centers[] = {1900,  3600,  5350,  7100,  10120, 14150,
@@ -77,6 +77,7 @@ static void show(u32 next) {
     redraw = 1;
   mode = next;
   sim_out(110, next);
+  sim_out(960, operate && next != U_FAULT && next != U_OFF ? sim_read(118) + 1 : 0);
 }
 static u32 frequency(void) {
   if (sim_read(143))
@@ -331,7 +332,8 @@ void combined(u32 tick) {
     standby_antenna();
     ready = 0;
   }
-  if (key == 13 && !busy && ready)
+  if (key == 13 && !busy && ready &&
+      (operate || !sim_read(968) || sim_read(965) != 4))
     operate ^= 1;
   if (key == 9 && !operate && !busy && ready && sim_read(57) && sim_read(106)) {
     start();
@@ -343,7 +345,7 @@ void combined(u32 tick) {
   } else if (!ready || blocked || (busy && !operate))
     show(U_HOLD);
   else if (input && operate && input == 1 + sim_read(41))
-    show(U_TX);
+    show(sim_read(968) && sim_read(965) != 3 ? U_HOLD : U_TX);
   else
     show(operate ? U_OPERATE : U_STANDBY);
   if (redraw || key || (tick && paint_due())) {

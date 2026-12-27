@@ -1,5 +1,7 @@
 # Dual PIC32 C lab
 
+[PA supervision, STANDBY discharge and voltage telemetry across 37 builds](../hardware/RAIL-SUPERVISION.md)
+
 [USB DTR/RTS, wake sources and PA supply control across 37 builds](../hardware/SUPPLY.md)
 
 [RF0, supply control, protection and thermal decisions](../hardware/INTERLOCKS.md) · [Original versus replacement I/O](../hardware/io-gaps.csv)

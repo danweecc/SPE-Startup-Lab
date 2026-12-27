@@ -1,11 +1,21 @@
 """Fixture only. Outputs sensor samples, never a power-enable signal."""
 
 import math
+
 from plant import Plant
 
 
+def efficiency(watts, volts, rating, full_voltage):
+    """Illustrative class-B backoff curve, not measured device parameters."""
+    if not volts or not watts:
+        return 0.0
+    return min(0.68, 0.68 * math.sqrt(watts / rating) * full_voltage / volts)
+
+
 class VirtualPA:
-    def __init__(self, name, drive, cooling, temp):
+    def __init__(
+        self, name, drive, cooling, temp, *, supervised=False, discharge_ms=500
+    ):
         if not all(type(x) in (int, float) for x in (drive, cooling, temp)) or not (
             0 <= drive <= 100 and 0 <= cooling <= 1 and 0 <= temp <= 150
         ):
@@ -19,11 +29,22 @@ class VirtualPA:
             )
         )
         self.rails = (30, 35, 48) if self.two else (32, 38, 48)
+        if type(discharge_ms) not in (int, float) or not 50 <= discharge_ms <= 2000:
+            raise ValueError("Discharge constant must be 50 to 2000 ms")
+        self.discharge_ms = discharge_ms
+        self.supervised = supervised
+        if supervised and name.endswith("pk2"):
+            from rail_feedback import RX_13
+
+            self.rails = RX_13
+        self.override_v = None
+        self.freeze_samples = False
+        self.sample_count = 0
         self.drive, self.cooling = drive, cooling
         self.sink = Plant(ambient=23)
         self.sink.temp = temp
         self.sink.speed = 1
-        self.rail = 48.0
+        self.rail = 0.0 if supervised else 48.0
         self.bias_ms = 0
         self.gain_control = 1.0
         self.output = {}
@@ -37,9 +58,24 @@ class VirtualPA:
         drive = getattr(r, "source_drive", self.drive)
         level = r.get(118)
         target = self.rails[level]
-        self.rail += (target - self.rail) * (
-            -math.expm1(-0.5 / (60 if target > self.rail else 300))
-        )
+        state = reason = 0
+        if self.supervised:
+            from settings import SIM
+
+            cmd = r.get(960)
+            target = self.rails[cmd - 1] if 1 <= cmd <= 3 else 0.0
+            state = r.p.c.get(SIM + 972 * 4)
+            reason = r.p.c.get(SIM + 976 * 4)
+            r.put(965, state)
+            r.p.c.put(SIM + 960 * 4, cmd)
+            for i, x in enumerate(self.rails):
+                r.p.c.put(SIM + (961 + i) * 4, round(10 * x))
+        tau = 60 if target > self.rail else 300
+        if self.supervised and not target:
+            tau = self.discharge_ms
+        self.rail += (target - self.rail) * -math.expm1(-0.5 / tau)
+        if self.supervised and self.override_v is not None:
+            self.rail = self.override_v
         tx = r.mode == "TX" and not (r.p.port[5] & 4096) and not r.get(96)
         if self.bridge:
             from comparators import DRIVE, SWR
@@ -60,6 +96,8 @@ class VirtualPA:
             )
             r.apply_pins(int(DRIVE in pins) + 2 * int(SWR in pins))
         tx = tx and not self.trips.inhibit and (r.m.port[0] & 0xC000) == 0xC000
+        if self.supervised:
+            tx = tx and state == 3 and cmd == level + 1 and not reason
         self.bias_ms = (self.bias_ms + 0.5) if tx and abs(self.rail - target) < 1 else 0
         bias = self.bias_ms >= 4
         ceiling = self.limit * (0.35, 0.65, 1)[level]
@@ -74,12 +112,24 @@ class VirtualPA:
         requested = actual * 50 if self.bias_ms >= 8 else 0.0
         watts = min(ceiling, requested)
         current = 0.5 if bias else 0.0
-        for _ in range(4):
-            v = self.rail - 0.05 * current
-            current = min(55.0, (0.5 if bias else 0.0) + watts / (0.68 * v))
-        v = self.rail - 0.05 * current
-        watts = min(watts, 0.68 * v * max(0, current - 0.5))
-        heat = 4 + v * current - watts
+        for _ in range(5):
+            v = max(0.0, self.rail - 0.05 * current)
+            eff = (
+                efficiency(watts, v, self.limit, self.rails[-1])
+                if self.supervised
+                else 0.68
+            )
+            current = min(
+                55.0,
+                (0.5 if bias else 0.0) + (watts / (eff * v) if v and watts else 0.0),
+            )
+        v = max(0.0, self.rail - 0.05 * current)
+        watts = min(watts, eff * v * max(0, current - 0.5))
+        heat = 4 + v * current - watts + (actual if self.supervised and watts else 0)
+        if self.supervised and not self.freeze_samples:
+            self.sample_count = self.sample_count % 0xFFFFFF + 1
+            r.p.adc[1] = min(1023, round(v / 0.0782))
+            r.p.c.put(SIM + 964 * 4, self.sample_count)
         self.sink.heat(0.0005, heat, self.cooling)
         through = (
             drive
@@ -110,6 +160,18 @@ class VirtualPA:
         ]
         self.output = dict(
             rail=round(v, 2),
+            target_v=target,
+            supervision=("off", "starting", "settling", "stable", "draining", "fault")[
+                state
+            ]
+            if self.supervised
+            else "legacy",
+            rail_fault=("none", "stale", "high", "low", "timeout", "stuck", "invalid")[
+                reason
+            ],
+            efficiency_pct=round(100 * watts / (v * current), 1)
+            if current and v
+            else 0,
             amps=round(current, 2),
             watts=round(watts, 1),
             through_w=through,

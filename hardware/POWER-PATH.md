@@ -4,7 +4,7 @@
 
 ## Reproduce a measured 1.3K-FA
 
-One owner reported **36.0 V LOW, 44.1 V MID, 50.3 V MAX** in OPERATE receive with no transmission, and **0.0 V in STANDBY**. Hardware series, stored trims and independent meter verification are unknown. The preset treats these as indicated voltages. These readings cannot establish a universal voltage specification, the actual unit's P1 codes, or the response under RF load.
+One owner reported **36.0 V LOW, 44.1 V MID, 50.3 V MAX** in OPERATE receive with no transmission, and **0.0 V after a few seconds in STANDBY**. The voltage decays after leaving OPERATE. See the [discharge and restart tests](RAIL-SUPERVISION.md). Hardware series, stored trims and independent meter verification are unknown. The preset treats these as indicated voltages. These readings cannot establish a universal voltage specification, the actual unit's P1 codes, or the response under RF load.
 
 1. Start a 1.3K package in Startup Lab and let boot finish.
 2. In RF & I/O open the PA supply controls. Select **Example values** for the generic model, then **1.3K RX** and **Apply simulation**. The preset is restricted to identified pk2 builds. It does not write calibration bytes.

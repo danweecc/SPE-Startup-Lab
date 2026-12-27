@@ -1,0 +1,84 @@
+/* Replacement CPU2, virtual bench only. Milliseconds and tenths of a volt.
+ * No pin can be enabled by this service. 960=command (0 off, 1..3 level),
+ * 961..963=expected voltages, 964=sample sequence, 972=state, 976=cause,
+ * 980=feedback, 968=fixture enabled. */
+#pragma once
+#include "lab.h"
+enum rail_state { R_OFF, R_START, R_SETTLE, R_STABLE, R_DRAIN, R_TRIP };
+enum rail_cause { R_NONE, R_STALE, R_HIGH, R_LOW, R_TIMEOUT, R_STUCK, R_BAD };
+struct rail_guard {
+  u32 state, cause, command, since, good, seq, last, bad;
+};
+static u32 rail_step(struct rail_guard *g, u32 now, u32 command,
+                     u32 target, u32 voltage, u32 seq) {
+  if (g->cause)
+    return g->cause;
+  if (command > 3 || (command && (target < 280 || target > 540)))
+    return g->cause = R_BAD;
+  if (voltage > 550)
+    return g->cause = R_HIGH;
+  if (command != g->command) {
+    if (g->state == R_DRAIN && command)
+      return g->cause = R_STUCK;
+    g->state = !command ? R_DRAIN : g->command ? R_SETTLE : R_START;
+    g->command = command;
+    g->since = now;
+    g->good = g->bad = 0;
+  }
+  if (seq == g->seq) {
+    if (now - g->last >= 25)
+      return g->cause = R_STALE;
+    return 0;
+  }
+  g->last = now;
+  g->seq = seq;
+  if (!command) {
+    if (voltage < 30)
+      g->state = R_OFF;
+    else if (g->state == R_OFF) {
+      g->since = now;
+      g->state = R_DRAIN;
+    } else if (now - g->since >= 4000)
+      return g->cause = R_STUCK;
+    return 0;
+  }
+  u32 error = voltage > target ? voltage - target : target - voltage;
+  if (g->state == R_STABLE) {
+    if (10 * error <= target)
+      g->bad = 0;
+    else if (!g->bad)
+      g->bad = now;
+    else if (now - g->bad >= 10)
+      return g->cause = voltage < target ? R_LOW : R_HIGH;
+  } else {
+    if (now - g->since >= (g->state == R_START ? 2200u : 1200u))
+      return g->cause = R_TIMEOUT;
+    if (20 * error > target)
+      g->good = 0;
+    else if (!g->good)
+      g->good = now;
+    else if (now - g->good >= 20)
+      g->state = R_STABLE;
+  }
+  return 0;
+}
+static u32 rail_service(void) {
+  static struct rail_guard g;
+  if (!sim_read(968)) {
+    if (g.seq || g.cause || g.command) {
+      g.seq = g.cause = g.command = g.state = 0;
+      g.good = g.bad = 0;
+      sim_out(972, 0);
+      sim_out(976, 0);
+    }
+    return 0;
+  }
+  u32 command = sim_read(960);
+  u32 target = command && command <= 3 ? sim_read(960 + command) : 0;
+  u32 volts = (adc(1) * 7820u + 5000u) / 10000u;
+  u32 fault = rail_step(&g, status.ms, command, target, volts, sim_read(964));
+  sim_out(972, fault ? R_TRIP : g.state);
+  sim_out(976, fault);
+  sim_out(980, volts);
+  return fault ? POWER : 0;
+}
