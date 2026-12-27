@@ -10,6 +10,9 @@ extern u32 tune_filter(void);
 #define tune_filter() 0u
 #endif
 #include "match.h"
+#if WATCH
+static int pulse;
+#endif
 static int mapped, recall, cutoff, route_bits;
 static int fast, count, ratios[6];
 
@@ -178,8 +181,15 @@ static void advance_search(void) {
       center = best;
       continue;
     }
-    int l = center.l + dl[idx] * (roundno == 0 ? 2 : 1);
-    int c = center.c + dc[idx] * (roundno == 0 ? 8 : roundno == 1 ? 4 : 1);
+    int order = idx;
+#if WATCH
+    if (pulse && roundno == 1 && center.rho <= 700 && idx < 4) {
+      static const int near_order[] = {3, 1, 2, 0};
+      order = near_order[idx];
+    }
+#endif
+    int l = center.l + dl[order] * (roundno == 0 ? 2 : 1);
+    int c = center.c + dc[order] * (roundno == 0 ? 8 : roundno == 1 ? 4 : 1);
     ++idx;
     if (l < 0 || l > 127 || c < 0 || c > 1023)
       continue;
@@ -191,12 +201,12 @@ static void advance_search(void) {
 #if WATCH
 /* Private supervised pulse source. Addresses below include the 64-word
  * tuning mailbox offset. No transmit grant, serial or physical pin writes. */
-static int pulse, drain, warm, waiting;
+static int drain, warm, waiting, preflight;
 #endif
 void reset_search(void) {
 #if WATCH
   pulse = !!(sim_read(952) & 65536);
-  drain = warm = waiting = 0;
+  preflight = drain = warm = waiting = 0;
   sim_out(956,0);
 #endif
   phase=PROBE;
@@ -254,6 +264,15 @@ void tune_tick(u32 flags) {
       shortlist[i] = candidate(0, 0, 0);
     sim_out(8, 1);
     state(READY);
+#if WATCH
+    if (mapped && pulse) {
+      /* Measure the settled route without opening the capacitor contacts. */
+      preflight = 1;
+      current = candidate(status.l, status.c, 0);
+      age = 24;
+      return;
+    }
+#endif
     apply(candidate(0, 0, 0));
     return;
   }
@@ -365,6 +384,21 @@ evaluate:
         fail(PROTECT);
         return;
       }
+#if WATCH
+      if (preflight) {
+        preflight = 0;
+        if (current.rho <= 476) {
+          phase = DONE;
+          sim_out(8, 3); /* already matched, preserve the existing memory */
+          return;
+        }
+        if (current.l || current.c) {
+          af = ar = 0;
+          apply(candidate(0, 0, 0));
+          return;
+        }
+      }
+#endif
       initial = current;
     }
     rank_candidate();
@@ -406,6 +440,12 @@ evaluate:
       return;
     }
     phase = LOCAL;
+#if WATCH
+    /* Near 1.1 SWR start with smaller moves. Retain full search for
+     * larger errors and leave the non-pulsed reference unchanged. */
+    if (pulse && best.rho <= 700)
+      roundno = 1;
+#endif
     center = best;
     idx = 0;
     advance_search();

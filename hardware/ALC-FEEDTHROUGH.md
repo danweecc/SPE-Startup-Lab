@@ -71,7 +71,7 @@ All 37 stock pairs ran the interband window at 100 µs. All six 2K pairs also ra
 | 10 µs | 460 µs |
 | 5 µs only after x20 reaches 22 | 460 µs |
 
-17_05_11_A.pk1 instead gave 28.28 ms at 10 µs. On that revision the zoom trigger already includes placement, so use the full window. On 17_04_20_A.pk3 the RF1 request stayed withdrawn to the end of the 850 ms observation, as in the earlier trace. The Taurus pk5 changed its filter without the same placement update. These are emulator timing comparisons. Changing the schedule also moves some absolute event times. This is not cycle-accurate physical timing or a measurement of analog gain returning.
+17_05_11_A.pk1 gave **28.35 ms** at 10 µs. The earlier 28.28 ms used the subsequent P0 update. See the [timer and stage comparison](BIAS-DIFF.md) for the corrected reference, revised feedback model and new tuning trials. On that revision the zoom trigger already includes placement, so use the full window. On 17_04_20_A.pk3 the RF1 request stayed withdrawn to the end of the 850 ms observation, as in the earlier trace. The Taurus pk5 changed its filter without the same placement update. These are emulator timing comparisons. Changing the schedule also moves some absolute event times. This is not cycle-accurate physical timing or a measurement of analog gain returning.
 
 ## Pulsed matching with real sweep points
 
@@ -105,7 +105,7 @@ At 14.050 MHz the seven nominal budgets completed in 586–661 ms. All 28 advers
 
 ## Reproduce offline
 
-From the repository root with the native toolchain installed and the root on PYTHONPATH, set FW to the private firmware directory and OUT to an existing scratch directory. Keep both paths absolute. Build the replacement watch pair before running the pulse scripts.
+For the original pulse search results use revision afa6ad4. Current commands generate the [revised results](BIAS-DIFF.md). From the repository root with the native toolchain installed and the root on PYTHONPATH, set FW to the private firmware directory and OUT to an existing scratch directory. Keep both paths absolute. Build the replacement watch pair before running the pulse scripts.
 
 ~~~sh
 python fast_blocks.py
@@ -114,9 +114,9 @@ python fine_switch.py "$FW" "$OUT/zoom.csv" zoom
 cd c-lab
 python alc_micro.py "$OUT"
 python alc_routes.py ../hardware/rf-study/rf-live.csv "$OUT"
-python pulse_loads.py "$OUT/loadmatrix.csv"
-python pulse_trials.py "$OUT/pulse.csv"
-python radio_latency.py "$OUT/latency.csv"
+python pulse_loads.py "$OUT/revised.csv"
+python pulse_trials.py "$OUT/revised-pulse.csv"
+python radio_latency.py "$OUT/revised-radio.csv"
 python -m unittest test_alc_micro
 ~~~
 

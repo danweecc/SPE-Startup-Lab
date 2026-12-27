@@ -1,5 +1,7 @@
 # SPE Startup Lab
 
+[2K-FA bias timing in 2011 and 2016, PA feedback and virtual radio transactions](hardware/BIAS-DIFF.md)
+
 [Analog ALC, passive RF feedthrough, fine timing and TR0003 pulsed tuning](hardware/ALC-FEEDTHROUGH.md)
 
 [Bias recovery, ATU shunt wiring, RF returning during travel and pulsed tuning](hardware/BIAS-RECOVERY.md)

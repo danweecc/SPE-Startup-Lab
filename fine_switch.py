@@ -11,7 +11,7 @@ from core_matrix import jobs
 from rx28 import configured
 
 
-def run(task):
+def run(task, observer=None):
     job, us = task
     name = job[1]
     r = configured(job, cat=False, tuner=True)
@@ -36,6 +36,8 @@ def run(task):
         r.advance(r.time + 850)
         q.khz = 7140
         start = r.elapsed
+        if observer:
+            observer.start(r, job)
         zoom = sys.argv[3:] == ["zoom"]
         r.delta = 18000 if zoom else 36 * us
         rows = []
@@ -53,6 +55,8 @@ def run(task):
                 m.i2c.word(33) & ~128,
                 m.i2c.word(34),
             )
+            if observer:
+                observer.sample(r, (r.elapsed - start) // 36, state)
             if not rows or rows[-1][3:] != state:
                 rows.append((name, us, (r.elapsed - start) // 36, *state))
     return rows

@@ -87,7 +87,7 @@ def trial(task):
             l,
             c,
             h,
-            round(match, 4) if saved and match else "",
+            round(match, 4) if mode == 'STANDBY' and match else "",
             r.m.report()["fault"],
         ]
 
@@ -96,7 +96,7 @@ if __name__ == "__main__":
     with ProcessPoolExecutor(7) as pool, open(sys.argv[1], "w", newline="") as f:
         w = csv.writer(f, lineterminator="\n")
         w.writerow(
-            "build source kHz R X bare_swr mode elapsed_ms probes pulses carrier_ms commands overlap revision L C side saved_swr fault".split()
+            "build source kHz R X bare_swr mode elapsed_ms probes pulses carrier_ms commands overlap revision L C side final_swr fault".split()
         )
         for row in pool.map(trial, tasks()):
             w.writerow(row)

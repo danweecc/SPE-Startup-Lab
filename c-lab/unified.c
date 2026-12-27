@@ -273,6 +273,13 @@ void combined(u32 tick) {
         show(U_FAULT);
         return;
       }
+      if (sim_read(72) == 3) {
+        active = 0;
+        sim_out(109, 0);
+        sim_out(71, 0);
+        show(U_STANDBY);
+        return;
+      }
       if (sim_read(72) == 2) {
         extern void telemetry_match(void);
         telemetry_match();

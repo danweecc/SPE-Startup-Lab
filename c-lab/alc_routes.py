@@ -10,7 +10,7 @@ from contact_replay import decode
 from rf_path import Fixture, PathModel
 
 
-def trial(rows):
+def trial(rows, ratios=None):
     name = rows[0]["build"]
     phases = {k: list(v) for k, v in groupby(rows, lambda r: r["phase"])}
     data = phases["7140"]
@@ -42,8 +42,10 @@ def trial(rows):
         )
     sweep = []
     if name.endswith("pk1"):
-        for turns in (None, 0, 0.25, 0.5, 1, -1):
-            ratio = 0 if turns is None else passive(7140, turns=turns)
+        if ratios is None:
+            ratios = [(n, 0 if n is None else passive(7140, turns=n))
+                      for n in (None, 0, 0.25, 0.5, 1, -1)]
+        for turns, ratio in ratios:
             m = PathModel(Fixture(decoder=True, off_ratio=ratio))
             for _ in range(200):
                 m.step(row0)
