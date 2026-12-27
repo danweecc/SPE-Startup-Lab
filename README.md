@@ -1,5 +1,7 @@
 # SPE Startup Lab
 
+[Keyed filter timing, thermal control and AUX outputs](hardware/ROUTING.md) | [Interactive timeline](hardware/route-view.html)
+
 [Virtual motherboards, OC2 and band switching](hardware/BOARDS.md) · [37-build comparison](hardware/board-builds.csv)
 
 [How stock firmware renders the LCD](hardware/RENDERING.md) · [Cell update maps](hardware/render-map.svg) · [37-build redraw data](hardware/render-phases.csv)

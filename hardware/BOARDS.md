@@ -62,6 +62,8 @@ The tachometer link is stronger evidence than a thermal correlation alone. It do
 
 ## Which GPIO outputs look active?
 
+**Follow-up** [Keyed transitions, RG13 thermal ramps and RA6 writer sites](ROUTING.md) extend this standby survey. Another 12 builds asserted RG13 after entering OPERATE. CPU2 AUX and PORT are decoded in the same report.
+
 The [per-build file](gpio-activity.csv) separates startup direction settings from writes after settling. A high or low entry means firmware commanded that level with the pin configured as an output. Whole-port writes can repeat unchanged levels. A peripheral can also override the GPIO latch.
 
 * CPU1 RG13 was driven both ways in 18 smaller builds. High writes clustered in the AN5 heat step and early cooling. It is a thermal-control candidate.

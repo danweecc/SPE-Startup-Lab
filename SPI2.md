@@ -69,7 +69,7 @@ For 21 and 22 the low byte is a profile-specific parameter, the next seven bits 
 | Bits | Interpretation and confidence |
 |---|---|
 | 0 | Selected input, zero for 1 and one for 2. INPUT changed 8C002202 to 8C002203. |
-| 3–1 | Three-bit routing value from M+C934, C950 or C978. Derived from lookup results, not proven to equal the displayed antenna number. |
+| 3–1 | Three-bit routing value from M+C934, C950 or C978. CPU2 places this value on its [three PORT outputs](hardware/ROUTING.md), verified against type 0x23 in 37 builds. The displayed antenna label can differ. |
 | 5–4 | Selected power index. LOW to MID on input 2 changed 8C002203 to 8C002213. |
 | 6 | OPERATE flag, conditionally inserted at M+C9BC. OPERATE changed 8C002213 to 8C002253. |
 | 7, 25 | Alternate routing path and selector at C928–C980. Static interpretation. |

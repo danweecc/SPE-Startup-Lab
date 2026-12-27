@@ -185,6 +185,8 @@ for cpu in "MP":
     for addr in sorted(set(k for x in samples for k in x[cpu]["expanders"])):
         for bit in range(16):
             ref = "?"
+            if cpu=="P" and addr=="0x21":
+                ref=["AUX_A_1","AUX_B_1","AUX_C_1","AUX_D_1","/AUX_EN_1","/AUX_RLY_1","/PORT_B0","AUX_A_2","AUX_B_2","AUX_C_2","AUX_D_2","/AUX_EN_2","/AUX_RLY_2","/PORT_B1","/PORT_B2","NC"][bit]
             if cpu == "M" and addr == "0x20":
                 ref = "C" + str(bit) if bit < 10 else "ANT" + str(bit - 9)
             if cpu == "M" and addr == "0x21":

@@ -1,21 +1,23 @@
 """I2C trace and experimental 2K-FA filter fault controls."""
 
+import csv
+
+from board_profiles import auxiliary
 from panel import (
-    tk,
-    row,
-    label,
-    btn,
-    field,
-    pick,
-    TEAL,
-    GOLD,
-    SUB,
-    INK,
     BG,
     CARD,
+    GOLD,
+    INK,
+    SUB,
+    TEAL,
+    btn,
+    field,
     filedialog,
+    label,
+    pick,
+    row,
+    tk,
 )
-import csv
 
 
 class BusPanel:
@@ -120,6 +122,12 @@ class BusPanel:
                 lines.append(
                     f" {n}     {a:02X}        {m.reg[1]:02X}:{m.reg[0]:02X}       {m.reg[21]:02X}:{m.reg[20]:02X}         {m.word:04X}"
                 )
+        aux = r.p.i2c.chips.get(33)
+        if aux is not None and not any(aux.reg[:2]):
+            v = auxiliary(aux.word)
+            lines.append(
+                f"AUX codes {v['code1']:X}/{v['code2']:X} EN {v['enable1']}/{v['enable2']} RLY {v['relay1']}/{v['relay2']} PORT {v['route']} RG13 {r.m.lines.get(6, 0) >> 13 & 1}"
+            )
         self.words.config(text="\n".join(lines))
         cfg = r.board.profile
         if cfg["path"] == "direct":
@@ -131,7 +139,7 @@ class BusPanel:
                 else f"22h {value:04X}   "
                 + (band + " m" if band else "no settled code")
             )
-            text = f"{cfg['model']}   {state}\nCPU2 fan PWM {cfg['fan']}    OC2RS {r.p.c.get(0x1F803220) & 65535}{('    RA6 ' + str((r.m.lines.get(0, 0) >> 6) & 1)) if cfg['power_pad'] else ''}\nPhysical relay destinations unverified"
+            text = f"{cfg['model']}   {state}\nCPU2 fan PWM {cfg['fan']}    OC2RS {r.p.c.get(0x1F803220) & 65535}{('    RA6 ' + str((r.m.lines.get(0, 0) >> 6) & 1)) if cfg['power_pad'] else ''}\nK_OUT {r.m.i2c.word(33) >> 7 & 1}  RA7 {r.m.lines.get(0, 0) >> 7 & 1}  RF1 {r.m.lines.get(5, 0) >> 1 & 1}  RD6 {r.m.lines.get(3, 0) >> 6 & 1}  ALC mask {r.m.lines.get(6, 0) & 3}"
         elif f.valid:
             d = r.m.i2c.decode()
             pair = (

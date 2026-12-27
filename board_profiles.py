@@ -68,6 +68,20 @@ def band_label(cfg, word):
     return WORDS.get(word)
 
 
+def auxiliary(word):
+    """Decode CPU2 21h before the inverting output stages."""
+    return {
+        "code1": 15 - (word & 15),
+        "code2": 15 - ((word >> 7) & 15),
+        "enable1": (word >> 4) & 1,
+        "enable2": (word >> 11) & 1,
+        "relay1": (word >> 5) & 1,
+        "relay2": (word >> 12) & 1,
+        "route": ((~word >> 6) & 1) | ((~word >> 12) & 6),
+        "b7": word >> 15 & 1,
+    }
+
+
 def direct(bus, board):
     """Pass through raw output lines even during intermediate patterns."""
     if board["path"] != "direct" or 34 not in bus.chips or any(bus.chips[34].reg[:2]):

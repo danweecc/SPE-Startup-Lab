@@ -50,7 +50,7 @@ Addresses below are seven-bit bus addresses. Port assignments are inferred from 
 | CPU1 0x21 | B0–1 | C_IN and C_OUT |
 | CPU1 0x21 | B2–4 | Filter selection via a 74HCT238 and optocouplers on the reference drawing |
 | CPU1 0x22 | A0–7, B0–1 and B7 | [Band selection and 60 m flag](BOARDS.md) on 31 smaller builds. B2–6 stayed low |
-| CPU2 0x21 | Separate bus | Do not apply the CPU1 tuner map |
+| CPU2 0x21 | AUX and PORT | [Both band codes, PTT, enable signals and three route bits](ROUTING.md) |
 
 The historical [expander comparison](../expander-check.csv) covered 25 builds. B-port directions differ, even between 2K revisions. The later [K_OUT study](../c-lab/SWITCH-37.md) covers all 37. The [EEPROM population study](../c-lab/PHYSICAL-37.md) treats nonvolatile storage separately.
 
