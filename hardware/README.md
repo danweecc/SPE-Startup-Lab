@@ -1,5 +1,7 @@
 # SPE Expert hardware reference
 
+[2K-FA RF contacts, switching exposure, SO2R and supervised routing](RF-ROUTING.md)
+
 [TX inhibit across 37 builds, CAT cables and the replacement SPI handshake](TX-INHIBIT.md)
 
 [Analog bias circuit, SPI scheduling and CAT transmit inhibit across 37 builds](BIAS-READINESS.md)

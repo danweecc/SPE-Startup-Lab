@@ -74,6 +74,9 @@ enum {
 static u32 search_started, mode, operate, active, side, blocked, redraw, page;
 static void show(u32 next) {
   if (sim_read(968)) {
+    /* Diagnostic policy: normal, standby bypass, offline ATU or shutdown. */
+    sim_out(1012, next == U_FAULT || next == U_OFF ? 4 :
+                  active ? 3 : operate ? 1 : 2);
     sim_out(992, next == U_TX);
     if (next == U_TX && sim_read(988) != 1 + sim_read(41))
       next = U_HOLD;
@@ -234,7 +237,10 @@ void combined(u32 tick) {
     sim_out(113, 0);
   }
   u32 input = sim_read(37), rf = adc(2);
-  u32 busy = input || rf || (sim_read(96) & 2);
+  u32 busy = input || rf || (sim_read(96) & 2) ||
+             (sim_read(968) && sim_read(151));
+  /* Synthetic ATU probes run only with both radios inhibited. */
+  u32 muted = !sim_read(968) || (sim_read(1008) && sim_read(988) == 3);
   u32 viewer = sim_read(156);
   if (viewer) {
     if (busy || active || operate || mode != U_STANDBY || key == 12 ||
@@ -251,7 +257,7 @@ void combined(u32 tick) {
   }
   if (active) {
     if ((sim_read(168) && status.ms - search_started >= sim_read(168)) ||
-        busy || key == 9 || side != sim_read(41) ||
+        busy || !muted || key == 9 || side != sim_read(41) ||
         frequency() != sim_read(65) || !sim_read(57) || sim_read(42) ||
         !sim_read(106)) {
       cancel();
@@ -279,6 +285,7 @@ void combined(u32 tick) {
     return;
   if (tick)
     instruments();
+  if (status.fault) { show(U_FAULT); return; }
   u32 ready = !sim_read(96) && status.state == READY && status.good >= 2 &&
               sim_read(60) && frequency() == routed_frequency() &&
               !sim_read(56) && !checks;
@@ -325,7 +332,7 @@ void combined(u32 tick) {
   }
   if (!busy && mode != U_MENU) {
     keys(key);
-    if (key >= 5 && key <= 8 && ready && !operate) {
+    if (key >= 5 && key <= 8 && muted && ready && !operate) {
       trim(key);
       ready = 0;
     }
@@ -344,7 +351,7 @@ void combined(u32 tick) {
   if (key == 13 && !busy && ready &&
       (operate || !sim_read(968) || sim_read(1000) != 4))
     operate ^= 1;
-  if (key == 9 && !operate && !busy && ready && sim_read(57) && sim_read(106)) {
+  if (key == 9 && muted && !operate && !busy && ready && sim_read(57) && sim_read(106)) {
     start();
     return;
   }

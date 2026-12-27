@@ -6,6 +6,7 @@
 #define SAFE_TAG (1u << 24)
 #define SAFE_MS 10u
 #if ROLE == 1
+static u32 changed_at_seq;
 static u32 serial_no, previous, armed, last_ack, echoed;
 static u32 intent(void) {
   return status.fault ? 0 : (sim_read(960) & 3) |
@@ -13,6 +14,7 @@ static u32 intent(void) {
 }
 static void observe_ack(u32 w) {
   if (!sim_read(968)) {
+    sim_out(1008, 0);
     armed = previous = echoed = serial_no = 0;
     return;
   }
@@ -32,16 +34,26 @@ static void observe_ack(u32 w) {
     u32 match = ((w >> 10) & 3) == (intent() & 3);
     sim_out(1000, (w >> 4) & 7);
     sim_out(1004, match ? (w >> 8) & 3 : 0);
+    /* A default mask of 3 is not an acknowledgement. Require a reply
+     * from the current inhibit epoch, including after sequence rollover. */
+    if (match && !(intent() & 8) && previous == intent() &&
+        ((serial_no - seq) & 255) < ((serial_no - changed_at_seq) & 255))
+      sim_out(1008, ((w >> 12) & 3) == 3);
     sim_out(988, match ? (w >> 12) & 3 : 3);
   }
   if (status.ms - last_ack > SAFE_MS) {
     sim_out(988, 3);
     sim_out(1004, 0);
+    sim_out(1008, 0);
     fail(LINK);
   }
 }
 static u32 safety_word(void) {
-  if (previous != intent()) sim_out(988, 3);
+  if (previous != intent()) {
+    sim_out(988, 3);
+    sim_out(1008, 0);
+    changed_at_seq = serial_no;
+  }
   previous = intent();
   serial_no = (serial_no + 1) & 255;
   return (60u << 26) | SAFE_TAG | (serial_no << 8) | previous;

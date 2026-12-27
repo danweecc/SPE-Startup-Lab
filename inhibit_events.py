@@ -63,6 +63,8 @@ def trial(job):
                 m.i2c.word(34),
                 count,
             )
+            if sys.argv[3:4] == ["rf"]:
+                s += (m.pots[0], m.lines.get(3, 0) >> 7 & 1)
             if s != prev or r.time == t + duration:
                 out.append([name, label, r.time - t, *s])
                 prev = s
@@ -215,6 +217,8 @@ def trial(job):
         q.forward = q.drive = False
         tx(False)
         phase("tune_end", 650)
+    if sys.argv[3:4] == ["rf"]:
+        return out
     if i not in (9, 11, 24, 26, 27):
         setup(so=True)
         with r.cores(False):
@@ -233,7 +237,7 @@ if __name__ == "__main__":
     with ProcessPoolExecutor(7) as pool, open(sys.argv[2], "w", newline="") as f:
         w = csv.writer(f, lineterminator="\n")
         w.writerow(
-            "build phase ms ptt inhibit alc RF1 RF0 RA7 KIN KOUT ant x20 x21 x22 M30".split()
+            "build phase ms ptt inhibit alc RF1 RF0 RA7 KIN KOUT ant x20 x21 x22 M30".split() + (["P0", "RD7"] if sys.argv[3:4] == ["rf"] else [])
         )
         for a in pool.map(trial, jobs(Path(sys.argv[1]))):
             w.writerows(a)

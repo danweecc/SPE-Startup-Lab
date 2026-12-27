@@ -56,6 +56,8 @@ A return to the standby-style mask is compatible with bypass. It is not proof of
 
 ### SO2R and input handover
 
+The [follow-up study](RF-ROUTING.md) uses SET, SAVE and a fresh boot to verify the checkbox. The results below describe the earlier synthetic configuration.
+
 The separate so phases set the SO2R policy bytes in synthetic EEPROM on 32 candidate layouts. They ran PTT1, both, PTT2 only, neither, INPUT, then PTT2. After releasing PTT1 while holding PTT2, 15 ended at 3, 14 at 1 and three at 2. Those three were 13_08_20_A.pk1, 13_08_20_D.pk1 and 08_06_26_A.pk1. After the explicit INPUT key and PTT2, 25 showed 3 → 2 and seven stayed at 3. Three early pk3 cases did not request bias on the first PTT. These are configuration probes. Menu acceptance and actual SO2R wiring were not independently verified. Do not assume a universal handover rule.
 
 ## The four missing releases

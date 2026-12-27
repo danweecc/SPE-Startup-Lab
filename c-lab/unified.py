@@ -354,7 +354,7 @@ class Unified(Pair):
                 self.put(96, int(dirty) | 2)
             drive = (
                 self.pa.drive
-                if (self.quiet_switch or source) and self.pa and keyed
+                if (self.quiet_switch or source or armed) and self.pa and keyed
                 else 0
             )
             self.rf_monitor.sample(

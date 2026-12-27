@@ -11,11 +11,11 @@ Designators restart on each board. Use the PDF page and board identifier togethe
 | Page | Board and device | Function |
 |---|---|---|
 | 31 | RF input K1, K2 | Input selection and SO2R routing between the two transceiver ports and auxiliary paths |
-| 31 | RF input K3 | Routes the signal after the input detector toward J4 bypass or the PA input. CPU1 RD6 drives KIN through U13. RD7 controls /IN1_2 |
+| 31 | RF input K3 | Routes the signal after the input detector toward S4 bypass or the PA input. CPU1 RD6 drives KIN through U13. RD7 controls /IN1_2 |
 | 27–29 | Filter K15 | K_OUT via ISO8, Q1 and K15A. K15B selects direct RF-4 or filtered RF-2 for the SWR meter |
-| 35 | ATU shunt K1, K2 | Paired contacts insert the ATU path or provide a direct path to the antenna selector. The coils share a diode-fed control network |
+| 35 | ATU shunt K1, K2 | Paired contacts insert the ATU path or switch to an ambiguous second position. See the [contact trace](RF-ROUTING.md). The coils share a diode-fed control network |
 
-The drawing labels suggest an external J4 to J5 bypass connection. This can leave the meter in circuit during bypass. A valid displayed SWR also depends on detector sensitivity and firmware. K_OUT is independent of the input relay, the ATU shunt and bias.
+The drawing labels suggest an external S4 to J5 bypass connection. This can leave the meter in circuit during bypass. A valid displayed SWR also depends on detector sensitivity and firmware. K_OUT is independent of the input relay, the ATU shunt and bias.
 
 ## Filter board
 
@@ -33,11 +33,11 @@ Pages 28–30 show optocouplers ISO1–7 commanding relay pairs. Page 30 gives t
 
 ## ATU and antenna board
 
-Follow the contacts on page 10 and coil wiring on page 11. Numbers within each range follow the corresponding ascending signal index.
+Follow the contacts on page 10 and coil wiring on page 11. The inductor numbering wraps at both ends. See the [contact trace](RF-ROUTING.md).
 
 | Relays | Lines | Function |
 |---|---|---|
-| K1–K7 | L0–L6 | Seven inductor switching positions |
+| K1–K7 | L6, L1, L2, L3, L4, L5, L0 | Seven inductor switching positions |
 | K8–K17 | C0–C9 | Ten capacitor switching positions |
 | K18–K23 | ANT1–ANT6 | Six antenna routes on this board |
 | K24 | C_IN | Input-side capacitor connection |

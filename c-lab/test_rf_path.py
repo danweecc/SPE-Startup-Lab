@@ -1,9 +1,10 @@
 """Offline monitor and replacement firmware checks."""
 
 import unittest
+
 import test_replay
-from rf_path import Fixture, Monitor, PathModel, PowerTail, Contacts, Timing
 from continuous_test import uart
+from rf_path import Contacts, Fixture, Monitor, PathModel, PowerTail, Timing
 from virtual_pa import VirtualPA
 
 
@@ -57,6 +58,33 @@ class PathChecks(unittest.TestCase):
         for _ in range(20):
             m.step(self.row)
         self.assertEqual((m.state["pa"], m.state["atu"]), (0, 8))
+
+    def test_shunt_and_selector_mismatch(self):
+        for shunt, expected in [
+            ("insert", (8, 8)),
+            ("direct", (0, 8)),
+            ("open", (0, 0)),
+        ]:
+            m = PathModel(Fixture(shunt=shunt, decoder=True), Timing(0, 0))
+            self.row[14] = self.row[5] = 0
+            self.row[7] = 4 << 10
+            state = m.step(self.row)
+            self.assertEqual(m.contacts.bits("F", 7), 16)
+            self.assertEqual((state["atu"], state["antenna"]), expected)
+            self.row[5] = 1
+            self.assertEqual(m.step(self.row)["meter"], 0)
+            self.row[14] = 1
+            self.assertGreater(m.step(self.row)["meter"], 0)
+            self.row[7] = 7 << 10
+            self.assertEqual(m.step(self.row)["meter"], 0)
+            self.row[5] = 0
+            self.assertEqual(m.step(self.row)["meter"], 0)
+
+    def test_high_filter_bits(self):
+        self.row[8] = 0x8000
+        m = PathModel(timing=Timing(0, 0))
+        m.step(self.row)
+        self.assertEqual(m.contacts.bits("F", 16), 0x8000)
 
     def test_bad_fixture(self):
         with self.assertRaises(ValueError):

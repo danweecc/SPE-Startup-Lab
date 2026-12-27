@@ -1,5 +1,7 @@
 # SPE Startup Lab
 
+[2K-FA RF contacts, switching exposure, SO2R and supervised routing](hardware/RF-ROUTING.md)
+
 [TX inhibit across 37 builds, CAT cables and the replacement SPI handshake](hardware/TX-INHIBIT.md)
 
 [Analog bias circuit, SPI scheduling and CAT transmit inhibit across 37 builds](hardware/BIAS-READINESS.md)

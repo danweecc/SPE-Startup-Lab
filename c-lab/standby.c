@@ -295,6 +295,10 @@ static u32 guard_route(u32 input, u32 changing, u32 rf, u32 dirty) {
   u32 keyed = (input & 8) || sim_read(37);
   u32 quiet = (input & 4) && !rf;
   u32 ack = input & 2;
+  if (sim_read(968)) {
+    ack = ack && sim_read(1008) && sim_read(988) == 3;
+    quiet = quiet && !sim_read(151);
+  }
   if (phase_rf == IDLE_RF && keyed && changing) {
     phase_rf = REQUEST_RF;
     requested_at = status.ms;
@@ -418,6 +422,11 @@ void instruments(void) {
     return;
   if (sim_read(63)) {
     u32 input = sim_read(129);
+    if (sim_read(968)) {
+      /* No cooperating source means no keyed route changes. */
+      input |= 1;
+      if (sim_read(151)) input |= 8;
+    }
     if ((input & 1) || phase_rf) {
       u32 allow = guard_route(input, status.state != READY, f || (feedback & 2),
                               feedback & 1);

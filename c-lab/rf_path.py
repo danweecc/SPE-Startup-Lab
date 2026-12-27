@@ -1,6 +1,6 @@
 """Offline sensitivity model. It cannot grant PA permission or access hardware."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from math import exp, isfinite
 from relay_bank import Contacts, Timing
 from radio_alc import RadioALC
@@ -20,7 +20,12 @@ class Fixture:
     supply_decay: float = 30
     filter_loss: float = 0.97
 
+    decoder: bool = False
+    shunt: str = "insert"
+
     def __post_init__(self):
+        if self.shunt not in ("insert", "direct", "open"):
+            raise ValueError("unknown shunt topology")
         if (
             not all(
                 isfinite(x) and x >= 0
@@ -116,23 +121,30 @@ class PathModel:
         c.advance(t)
         words = (a, b, f, kout, kin, rd7)
         if self.words != words:
+            code = (b >> 10) & 7
+            filters = (1 << code if code < 7 else 0) if self.spec.decoder else f
             for label, value, n in [
                 ("KIN", kin, 1),
                 ("K_OUT", kout, 1),
                 ("INPUT", rd7, 1),
-                ("F", f, 8),
+                ("F", filters, 7 if self.spec.decoder else 16),
                 ("L", b, 7),
                 ("C", a, 10),
                 ("ANT", a >> 10, 6),
                 ("SIDE", b >> 8, 2),
-                ("BANK", b >> 10, 6),
             ]:
                 for i in range(n):
                     c.set(t, label + str(i) if n > 1 else label, (value >> i) & 1)
             c.advance(t)
             self.words = words
         spec = self.spec
-        drive = self.radio.step(0.5, spec.drive if carrier else 0, 1, alc, p0)
+        drive = self.radio.step(
+            0.5,
+            spec.drive if carrier else 0,
+            1 + int(c.actual.get("INPUT", False)),
+            alc,
+            p0,
+        )
         digital = self.trip.step(0.5, drive > 0, True, drive, swr)
         rail = self.supply.step(float(supply))
         inhibit = self.trip.inhibit or pins != 3
@@ -143,7 +155,11 @@ class PathModel:
         )
         bypass = drive - pa_in
         filtered = pa * spec.filter_loss
+        if spec.decoder and not c.bits("F", 7):
+            filtered = 0.0
         meter = filtered if c.k_out else bypass
+        tuner = meter if spec.shunt == "insert" else 0.0
+        antenna = meter if spec.shunt != "open" else 0.0
 
         # Conservative incident envelope at the filter, not its passband response.
         def power(k):
@@ -151,9 +167,9 @@ class PathModel:
                 return drive
             if k == "K_OUT":
                 return max(filtered, bypass)
-            if k.startswith(("F", "BANK")):
+            if k.startswith("F"):
                 return pa
-            return meter
+            return antenna if k.startswith("ANT") else tuner
 
         self.monitor.sample(t, c, power)
         self.state = dict(
@@ -162,7 +178,9 @@ class PathModel:
             pa=pa,
             filtered=filtered,
             bypass=bypass,
-            atu=meter,
+            meter=meter,
+            atu=tuner,
+            antenna=antenna,
             rail=rail,
             analog=self.trip.inhibit,
             observed=pins != 3,
@@ -174,7 +192,7 @@ class PathModel:
 
 
 def predict(r, spec=Fixture(), stimulus="steady"):
-    path = PathModel(spec)
+    path = PathModel(replace(spec, decoder=r["build"].endswith("pk1")))
     # Start settled in keyed TX before the two frequency changes.
     row = r["phases"][2]["edges"][0]
     for _ in range(200):
