@@ -58,7 +58,7 @@ The user-reported presets use [RSP-2000-48](https://www.meanwell.com/Upload/PDF/
 
 Sheet 4 identifies P RF0 ON_3KW, RG0/1 SEL_VPA1/2 and RA14 AL_3KW. Follow RF0 defaults to active low for June V3. Select Active high for the two tested 2K builds. Supply ADCs enables a simplified voltage and current conversion using the divider and parallel shunts on sheets 23/34. The power estimate uses gain, 400 W simulation ceiling and available V × I × efficiency. The June [RF trial](board-rf.json) illustrates the calibration gap. Modeled 50 W and 1.89 A displayed as 227 W and 1.2 A. Do not use these readings as power predictions.
 
-21 peers sampled AN0/1/2/8 (TMP2, VPA, IPA, TMP3 on the reference). Four 2K peers also sampled AN3/4/5. Sheets 21, 22 and 26 show shared RD0/OC1 fan PWM, four tach inputs RD8–11 via U18 and a separate CPU1 RD9/IC2 input for fan 5. Shared and Dual modes explore OC1 alone or OC1/OC3. June P+3CC0 and +3D28 use PR3=449. In a hot run commands rose from 71/4 to 431/431. FAN5 edges are synthetic at 50 Hz. Feedback permits individual stalls. PSU fan and thermal faults approximate rail loss, independently of the chassis fan controls.
+21 peers sampled AN0/1/2/8 (TMP2, VPA, IPA, TMP3 on the reference). Four 2K peers also sampled AN3/4/5. Sheets 21, 22 and 26 show shared RD0/OC1 fan PWM, four tach inputs RD8–11 via U18 and a separate CPU1 RD9/IC2 input for fan 5. Shared and Dual modes explore OC1 alone or OC1/OC2. June P+3CC0 and +3D28 use PR3=449. In a hot run commands rose from 71/4 to 431/431. FAN5 edges are synthetic at 50 Hz. Feedback permits individual stalls. PSU fan and thermal faults approximate rail loss, independently of the chassis fan controls.
 
 ## GPIO, expanders and filter isolation
 

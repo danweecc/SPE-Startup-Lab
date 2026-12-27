@@ -1,5 +1,7 @@
 # Relay inventory and RF routing
 
+[Compare the 2K decoder with the smaller models’ direct band outputs](BOARDS.md)
+
 [Hardware index and schematic source](README.md) · [I/O expanders](CONTROL.md) · [Switching tests](../c-lab/SWITCH-37.md)
 
 Designators restart on each board. Use the PDF page and board identifier together. A and B commonly identify the coil and a contact of one device. Additional poles can carry other suffixes. This inventory covers the relay groups identifiable on the 2011 2K-FA drawings. Physical assignments on smaller amplifiers need their own board evidence.

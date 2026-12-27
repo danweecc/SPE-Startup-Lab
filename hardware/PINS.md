@@ -14,7 +14,7 @@
 ## Main differences
 
 * Only the six 2K builds sampled CPU2 AN3/4/5 (pins 22/21/20). The 2K drawing labels the corresponding rails +12 V, −12 V and +5 V. The other 31 configured those pads as outputs in some revisions or left them unresolved.
-* All 31 smaller/Taurus builds enabled CPU2 OC2 (RD1, pin 76). None of the 2K captures enabled OC2. The 2K drawing leaves this pad unassigned. The smaller-board destination remains unknown. OC1 is common.
+* All 31 smaller/Taurus builds enabled CPU2 OC2 (RD1, pin 76). None of the 2K captures enabled OC2. The 2K drawing leaves this pad unassigned. The [OC2 study](BOARDS.md) links the second PWM demand to IC3/4 in 13 builds. Physical fan connectors remain unknown. OC1 is common.
 * CPU1 RA7 (92) and RG14 (95) are useful revision discriminators. See the per-build CSV. A change of output state does not establish what those pins drive.
 * The CPU1 PMP configuration and keyboard lookup were common. See [LCD](LCD.md) and [panel](PANEL.md). CPU1 IC1 was enabled. The IC2 alternate function on the fan 5 pad is not evidence that firmware used input capture there.
 * CPU2 PTT requests and PA, filter and ATU commands travel over different interfaces. See [controls](CONTROL.md) and [relay paths](RELAYS.md) for functional interpretation.
@@ -30,7 +30,7 @@ These are final direction registers in the virtual I²C devices. Each pair is he
 | CPU1 0x22 | — | 00/00 | 00/00 | 00/00 | 00/00 |
 | CPU2 0x21 | 00/00 | 00/00 | 00/00 | 00/00 | 00/00 |
 
-The all-output 0x21 exception is 17_05_11_A.pk1. At CPU1 0x21, EC leaves B2 and B3 as inputs but E0 makes them outputs. Do not transfer the complete 2K filter decoder mapping to smaller units. The additional 0x22 is a candidate for extra switching signals. The bus trace establishes an accessed address without identifying the physical IC or its loads.
+The all-output 0x21 exception is 17_05_11_A.pk1. At CPU1 0x21, EC leaves B2 and B3 as inputs but E0 makes them outputs. Do not transfer the complete 2K filter decoder mapping to smaller units. The [band study](BOARDS.md) decodes 0x22 on all 31 smaller builds. The bus trace establishes an accessed address without identifying the physical IC or its loads.
 
 [64 expander positions as CSV](expander-pins.csv). Direction reflects final virtual register state. Reference names are provisional, particularly B2–B4 on CPU1 0x21. Each question mark denotes an unresolved load.
 
@@ -68,22 +68,22 @@ The all-output 0x21 exception is 17_05_11_A.pk1. At CPU1 0x21, EC leaves B2 and 
 | CPU1 0x21 | B5 | ? | I ×5, O ×1 | I | I | I | I |
 | CPU1 0x21 | B6 | ? | I ×5, O ×1 | I | I | I | I |
 | CPU1 0x21 | B7 | ? | I ×5, O ×1 | I | I | I | I |
-| CPU1 0x22 | A0 | ? | — | O | O | O | O |
-| CPU1 0x22 | A1 | ? | — | O | O | O | O |
-| CPU1 0x22 | A2 | ? | — | O | O | O | O |
-| CPU1 0x22 | A3 | ? | — | O | O | O | O |
-| CPU1 0x22 | A4 | ? | — | O | O | O | O |
-| CPU1 0x22 | A5 | ? | — | O | O | O | O |
-| CPU1 0x22 | A6 | ? | — | O | O | O | O |
-| CPU1 0x22 | A7 | ? | — | O | O | O | O |
-| CPU1 0x22 | B0 | ? | — | O | O | O | O |
-| CPU1 0x22 | B1 | ? | — | O | O | O | O |
-| CPU1 0x22 | B2 | ? | — | O | O | O | O |
-| CPU1 0x22 | B3 | ? | — | O | O | O | O |
-| CPU1 0x22 | B4 | ? | — | O | O | O | O |
-| CPU1 0x22 | B5 | ? | — | O | O | O | O |
-| CPU1 0x22 | B6 | ? | — | O | O | O | O |
-| CPU1 0x22 | B7 | ? | — | O | O | O | O |
+| CPU1 0x22 | A0 | ? | — | O 6/4 m | O 6 m | O 6 m | O 6 m |
+| CPU1 0x22 | A1 | ? | — | O 10 m | O 10 m | O 10 m | O 10 m |
+| CPU1 0x22 | A2 | ? | — | O 12 m | O 12 m | O 12 m | O 12 m |
+| CPU1 0x22 | A3 | ? | — | O 15 m | O 15 m | O 15 m | O 15 m |
+| CPU1 0x22 | A4 | ? | — | O 17 m | O 17 m | O 17 m | O 17 m |
+| CPU1 0x22 | A5 | ? | — | O 20 m | O 20 m | O 20 m | O 20 m |
+| CPU1 0x22 | A6 | ? | — | O 30 m | O 30 m | O 30 m | O 30 m |
+| CPU1 0x22 | A7 | ? | — | O 40/60 m | O 40/60 m | O 40/60 m | O 40/60 m |
+| CPU1 0x22 | B0 | ? | — | O 80 m | O 80 m | O 80 m | O 80 m |
+| CPU1 0x22 | B1 | ? | — | O 160 m | O 160 m | O 160 m | O 160 m |
+| CPU1 0x22 | B2 | ? | — | O low | O low | O low | O low |
+| CPU1 0x22 | B3 | ? | — | O low | O low | O low | O low |
+| CPU1 0x22 | B4 | ? | — | O low | O low | O low | O low |
+| CPU1 0x22 | B5 | ? | — | O low | O low | O low | O low |
+| CPU1 0x22 | B6 | ? | — | O low | O low | O low | O low |
+| CPU1 0x22 | B7 | ? | — | O 60 m | O 60 m | O 60 m | O 60 m |
 | CPU2 0x21 | A0 | ? | O | O | O | O | O |
 | CPU2 0x21 | A1 | ? | O | O | O | O | O |
 | CPU2 0x21 | A2 | ? | O | O | O | O | O |
@@ -103,7 +103,7 @@ The all-output 0x21 exception is 17_05_11_A.pk1. At CPU1 0x21, EC leaves B2 and 
 
 ## Peripheral counts
 
-Cells count builds with an observed enable or ADC conversion. CPU1 uses an external Timer 4 clock on RC3 in every build. The 32-bit timer uses Timer 5 as its upper half. There need not be a separate Timer 5 enable. See [frequency counter](../RF-COUNTER.md). CPU2 Timer 2 and OC2 are enabled on the 31 non-2K builds. Their shared occurrence does not prove a particular timer selection or load. All 31 also write OC2RS, including one case with only a zero value. The register observations are in the raw file.
+Cells count builds with an observed enable or ADC conversion. CPU1 uses an external Timer 4 clock on RC3 in every build. The 32-bit timer uses Timer 5 as its upper half. There need not be a separate Timer 5 enable. See [frequency counter](../RF-COUNTER.md). CPU2 Timer 2 and OC2 are enabled on the 31 non-2K builds. Their shared occurrence does not prove a particular timer selection or load. All 31 write nonzero OC2RS in the extended heat test. The shorter pin survey captured one case with only zero. The register observations are in the raw file.
 
 | Resource | 2K-FA (6) | 1.3K-FA (13) | 1.5K-FA (13) | 1.5K Taurus (4) | 1K Taurus (1) |
 | --- | --- | --- | --- | --- | --- |

@@ -31,22 +31,22 @@ CPU1 0x21,B4,Filter,O,O,O,O,O
 CPU1 0x21,B5,?,"I ×5, O ×1",I,I,I,I
 CPU1 0x21,B6,?,"I ×5, O ×1",I,I,I,I
 CPU1 0x21,B7,?,"I ×5, O ×1",I,I,I,I
-CPU1 0x22,A0,?,—,O,O,O,O
-CPU1 0x22,A1,?,—,O,O,O,O
-CPU1 0x22,A2,?,—,O,O,O,O
-CPU1 0x22,A3,?,—,O,O,O,O
-CPU1 0x22,A4,?,—,O,O,O,O
-CPU1 0x22,A5,?,—,O,O,O,O
-CPU1 0x22,A6,?,—,O,O,O,O
-CPU1 0x22,A7,?,—,O,O,O,O
-CPU1 0x22,B0,?,—,O,O,O,O
-CPU1 0x22,B1,?,—,O,O,O,O
-CPU1 0x22,B2,?,—,O,O,O,O
-CPU1 0x22,B3,?,—,O,O,O,O
-CPU1 0x22,B4,?,—,O,O,O,O
-CPU1 0x22,B5,?,—,O,O,O,O
-CPU1 0x22,B6,?,—,O,O,O,O
-CPU1 0x22,B7,?,—,O,O,O,O
+CPU1 0x22,A0,?,—,O 6/4 m,O 6 m,O 6 m,O 6 m
+CPU1 0x22,A1,?,—,O 10 m,O 10 m,O 10 m,O 10 m
+CPU1 0x22,A2,?,—,O 12 m,O 12 m,O 12 m,O 12 m
+CPU1 0x22,A3,?,—,O 15 m,O 15 m,O 15 m,O 15 m
+CPU1 0x22,A4,?,—,O 17 m,O 17 m,O 17 m,O 17 m
+CPU1 0x22,A5,?,—,O 20 m,O 20 m,O 20 m,O 20 m
+CPU1 0x22,A6,?,—,O 30 m,O 30 m,O 30 m,O 30 m
+CPU1 0x22,A7,?,—,O 40/60 m,O 40/60 m,O 40/60 m,O 40/60 m
+CPU1 0x22,B0,?,—,O 80 m,O 80 m,O 80 m,O 80 m
+CPU1 0x22,B1,?,—,O 160 m,O 160 m,O 160 m,O 160 m
+CPU1 0x22,B2,?,—,O low,O low,O low,O low
+CPU1 0x22,B3,?,—,O low,O low,O low,O low
+CPU1 0x22,B4,?,—,O low,O low,O low,O low
+CPU1 0x22,B5,?,—,O low,O low,O low,O low
+CPU1 0x22,B6,?,—,O low,O low,O low,O low
+CPU1 0x22,B7,?,—,O 60 m,O 60 m,O 60 m,O 60 m
 CPU2 0x21,A0,?,O,O,O,O,O
 CPU2 0x21,A1,?,O,O,O,O,O
 CPU2 0x21,A2,?,O,O,O,O,O

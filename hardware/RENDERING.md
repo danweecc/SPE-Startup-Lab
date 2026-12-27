@@ -6,6 +6,14 @@
 
 This study covers 37 stock application pairs on disposable virtual boards. It excludes the original 1K-FA. The results refer to the stock renderer. The [replacement tile driver](../c-lab/TILE-PANEL-37.md) uses a different design.
 
+## What Term actually draws
+
+Static inspection of 17 Windows clients found the same cell-rendering pattern across the USB and RS-232 packages for 1.3K 2.5, 1.5K 1.1, 2K 2.3 and 2.1, and Taurus. The custom patterns for codes 0x80–0xDF matched the lab font byte for byte. Slots 0xE0–0xE6 were blank in these clients, so do not assume a newer custom character will appear remotely.
+
+For example, in Term_13k_USB.exe the receive paths at 0x4039CB and 0x403BC2 fill a buffer at object offset 0x5B0. The loop at 0x4038CD reads 40 × 8 codes, tests bit (1 << row) in the column mask at 0x6F0, and draws at (6 × column, 8 × row). The routine at 0x402E3C looks up eight rows at 0x46B568 + 8 × code and handles reverse video locally. These are executable addresses for this example only. No live connection was used.
+
+Term therefore receives character identities and attributes. Redefining the local character generator or drawing pixels on the amplifier does not update the PC font. For replacement firmware, maintain a compatible screen for legacy clients independently of the front panel. Future timing tests should separate glyph upload cost, changed-cell runs, partial graphics transfers and full refreshes.
+
 ## Three representations of the screen
 
 | Location | Layout | Purpose |

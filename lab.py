@@ -329,7 +329,8 @@ class SpiRestart:
 
 
 class Rig:
-    def __init__(self, path, ee=None, delta=18000):
+    def __init__(self, path, ee=None, delta=18000, *, package_name=None):
+        self.package_name = package_name if isinstance(path, tuple) else Path(path).name
         a, b = path if isinstance(path, tuple) else package(path)
         keybase = a.index(bytes.fromhex("00380034002c001c")) + 104
         self.m, self.p = Device(a, 0), Device(b, 1)

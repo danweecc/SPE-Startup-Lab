@@ -54,9 +54,9 @@ These snapshots capture the modeled machine between complete steps. They cannot 
 | Frequency | Supplied 14,250 and 7,111 kHz via virtual CAT1, then 18,125 and 10,125 via CAT2. Several older releases use a shared active field, so only the currently selected input is refreshed from it. |
 | Band | Matched band changes on each input. Input records are spaced 16 bytes on the 2011 2K, 20 on many releases and 22 on several later releases. |
 | Assignment | Smaller units use bank and band. The 2K uses input and band, with 10 entries per input in 2011 and 11 on later tested releases. The selector in the upper nibble indexes the antenna nibbles. Empty and unknown routes have no usable load. |
-| CPU2 fans | [Measured responses](fan-response.csv) to repeated AN5 levels 72, 210 and 72. Auto uses the command halfwords read by the capture handlers where identified. Other versions use OC1 and OC3 PWM, shared OC1 on the 2K, or OC3 for the 2015 PK2. Shared and Dual overrides remain available. The RPM and temperature models are illustrative. |
+| CPU2 fans | [Measured responses](fan-response.csv) to repeated AN5 levels 72, 210 and 72. Auto uses the command halfwords read by the capture handlers where identified. Other versions use OC1 and OC2 PWM, shared OC1 on the 2K, or OC2 for the 2015 PK2. Shared and Dual overrides remain available. The RPM and temperature models are illustrative. |
 
-The heat test supplied synthetic tach edges. PR3 varied from 449 to 1439. The 2K images held OC1 at 1439 through the final 800 ms at the lower stimulus. That window does not establish a permanent latch. On the 2015 PK2 only OC3 responded in the test. Treat the assumed grouping of physical fans separately from the measured commands.
+The heat test supplied synthetic tach edges. PR3 varied from 449 to 1439. The 2K images held OC1 at 1439 through the final 800 ms at the lower stimulus. That window does not establish a permanent latch. On the 2015 PK2 only OC2 responded in the test. Treat the assumed grouping of physical fans separately from the measured commands.
 
 ## Why the 2011 2K-FA looked idle
 

@@ -84,7 +84,7 @@ class Contacts:
                 ("L", b, 7),
                 ("C", a, 10),
                 ("ANT", a >> 10, 6),
-                ("F", f if raw else (1 << (coil - 1) if coil else 0), 8),
+                ("F", f if raw else (1 << (coil - 1) if coil else 0), 16 if raw else 8),
             ]:
                 for i in range(size):
                     self.set(t, prefix + str(i), word >> i & 1)

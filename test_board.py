@@ -61,6 +61,7 @@ def data():
 print(ascii(data()), flush=True)
 
 assert set(r.m.i2c.chips) == {32, 33, 34} and not r.board.filters.valid
+assert r.board.filters.lines == 0x80 and r.board.filters.band == "40"
 assert r.board.vout == 48 and r.m.irqs[5] > 0 and r.m.c.get(0x3D0) == 7148
 Path("board-rf.json").write_text(json.dumps(data(), indent=1))
 toggle("track", 1)

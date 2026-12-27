@@ -22,7 +22,7 @@ def fan_source(z, sha):
     if name.endswith(".pk1"):
         return "Shared"
     if name == "14_10_15_A_15s.pk2":
-        return "OC3"
+        return "OC2"
     return "Dual"
 
 
@@ -34,7 +34,7 @@ def demands(p, override=False):
     oc = [min(1, (p.c.get(a) & 65535) / period) for a in (0x1F803020, 0x1F803220)]
     if source == "Shared":
         return [oc[0]] * 2
-    if source == "OC3":
+    if source in ("OC2","OC3"):
         return [oc[1]] * 2
     return oc
 

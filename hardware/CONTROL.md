@@ -49,11 +49,11 @@ Addresses below are seven-bit bus addresses. Port assignments are inferred from 
 | CPU1 0x21 | A7 | K_OUT, separate from the inductor code |
 | CPU1 0x21 | B0–1 | C_IN and C_OUT |
 | CPU1 0x21 | B2–4 | Filter selection via a 74HCT238 and optocouplers on the reference drawing |
-| CPU1 0x22 | Model dependent | Additional device observed on smaller units, assignments unresolved |
+| CPU1 0x22 | A0–7, B0–1 and B7 | [Band selection and 60 m flag](BOARDS.md) on 31 smaller builds. B2–6 stayed low |
 | CPU2 0x21 | Separate bus | Do not apply the CPU1 tuner map |
 
 The historical [expander comparison](../expander-check.csv) covered 25 builds. B-port directions differ, even between 2K revisions. The later [K_OUT study](../c-lab/SWITCH-37.md) covers all 37. The [EEPROM population study](../c-lab/PHYSICAL-37.md) treats nonvolatile storage separately.
 
 ## Fans, temperature and power
 
-CPU2 RD0/OC1 controls shared fan PWM. RD8–11 receive four tachometer inputs via U18. CPU1 RD9/IC2 monitors fan 5. The control and power boards also have supply fan switching. CPU2 AN0/1/2/8 monitor temperature and PA supply signals on the reference board. Some 2K firmware reads additional channels. The [supply model and assumptions](../MOTHERBOARD.md) describe polarity and calibration gaps. Simulated readings are unsuitable as physical operating limits.
+On the 2K reference, CPU2 RD0/OC1 controls shared fan PWM. Smaller models also drive [RD1/OC2](BOARDS.md). RD8–11 receive four tachometer inputs via U18. CPU1 RD9/IC2 monitors fan 5. The control and power boards also have supply fan switching. CPU2 AN0/1/2/8 monitor temperature and PA supply signals on the reference board. Some 2K firmware reads additional channels. The [supply model and assumptions](../MOTHERBOARD.md) describe polarity and calibration gaps. Simulated readings are unsuitable as physical operating limits.

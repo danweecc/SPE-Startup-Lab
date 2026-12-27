@@ -19,6 +19,7 @@ MAX = 128 * 1024 * 1024
 
 
 def classes():
+    from comparators import Comparators
     from buzzer import Buzzer
     from detector import Detector
     from rf_network import Network
@@ -37,7 +38,7 @@ def classes():
     return {t.__name__: t for t in (
         Network, Detector, Buzzer, Connectors, Bus, MCP, Fans, Loads, Divider, FilterBoard,
         Motherboard, Settings, Supply, Drive, Plant, RadioALC, Contacts,
-        Timing, Capture, Sweep, Dummy, SpiRestart,
+        Timing, Capture, Sweep, Dummy, SpiRestart, Comparators,
     )}
 
 

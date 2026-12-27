@@ -2,9 +2,14 @@
 
 
 from comparators import Comparators
+from board_profiles import profile, direct, band_label
 
 
 class Motherboard:
+    @property
+    def profile(self):
+        return profile(self.r)
+
     def __init__(self, r):
         self.r = r
         self.mains = True
@@ -240,8 +245,9 @@ class Motherboard:
                 self.vout / (1 + 36.5 * (1 / 1.62 + 1 / 78.7)) if self.pa else 0
             )
             adc[2] = sample(self.amps * 0.005 * 38.3 / 4.64)
-            adc[3] = adc[4] = sample(12 * 4.99 / 19.99)
-            adc[5] = sample(5 * 4.99 / 8.31)
+            if self.profile["rails"]:
+                adc[3] = adc[4] = sample(12 * 4.99 / 19.99)
+                adc[5] = sample(5 * 4.99 / 8.31)
             adc[0] = adc[8] = m.adc[5]
             if "Temp2" in self.faults:
                 adc[0] = 1023
@@ -280,12 +286,17 @@ class FilterBoard:
         self.stuck = False
         self.loss = False
         self.ready = 0
+        self.lines = self.band = None
         self.valid = False
 
     def update(self, r):
         bus = r.m.i2c
+        cfg = r.board.profile
+        self.lines = direct(bus,cfg)
+        self.band = band_label(cfg,self.lines)
         self.valid = (
-            33 in bus.chips and 34 not in bus.chips and not (bus.chips[33].reg[1] & 28)
+            cfg["path"]=="encoded" and 33 in bus.chips and 34 not in bus.chips
+            and tuple(bus.chips[33].reg[:2]) == (0,cfg["dir_b"])
         )
         self.command = bus.decode()["filter_index"] + 1 if self.valid else 0
         if self.command == 8:

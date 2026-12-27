@@ -29,7 +29,7 @@ class BusPanel:
         self.words.configure(width=63, height=6, justify="left")
         label(
             row(parent, BG),
-            "02    Filter driver    •    2011 2K pin map only",
+            "02    Filter driver    •    Model-specific band outputs",
             TEAL,
             11,
         )
@@ -52,7 +52,7 @@ class BusPanel:
             ).pack(side="left")
         label(
             row(parent),
-            "Faults require the 2K mapping. No filter decoding for address 22h.",
+            "Opto faults apply only to the 2K decoder. 22h shows logic levels.",
             SUB,
             9,
         )
@@ -121,19 +121,32 @@ class BusPanel:
                     f" {n}     {a:02X}        {m.reg[1]:02X}:{m.reg[0]:02X}       {m.reg[21]:02X}:{m.reg[20]:02X}         {m.word:04X}"
                 )
         self.words.config(text="\n".join(lines))
-        if f.valid:
+        cfg = r.board.profile
+        if cfg["path"] == "direct":
+            value = getattr(f, "lines", None)
+            band = getattr(f, "band", None)
+            state = (
+                "waiting"
+                if value is None
+                else f"22h {value:04X}   "
+                + (band + " m" if band else "no settled code")
+            )
+            text = f"{cfg['model']}   {state}\nCPU2 fan PWM {cfg['fan']}    OC2RS {r.p.c.get(0x1F803220) & 65535}{('    RA6 ' + str((r.m.lines.get(0, 0) >> 6) & 1)) if cfg['power_pad'] else ''}\nPhysical relay destinations unverified"
+        elif f.valid:
             d = r.m.i2c.decode()
-            pair = f"K{2*f.contacts-1} / K{2*f.contacts}" if f.contacts else "none"
-            text = f"FLT {f.command}    Opto output {f.coil}    Contacts {pair}\nL {d['L']}    C {d['C']}   IN/OUT {d['C_IN']}/{d['C_OUT']}   ANT mask {d['ant_mask']:02X}\nK_OUT command {r.m.i2c.word(33)>>7&1}"
+            pair = (
+                f"K{2 * f.contacts - 1} / K{2 * f.contacts}" if f.contacts else "none"
+            )
+            text = f"2K-FA    FLT {f.command}    Opto output {f.coil}    Contacts {pair}\nL {d['L']}    C {d['C']}   IN/OUT {d['C_IN']}/{d['C_OUT']}   ANT mask {d['ant_mask']:02X}\nK_OUT command {r.m.i2c.word(33) >> 7 & 1}"
         else:
-            text = "2K filter mapping inactive. Raw outputs shown above."
+            text = "Decoder inactive. Raw outputs shown above."
         self.status.config(text=text)
         c = (r.m, r.p)[self.which.current()]
         from itertools import islice
 
         self.frames.config(
             text="\n".join(
-                f"{t:8.1f}    {b[0]>>1:02X}  {'R' if b[0]&1 else 'W'}     {bytes(b).hex(' ').upper()[:38]}"
+                f"{t:8.1f}    {b[0] >> 1:02X}  {'R' if b[0] & 1 else 'W'}     {bytes(b).hex(' ').upper()[:38]}"
                 for t, b in islice(reversed(c.i2c.frames), 8)
             )
         )

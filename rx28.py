@@ -21,7 +21,7 @@ def jobs():
 
 def configured(job, cat=False, tuner=False, *, identity=None):
     i, n, a, b = job
-    r = Rig((a, b))
+    r = Rig((a, b),package_name=n)
     m = r.m
     m.ee[156] = (
         61

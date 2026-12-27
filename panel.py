@@ -599,7 +599,7 @@ class Panel:
         self.sweep = None
         for v in [self.follow, self.auto, *self.stalls]:
             v.set(0)
-        self.r = Rig(self.images, ee)
+        self.r = Rig(self.images, ee, package_name=self.spec["name"])
         if getattr(self, 'scope_win', None):
             self.scope_win.attach()
         if fixture and ee is None and "fixture_identity" in self.spec:
