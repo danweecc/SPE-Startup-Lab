@@ -91,7 +91,8 @@ class Pair:
     def step(self):
         m, p = self.m, self.p
         if self.job is None:
-            p.adc[2:8] = m.adc[2:8]
+            if p.c.get(SIM + 950*4) not in (0x53504501,0x53504502):
+                p.adc[2:8] = m.adc[2:8]
             p.c.put(SIM + 248, m.c.get(SIM + 248))
         m.step(18000)
         p.step(18000)

@@ -1,5 +1,7 @@
 # Warnings, control signals and peripheral ICs
 
+[USB DTR/RTS, wake sources and PA supply control across 37 builds](SUPPLY.md)
+
 [Hardware index and drawing references](README.md) · [Pin inventory](../gpio.csv) · [Relay inventory](RELAYS.md)
 
 ## From transceiver to PA

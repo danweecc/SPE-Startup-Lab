@@ -81,6 +81,7 @@ def build(watch=False, quiet=False):
                 "startup.S",
                 "hal.c",
                 "watch.c",
+                "board_probe.c",
                 "telemetry.c",
                 "transfer.c",
                 "panel.c",
@@ -100,7 +101,7 @@ def build(watch=False, quiet=False):
                 "remote.c",
             ]
             if watch and side == 1
-            else ["startup.S", "hal.c", "cat_peer.c"]
+            else ["startup.S", "hal.c", "cat_peer.c", "board_probe.c"]
             if watch
             else [
                 "startup.S",

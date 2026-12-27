@@ -63,6 +63,7 @@ def install(pair, images, cut=None):
 class Core(Guest):
     def __init__(self, buf, side, model):
         self.panel_bus = None
+        self.pots = [None, None]
         self.timing = None
         self.recent = deque(maxlen=10)
         self.bus = [[], []]
@@ -93,6 +94,12 @@ class Core(Guest):
         super().step(delta)
 
     def io(self, u, op, a, size, value, data):
+        if a-IO == 0x5820 and op != UC_MEM_READ and not self.peer:
+            if value >> 12 == 1:
+                for j in (0,1):
+                    if value & (256 << j):
+                        self.pots[j] = value & 255
+            return
         if self.panel_bus and a-IO in (0x7010,0x7020,0x7040):
             return self.panel_bus.access(a,op,value)
         if self.timing and self.timing.io(u, op, a, a - IO, value):

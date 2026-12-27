@@ -1,5 +1,7 @@
 # SPE Expert hardware reference
 
+[USB DTR/RTS, wake sources and PA supply control across 37 builds](SUPPLY.md)
+
 [RF0, supply control, protection and thermal decisions](INTERLOCKS.md) · [Original versus replacement I/O](io-gaps.csv)
 
 [Keyed filter timing, thermal control and AUX outputs](ROUTING.md) | [Interactive timeline](route-view.html)

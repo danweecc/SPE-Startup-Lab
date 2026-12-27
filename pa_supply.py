@@ -3,6 +3,7 @@ from dataclasses import dataclass
 from pathlib import Path
 import json, math, csv
 from functools import lru_cache
+from supply_logic import signals
 
 @lru_cache(maxsize=1)
 def profiles():
@@ -30,6 +31,10 @@ def profiles():
         data=row['supply']
         for key in ('files','codes','volts'):data[key]=tuple(data[key])
         out[sha]=data
+    for row in out.values():
+        for base in ("30_09_20_D","02_12_20_C"):
+            if base+".pk2" in row["files"] and base+".pk3" not in row["files"]:
+                row["files"]+=(base+".pk3",)
     return out
 
 @dataclass(frozen=True)
@@ -42,6 +47,8 @@ class Settings:
     bias: float=.5
     load: float=0
     sensor: float=1
+    voltage_sensor: float=1
+    require_rf_sample: bool=False
     def __post_init__(self):
         if len(self.volts)!=3 or not 0<self.volts[0]<=self.volts[1]<=self.volts[2]<=79:
             raise ValueError('Specify three ordered simulation voltages above 0 and up to 79 V')
@@ -49,7 +56,7 @@ class Settings:
                            any(int(k)!=k for k in self.codes)):
             raise ValueError('P1 knots must be three increasing bytes')
         for key,lo,hi in [('rise',0,10000),('fall',0,10000),('resistance',0,10),('bias',0,100),
-                          ('load',0,100),('sensor',.01,10)]:
+                          ('load',0,100),('sensor',.01,10),('voltage_sensor',.01,10)]:
             if not lo<=getattr(self,key)<=hi:raise ValueError(f'{key} must be within {lo} to {hi}')
 
 class Supply:
@@ -62,6 +69,14 @@ class Supply:
         self.command='Waiting'
         self.saturated=False
         self.enabled=False
+        self.detectors=None
+        self.threshold=0
+        self.inputs=signals(board,self.info["two"])
+
+    def observe_rf(self,drive,forward,threshold=0):
+        self.detectors=(drive,forward)
+        self.threshold=threshold
+
 
     def select(self,r):
         volts=self.cfg.volts
@@ -84,7 +99,9 @@ class Supply:
 
     def step(self,b):
         r=b.r
-        valid=5 in r.p.lines and bool(r.p.lines[5]&1)==self.info['two']
+        self.inputs=signals(b,self.info['two'],self.detectors,self.threshold)
+        self.detectors=None
+        valid=self.inputs.rail_requested
         self.enabled=b.pa and b.live and not b.alarm and valid
         self.target=self.select(r) if self.enabled else 0.
         if not self.enabled:self.command="RF0 / PA off"
@@ -98,8 +115,8 @@ class Supply:
         self.draw(b,0)
 
     def draw(self,b,watts):
-        r=b.r
-        biased=self.enabled and self.rail>0 and not r.m.lines.get(5,2)&2
+        biased=self.enabled and self.rail>0 and self.inputs.bias_requested and not b.trip
+        if self.cfg.require_rf_sample and self.inputs.rf_quiet is None:biased=False
         fixed=(self.cfg.bias+self.cfg.load) if biased else 0.
         demand=watts if biased and not b.trip else 0.
         R=self.cfg.resistance
@@ -120,7 +137,7 @@ class Supply:
         # Use nominal calibration, never auto-cancel a changed virtual EEPROM trim.
         raw=self.current*10*self.cfg.sensor/self.info['gain']
         i=512+round(raw/.8695) if self.info['taurus'] else round(raw/.8064)
-        v=round(b.vout*10/.782)
+        v=round(b.vout*10*self.cfg.voltage_sensor/.782)
         self.saturated=max(v,i)>1023
         b.r.p.adc[1:3]=[min(1023,v),min(1023,i)]
 

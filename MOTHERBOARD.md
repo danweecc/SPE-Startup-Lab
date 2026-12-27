@@ -1,5 +1,7 @@
 # Startup Lab 0.7.0 | Power, protection and board signals
 
+[USB DTR/RTS, wake sources and PA supply control across 37 builds](hardware/SUPPLY.md)
+
 [Native LCD benchmarks on four CPUs, distributed testing, ATU replay and analog trips](LCD-FLEET.md)
 
 [RF, filter, antenna and ATU switching times](SWITCH-TIMING.md) · [Offline timeline](switch-timeline.html)

@@ -1,5 +1,7 @@
 # Dual PIC32 C lab
 
+[USB DTR/RTS, wake sources and PA supply control across 37 builds](../hardware/SUPPLY.md)
+
 [RF0, supply control, protection and thermal decisions](../hardware/INTERLOCKS.md) · [Original versus replacement I/O](../hardware/io-gaps.csv)
 
 [Hardware-assisted LCD renderer and 37-profile results](TILE-PANEL-37.md) covers the 240 x 64 display, PMP service, page changes and alarm latency.

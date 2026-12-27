@@ -1,5 +1,7 @@
 # RF0, PA switching and thermal control across 37 firmware pairs
 
+[USB DTR/RTS, wake sources and PA supply control across 37 builds](SUPPLY.md)
+
 [Hardware index](README.md) · [Switching timeline](ROUTING.md) · [Pin matrix](PINS.md) · [Type 0x23](../SPI2.md) · [I/O comparison](io-gaps.csv)
 
 **CPU2 RF0 tracks a request from CPU1. It is a poor indication of whether RF has actually stopped.** The strongest evidence comes from changing just two bits of the interprocessor message in the emulator, then comparing those results with unmodified switching and fault runs. RF0 here means port F bit zero on the second processor. RF1 and RA7 below are on CPU1.

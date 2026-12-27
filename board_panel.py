@@ -37,7 +37,8 @@ class BoardPanel:
         label(w, "Grace")
         self.grace = field(w, "1500", 5)
         w = row(parent)
-        btn(w, "Front ON", lambda: u.r.board.on())
+        btn(w, "Front ON", lambda: u.r.board.on("Front ON"))
+        check(w, "External DTR", "adapter_dtr")
         btn(w, "KTerm", lambda: u.r.io.kterm())
         btn(w, "Hard cut", lambda: u.r.board.off(), "#8c4140")
         btn(w, "Reset M", lambda: u.r.reset_cpu(0))
@@ -205,7 +206,7 @@ class BoardPanel:
             )
         state = "RUN" if b.live else "RAMP" if b.latch else "OFF"
         self.wake.config(
-            text=f"{state}   ISO2 {int(b.opto)}    remote {int(b.remote)}    RG15 {r.p.pins(6) >> 15}    PM2 {int(bool(r.m.pm & 4))}   RF0 {int(b.rc)}"
+            text=f"{state}   ISO2 {int(b.opto)}    remote {'+'.join(b.wake_sources) or 'off'}    RG15 {r.p.pins(6) >> 15}    PM2 {int(bool(r.m.pm & 4))}   RF0 {int(b.rc)}"
         )
         self.ps.config(
             text=f"{b.vout:5.1f} V    {b.amps:5.2f} A   limiting {b.alc:3.0%}   TMR4 {b.count}   IC1 {r.m.irqs[5]}"

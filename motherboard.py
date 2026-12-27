@@ -32,6 +32,9 @@ class Motherboard:
         self.delay = 25
         self.schematic = False
         self.rs232 = False
+        self.adapter_dtr = False
+        self.front_until = 0
+        self.wake_sources = ()
 
         self.hold = False
         self.grace = 1500
@@ -79,6 +82,7 @@ class Motherboard:
     def off(self, source="Bench cutoff"):
         if self.latch or self.live:
             self.record(source)
+        self.front_until = 0
         self.latch = self.live = False
         if self.contacts:
             self.contacts.power_off(self.r.time)
@@ -98,6 +102,8 @@ class Motherboard:
         if self.live or self.latch or not self.mains or not self.logic:
             return
         self.ready = self.r.time + self.delay
+        if source in ("Front ON", "Bench ON"):
+            self.front_until = self.ready + 1
         self.expire = self.ready + self.grace
         self.source = source
         self.record(source)
@@ -107,9 +113,11 @@ class Motherboard:
         r = self.r
         d, s, remote = [r.io.effective(i) for i in (2, 3, 4)]
         self.opto = self.mains and s and not d
-        self.remote = self.mains and (
-            remote or r.io.effective(5) or self.opto or self.rs232 and d
-        )
+        self.wake_sources = tuple(name for name, active in (
+            ("USB ISO2", self.opto), ("CAT1", remote), ("CAT2", r.io.effective(5)),
+            ("RS232", self.adapter_dtr or (self.rs232 and d)),
+        ) if active and self.mains)
+        self.remote = bool(self.wake_sources)
         if self.schematic:
             if self.remote != self.prev[2]:
                 self.record(f"Remote bus {int(self.remote)}")
@@ -120,7 +128,7 @@ class Motherboard:
                 self.hold = h
                 self.seen |= h
             if self.mains and self.logic:
-                if self.remote or self.button:
+                if self.remote or self.button or r.time < self.front_until:
                     self.on(
                         "USB optocoupler"
                         if self.opto

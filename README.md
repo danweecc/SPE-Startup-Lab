@@ -1,5 +1,7 @@
 # SPE Startup Lab
 
+[USB DTR/RTS, wake sources and PA supply control across 37 builds](hardware/SUPPLY.md)
+
 [RF0, supply control, protection and thermal decisions](hardware/INTERLOCKS.md) · [Original versus replacement I/O](hardware/io-gaps.csv)
 
 [Keyed filter timing, thermal control and AUX outputs](hardware/ROUTING.md) | [Interactive timeline](hardware/route-view.html)

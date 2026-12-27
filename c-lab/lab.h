@@ -51,6 +51,8 @@ void inhibit(void);
 void fail(u32 cause);
 void state(u32 next);
 void hal_init(void);
+void board_probe(void);
+u32 board_fixture(void);
 u32 sim_read(u32 index);
 void sim_out(u32 index, u32 value);
 void uart(u8 byte);

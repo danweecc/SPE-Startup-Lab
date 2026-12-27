@@ -1,5 +1,7 @@
 # PA control and calibration across 25 builds
 
+[USB DTR/RTS, wake sources and PA supply control across 37 builds](hardware/SUPPLY.md)
+
 All findings are from offline emulation, disassembly and the cited drawings. Preserve complete unit-specific nonvolatile storage. Calibration code values are not target voltages, currents, safe limits or recommended replacements. See [Recovery and virtual settings](RECOVERY.md).
 
 ## Main result

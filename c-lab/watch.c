@@ -197,6 +197,7 @@ static u32 pc_frame(void) {
          (side ? (level << 8) | 255 : 0xff00 | level);
 }
 void foreground(void) {
+  if (sim_read(950)) board_probe();
   extern void journal_recover(void);
   if (sim_read(139)) {
     if (sim_read(139) == 1) {

@@ -317,10 +317,12 @@ static void receive(u32 side) {
 }
 void on_timer(void) {
   status.permit = 0;
-  gpio(5, 1, sim_read(51) == 0);
+  u32 model = board_fixture();
+  gpio(5, 1, model ? model == 1 : sim_read(51) == 0);
   status.ms = ++phase / 2;
 }
 void foreground(void) {
+  if (sim_read(950)) board_probe();
   u32 w = spi_read(), type = w >> 26;
   if (type == 33 || type == 34) {
     struct parser *p = port + type - 33;
@@ -360,7 +362,10 @@ void foreground(void) {
     spi_send((7u << 26) | (status.fault ? 0x2000000 : 0) | 1);
   else if (slot == 3)
     spi_send((16u << 26) | ((pins(5) & 4096) ? 0 : 1 + active));
-  else
-    spi_send((2u << 26) | (adc(0) & 1023) | ((adc(1) & 1023) << 16));
+  else {
+    u32 first = board_fixture() ? 1 : 0;
+    u32 voltage = adc(first) & 1023;
+    spi_send((2u << 26) | voltage | ((adc(first + 1) & 1023) << 16));
+  }
   status.state = status.fault ? FAULT : READY;
 }

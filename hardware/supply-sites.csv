@@ -1,0 +1,476 @@
+build,cpu,pin_or_group,offset,nearby_lui,access,nearby_target,direct_refs,observed
+09_11_21_B_V3.pk2,M,RA7,AF50,0xbf88,LAT,,,
+09_11_21_B_V3.pk2,M,RF1,B014,0xbf88,LAT,,,boot
+09_11_21_B_V3.pk2,M,RF1,B05C,0xbf88,LAT,,,
+09_11_21_B_V3.pk2,M,RF1,DA04,0xbf88,LAT,D9F8,DBC8 16954,
+09_11_21_B_V3.pk2,M,RF1,105C4,0xbf88,LAT,10590,2C08 2E54 3804 1062C,loss release trip
+09_11_21_B_V3.pk2,M,RF1,134D8,0xbf88,LAT,13488,13C5C 13CE8 13D1C 13D38 13D84 13DB0,
+09_11_21_B_V3.pk2,M,RF1,16498,0xbf88,LAT,16484,2C74 2F78 2FDC,keyed ptt tx2
+09_11_21_B_V3.pk2,M,RF1,164B4,0xbf88,LAT,16484,2C74 2F78 2FDC,
+09_11_21_B_V3.pk2,P,RF0,21E8,0xbf88,LAT,,,
+09_11_21_B_V3.pk2,P,RF0,46F8,0xbf88,LAT,46D4,1FFC,alt_rx boot field1_0 field2_0 field3_0 normal_off operate operate2 released reset_field standby trip
+15_04_26_A_V3.pk2,M,RA7,2BA4,0xbf88,LAT,,,tune_edges
+15_04_26_A_V3.pk2,M,RA7,2C70,0xbf88,LAT,,,tune_edges
+15_04_26_A_V3.pk2,M,RA7,2DD4,0xbf88,LAT,,,alt_end loss release tune_edges
+15_04_26_A_V3.pk2,M,RA7,2E5C,0xbf88,LAT,,,alt_end loss release tune_edges
+15_04_26_A_V3.pk2,M,RA7,2F10,0xbf88,LAT,,,keyed ptt tx2
+15_04_26_A_V3.pk2,M,RA7,2FB4,0xbf88,LAT,,,keyed ptt tx2
+15_04_26_A_V3.pk2,M,RA7,AFAC,0xbf88,LAT,,,
+15_04_26_A_V3.pk2,M,RA7,AFB4,0xbf88,LAT,,,boot
+15_04_26_A_V3.pk2,M,RF1,B074,0xbf88,LAT,,,boot
+15_04_26_A_V3.pk2,M,RF1,B0BC,0xbf88,LAT,,,
+15_04_26_A_V3.pk2,M,RF1,DAA8,0xbf88,LAT,DA9C,DCCC 16F08,
+15_04_26_A_V3.pk2,M,RF1,1099C,0xbf88,LAT,10968,2BA8 2E10 3988 10A04,loss release trip
+15_04_26_A_V3.pk2,M,RF1,13AF0,0xbf88,LAT,13AC0,14274 14300 1434C 14368 143BC 143F0,
+15_04_26_A_V3.pk2,M,RF1,16A4C,0xbf88,LAT,16A38,2C1C 2F7C 3010,keyed ptt tx2
+15_04_26_A_V3.pk2,M,RF1,16A68,0xbf88,LAT,16A38,2C1C 2F7C 3010,
+15_04_26_A_V3.pk2,P,RF0,22FC,0xbf88,LAT,,,
+15_04_26_A_V3.pk2,P,RF0,480C,0xbf88,LAT,47E8,20E8,alt_rx field1_0 field2_0 field3_0 normal_off operate operate2 released reset_field standby trip warmup
+24_01_24_A_V3.pk3,M,RA7,2BB0,0xbf88,LAT,,,tune_edges
+24_01_24_A_V3.pk3,M,RA7,2CA0,0xbf88,LAT,,,tune_edges
+24_01_24_A_V3.pk3,M,RA7,2E04,0xbf88,LAT,,,alt_end loss release tune_edges
+24_01_24_A_V3.pk3,M,RA7,2E8C,0xbf88,LAT,,,alt_end loss release tune_edges
+24_01_24_A_V3.pk3,M,RA7,2F40,0xbf88,LAT,,,keyed ptt tx2
+24_01_24_A_V3.pk3,M,RA7,2FE4,0xbf88,LAT,,,keyed ptt tx2
+24_01_24_A_V3.pk3,M,RA7,B1B8,0xbf88,LAT,,,
+24_01_24_A_V3.pk3,M,RA7,B1C0,0xbf88,LAT,,,boot
+24_01_24_A_V3.pk3,M,RF1,B280,0xbf88,LAT,,,boot
+24_01_24_A_V3.pk3,M,RF1,B2C8,0xbf88,LAT,,,
+24_01_24_A_V3.pk3,M,RF1,DC68,0xbf88,LAT,DC5C,DE2C 16E04,
+24_01_24_A_V3.pk3,M,RF1,10828,0xbf88,LAT,107F4,2BB4 2E40 39B8 10890,loss release trip tune_edges
+24_01_24_A_V3.pk3,M,RF1,1396C,0xbf88,LAT,1393C,140F0 1417C 141C8 141E4 14238 1426C,
+24_01_24_A_V3.pk3,M,RF1,16948,0xbf88,LAT,16934,2BFC 2C4C 2FAC 3040,keyed ptt tune_edges tx2
+24_01_24_A_V3.pk3,M,RF1,16964,0xbf88,LAT,16934,2BFC 2C4C 2FAC 3040,
+24_01_24_A_V3.pk3,P,RF0,22E8,0xbf88,LAT,,,
+24_01_24_A_V3.pk3,P,RF0,47E4,0xbf88,LAT,47C0,20E8,alt_rx field1_0 field2_0 field3_0 normal_off operate operate2 released reset_field standby trip warmup
+13_05_21_A.pk3,M,RF1,A774,0xbf88,LAT,,,boot
+13_05_21_A.pk3,M,RF1,C718,0xbf88,LAT,C70C,C8DC,
+13_05_21_A.pk3,M,RF1,F45C,0xbf88,LAT,F42C,2D1C F4C4,loss release trip
+13_05_21_A.pk3,M,RF1,11CE8,0xbf88,LAT,11CC4,1246C 124AC 124E0 124FC 12548 12574,
+13_05_21_A.pk3,M,RF1,14A34,0xbf88,LAT,14A24,2DFC,keyed ptt tx2
+13_05_21_A.pk3,M,RF1,14A50,0xbf88,LAT,14A24,2DFC,
+13_05_21_A.pk3,P,RF0,21C0,0xbf88,LAT,,,
+13_05_21_A.pk3,P,RF0,458C,0xbf88,LAT,4568,1FFC,alt_rx boot field1_0 field2_0 field3_0 normal_off operate operate2 released reset_field standby trip
+13_08_20_D.pk1,M,RF1,D3DC,0xbf88,LAT,,,boot
+13_08_20_D.pk1,M,RF1,12174,0xbf88,LAT,12120,2B88 2BC8,keyed ptt tx2
+13_08_20_D.pk1,M,RF1,12188,0xbf88,LAT,12120,2B88 2BC8,
+13_08_20_D.pk1,M,RF1,121A0,0xbf88,LAT,12194,2A80 2ABC 2BD8 123C4,loss release trip
+13_08_20_D.pk1,P,RF0,20B4,0xbf88,LAT,,,
+13_08_20_D.pk1,P,RF0,23BC,0xbf88,LAT,,,alt_tx
+13_08_20_D.pk1,P,RF0,2428,0xbf88,LAT,,,
+13_08_20_D.pk1,P,RF0,2494,0xbf88,LAT,,,alt_end field2_0
+13_08_20_D.pk1,P,RG,44C0,0xbf88,LAT,4480,1F18,adc0 adc220 adc480 adc625 adc950 alt_end alt_rx alt_tx boot field0_0 field0_1 field0_2 field0_3 field1_0 field1_1 field1_2 field1_3 field2_0 field2_1 field2_2 field2_3 field3_0 field3_1 field3_2 field3_3 idle keyed loss normal_off off off_edges operate operate2 ptt release released reset_field standby trip tune tune_edges tx2 unkey
+13_08_20_D.pk1,P,RG,44D8,0xbf88,LAT,4480,1F18,adc0 adc220 adc480 adc625 adc950 alt_end alt_rx alt_tx boot field0_0 field0_1 field0_3 field1_0 field1_1 field1_3 field2_0 field2_1 field2_3 field3_0 field3_1 field3_3 idle keyed loss normal_off off off_edges operate operate2 ptt release released reset_field standby trip tune tune_edges tx2 unkey
+13_08_20_D.pk1,P,RF0,4508,0xbf88,LAT,,,field1_0 operate operate2 standby trip
+08_06_26_A.pk1,M,RF1,D524,0xbf88,LAT,,,boot
+08_06_26_A.pk1,M,RF1,121FC,0xbf88,LAT,121A8,2BBC 2BFC,keyed ptt tx2
+08_06_26_A.pk1,M,RF1,12210,0xbf88,LAT,121A8,2BBC 2BFC,
+08_06_26_A.pk1,M,RF1,12228,0xbf88,LAT,1221C,2AC0 2AFC 2C0C 1244C,loss release trip
+08_06_26_A.pk1,P,RF0,20B4,0xbf88,LAT,,,
+08_06_26_A.pk1,P,RF0,23C0,0xbf88,LAT,,,alt_tx
+08_06_26_A.pk1,P,RF0,23E4,0xbf88,LAT,,,
+08_06_26_A.pk1,P,RF0,2444,0xbf88,LAT,,,
+08_06_26_A.pk1,P,RF0,2468,0xbf88,LAT,,,
+08_06_26_A.pk1,P,RF0,24D8,0xbf88,LAT,,,
+08_06_26_A.pk1,P,RG,458C,0xbf88,LAT,454C,1F18,adc0 adc220 adc480 adc625 adc950 alt_end alt_rx alt_tx boot field0_0 field0_1 field0_2 field0_3 field1_0 field1_1 field1_2 field1_3 field2_0 field2_1 field2_2 field2_3 field3_0 field3_1 field3_2 field3_3 idle keyed loss normal_off off off_edges operate operate2 ptt release released reset_field standby trip tune tune_edges tx2 unkey
+08_06_26_A.pk1,P,RG,45A4,0xbf88,LAT,454C,1F18,adc0 adc220 adc480 adc625 adc950 alt_end alt_rx alt_tx boot field0_0 field0_1 field0_3 field1_0 field1_1 field1_3 field2_0 field2_1 field2_3 field3_0 field3_1 field3_3 idle keyed loss normal_off off off_edges operate operate2 ptt release released reset_field standby trip tune tune_edges tx2 unkey
+08_06_26_A.pk1,P,RF0,45D4,0xbf88,LAT,,,field1_0 normal_off operate operate2 reset_field standby trip
+08_06_26_A_T.pk4,M,RA7,2BA4,0xbf88,LAT,,,tune_edges
+08_06_26_A_T.pk4,M,RA7,2C70,0xbf88,LAT,,,tune_edges
+08_06_26_A_T.pk4,M,RA7,2C80,0xbf88,LAT,,,
+08_06_26_A_T.pk4,M,RA7,2DE0,0xbf88,LAT,,,alt_end loss release tune_edges
+08_06_26_A_T.pk4,M,RA7,2E8C,0xbf88,LAT,,,alt_end loss release tune_edges
+08_06_26_A_T.pk4,M,RA7,2F40,0xbf88,LAT,,,keyed ptt tx2
+08_06_26_A_T.pk4,M,RA7,2FE4,0xbf88,LAT,,,
+08_06_26_A_T.pk4,M,RA7,AF70,0xbf88,LAT,,,
+08_06_26_A_T.pk4,M,RA7,AF78,0xbf88,LAT,,,boot
+08_06_26_A_T.pk4,M,RF1,B034,0xbf88,LAT,,,boot
+08_06_26_A_T.pk4,M,RF1,B07C,0xbf88,LAT,,,
+08_06_26_A_T.pk4,M,RA7,B898,0xbf88,LAT,B888,12EC4 17228,
+08_06_26_A_T.pk4,M,RF1,DB4C,0xbf88,LAT,DB40,DDE4 16CF0,
+08_06_26_A_T.pk4,M,RF1,10708,0xbf88,LAT,106DC,2BA8 2E1C 2E5C 3B08 10788,loss release trip
+08_06_26_A_T.pk4,M,RF1,13944,0xbf88,LAT,13910,140EC 14178 141C4 141E0 1423C 14270,
+08_06_26_A_T.pk4,M,RF1,1395C,0xbf88,LAT,13910,140EC 14178 141C4 141E0 1423C 14270,
+08_06_26_A_T.pk4,M,RF1,16820,0xbf88,LAT,16810,2C1C 2FAC 3040,keyed ptt tx2
+08_06_26_A_T.pk4,M,RA7,16834,0xbf88,LAT,16810,2C1C 2FAC 3040,keyed ptt tx2
+08_06_26_A_T.pk4,M,RF1,16850,0xbf88,LAT,16810,2C1C 2FAC 3040,
+08_06_26_A_T.pk4,M,RA7,1709C,0xbf88,LAT,1708C,17288 17514,
+08_06_26_A_T.pk4,M,RA7,18FDC,0xbf88,LAT,,,
+08_06_26_A_T.pk4,P,RF0,22FC,0xbf88,LAT,,,
+08_06_26_A_T.pk4,P,RF0,480C,0xbf88,LAT,47E8,20E8,alt_rx field1_0 field2_0 field3_0 normal_off operate operate2 released reset_field standby trip warmup
+08_06_26_A_V3.pk2,M,RA7,2BA4,0xbf88,LAT,,,tune_edges
+08_06_26_A_V3.pk2,M,RA7,2C70,0xbf88,LAT,,,tune_edges
+08_06_26_A_V3.pk2,M,RA7,2DD4,0xbf88,LAT,,,alt_end loss release tune_edges
+08_06_26_A_V3.pk2,M,RA7,2E5C,0xbf88,LAT,,,alt_end loss release tune_edges
+08_06_26_A_V3.pk2,M,RA7,2F10,0xbf88,LAT,,,keyed ptt tx2
+08_06_26_A_V3.pk2,M,RA7,2FB4,0xbf88,LAT,,,keyed ptt tx2
+08_06_26_A_V3.pk2,M,RA7,AFAC,0xbf88,LAT,,,
+08_06_26_A_V3.pk2,M,RA7,AFB4,0xbf88,LAT,,,boot
+08_06_26_A_V3.pk2,M,RF1,B074,0xbf88,LAT,,,boot
+08_06_26_A_V3.pk2,M,RF1,B0BC,0xbf88,LAT,,,
+08_06_26_A_V3.pk2,M,RF1,DAA8,0xbf88,LAT,DA9C,DCCC 16F08,
+08_06_26_A_V3.pk2,M,RF1,1099C,0xbf88,LAT,10968,2BA8 2E10 3988 10A04,loss release trip
+08_06_26_A_V3.pk2,M,RF1,13AF0,0xbf88,LAT,13AC0,14274 14300 1434C 14368 143BC 143F0,
+08_06_26_A_V3.pk2,M,RF1,16A4C,0xbf88,LAT,16A38,2C1C 2F7C 3010,keyed ptt tx2
+08_06_26_A_V3.pk2,M,RF1,16A68,0xbf88,LAT,16A38,2C1C 2F7C 3010,
+08_06_26_A_V3.pk2,P,RF0,22FC,0xbf88,LAT,,,
+08_06_26_A_V3.pk2,P,RF0,480C,0xbf88,LAT,47E8,20E8,alt_rx field1_0 field2_0 field3_0 normal_off operate operate2 released reset_field standby trip warmup
+08_06_26_A_V3.pk3,M,RA7,2BA4,0xbf88,LAT,,,tune_edges
+08_06_26_A_V3.pk3,M,RA7,2C70,0xbf88,LAT,,,tune_edges
+08_06_26_A_V3.pk3,M,RA7,2DD4,0xbf88,LAT,,,alt_end loss release tune_edges
+08_06_26_A_V3.pk3,M,RA7,2E5C,0xbf88,LAT,,,alt_end loss release tune_edges
+08_06_26_A_V3.pk3,M,RA7,2F10,0xbf88,LAT,,,keyed ptt tx2
+08_06_26_A_V3.pk3,M,RA7,2FB4,0xbf88,LAT,,,keyed ptt tx2
+08_06_26_A_V3.pk3,M,RA7,AFAC,0xbf88,LAT,,,
+08_06_26_A_V3.pk3,M,RA7,AFB4,0xbf88,LAT,,,boot
+08_06_26_A_V3.pk3,M,RF1,B074,0xbf88,LAT,,,boot
+08_06_26_A_V3.pk3,M,RF1,B0BC,0xbf88,LAT,,,
+08_06_26_A_V3.pk3,M,RF1,DAA8,0xbf88,LAT,DA9C,DCCC 16F08,
+08_06_26_A_V3.pk3,M,RF1,1099C,0xbf88,LAT,10968,2BA8 2E10 3988 10A04,loss release trip
+08_06_26_A_V3.pk3,M,RF1,13AF0,0xbf88,LAT,13AC0,14274 14300 1434C 14368 143BC 143F0,
+08_06_26_A_V3.pk3,M,RF1,16A4C,0xbf88,LAT,16A38,2C1C 2F7C 3010,keyed ptt tx2
+08_06_26_A_V3.pk3,M,RF1,16A68,0xbf88,LAT,16A38,2C1C 2F7C 3010,
+08_06_26_A_V3.pk3,P,RF0,22FC,0xbf88,LAT,,,
+08_06_26_A_V3.pk3,P,RF0,480C,0xbf88,LAT,47E8,20E8,alt_rx field1_0 field2_0 field3_0 normal_off operate operate2 released reset_field standby trip warmup
+31_07_18_C_15s.pk2,M,RF1,972C,0xbf88,LAT,,,boot
+31_07_18_C_15s.pk2,M,RF1,12310,0xbf88,LAT,122BC,2C38 2C5C,keyed ptt tx2
+31_07_18_C_15s.pk2,M,RF1,12324,0xbf88,LAT,122BC,2C38 2C5C,trip
+31_07_18_C_15s.pk2,M,RF1,1233C,0xbf88,LAT,12330,2B3C 2BA4 2C94 2CF8,loss release
+31_07_18_C_15s.pk2,P,RF0,2198,0xbf88,LAT,,,
+31_07_18_C_15s.pk2,P,RF0,437C,0xbf88,LAT,4358,2004,alt_rx boot field1_0 field2_0 field3_0 normal_off operate operate2 reset_field standby trip
+13_08_20_A.pk1,M,RF1,D3DC,0xbf88,LAT,,,boot
+13_08_20_A.pk1,M,RF1,1214C,0xbf88,LAT,120F8,2B88 2BC8,keyed ptt tx2
+13_08_20_A.pk1,M,RF1,12160,0xbf88,LAT,120F8,2B88 2BC8,
+13_08_20_A.pk1,M,RF1,12178,0xbf88,LAT,1216C,2A80 2ABC 2BD8 1239C,loss release trip
+13_08_20_A.pk1,P,RF0,20B4,0xbf88,LAT,,,
+13_08_20_A.pk1,P,RF0,23BC,0xbf88,LAT,,,alt_tx
+13_08_20_A.pk1,P,RF0,2428,0xbf88,LAT,,,
+13_08_20_A.pk1,P,RF0,2494,0xbf88,LAT,,,alt_end field2_0
+13_08_20_A.pk1,P,RG,44C0,0xbf88,LAT,4480,1F18,adc0 adc220 adc480 adc625 adc950 alt_end alt_rx alt_tx boot field0_0 field0_1 field0_2 field0_3 field1_0 field1_1 field1_2 field1_3 field2_0 field2_1 field2_2 field2_3 field3_0 field3_1 field3_2 field3_3 idle keyed loss normal_off off off_edges operate operate2 ptt release released reset_field standby trip tune tune_edges tx2 unkey
+13_08_20_A.pk1,P,RG,44D8,0xbf88,LAT,4480,1F18,adc0 adc220 adc480 adc625 adc950 alt_end alt_rx alt_tx boot field0_0 field0_1 field0_3 field1_0 field1_1 field1_3 field2_0 field2_1 field2_3 field3_0 field3_1 field3_3 idle keyed loss normal_off off off_edges operate operate2 ptt release released reset_field standby trip tune tune_edges tx2 unkey
+13_08_20_A.pk1,P,RF0,4508,0xbf88,LAT,,,field1_0 operate operate2 standby trip
+14_10_15_A_15s.pk2,M,RF1,8EA4,0xbf88,LAT,,,boot
+14_10_15_A_15s.pk2,M,RF1,109CC,0xbf88,LAT,10978,2BB8 2BDC,keyed ptt tx2
+14_10_15_A_15s.pk2,M,RF1,109E0,0xbf88,LAT,10978,2BB8 2BDC,trip
+14_10_15_A_15s.pk2,M,RF1,109F8,0xbf88,LAT,109EC,2AAC 2B14 2C14 2C78,loss release
+14_10_15_A_15s.pk2,P,RF0,2190,0xbf88,LAT,,,
+14_10_15_A_15s.pk2,P,RF0,433C,0xbf88,LAT,4318,1FFC,alt_rx boot field1_0 field2_0 field3_0 normal_off operate operate2 reset_field standby trip
+30_09_20_D.pk2,M,RF1,7A84,0xbf88,LAT,7A74,1730C,
+30_09_20_D.pk2,M,RF1,A6E8,0xbf88,LAT,,,boot
+30_09_20_D.pk2,M,RF1,C6D0,0xbf88,LAT,C6C4,C8A8,
+30_09_20_D.pk2,M,RF1,F43C,0xbf88,LAT,F40C,2CE8 F4A4,loss release trip
+30_09_20_D.pk2,M,RF1,11B80,0xbf88,LAT,11B5C,12304 12338 1236C 12388 123D8 12404,
+30_09_20_D.pk2,M,RF1,14820,0xbf88,LAT,14810,2DC8,keyed ptt tx2
+30_09_20_D.pk2,P,RF0,21C0,0xbf88,LAT,,,
+30_09_20_D.pk2,P,RF0,458C,0xbf88,LAT,4568,1FFC,alt_rx boot field1_0 field2_0 field3_0 normal_off operate operate2 released reset_field standby trip
+02_12_20_C.pk2,M,RF1,7A5C,0xbf88,LAT,7A4C,173D4,
+02_12_20_C.pk2,M,RF1,A6A4,0xbf88,LAT,,,boot
+02_12_20_C.pk2,M,RF1,C780,0xbf88,LAT,C774,C958,
+02_12_20_C.pk2,M,RF1,F504,0xbf88,LAT,F4BC,2CE8 F56C,loss release trip
+02_12_20_C.pk2,M,RF1,11C48,0xbf88,LAT,11C24,123CC 12400 12434 12450 124A0 124CC,
+02_12_20_C.pk2,M,RF1,148E8,0xbf88,LAT,148D8,2DC8,keyed ptt tx2
+02_12_20_C.pk2,P,RF0,21C0,0xbf88,LAT,,,
+02_12_20_C.pk2,P,RF0,458C,0xbf88,LAT,4568,1FFC,alt_rx boot field1_0 field2_0 field3_0 normal_off operate operate2 released reset_field standby trip
+09_03_21_A.pk2,M,RF1,7A80,0xbf88,LAT,7A70,14C84 14E18 1788C,
+09_03_21_A.pk2,M,RF1,A870,0xbf88,LAT,,,boot
+09_03_21_A.pk2,M,RF1,C910,0xbf88,LAT,C904,CAD4 14FBC,
+09_03_21_A.pk2,M,RF1,F74C,0xbf88,LAT,F704,2CE0 F7B4,loss release trip
+09_03_21_A.pk2,M,RF1,11FB0,0xbf88,LAT,11F8C,12734 12774 127A8 127C4 12810 1283C,
+09_03_21_A.pk2,M,RF1,14C58,0xbf88,LAT,14C48,2DC0,keyed ptt tx2
+09_03_21_A.pk2,P,RF0,21C0,0xbf88,LAT,,,
+09_03_21_A.pk2,P,RF0,458C,0xbf88,LAT,4568,1FFC,alt_rx boot field1_0 field2_0 field3_0 normal_off operate operate2 released reset_field standby trip
+09_11_21_C_V3.pk2,M,RA7,AF50,0xbf88,LAT,,,
+09_11_21_C_V3.pk2,M,RF1,B014,0xbf88,LAT,,,boot
+09_11_21_C_V3.pk2,M,RF1,B05C,0xbf88,LAT,,,
+09_11_21_C_V3.pk2,M,RF1,DA04,0xbf88,LAT,D9F8,DBC8 16954,
+09_11_21_C_V3.pk2,M,RF1,105C4,0xbf88,LAT,10590,2C08 2E54 3804 1062C,loss release trip
+09_11_21_C_V3.pk2,M,RF1,134D8,0xbf88,LAT,13488,13C5C 13CE8 13D1C 13D38 13D84 13DB0,
+09_11_21_C_V3.pk2,M,RF1,16498,0xbf88,LAT,16484,2C74 2F78 2FDC,keyed ptt tx2
+09_11_21_C_V3.pk2,M,RF1,164B4,0xbf88,LAT,16484,2C74 2F78 2FDC,
+09_11_21_C_V3.pk2,P,RF0,21E8,0xbf88,LAT,,,
+09_11_21_C_V3.pk2,P,RF0,46F8,0xbf88,LAT,46D4,1FFC,alt_rx boot field1_0 field2_0 field3_0 normal_off operate operate2 released reset_field standby trip
+21_09_22_A_V3.pk2,M,RA7,2C34,0xbf88,LAT,,,tune_edges
+21_09_22_A_V3.pk2,M,RA7,2D08,0xbf88,LAT,,,tune_edges
+21_09_22_A_V3.pk2,M,RA7,2E64,0xbf88,LAT,,,loss release
+21_09_22_A_V3.pk2,M,RA7,2EF0,0xbf88,LAT,,,loss release
+21_09_22_A_V3.pk2,M,RA7,2F94,0xbf88,LAT,,,keyed ptt tx2
+21_09_22_A_V3.pk2,M,RA7,3044,0xbf88,LAT,3020,20934,keyed ptt tx2
+21_09_22_A_V3.pk2,M,RA7,B000,0xbf88,LAT,,,
+21_09_22_A_V3.pk2,M,RA7,B008,0xbf88,LAT,,,boot
+21_09_22_A_V3.pk2,M,RF1,B0C8,0xbf88,LAT,,,boot
+21_09_22_A_V3.pk2,M,RF1,B110,0xbf88,LAT,,,
+21_09_22_A_V3.pk2,M,RF1,DA9C,0xbf88,LAT,DA90,DC60 16B88,
+21_09_22_A_V3.pk2,M,RF1,1065C,0xbf88,LAT,10628,2C64 2EA0 38AC 106C4,loss release trip
+21_09_22_A_V3.pk2,M,RF1,136F0,0xbf88,LAT,136C0,13E74 13F00 13F4C 13F68 13FBC 13FF0,
+21_09_22_A_V3.pk2,M,RF1,166CC,0xbf88,LAT,166B8,2CB4 3010 309C,keyed ptt tx2
+21_09_22_A_V3.pk2,M,RF1,166E8,0xbf88,LAT,166B8,2CB4 3010 309C,
+21_09_22_A_V3.pk2,P,RF0,21E8,0xbf88,LAT,,,
+21_09_22_A_V3.pk2,P,RF0,46F8,0xbf88,LAT,46D4,1FFC,alt_rx field1_0 field2_0 field3_0 normal_off operate operate2 released reset_field standby trip warmup
+19_09_23_A_V3.pk2,M,RA7,2BB0,0xbf88,LAT,,,tune_edges
+19_09_23_A_V3.pk2,M,RA7,2CA0,0xbf88,LAT,,,tune_edges
+19_09_23_A_V3.pk2,M,RA7,2E04,0xbf88,LAT,,,alt_end loss release tune_edges
+19_09_23_A_V3.pk2,M,RA7,2E8C,0xbf88,LAT,,,alt_end loss release tune_edges
+19_09_23_A_V3.pk2,M,RA7,2F40,0xbf88,LAT,,,keyed ptt tx2
+19_09_23_A_V3.pk2,M,RA7,2FE4,0xbf88,LAT,,,keyed ptt tx2
+19_09_23_A_V3.pk2,M,RA7,B144,0xbf88,LAT,,,
+19_09_23_A_V3.pk2,M,RA7,B14C,0xbf88,LAT,,,boot
+19_09_23_A_V3.pk2,M,RF1,B20C,0xbf88,LAT,,,boot
+19_09_23_A_V3.pk2,M,RF1,B254,0xbf88,LAT,,,
+19_09_23_A_V3.pk2,M,RF1,DBF4,0xbf88,LAT,DBE8,DDB8 16D54,
+19_09_23_A_V3.pk2,M,RF1,107B4,0xbf88,LAT,10780,2BB4 2E40 3944 1081C,loss release trip tune_edges
+19_09_23_A_V3.pk2,M,RF1,138BC,0xbf88,LAT,1388C,14040 140CC 14118 14134 14188 141BC,
+19_09_23_A_V3.pk2,M,RF1,16898,0xbf88,LAT,16884,2BFC 2C4C 2FAC 3040,keyed ptt tune_edges tx2
+19_09_23_A_V3.pk2,M,RF1,168B4,0xbf88,LAT,16884,2BFC 2C4C 2FAC 3040,
+19_09_23_A_V3.pk2,P,RF0,22E8,0xbf88,LAT,,,
+19_09_23_A_V3.pk2,P,RF0,480C,0xbf88,LAT,47E8,20E8,alt_rx field1_0 field2_0 field3_0 normal_off operate operate2 released reset_field standby trip warmup
+26_07_24_A_V3.pk2,M,RA7,2BB0,0xbf88,LAT,,,tune_edges
+26_07_24_A_V3.pk2,M,RA7,2CA0,0xbf88,LAT,,,tune_edges
+26_07_24_A_V3.pk2,M,RA7,2E04,0xbf88,LAT,,,alt_end loss release tune_edges
+26_07_24_A_V3.pk2,M,RA7,2E8C,0xbf88,LAT,,,alt_end loss release tune_edges
+26_07_24_A_V3.pk2,M,RA7,2F40,0xbf88,LAT,,,keyed ptt tx2
+26_07_24_A_V3.pk2,M,RA7,2FE4,0xbf88,LAT,,,keyed ptt tx2
+26_07_24_A_V3.pk2,M,RA7,B1CC,0xbf88,LAT,,,
+26_07_24_A_V3.pk2,M,RA7,B1D4,0xbf88,LAT,,,boot
+26_07_24_A_V3.pk2,M,RF1,B294,0xbf88,LAT,,,boot
+26_07_24_A_V3.pk2,M,RF1,B2DC,0xbf88,LAT,,,
+26_07_24_A_V3.pk2,M,RF1,DC7C,0xbf88,LAT,DC70,DE40 16E90,
+26_07_24_A_V3.pk2,M,RF1,108B4,0xbf88,LAT,10880,2BB4 2E40 39B8 1091C,loss release trip tune_edges
+26_07_24_A_V3.pk2,M,RF1,139F8,0xbf88,LAT,139C8,1417C 14208 14254 14270 142C4 142F8,
+26_07_24_A_V3.pk2,M,RF1,169D4,0xbf88,LAT,169C0,2BFC 2C4C 2FAC 3040,keyed ptt tune_edges tx2
+26_07_24_A_V3.pk2,M,RF1,169F0,0xbf88,LAT,169C0,2BFC 2C4C 2FAC 3040,
+26_07_24_A_V3.pk2,P,RF0,22E8,0xbf88,LAT,,,
+26_07_24_A_V3.pk2,P,RF0,47E4,0xbf88,LAT,47C0,20E8,alt_rx field1_0 field2_0 field3_0 normal_off operate operate2 released reset_field standby trip warmup
+22_10_24_A_V3.pk2,M,RA7,2BB0,0xbf88,LAT,,,tune_edges
+22_10_24_A_V3.pk2,M,RA7,2CA0,0xbf88,LAT,,,tune_edges
+22_10_24_A_V3.pk2,M,RA7,2E04,0xbf88,LAT,,,alt_end loss release tune_edges
+22_10_24_A_V3.pk2,M,RA7,2E8C,0xbf88,LAT,,,alt_end loss release tune_edges
+22_10_24_A_V3.pk2,M,RA7,2F40,0xbf88,LAT,,,keyed ptt tx2
+22_10_24_A_V3.pk2,M,RA7,2FE4,0xbf88,LAT,,,keyed ptt tx2
+22_10_24_A_V3.pk2,M,RA7,B1CC,0xbf88,LAT,,,
+22_10_24_A_V3.pk2,M,RA7,B1D4,0xbf88,LAT,,,boot
+22_10_24_A_V3.pk2,M,RF1,B294,0xbf88,LAT,,,boot
+22_10_24_A_V3.pk2,M,RF1,B2DC,0xbf88,LAT,,,
+22_10_24_A_V3.pk2,M,RF1,DC7C,0xbf88,LAT,DC70,DE40 16E90,
+22_10_24_A_V3.pk2,M,RF1,108B4,0xbf88,LAT,10880,2BB4 2E40 39B8 1091C,loss release trip tune_edges
+22_10_24_A_V3.pk2,M,RF1,139F8,0xbf88,LAT,139C8,1417C 14208 14254 14270 142C4 142F8,
+22_10_24_A_V3.pk2,M,RF1,169D4,0xbf88,LAT,169C0,2BFC 2C4C 2FAC 3040,keyed ptt tune_edges tx2
+22_10_24_A_V3.pk2,M,RF1,169F0,0xbf88,LAT,169C0,2BFC 2C4C 2FAC 3040,
+22_10_24_A_V3.pk2,P,RF0,22E8,0xbf88,LAT,,,
+22_10_24_A_V3.pk2,P,RF0,47E4,0xbf88,LAT,47C0,20E8,alt_rx field1_0 field2_0 field3_0 normal_off operate operate2 released reset_field standby trip warmup
+29_07_19_A.pk3,M,RF1,7978,0xbf88,LAT,7968,16A54,
+29_07_19_A.pk3,M,RF1,A4D4,0xbf88,LAT,,,boot
+29_07_19_A.pk3,M,RF1,C584,0xbf88,LAT,C578,C764,
+29_07_19_A.pk3,M,RF1,141A8,0xbf88,LAT,14154,2CCC 2CF0,keyed ptt tx2
+29_07_19_A.pk3,M,RF1,141BC,0xbf88,LAT,14154,2CCC 2CF0,trip
+29_07_19_A.pk3,M,RF1,141D4,0xbf88,LAT,141C8,2B68 2BD0 2D28 2D8C,loss release
+29_07_19_A.pk3,P,RF0,2188,0xbf88,LAT,,,
+29_07_19_A.pk3,P,RF0,430C,0xbf88,LAT,42E8,2004,alt_rx boot field1_0 field2_0 field3_0 normal_off operate operate2 reset_field standby trip
+01_07_21_A.pk3,M,RA7,A808,0xbf88,LAT,,,
+01_07_21_A.pk3,M,RF1,A8CC,0xbf88,LAT,,,boot
+01_07_21_A.pk3,M,RF1,A914,0xbf88,LAT,,,
+01_07_21_A.pk3,M,RF1,C8B4,0xbf88,LAT,C8A8,CA78,
+01_07_21_A.pk3,M,RF1,F5F8,0xbf88,LAT,F5C8,2D28 F660,loss release trip
+01_07_21_A.pk3,M,RF1,11E98,0xbf88,LAT,11E74,1261C 1265C 12690 126AC 126F8 12724,
+01_07_21_A.pk3,M,RF1,14BF0,0xbf88,LAT,14BE0,2E10,keyed ptt tx2
+01_07_21_A.pk3,M,RF1,14C0C,0xbf88,LAT,14BE0,2E10,
+01_07_21_A.pk3,P,RF0,21C0,0xbf88,LAT,,,
+01_07_21_A.pk3,P,RF0,4604,0xbf88,LAT,45E0,1FFC,alt_rx boot field1_0 field2_0 field3_0 normal_off operate operate2 released reset_field standby trip
+28_09_21_A_V3.pk3,M,RA7,ACB4,0xbf88,LAT,,,
+28_09_21_A_V3.pk3,M,RF1,AD78,0xbf88,LAT,,,boot
+28_09_21_A_V3.pk3,M,RF1,ADC0,0xbf88,LAT,,,
+28_09_21_A_V3.pk3,M,RF1,D6D8,0xbf88,LAT,D6CC,D89C 165F8,
+28_09_21_A_V3.pk3,M,RF1,102A8,0xbf88,LAT,10278,2D50 10310,loss release trip
+28_09_21_A_V3.pk3,M,RF1,1313C,0xbf88,LAT,13118,138C0 1394C 13980 1399C 139E8 13A14,
+28_09_21_A_V3.pk3,M,RF1,1613C,0xbf88,LAT,1612C,2E4C,keyed ptt tx2
+28_09_21_A_V3.pk3,M,RF1,16158,0xbf88,LAT,1612C,2E4C,
+28_09_21_A_V3.pk3,P,RF0,21E8,0xbf88,LAT,,,
+28_09_21_A_V3.pk3,P,RF0,46F8,0xbf88,LAT,46D4,1FFC,alt_rx boot field1_0 field2_0 field3_0 normal_off operate operate2 released reset_field standby trip
+18_10_21_B_V3.pk3,M,RA7,AD94,0xbf88,LAT,,,
+18_10_21_B_V3.pk3,M,RF1,AE58,0xbf88,LAT,,,boot
+18_10_21_B_V3.pk3,M,RF1,AEA0,0xbf88,LAT,,,
+18_10_21_B_V3.pk3,M,RF1,D790,0xbf88,LAT,D784,D954 166AC,
+18_10_21_B_V3.pk3,M,RF1,1034C,0xbf88,LAT,1031C,2C08 2E14 103B4,loss release trip
+18_10_21_B_V3.pk3,M,RF1,13234,0xbf88,LAT,13210,139B8 13A44 13A78 13A94 13AE0 13B0C,
+18_10_21_B_V3.pk3,M,RF1,161F0,0xbf88,LAT,161E0,2C6C 2F00,keyed ptt tx2
+18_10_21_B_V3.pk3,M,RF1,1620C,0xbf88,LAT,161E0,2C6C 2F00,
+18_10_21_B_V3.pk3,P,RF0,21E8,0xbf88,LAT,,,
+18_10_21_B_V3.pk3,P,RF0,46F8,0xbf88,LAT,46D4,1FFC,alt_rx boot field1_0 field2_0 field3_0 normal_off operate operate2 released reset_field standby trip
+17_05_11_A.pk1,M,RF1,D204,0xbf88,LAT,D1E4,28B0 28DC,
+17_05_11_A.pk1,M,RF1,D228,0xbf88,LAT,D1E4,28B0 28DC,keyed ptt tx2
+17_05_11_A.pk1,M,RF1,D23C,0xbf88,LAT,D1E4,28B0 28DC,
+17_05_11_A.pk1,M,RF1,D254,0xbf88,LAT,D248,27D4 280C 28EC D284,loss release trip
+17_05_11_A.pk1,M,RF1,DE30,0xbf88,LAT,,,boot
+17_05_11_A.pk1,P,RF0,2054,0xbf88,LAT,,,
+17_05_11_A.pk1,P,RF0,2344,0xbf88,LAT,,,alt_tx
+17_05_11_A.pk1,P,RF0,23B4,0xbf88,LAT,,,
+17_05_11_A.pk1,P,RF0,2418,0xbf88,LAT,,,field2_0
+17_05_11_A.pk1,P,RF0,24A0,0xbf88,LAT,,,alt_end
+17_05_11_A.pk1,P,RG,3FFC,0xbf88,LAT,3FBC,1EC0,adc0 adc220 adc480 adc625 adc950 alt_end alt_rx alt_tx boot field0_0 field0_1 field0_2 field0_3 field1_0 field1_1 field1_2 field1_3 field2_0 field2_1 field2_2 field2_3 field3_0 field3_1 field3_2 field3_3 idle keyed loss normal_off off off_edges operate operate2 ptt release released reset_field standby trip tune tune_edges tx2 unkey
+17_05_11_A.pk1,P,RG,4014,0xbf88,LAT,3FBC,1EC0,adc0 adc220 adc480 adc625 adc950 alt_end alt_rx alt_tx boot field0_0 field0_1 field0_3 field1_0 field1_1 field1_3 field2_0 field2_1 field2_3 field3_0 field3_1 field3_2 field3_3 idle keyed loss normal_off off off_edges operate operate2 ptt release released reset_field standby trip tune tune_edges tx2 unkey
+17_05_11_A.pk1,P,RF0,4044,0xbf88,LAT,,,field1_0 operate operate2 standby trip
+08_06_26_A_T.pk5,M,RA7,2BA4,0xbf88,LAT,,,tune_edges
+08_06_26_A_T.pk5,M,RA7,2C70,0xbf88,LAT,,,tune_edges
+08_06_26_A_T.pk5,M,RA7,2C80,0xbf88,LAT,,,
+08_06_26_A_T.pk5,M,RA7,2DE0,0xbf88,LAT,,,alt_end loss release tune_edges
+08_06_26_A_T.pk5,M,RA7,2E8C,0xbf88,LAT,,,alt_end loss release tune_edges
+08_06_26_A_T.pk5,M,RA7,2F40,0xbf88,LAT,,,keyed ptt tx2
+08_06_26_A_T.pk5,M,RA7,2FE4,0xbf88,LAT,,,
+08_06_26_A_T.pk5,M,RA7,AF10,0xbf88,LAT,,,
+08_06_26_A_T.pk5,M,RA7,AF18,0xbf88,LAT,,,boot
+08_06_26_A_T.pk5,M,RF1,AFD4,0xbf88,LAT,,,boot
+08_06_26_A_T.pk5,M,RF1,B01C,0xbf88,LAT,,,
+08_06_26_A_T.pk5,M,RA7,B838,0xbf88,LAT,B828,12E38 1716C,
+08_06_26_A_T.pk5,M,RF1,DAEC,0xbf88,LAT,DAE0,DD84 16C34,
+08_06_26_A_T.pk5,M,RF1,1067C,0xbf88,LAT,10650,2BA8 2E1C 2E5C 3B08 106FC,loss release trip
+08_06_26_A_T.pk5,M,RF1,138B8,0xbf88,LAT,13884,14060 140EC 14138 14154 141B0 141E4,
+08_06_26_A_T.pk5,M,RF1,138D0,0xbf88,LAT,13884,14060 140EC 14138 14154 141B0 141E4,
+08_06_26_A_T.pk5,M,RF1,16764,0xbf88,LAT,16754,2C1C 2FAC 3040,keyed ptt tx2
+08_06_26_A_T.pk5,M,RA7,16778,0xbf88,LAT,16754,2C1C 2FAC 3040,keyed ptt tx2
+08_06_26_A_T.pk5,M,RF1,16794,0xbf88,LAT,16754,2C1C 2FAC 3040,
+08_06_26_A_T.pk5,M,RA7,16FE0,0xbf88,LAT,16FD0,171CC 17458,
+08_06_26_A_T.pk5,M,RA7,18EC4,0xbf88,LAT,,,
+08_06_26_A_T.pk5,P,RF0,22FC,0xbf88,LAT,,,
+08_06_26_A_T.pk5,P,RF0,480C,0xbf88,LAT,47E8,20E8,alt_rx field1_0 field2_0 field3_0 normal_off operate operate2 released reset_field standby trip warmup
+16_03_16_A_3s.pk1,M,RF1,C4E8,0xbf88,LAT,,,boot
+16_03_16_A_3s.pk1,M,RF1,106A8,0xbf88,LAT,10654,2B88 2BC8,keyed ptt tx2
+16_03_16_A_3s.pk1,M,RF1,106BC,0xbf88,LAT,10654,2B88 2BC8,
+16_03_16_A_3s.pk1,M,RF1,106D4,0xbf88,LAT,106C8,2A80 2ABC 2BD8 108C0,loss release trip
+16_03_16_A_3s.pk1,P,RF0,20B0,0xbf88,LAT,,,
+16_03_16_A_3s.pk1,P,RF0,23B8,0xbf88,LAT,,,alt_tx
+16_03_16_A_3s.pk1,P,RF0,2424,0xbf88,LAT,,,
+16_03_16_A_3s.pk1,P,RF0,2490,0xbf88,LAT,,,alt_end field2_0
+16_03_16_A_3s.pk1,P,RG,41C4,0xbf88,LAT,4184,1F18,adc0 adc220 adc480 adc625 adc950 alt_end alt_rx alt_tx boot field0_0 field0_1 field0_2 field0_3 field1_0 field1_1 field1_2 field1_3 field2_0 field2_1 field2_2 field2_3 field3_0 field3_1 field3_2 field3_3 idle keyed loss normal_off off off_edges operate operate2 ptt release released reset_field standby trip tune tune_edges tx2 unkey
+16_03_16_A_3s.pk1,P,RG,41DC,0xbf88,LAT,4184,1F18,adc0 adc220 adc480 adc625 adc950 alt_end alt_rx alt_tx boot field0_0 field0_1 field0_3 field1_0 field1_1 field1_3 field2_0 field2_1 field2_3 field3_0 field3_1 field3_3 idle keyed loss normal_off off off_edges operate operate2 ptt release released reset_field standby trip tune tune_edges tx2 unkey
+16_03_16_A_3s.pk1,P,RF0,420C,0xbf88,LAT,,,field1_0 operate operate2 standby trip
+11_10_17_C_3s.pk1,M,RF1,D13C,0xbf88,LAT,,,boot
+11_10_17_C_3s.pk1,M,RF1,11918,0xbf88,LAT,118C4,2B88 2BC8,keyed ptt tx2
+11_10_17_C_3s.pk1,M,RF1,1192C,0xbf88,LAT,118C4,2B88 2BC8,
+11_10_17_C_3s.pk1,M,RF1,11944,0xbf88,LAT,11938,2A80 2ABC 2BD8 11B68,loss release trip
+11_10_17_C_3s.pk1,P,RF0,20B0,0xbf88,LAT,,,
+11_10_17_C_3s.pk1,P,RF0,23B8,0xbf88,LAT,,,alt_tx
+11_10_17_C_3s.pk1,P,RF0,2424,0xbf88,LAT,,,
+11_10_17_C_3s.pk1,P,RF0,2490,0xbf88,LAT,,,alt_end field2_0
+11_10_17_C_3s.pk1,P,RG,41D0,0xbf88,LAT,4190,1F18,adc0 adc220 adc480 adc625 adc950 alt_end alt_rx alt_tx boot field0_0 field0_1 field0_2 field0_3 field1_0 field1_1 field1_2 field1_3 field2_0 field2_1 field2_2 field2_3 field3_0 field3_1 field3_2 field3_3 idle keyed loss normal_off off off_edges operate operate2 ptt release released reset_field standby trip tune tune_edges tx2 unkey
+11_10_17_C_3s.pk1,P,RG,41E8,0xbf88,LAT,4190,1F18,adc0 adc220 adc480 adc625 adc950 alt_end alt_rx alt_tx boot field0_0 field0_1 field0_3 field1_0 field1_1 field1_3 field2_0 field2_1 field2_3 field3_0 field3_1 field3_3 idle keyed loss normal_off off off_edges operate operate2 ptt release released reset_field standby trip tune tune_edges tx2 unkey
+11_10_17_C_3s.pk1,P,RF0,4218,0xbf88,LAT,,,field1_0 operate operate2 standby trip
+02_05_24_A_T.pk4,M,RA7,2BB0,0xbf88,LAT,,,tune_edges
+02_05_24_A_T.pk4,M,RA7,2CA0,0xbf88,LAT,,,tune_edges
+02_05_24_A_T.pk4,M,RA7,2E04,0xbf88,LAT,,,alt_end loss release tune_edges
+02_05_24_A_T.pk4,M,RA7,2E8C,0xbf88,LAT,,,alt_end loss release tune_edges
+02_05_24_A_T.pk4,M,RA7,2F40,0xbf88,LAT,,,keyed ptt tx2
+02_05_24_A_T.pk4,M,RA7,2FE4,0xbf88,LAT,,,keyed ptt tx2
+02_05_24_A_T.pk4,M,RA7,B080,0xbf88,LAT,,,
+02_05_24_A_T.pk4,M,RA7,B088,0xbf88,LAT,,,boot
+02_05_24_A_T.pk4,M,RF1,B148,0xbf88,LAT,,,boot
+02_05_24_A_T.pk4,M,RF1,B190,0xbf88,LAT,,,
+02_05_24_A_T.pk4,M,RF1,DB30,0xbf88,LAT,DB24,DCF4 16D08,
+02_05_24_A_T.pk4,M,RF1,106F8,0xbf88,LAT,106C4,2BB4 2E40 39B8 10760,loss release trip tune_edges
+02_05_24_A_T.pk4,M,RA7,12D7C,0xbf88,LAT,,,
+02_05_24_A_T.pk4,M,RF1,13864,0xbf88,LAT,13834,13FE8 14074 140C0 140DC 14130 14164,
+02_05_24_A_T.pk4,M,RF1,1684C,0xbf88,LAT,16838,2BFC 2C4C 2FAC 3040,keyed ptt tune_edges tx2
+02_05_24_A_T.pk4,M,RF1,16868,0xbf88,LAT,16838,2BFC 2C4C 2FAC 3040,
+02_05_24_A_T.pk4,P,RF0,22E8,0xbf88,LAT,,,
+02_05_24_A_T.pk4,P,RF0,47E4,0xbf88,LAT,47C0,20E8,alt_rx field1_0 field2_0 field3_0 normal_off operate operate2 released reset_field standby trip warmup
+17_04_20_E.pk3,M,RF1,79E0,0xbf88,LAT,79D0,17150,
+17_04_20_E.pk3,M,RF1,A608,0xbf88,LAT,,,boot
+17_04_20_E.pk3,M,RF1,C858,0xbf88,LAT,C84C,CA38,
+17_04_20_E.pk3,M,RF1,11920,0xbf88,LAT,118DC,120A4 120D8 1210C 12128 12178 121A4,
+17_04_20_E.pk3,M,RF1,14658,0xbf88,LAT,145F0,2CCC 2CF0,keyed ptt tx2
+17_04_20_E.pk3,M,RF1,1466C,0xbf88,LAT,145F0,2CCC 2CF0,trip
+17_04_20_E.pk3,M,RF1,14684,0xbf88,LAT,14678,2B68 2BD0 2D28 2D8C,loss release
+17_04_20_E.pk3,P,RF0,21C0,0xbf88,LAT,,,
+17_04_20_E.pk3,P,RF0,458C,0xbf88,LAT,4568,1FFC,alt_rx boot field1_0 field2_0 field3_0 normal_off operate operate2 released reset_field standby trip
+09_04_21_B.pk3,M,RF1,A844,0xbf88,LAT,,,boot
+09_04_21_B.pk3,M,RF1,C82C,0xbf88,LAT,C820,C9F0,
+09_04_21_B.pk3,M,RF1,F650,0xbf88,LAT,F620,2CE0 F6B8,loss release trip
+09_04_21_B.pk3,M,RF1,11EAC,0xbf88,LAT,11E88,12630 12670 126A4 126C0 1270C 12738,
+09_04_21_B.pk3,M,RF1,14BF8,0xbf88,LAT,14BE8,2DC0,keyed ptt tx2
+09_04_21_B.pk3,M,RF1,14C14,0xbf88,LAT,14BE8,2DC0,
+09_04_21_B.pk3,P,RF0,21C0,0xbf88,LAT,,,
+09_04_21_B.pk3,P,RF0,458C,0xbf88,LAT,4568,1FFC,alt_rx boot field1_0 field2_0 field3_0 normal_off operate operate2 released reset_field standby trip
+17_04_20_A.pk3,M,RF1,7B64,0xbf88,LAT,7B54,172B4,
+17_04_20_A.pk3,M,RF1,A78C,0xbf88,LAT,,,boot
+17_04_20_A.pk3,M,RF1,C9DC,0xbf88,LAT,C9D0,CBBC,
+17_04_20_A.pk3,M,RF1,11AA4,0xbf88,LAT,11A60,12228 1225C 12290 122AC 122FC 12328,
+17_04_20_A.pk3,M,RF1,147DC,0xbf88,LAT,14774,2CC8 2CEC,keyed ptt tx2
+17_04_20_A.pk3,M,RF1,147F0,0xbf88,LAT,14774,2CC8 2CEC,trip
+17_04_20_A.pk3,M,RF1,14808,0xbf88,LAT,147FC,2B64 2BCC 2D24 2D88,loss release
+17_04_20_A.pk3,P,RF0,21E4,0xbf88,LAT,,,
+17_04_20_A.pk3,P,RF0,464C,0xbf88,LAT,4628,1FFC,alt_rx boot field1_0 field2_0 field3_0 normal_off operate operate2 released reset_field standby trip
+30_09_20_D.pk3,M,RF1,7A84,0xbf88,LAT,7A74,1730C,
+30_09_20_D.pk3,M,RF1,A6E8,0xbf88,LAT,,,boot
+30_09_20_D.pk3,M,RF1,C6D0,0xbf88,LAT,C6C4,C8A8,
+30_09_20_D.pk3,M,RF1,F43C,0xbf88,LAT,F40C,2CE8 F4A4,loss release trip
+30_09_20_D.pk3,M,RF1,11B80,0xbf88,LAT,11B5C,12304 12338 1236C 12388 123D8 12404,
+30_09_20_D.pk3,M,RF1,14820,0xbf88,LAT,14810,2DC8,keyed ptt tx2
+30_09_20_D.pk3,P,RF0,21C0,0xbf88,LAT,,,
+30_09_20_D.pk3,P,RF0,458C,0xbf88,LAT,4568,1FFC,alt_rx boot field1_0 field2_0 field3_0 normal_off operate operate2 released reset_field standby trip
+02_12_20_C.pk3,M,RF1,7A5C,0xbf88,LAT,7A4C,173D4,
+02_12_20_C.pk3,M,RF1,A6A4,0xbf88,LAT,,,boot
+02_12_20_C.pk3,M,RF1,C780,0xbf88,LAT,C774,C958,
+02_12_20_C.pk3,M,RF1,F504,0xbf88,LAT,F4BC,2CE8 F56C,loss release trip
+02_12_20_C.pk3,M,RF1,11C48,0xbf88,LAT,11C24,123CC 12400 12434 12450 124A0 124CC,
+02_12_20_C.pk3,M,RF1,148E8,0xbf88,LAT,148D8,2DC8,keyed ptt tx2
+02_12_20_C.pk3,P,RF0,21C0,0xbf88,LAT,,,
+02_12_20_C.pk3,P,RF0,458C,0xbf88,LAT,4568,1FFC,alt_rx boot field1_0 field2_0 field3_0 normal_off operate operate2 released reset_field standby trip
+28_03_25_A_T.pk4,M,RA7,2BB0,0xbf88,LAT,,,tune_edges
+28_03_25_A_T.pk4,M,RA7,2CA0,0xbf88,LAT,,,
+28_03_25_A_T.pk4,M,RA7,2CB0,0xbf88,LAT,,,
+28_03_25_A_T.pk4,M,RA7,2E10,0xbf88,LAT,,,alt_end loss release tune_edges
+28_03_25_A_T.pk4,M,RA7,2EBC,0xbf88,LAT,,,alt_end loss release tune_edges
+28_03_25_A_T.pk4,M,RA7,2F70,0xbf88,LAT,,,keyed ptt tx2
+28_03_25_A_T.pk4,M,RA7,3014,0xbf88,LAT,,,
+28_03_25_A_T.pk4,M,RA7,B21C,0xbf88,LAT,,,
+28_03_25_A_T.pk4,M,RA7,B224,0xbf88,LAT,,,boot
+28_03_25_A_T.pk4,M,RF1,B2E4,0xbf88,LAT,,,boot
+28_03_25_A_T.pk4,M,RF1,B32C,0xbf88,LAT,,,
+28_03_25_A_T.pk4,M,RA7,BB50,0xbf88,LAT,BB40,12F1C 17144,
+28_03_25_A_T.pk4,M,RF1,DDB4,0xbf88,LAT,DDA8,DFEC 16C0C,
+28_03_25_A_T.pk4,M,RF1,10718,0xbf88,LAT,106E4,2BB4 2E4C 2E8C 3B34 10780,loss release trip tune_edges
+28_03_25_A_T.pk4,M,RF1,138F4,0xbf88,LAT,138C4,14078 14104 14150 1416C 141C8 141FC,
+28_03_25_A_T.pk4,M,RF1,1673C,0xbf88,LAT,1672C,2BFC 2C4C 2FDC 3070,keyed ptt tune_edges tx2
+28_03_25_A_T.pk4,M,RA7,16750,0xbf88,LAT,1672C,2BFC 2C4C 2FDC 3070,keyed ptt tune_edges tx2
+28_03_25_A_T.pk4,M,RF1,1676C,0xbf88,LAT,1672C,2BFC 2C4C 2FDC 3070,
+28_03_25_A_T.pk4,M,RA7,16FB8,0xbf88,LAT,16FA8,171A4 17430,
+28_03_25_A_T.pk4,M,RA7,18CE4,0xbf88,LAT,,,
+28_03_25_A_T.pk4,P,RF0,22E8,0xbf88,LAT,,,
+28_03_25_A_T.pk4,P,RF0,47E4,0xbf88,LAT,47C0,20E8,alt_rx field1_0 field2_0 field3_0 normal_off operate operate2 released reset_field standby trip warmup
+29_04_25_A_T.pk4,M,RA7,2BB0,0xbf88,LAT,,,tune_edges
+29_04_25_A_T.pk4,M,RA7,2CA0,0xbf88,LAT,,,
+29_04_25_A_T.pk4,M,RA7,2CB0,0xbf88,LAT,,,
+29_04_25_A_T.pk4,M,RA7,2E10,0xbf88,LAT,,,alt_end loss release tune_edges
+29_04_25_A_T.pk4,M,RA7,2EBC,0xbf88,LAT,,,alt_end loss release tune_edges
+29_04_25_A_T.pk4,M,RA7,2F70,0xbf88,LAT,,,keyed ptt tx2
+29_04_25_A_T.pk4,M,RA7,3014,0xbf88,LAT,,,
+29_04_25_A_T.pk4,M,RA7,B1A8,0xbf88,LAT,,,
+29_04_25_A_T.pk4,M,RA7,B1B0,0xbf88,LAT,,,boot
+29_04_25_A_T.pk4,M,RF1,B270,0xbf88,LAT,,,boot
+29_04_25_A_T.pk4,M,RF1,B2B8,0xbf88,LAT,,,
+29_04_25_A_T.pk4,M,RA7,BADC,0xbf88,LAT,BACC,12EA8 170E0,
+29_04_25_A_T.pk4,M,RF1,DD40,0xbf88,LAT,DD34,DF78 16BA8,
+29_04_25_A_T.pk4,M,RF1,106A4,0xbf88,LAT,10670,2BB4 2E4C 2E8C 3B3C 1070C,loss release trip tune_edges
+29_04_25_A_T.pk4,M,RF1,13880,0xbf88,LAT,13850,14004 14090 140DC 140F8 14154 14188,
+29_04_25_A_T.pk4,M,RF1,166D8,0xbf88,LAT,166C8,2BFC 2C4C 2FDC 3070,keyed ptt tune_edges tx2
+29_04_25_A_T.pk4,M,RA7,166EC,0xbf88,LAT,166C8,2BFC 2C4C 2FDC 3070,keyed ptt tune_edges tx2
+29_04_25_A_T.pk4,M,RF1,16708,0xbf88,LAT,166C8,2BFC 2C4C 2FDC 3070,
+29_04_25_A_T.pk4,M,RA7,16F54,0xbf88,LAT,16F44,17140 173CC,
+29_04_25_A_T.pk4,M,RA7,18C70,0xbf88,LAT,,,
+29_04_25_A_T.pk4,P,RF0,22E8,0xbf88,LAT,,,
+29_04_25_A_T.pk4,P,RF0,47E4,0xbf88,LAT,47C0,20E8,alt_rx field1_0 field2_0 field3_0 normal_off operate operate2 released reset_field standby trip warmup
+29_07_25_A_V3.pk3,M,RA7,2BA4,0xbf88,LAT,,,tune_edges
+29_07_25_A_V3.pk3,M,RA7,2C70,0xbf88,LAT,,,tune_edges
+29_07_25_A_V3.pk3,M,RA7,2DD4,0xbf88,LAT,,,alt_end loss release tune_edges
+29_07_25_A_V3.pk3,M,RA7,2E5C,0xbf88,LAT,,,alt_end loss release tune_edges
+29_07_25_A_V3.pk3,M,RA7,2F10,0xbf88,LAT,,,keyed ptt tx2
+29_07_25_A_V3.pk3,M,RA7,2FB4,0xbf88,LAT,,,keyed ptt tx2
+29_07_25_A_V3.pk3,M,RA7,B19C,0xbf88,LAT,,,
+29_07_25_A_V3.pk3,M,RA7,B1A4,0xbf88,LAT,,,boot
+29_07_25_A_V3.pk3,M,RF1,B264,0xbf88,LAT,,,boot
+29_07_25_A_V3.pk3,M,RF1,B2AC,0xbf88,LAT,,,
+29_07_25_A_V3.pk3,M,RF1,DC4C,0xbf88,LAT,DC40,DE10 16E60,
+29_07_25_A_V3.pk3,M,RF1,10884,0xbf88,LAT,10850,2BA8 2E10 3988 108EC,loss release trip
+29_07_25_A_V3.pk3,M,RF1,139C8,0xbf88,LAT,13998,1414C 141D8 14224 14240 14294 142C8,
+29_07_25_A_V3.pk3,M,RF1,169A4,0xbf88,LAT,16990,2C1C 2F7C 3010,keyed ptt tx2
+29_07_25_A_V3.pk3,M,RF1,169C0,0xbf88,LAT,16990,2C1C 2F7C 3010,
+29_07_25_A_V3.pk3,P,RF0,22E8,0xbf88,LAT,,,
+29_07_25_A_V3.pk3,P,RF0,47E4,0xbf88,LAT,47C0,20E8,alt_rx field1_0 field2_0 field3_0 normal_off operate operate2 released reset_field standby trip warmup
