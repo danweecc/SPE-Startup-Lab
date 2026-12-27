@@ -78,7 +78,7 @@ The [2011 2K drawings, sheets 7 and 13](https://speexpertamps.groups.io/g/main/a
 * At +0.5 ticks the peer changed expander 21 and sent 40000001. At +1 CPU1 issued the first pot command. The three smaller boards showed CPU1 expander 21 bit 7 high by +2 and RF1 low by +4. 2K asserted that expander bit by +1 and RF1 by +7. On the 2K drawings bit 7 is K_OUT. The filter selection stayed in place. No physical relay travel was measured.
 * Release produced 40000000 by +0.5. RF1 went high by +5.5 and bit 7 cleared by +14.5 on the smaller builds. On 2K those delays were +1 and +2. These are end-of-step observations. The write-hook times in the matrix are half a tick earlier.
 * Input 2 changed the active-low ALC mask to 01 before bias asserted. The BAND+ request left the displayed band at 40 m. This trial cannot establish a cross-band relay sequence. The peer's selected level message can lag physical output changes. Do not infer contact closure from a software command alone.
-* RF0 in 2011 2K followed transmit. The later tested 2K units held it high during OPERATE RX too. Smaller models held it low in OPERATE. The 2K peer sometimes clears and reasserts a select bit within one slice. Compare stable samples and keep the raw transitions.
+* In the first 2011 2K capture RF0 followed transmit. [Controlled tests](hardware/INTERLOCKS.md) showed that type 0x23 bit 7 selects keyed behaviour in all five older 2K builds. With bit 7 clear even the 2011 peer can hold RF0 high in OPERATE RX. The June 2026 2K adds a temperature-dependent hold. Smaller models held it low in OPERATE. The 2K peer sometimes clears and reasserts a select bit within one slice. Compare stable samples and keep the raw transitions.
 
 ## ADC experiments
 

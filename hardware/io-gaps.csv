@@ -1,0 +1,791 @@
+cpu,type,resource,both,stock_only,candidate_only
+M,adc,AN0,0,37,0
+M,adc,AN1,0,37,0
+M,adc,AN2,37,0,0
+M,adc,AN3,37,0,0
+M,adc,AN4,37,0,0
+M,adc,AN5,37,0,0
+M,adc,AN6,0,0,37
+M,adc,AN7,0,0,37
+M,adc,AN8,0,37,0
+M,bank,ADC1,37,0,0
+M,bank,I2C1,37,0,0
+M,bank,I2C2,37,0,0
+M,bank,IC1,0,37,0
+M,bank,INT,37,0,0
+M,bank,OC2,0,37,0
+M,bank,OC3,0,37,0
+M,bank,OC4,0,1,0
+M,bank,PMP,37,0,0
+M,bank,SPI1,0,37,0
+M,bank,SPI2,37,0,0
+M,bank,T2,0,1,0
+M,bank,T3,0,37,0
+M,bank,T4,0,37,0
+M,bank,UART1,0,37,0
+M,bank,UART2,37,0,0
+M,expander,20 A0 0,37,0,0
+M,expander,20 A1 0,37,0,0
+M,expander,20 A2 0,37,0,0
+M,expander,20 A3 0,37,0,0
+M,expander,20 A4 0,37,0,0
+M,expander,20 A5 0,37,0,0
+M,expander,20 A6 0,37,0,0
+M,expander,20 A7 0,37,0,0
+M,expander,20 B0 0,37,0,0
+M,expander,20 B1 0,37,0,0
+M,expander,20 B2 0,37,0,0
+M,expander,20 B2 1,37,0,0
+M,expander,20 B3 0,37,0,0
+M,expander,20 B3 1,37,0,0
+M,expander,20 B4 0,37,0,0
+M,expander,20 B5 0,37,0,0
+M,expander,20 B6 0,37,0,0
+M,expander,20 B7 0,37,0,0
+M,expander,21 A0 0,37,0,0
+M,expander,21 A1 0,37,0,0
+M,expander,21 A2 0,37,0,0
+M,expander,21 A3 0,37,0,0
+M,expander,21 A4 0,37,0,0
+M,expander,21 A5 0,37,0,0
+M,expander,21 A6 0,37,0,0
+M,expander,21 A7 0,37,0,0
+M,expander,21 B0 0,37,0,0
+M,expander,21 B0 1,37,0,0
+M,expander,21 B1 0,37,0,0
+M,expander,21 B1 1,0,36,0
+M,expander,21 B2 0,6,0,31
+M,expander,21 B3 0,6,0,31
+M,expander,21 B3 1,6,0,0
+M,expander,21 B4 0,37,0,0
+M,expander,21 B4 1,0,6,0
+M,expander,21 B5 0,1,0,36
+M,expander,21 B6 0,1,0,36
+M,expander,21 B7 0,1,0,36
+M,expander,22 A0 0,31,0,6
+M,expander,22 A1 0,31,0,6
+M,expander,22 A2 0,31,0,6
+M,expander,22 A3 0,31,0,6
+M,expander,22 A4 0,31,0,6
+M,expander,22 A5 0,31,0,6
+M,expander,22 A5 1,31,0,0
+M,expander,22 A6 0,31,0,6
+M,expander,22 A7 0,31,0,6
+M,expander,22 A7 1,0,31,0
+M,expander,22 B0 0,31,0,6
+M,expander,22 B1 0,31,0,6
+M,expander,22 B1 1,0,13,0
+M,expander,22 B2 0,31,0,6
+M,expander,22 B3 0,31,0,6
+M,expander,22 B4 0,31,0,6
+M,expander,22 B5 0,31,0,6
+M,expander,22 B6 0,31,0,6
+M,expander,22 B7 0,31,0,6
+M,gpio,RA0 low,0,19,0
+M,gpio,RA0 output,0,19,0
+M,gpio,RA1 low,0,19,0
+M,gpio,RA1 output,0,19,0
+M,gpio,RA10 low,0,19,0
+M,gpio,RA10 output,0,19,0
+M,gpio,RA11 low,0,19,0
+M,gpio,RA12 low,0,19,0
+M,gpio,RA13 low,0,19,0
+M,gpio,RA14 input,0,37,0
+M,gpio,RA14 low,0,19,0
+M,gpio,RA15 input,0,37,0
+M,gpio,RA15 low,0,19,0
+M,gpio,RA2 low,0,19,0
+M,gpio,RA3 low,0,19,0
+M,gpio,RA4 input,0,19,0
+M,gpio,RA4 low,0,19,0
+M,gpio,RA4 output,0,19,0
+M,gpio,RA5 low,0,19,0
+M,gpio,RA5 output,0,19,0
+M,gpio,RA6 low,0,19,0
+M,gpio,RA6 output,0,19,0
+M,gpio,RA7 high,0,14,0
+M,gpio,RA7 low,19,0,18
+M,gpio,RA7 output,0,19,0
+M,gpio,RA8 low,0,19,0
+M,gpio,RA9 low,0,19,0
+M,gpio,RA9 output,0,19,0
+M,gpio,RB0 low,0,19,0
+M,gpio,RB1 low,0,19,0
+M,gpio,RB10 input,0,37,0
+M,gpio,RB10 low,0,19,0
+M,gpio,RB11 input,0,37,0
+M,gpio,RB11 low,0,19,0
+M,gpio,RB12 input,0,37,0
+M,gpio,RB12 low,0,19,0
+M,gpio,RB13 input,0,37,0
+M,gpio,RB13 low,0,19,0
+M,gpio,RB14 input,0,37,0
+M,gpio,RB14 low,0,19,0
+M,gpio,RB15 low,0,19,0
+M,gpio,RB2 low,0,19,0
+M,gpio,RB3 low,0,19,0
+M,gpio,RB4 low,0,19,0
+M,gpio,RB5 low,0,19,0
+M,gpio,RB6 low,0,19,0
+M,gpio,RB7 low,0,19,0
+M,gpio,RB8 low,0,19,0
+M,gpio,RB9 high,0,2,0
+M,gpio,RB9 low,0,17,0
+M,gpio,RB9 output,0,19,0
+M,gpio,RC0 low,0,21,0
+M,gpio,RC0 output,0,19,0
+M,gpio,RC1 low,0,21,0
+M,gpio,RC1 output,0,19,0
+M,gpio,RC10 low,0,21,0
+M,gpio,RC11 low,0,21,0
+M,gpio,RC12 low,0,21,0
+M,gpio,RC13 low,0,21,0
+M,gpio,RC13 output,0,19,0
+M,gpio,RC14 low,0,21,0
+M,gpio,RC14 output,0,19,0
+M,gpio,RC15 low,0,21,0
+M,gpio,RC2 low,0,21,0
+M,gpio,RC2 output,0,19,0
+M,gpio,RC3 input,0,24,0
+M,gpio,RC3 low,0,21,0
+M,gpio,RC4 low,0,21,0
+M,gpio,RC4 output,0,19,0
+M,gpio,RC5 low,0,21,0
+M,gpio,RC6 low,0,21,0
+M,gpio,RC7 low,0,21,0
+M,gpio,RC8 low,0,21,0
+M,gpio,RC9 low,0,21,0
+M,gpio,RD0 high,0,37,0
+M,gpio,RD0 low,0,37,0
+M,gpio,RD0 output,0,37,0
+M,gpio,RD1 low,0,37,0
+M,gpio,RD10 high,0,37,0
+M,gpio,RD10 low,0,37,0
+M,gpio,RD10 output,0,37,0
+M,gpio,RD11 high,0,37,0
+M,gpio,RD11 low,0,37,0
+M,gpio,RD11 output,0,37,0
+M,gpio,RD12 high,0,37,0
+M,gpio,RD12 low,0,37,0
+M,gpio,RD12 output,0,37,0
+M,gpio,RD13 high,0,37,0
+M,gpio,RD13 low,0,37,0
+M,gpio,RD13 output,0,37,0
+M,gpio,RD14 low,0,37,0
+M,gpio,RD14 output,0,19,0
+M,gpio,RD15 high,0,18,0
+M,gpio,RD15 low,0,19,0
+M,gpio,RD15 output,0,37,0
+M,gpio,RD2 low,0,37,0
+M,gpio,RD3 low,0,37,0
+M,gpio,RD4 low,0,37,0
+M,gpio,RD5 low,0,37,0
+M,gpio,RD6 low,0,37,0
+M,gpio,RD6 output,0,37,0
+M,gpio,RD7 low,0,37,0
+M,gpio,RD7 output,0,37,0
+M,gpio,RD8 low,0,37,0
+M,gpio,RD9 low,0,37,0
+M,gpio,RE0 low,0,19,0
+M,gpio,RE1 low,0,19,0
+M,gpio,RE10 low,0,19,0
+M,gpio,RE11 low,0,19,0
+M,gpio,RE12 low,0,19,0
+M,gpio,RE13 low,0,19,0
+M,gpio,RE14 low,0,19,0
+M,gpio,RE15 low,0,19,0
+M,gpio,RE2 low,0,19,0
+M,gpio,RE3 low,0,19,0
+M,gpio,RE4 low,0,19,0
+M,gpio,RE5 low,0,19,0
+M,gpio,RE6 low,0,19,0
+M,gpio,RE7 low,0,19,0
+M,gpio,RE8 low,0,19,0
+M,gpio,RE8 output,0,19,0
+M,gpio,RE9 low,0,19,0
+M,gpio,RE9 output,0,19,0
+M,gpio,RF0 high,0,29,0
+M,gpio,RF0 low,0,35,0
+M,gpio,RF0 output,0,29,0
+M,gpio,RF1 high,37,0,0
+M,gpio,RF1 output,0,37,0
+M,gpio,RF10 low,0,37,0
+M,gpio,RF11 low,0,37,0
+M,gpio,RF12 low,0,37,0
+M,gpio,RF12 output,0,19,0
+M,gpio,RF13 low,0,37,0
+M,gpio,RF13 output,0,19,0
+M,gpio,RF14 low,0,37,0
+M,gpio,RF15 low,0,37,0
+M,gpio,RF2 low,0,37,0
+M,gpio,RF3 low,0,37,0
+M,gpio,RF4 low,0,37,0
+M,gpio,RF5 low,0,37,0
+M,gpio,RF6 low,0,37,0
+M,gpio,RF6 output,0,37,0
+M,gpio,RF7 input,0,37,0
+M,gpio,RF7 low,0,37,0
+M,gpio,RF8 low,0,37,0
+M,gpio,RF8 output,0,37,0
+M,gpio,RF9 low,0,37,0
+M,gpio,RG0 high,0,37,0
+M,gpio,RG0 low,0,37,0
+M,gpio,RG0 output,0,37,0
+M,gpio,RG1 high,0,37,0
+M,gpio,RG1 output,0,37,0
+M,gpio,RG10 low,0,37,0
+M,gpio,RG11 low,0,37,0
+M,gpio,RG12 high,0,37,0
+M,gpio,RG12 low,0,37,0
+M,gpio,RG12 output,0,37,0
+M,gpio,RG13 high,0,1,0
+M,gpio,RG13 low,0,37,0
+M,gpio,RG13 output,0,29,0
+M,gpio,RG14 high,0,8,0
+M,gpio,RG14 low,0,31,0
+M,gpio,RG14 output,0,24,0
+M,gpio,RG15 low,0,37,0
+M,gpio,RG2 low,0,37,0
+M,gpio,RG3 low,0,37,0
+M,gpio,RG4 low,0,37,0
+M,gpio,RG5 low,0,37,0
+M,gpio,RG6 input,0,37,0
+M,gpio,RG6 low,0,37,0
+M,gpio,RG7 input,0,37,0
+M,gpio,RG7 low,0,37,0
+M,gpio,RG8 low,0,37,0
+M,gpio,RG8 output,0,37,0
+M,gpio,RG9 input,0,37,0
+M,gpio,RG9 low,0,37,0
+M,lcd,21,0,37,0
+M,lcd,22,0,37,0
+M,lcd,24,37,0,0
+M,lcd,40,0,37,0
+M,lcd,41,0,37,0
+M,lcd,42,0,37,0
+M,lcd,43,0,37,0
+M,lcd,84,0,37,0
+M,lcd,90,0,37,0
+M,lcd,9C,0,37,0
+M,lcd,A0,0,37,0
+M,lcd,C0,37,0,0
+M,lcd,C4,0,37,0
+M,port_read,A,0,0,37
+M,port_read,B,0,37,0
+M,port_read,C,0,3,0
+M,sfr,00800 write,0,1,0
+M,sfr,00810 write,0,1,0
+M,sfr,00820 write,0,1,0
+M,sfr,00A00 write,0,37,0
+M,sfr,00A10 write,0,37,0
+M,sfr,00A20 write,0,37,0
+M,sfr,00C00 write,0,37,0
+M,sfr,00C10 write,0,37,0
+M,sfr,00C20 write,0,37,0
+M,sfr,02000 write,0,37,0
+M,sfr,03200 write,0,37,0
+M,sfr,03204 write,0,37,0
+M,sfr,03210 write,0,37,0
+M,sfr,03220 write,0,37,0
+M,sfr,03400 write,0,37,0
+M,sfr,03404 write,0,37,0
+M,sfr,03410 write,0,37,0
+M,sfr,03420 write,0,37,0
+M,sfr,03600 write,0,1,0
+M,sfr,03604 write,0,1,0
+M,sfr,03610 write,0,1,0
+M,sfr,03620 write,0,1,0
+M,sfr,05000 read,0,37,0
+M,sfr,05000 write,0,37,0
+M,sfr,05008 write,37,0,0
+M,sfr,05010 read,0,37,0
+M,sfr,05010 write,0,31,0
+M,sfr,05040 write,0,37,0
+M,sfr,05050 write,37,0,0
+M,sfr,05060 read,0,31,0
+M,sfr,05200 read,0,37,0
+M,sfr,05200 write,0,37,0
+M,sfr,05208 write,37,0,0
+M,sfr,05210 read,0,37,0
+M,sfr,05210 write,0,37,0
+M,sfr,05240 write,0,37,0
+M,sfr,05250 write,37,0,0
+M,sfr,05260 read,37,0,0
+M,sfr,05800 write,0,37,0
+M,sfr,05804 write,0,37,0
+M,sfr,05814 write,0,37,0
+M,sfr,05820 read,0,37,0
+M,sfr,05820 write,0,37,0
+M,sfr,05830 write,0,37,0
+M,sfr,05A00 write,37,0,0
+M,sfr,05A04 write,0,37,0
+M,sfr,05A10 read,36,0,1
+M,sfr,05A14 write,0,37,0
+M,sfr,05A20 read,37,0,0
+M,sfr,05A20 write,37,0,0
+M,sfr,05A30 write,0,37,0
+M,sfr,06000 write,0,37,0
+M,sfr,06004 write,0,37,0
+M,sfr,06010 write,0,37,0
+M,sfr,06040 write,0,37,0
+M,sfr,06200 read,0,36,0
+M,sfr,06200 write,0,37,0
+M,sfr,06204 write,0,37,0
+M,sfr,06210 read,37,0,0
+M,sfr,06210 write,0,37,0
+M,sfr,06220 write,36,0,1
+M,sfr,06230 read,37,0,0
+M,sfr,06240 write,0,37,0
+M,sfr,07000 write,0,37,0
+M,sfr,07004 write,0,37,0
+M,sfr,07010 read,37,0,0
+M,sfr,07010 write,0,37,0
+M,sfr,07020 write,37,0,0
+M,sfr,07040 read,37,0,0
+M,sfr,07040 write,37,0,0
+M,sfr,07050 write,0,37,0
+M,sfr,09000 read,0,37,0
+M,sfr,09000 write,0,37,0
+M,sfr,09004 write,0,37,0
+M,sfr,09008 write,37,0,0
+M,sfr,09010 write,0,37,0
+M,sfr,09020 write,0,37,0
+M,sfr,09040 write,37,0,0
+M,sfr,09050 write,0,37,0
+M,sfr,09060 write,0,37,0
+M,sfr,09068 write,0,37,0
+M,sfr,09070 read,37,0,0
+M,sfr,0F004 write,0,37,0
+M,sfr,0F008 write,0,37,0
+M,sfr,0F230 write,0,37,0
+M,sfr,81004 write,0,0,37
+M,sfr,81030 read,0,0,37
+M,sfr,81034 write,37,0,0
+M,sfr,81040 read,37,0,0
+M,sfr,81044 write,37,0,0
+M,sfr,81048 write,0,0,37
+M,sfr,81064 write,0,37,0
+M,sfr,81068 write,37,0,0
+M,sfr,81070 read,0,0,37
+M,sfr,81074 write,37,0,0
+M,sfr,81078 write,37,0,0
+M,sfr,81090 write,0,0,37
+M,sfr,81094 write,0,37,0
+M,sfr,81098 write,0,37,0
+M,sfr,810A4 write,0,37,0
+M,sfr,810A8 write,0,37,0
+M,sfr,810C8 write,0,0,37
+M,sfr,810D8 write,0,0,37
+M,sfr,810F4 write,0,37,0
+M,sfr,810F8 write,0,37,0
+M,sfr,81104 write,0,37,0
+M,sfr,81108 write,0,37,0
+M,sfr,81114 write,0,37,0
+M,sfr,81118 write,37,0,0
+M,sfr,82004 write,0,37,0
+M,sfr,83000 read,0,37,0
+M,sfr,83004 write,0,37,0
+M,sfr,83008 write,0,37,0
+M,sfr,84000 read,0,37,0
+M,sfr,84000 write,0,37,0
+M,sfr,86004 write,0,19,0
+M,sfr,86008 write,0,37,0
+M,sfr,86010 read,0,0,37
+M,sfr,86020 read,0,19,0
+M,sfr,86020 write,0,19,0
+M,sfr,86024 write,0,0,37
+M,sfr,86044 write,0,19,0
+M,sfr,86048 write,0,37,0
+M,sfr,86050 read,0,37,0
+M,sfr,86060 read,0,19,0
+M,sfr,86060 write,0,19,0
+M,sfr,86084 write,0,19,0
+M,sfr,86088 write,0,24,0
+M,sfr,86090 read,0,3,0
+M,sfr,860A0 read,0,21,0
+M,sfr,860A0 write,0,21,0
+M,sfr,860C4 write,0,37,0
+M,sfr,860D0 write,0,37,0
+M,sfr,860E0 read,0,37,0
+M,sfr,860E0 write,0,37,0
+M,sfr,860F8 write,0,37,0
+M,sfr,86104 write,0,19,0
+M,sfr,86120 read,0,19,0
+M,sfr,86120 write,0,19,0
+M,sfr,86144 write,0,37,0
+M,sfr,86148 write,0,37,0
+M,sfr,86160 read,0,37,0
+M,sfr,86160 write,0,37,0
+M,sfr,86168 write,0,0,37
+M,sfr,86184 write,0,37,0
+M,sfr,86188 write,0,37,0
+M,sfr,861A0 read,0,37,0
+M,sfr,861A0 write,0,37,0
+M,spi1,11,0,37,0
+M,spi1,12,0,31,0
+M,spi2,00,0,37,0
+M,spi2,21,37,0,0
+M,spi2,22,37,0,0
+M,spi2,23,37,0,0
+M,spi2,30,0,11,0
+M,spi2,32,37,0,0
+P,adc,AN0,37,0,0
+P,adc,AN1,37,0,0
+P,adc,AN2,37,0,0
+P,adc,AN3,0,6,0
+P,adc,AN4,0,6,0
+P,adc,AN5,6,0,31
+P,adc,AN6,0,0,37
+P,adc,AN7,0,0,37
+P,adc,AN8,0,37,0
+P,bank,ADC1,37,0,0
+P,bank,I2C1,0,37,0
+P,bank,IC1,0,37,0
+P,bank,IC2,0,37,0
+P,bank,IC3,0,37,0
+P,bank,IC4,0,37,0
+P,bank,IC5,0,31,0
+P,bank,INT,37,0,0
+P,bank,OC1,0,37,0
+P,bank,OC2,0,31,0
+P,bank,SPI2,37,0,0
+P,bank,T2,0,31,0
+P,bank,T3,0,37,0
+P,bank,UART1,0,37,0
+P,bank,UART2,37,0,0
+P,expander,21 A0 0,0,37,0
+P,expander,21 A1 0,0,37,0
+P,expander,21 A1 1,0,37,0
+P,expander,21 A2 0,0,37,0
+P,expander,21 A2 1,0,37,0
+P,expander,21 A3 0,0,37,0
+P,expander,21 A3 1,0,37,0
+P,expander,21 A4 0,0,37,0
+P,expander,21 A4 1,0,37,0
+P,expander,21 A5 0,0,37,0
+P,expander,21 A5 1,0,37,0
+P,expander,21 A6 0,0,37,0
+P,expander,21 A6 1,0,37,0
+P,expander,21 A7 0,0,37,0
+P,expander,21 A7 1,0,28,0
+P,expander,21 B0 0,0,37,0
+P,expander,21 B0 1,0,28,0
+P,expander,21 B1 0,0,37,0
+P,expander,21 B1 1,0,37,0
+P,expander,21 B2 0,0,37,0
+P,expander,21 B2 1,0,37,0
+P,expander,21 B3 0,0,37,0
+P,expander,21 B4 0,0,37,0
+P,expander,21 B5 0,0,37,0
+P,expander,21 B5 1,0,37,0
+P,expander,21 B6 0,0,37,0
+P,expander,21 B6 1,0,37,0
+P,expander,21 B7 0,0,37,0
+P,expander,21 B7 1,0,37,0
+P,gpio,RA0 low,0,19,0
+P,gpio,RA0 output,0,19,0
+P,gpio,RA1 low,0,19,0
+P,gpio,RA1 output,0,19,0
+P,gpio,RA10 low,0,19,0
+P,gpio,RA10 output,0,19,0
+P,gpio,RA2 low,0,19,0
+P,gpio,RA2 output,0,19,0
+P,gpio,RA3 low,0,19,0
+P,gpio,RA3 output,0,19,0
+P,gpio,RA4 low,0,19,0
+P,gpio,RA4 output,0,19,0
+P,gpio,RA5 low,0,19,0
+P,gpio,RA5 output,0,19,0
+P,gpio,RA6 low,0,19,0
+P,gpio,RA6 output,0,19,0
+P,gpio,RA7 low,0,19,0
+P,gpio,RA7 output,0,19,0
+P,gpio,RA9 low,0,19,0
+P,gpio,RA9 output,0,19,0
+P,gpio,RB0 low,0,37,0
+P,gpio,RB1 low,0,37,0
+P,gpio,RB10 low,0,37,0
+P,gpio,RB10 output,0,19,0
+P,gpio,RB11 low,0,37,0
+P,gpio,RB11 output,0,19,0
+P,gpio,RB12 low,0,37,0
+P,gpio,RB12 output,0,19,0
+P,gpio,RB13 low,0,37,0
+P,gpio,RB13 output,0,19,0
+P,gpio,RB14 high,0,37,0
+P,gpio,RB14 output,0,37,0
+P,gpio,RB15 high,0,37,0
+P,gpio,RB15 low,0,37,0
+P,gpio,RB15 output,0,37,0
+P,gpio,RB2 low,0,37,0
+P,gpio,RB3 low,0,37,0
+P,gpio,RB3 output,0,19,0
+P,gpio,RB4 low,0,37,0
+P,gpio,RB4 output,0,19,0
+P,gpio,RB5 low,0,37,0
+P,gpio,RB5 output,0,19,0
+P,gpio,RB6 low,0,37,0
+P,gpio,RB7 low,0,37,0
+P,gpio,RB8 low,0,37,0
+P,gpio,RB9 low,0,37,0
+P,gpio,RB9 output,0,19,0
+P,gpio,RC1 low,0,19,0
+P,gpio,RC1 output,0,19,0
+P,gpio,RC13 low,0,19,0
+P,gpio,RC13 output,0,19,0
+P,gpio,RC14 low,0,19,0
+P,gpio,RC14 output,0,19,0
+P,gpio,RC2 low,0,19,0
+P,gpio,RC2 output,0,19,0
+P,gpio,RC3 low,0,19,0
+P,gpio,RC3 output,0,19,0
+P,gpio,RC4 low,0,19,0
+P,gpio,RC4 output,0,19,0
+P,gpio,RD0 high,0,37,0
+P,gpio,RD0 output,0,37,0
+P,gpio,RD1 low,0,37,0
+P,gpio,RD10 low,0,37,0
+P,gpio,RD11 low,0,37,0
+P,gpio,RD12 low,0,37,0
+P,gpio,RD13 low,0,37,0
+P,gpio,RD13 output,0,19,0
+P,gpio,RD14 input,0,37,0
+P,gpio,RD14 low,0,37,0
+P,gpio,RD15 low,0,37,0
+P,gpio,RD15 output,0,19,0
+P,gpio,RD2 low,0,37,0
+P,gpio,RD2 output,0,19,0
+P,gpio,RD3 low,0,37,0
+P,gpio,RD3 output,0,19,0
+P,gpio,RD4 low,0,37,0
+P,gpio,RD4 output,0,19,0
+P,gpio,RD5 low,0,37,0
+P,gpio,RD5 output,0,19,0
+P,gpio,RD6 low,0,37,0
+P,gpio,RD6 output,0,19,0
+P,gpio,RD7 low,0,37,0
+P,gpio,RD7 output,0,19,0
+P,gpio,RD8 low,0,37,0
+P,gpio,RD9 low,0,37,0
+P,gpio,RE0 input,0,37,0
+P,gpio,RE0 low,0,37,0
+P,gpio,RE1 input,0,37,0
+P,gpio,RE1 low,0,37,0
+P,gpio,RE10 low,0,37,0
+P,gpio,RE11 low,0,37,0
+P,gpio,RE12 low,0,37,0
+P,gpio,RE13 low,0,37,0
+P,gpio,RE14 low,0,37,0
+P,gpio,RE15 low,0,37,0
+P,gpio,RE2 input,0,37,0
+P,gpio,RE2 low,0,37,0
+P,gpio,RE3 input,0,37,0
+P,gpio,RE3 low,0,37,0
+P,gpio,RE4 input,0,37,0
+P,gpio,RE4 low,0,37,0
+P,gpio,RE5 input,0,37,0
+P,gpio,RE5 low,0,37,0
+P,gpio,RE6 input,0,37,0
+P,gpio,RE6 low,0,37,0
+P,gpio,RE7 input,0,37,0
+P,gpio,RE7 low,0,37,0
+P,gpio,RE8 low,0,37,0
+P,gpio,RE8 output,0,37,0
+P,gpio,RE9 low,0,37,0
+P,gpio,RE9 output,0,19,0
+P,gpio,RF0 high,31,5,0
+P,gpio,RF0 low,6,31,0
+P,gpio,RF0 output,0,37,0
+P,gpio,RF1 low,0,37,0
+P,gpio,RF1 output,0,19,0
+P,gpio,RF10 low,0,37,0
+P,gpio,RF11 low,0,37,0
+P,gpio,RF12 input,0,37,0
+P,gpio,RF12 low,0,37,0
+P,gpio,RF13 low,0,37,0
+P,gpio,RF13 output,0,37,0
+P,gpio,RF14 low,0,37,0
+P,gpio,RF15 low,0,37,0
+P,gpio,RF2 low,0,37,0
+P,gpio,RF3 low,0,37,0
+P,gpio,RF4 low,0,37,0
+P,gpio,RF5 low,0,37,0
+P,gpio,RF6 low,0,37,0
+P,gpio,RF6 output,0,19,0
+P,gpio,RF7 low,0,37,0
+P,gpio,RF7 output,0,19,0
+P,gpio,RF8 low,0,37,0
+P,gpio,RF8 output,0,19,0
+P,gpio,RF9 low,0,37,0
+P,gpio,RG0 high,0,6,0
+P,gpio,RG0 low,0,25,0
+P,gpio,RG0 output,0,25,0
+P,gpio,RG1 low,0,25,0
+P,gpio,RG1 output,0,25,0
+P,gpio,RG10 low,0,6,0
+P,gpio,RG11 low,0,6,0
+P,gpio,RG12 low,0,25,0
+P,gpio,RG12 output,0,19,0
+P,gpio,RG13 low,0,25,0
+P,gpio,RG13 output,0,19,0
+P,gpio,RG14 low,0,25,0
+P,gpio,RG14 output,0,19,0
+P,gpio,RG15 input,0,37,0
+P,gpio,RG15 low,0,6,0
+P,gpio,RG2 low,0,6,0
+P,gpio,RG3 low,0,6,0
+P,gpio,RG4 low,0,6,0
+P,gpio,RG5 low,0,6,0
+P,gpio,RG6 low,0,6,0
+P,gpio,RG6 output,0,37,0
+P,gpio,RG7 input,0,37,0
+P,gpio,RG7 low,0,6,0
+P,gpio,RG8 low,0,6,0
+P,gpio,RG8 output,0,37,0
+P,gpio,RG9 low,0,6,0
+P,gpio,RG9 output,0,37,0
+P,port_read,A,0,0,37
+P,port_read,D,0,37,0
+P,port_read,F,37,0,0
+P,port_read,G,0,37,0
+P,sfr,00800 write,0,31,0
+P,sfr,00810 write,0,31,0
+P,sfr,00820 write,0,31,0
+P,sfr,00A00 write,0,37,0
+P,sfr,00A10 write,0,37,0
+P,sfr,00A20 write,0,37,0
+P,sfr,02000 write,0,37,0
+P,sfr,02200 write,0,37,0
+P,sfr,02400 write,0,37,0
+P,sfr,02600 write,0,37,0
+P,sfr,02800 read,0,31,0
+P,sfr,02800 write,0,31,0
+P,sfr,02801 read,0,31,0
+P,sfr,02801 write,0,31,0
+P,sfr,03000 write,0,37,0
+P,sfr,03004 write,0,30,0
+P,sfr,03010 write,0,37,0
+P,sfr,03020 write,0,37,0
+P,sfr,03200 write,0,31,0
+P,sfr,03204 write,0,31,0
+P,sfr,03210 write,0,31,0
+P,sfr,03220 write,0,31,0
+P,sfr,05000 read,0,37,0
+P,sfr,05000 write,0,37,0
+P,sfr,05008 write,0,37,0
+P,sfr,05010 read,0,37,0
+P,sfr,05040 write,0,37,0
+P,sfr,05050 write,0,37,0
+P,sfr,05A00 write,37,0,0
+P,sfr,05A04 write,0,37,0
+P,sfr,05A10 read,36,0,1
+P,sfr,05A14 write,0,37,0
+P,sfr,05A20 read,37,0,0
+P,sfr,05A20 write,37,0,0
+P,sfr,05A30 write,0,37,0
+P,sfr,06000 write,0,37,0
+P,sfr,06004 write,0,37,0
+P,sfr,06010 write,0,37,0
+P,sfr,06011 read,0,36,0
+P,sfr,06011 write,0,36,0
+P,sfr,06020 write,0,1,0
+P,sfr,06040 write,0,37,0
+P,sfr,06200 write,0,37,0
+P,sfr,06204 write,0,37,0
+P,sfr,06210 read,37,0,0
+P,sfr,06210 write,0,37,0
+P,sfr,06211 read,0,36,0
+P,sfr,06211 write,0,36,0
+P,sfr,06220 write,0,1,0
+P,sfr,06230 read,37,0,0
+P,sfr,06240 write,0,37,0
+P,sfr,09000 read,0,37,0
+P,sfr,09000 write,0,37,0
+P,sfr,09004 write,0,37,0
+P,sfr,09008 write,37,0,0
+P,sfr,09010 write,0,37,0
+P,sfr,09020 write,0,37,0
+P,sfr,09040 write,37,0,0
+P,sfr,09050 write,0,37,0
+P,sfr,09060 write,0,37,0
+P,sfr,09068 write,0,37,0
+P,sfr,09070 read,37,0,0
+P,sfr,0F004 write,0,37,0
+P,sfr,0F008 write,0,37,0
+P,sfr,0F230 write,0,37,0
+P,sfr,81034 write,37,0,0
+P,sfr,81040 read,37,0,0
+P,sfr,81044 write,37,0,0
+P,sfr,81064 write,0,37,0
+P,sfr,81068 write,37,0,0
+P,sfr,81070 read,0,0,37
+P,sfr,81074 write,0,37,0
+P,sfr,81078 write,37,0,0
+P,sfr,81090 write,0,0,37
+P,sfr,81094 write,0,37,0
+P,sfr,81098 write,0,37,0
+P,sfr,810A4 write,0,37,0
+P,sfr,810A8 write,0,37,0
+P,sfr,810B4 write,0,37,0
+P,sfr,810B8 write,0,37,0
+P,sfr,810C4 write,0,37,0
+P,sfr,810C8 write,0,37,0
+P,sfr,810D4 write,0,37,0
+P,sfr,810D8 write,0,37,0
+P,sfr,810E4 write,0,31,0
+P,sfr,810E8 write,0,31,0
+P,sfr,810F4 write,0,37,0
+P,sfr,810F8 write,37,0,0
+P,sfr,81104 write,0,37,0
+P,sfr,81108 write,0,37,0
+P,sfr,81114 write,0,37,0
+P,sfr,81118 write,37,0,0
+P,sfr,82004 write,0,37,0
+P,sfr,83000 read,0,37,0
+P,sfr,83004 write,0,37,0
+P,sfr,83008 write,0,37,0
+P,sfr,84000 read,0,37,0
+P,sfr,84000 write,0,37,0
+P,sfr,86004 write,0,19,0
+P,sfr,86010 read,0,0,37
+P,sfr,86014 write,0,19,0
+P,sfr,86044 write,0,37,0
+P,sfr,86050 write,0,37,0
+P,sfr,86054 write,0,19,0
+P,sfr,86084 write,0,19,0
+P,sfr,86094 write,0,19,0
+P,sfr,860C4 write,0,37,0
+P,sfr,860C8 write,0,37,0
+P,sfr,860D0 read,0,37,0
+P,sfr,860D0 write,0,37,0
+P,sfr,860D4 write,0,19,0
+P,sfr,86104 write,0,37,0
+P,sfr,86108 write,0,37,0
+P,sfr,86110 write,0,37,0
+P,sfr,86114 write,0,19,0
+P,sfr,86120 read,0,37,0
+P,sfr,86120 write,0,37,0
+P,sfr,86144 write,0,37,0
+P,sfr,86148 write,0,37,0
+P,sfr,86150 read,37,0,0
+P,sfr,86150 write,0,37,0
+P,sfr,86154 write,0,19,0
+P,sfr,86160 read,0,37,0
+P,sfr,86160 write,0,37,0
+P,sfr,86164 write,0,0,6
+P,sfr,86168 write,0,0,31
+P,sfr,86184 write,0,37,0
+P,sfr,86188 write,0,37,0
+P,sfr,86190 read,0,37,0
+P,sfr,86194 write,0,19,0
+P,sfr,861A0 read,0,6,0
+P,sfr,861A0 write,0,6,0
+P,spi2,00,0,37,0
+P,spi2,01,0,6,0
+P,spi2,02,37,0,0
+P,spi2,03,0,6,0
+P,spi2,04,0,8,0
+P,spi2,05,37,0,0
+P,spi2,06,29,0,8
+P,spi2,07,37,0,0
+P,spi2,10,37,0,0

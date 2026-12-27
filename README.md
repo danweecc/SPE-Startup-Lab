@@ -1,5 +1,7 @@
 # SPE Startup Lab
 
+[RF0, supply control, protection and thermal decisions](hardware/INTERLOCKS.md) · [Original versus replacement I/O](hardware/io-gaps.csv)
+
 [Keyed filter timing, thermal control and AUX outputs](hardware/ROUTING.md) | [Interactive timeline](hardware/route-view.html)
 
 [Virtual motherboards, OC2 and band switching](hardware/BOARDS.md) · [37-build comparison](hardware/board-builds.csv)

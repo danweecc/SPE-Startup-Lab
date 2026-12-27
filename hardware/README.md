@@ -1,5 +1,7 @@
 # SPE Expert hardware reference
 
+[RF0, supply control, protection and thermal decisions](INTERLOCKS.md) · [Original versus replacement I/O](io-gaps.csv)
+
 [Keyed filter timing, thermal control and AUX outputs](ROUTING.md) | [Interactive timeline](route-view.html)
 
 [Virtual motherboards, OC2 and band switching](BOARDS.md) · [37-build comparison](board-builds.csv)

@@ -1,5 +1,7 @@
 # Filter timing, RF controls and auxiliary outputs
 
+[RF0, supply control, protection and thermal decisions](INTERLOCKS.md) · [Original versus replacement I/O](io-gaps.csv)
+
 [Hardware index](README.md) · [Motherboard profiles](BOARDS.md) · [Pin matrix](PINS.md) · [Download the offline timeline](https://raw.githubusercontent.com/danweecc/SPE-Startup-Lab/main/hardware/route-view.html) · [All transition measurements](route-times.csv)
 
 **The newer smaller amplifiers deliberately request two band groups together for about 21 ms.** All 13 overlap builds set CPU2 RF0 high across that interval. CPU1 RF1 and RA7 vary with revision. The ALC selection stays fixed. None of these observations establishes that the exciter is silent or the PA is physically inhibited.

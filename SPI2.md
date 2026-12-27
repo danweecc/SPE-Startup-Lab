@@ -71,8 +71,8 @@ For 21 and 22 the low byte is a profile-specific parameter, the next seven bits 
 | 0 | Selected input, zero for 1 and one for 2. INPUT changed 8C002202 to 8C002203. |
 | 3–1 | Three-bit routing value from M+C934, C950 or C978. CPU2 places this value on its [three PORT outputs](hardware/ROUTING.md), verified against type 0x23 in 37 builds. The displayed antenna label can differ. |
 | 5–4 | Selected power index. LOW to MID on input 2 changed 8C002203 to 8C002213. |
-| 6 | OPERATE flag, conditionally inserted at M+C9BC. OPERATE changed 8C002213 to 8C002253. |
-| 7, 25 | Alternate routing path and selector at C928–C980. Static interpretation. |
+| 6 | Conditional OPERATE request at M+C9BC. OPERATE changed 8C002213 to 8C002253. [Thirteen builds withdraw it while switching](hardware/INTERLOCKS.md) even with PTT held. |
+| 7, 25 | Alternate routing path and selector at C928–C980. Bit 7 also changes RF0 handling in [2K peers](hardware/INTERLOCKS.md). |
 | 11–8 | Input 1 band index. Observed 2, 4 and 6 for 40, 20 and 15 m. |
 | 15–12 | Input 2 band field. The 20 m UART1 test changed 8C002202 to 8C004202. M+C9F0 can substitute E transiently. |
 | 23–16 | Display temperature byte in the Celsius fixture. |

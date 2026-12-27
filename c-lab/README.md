@@ -1,5 +1,7 @@
 # Dual PIC32 C lab
 
+[RF0, supply control, protection and thermal decisions](../hardware/INTERLOCKS.md) · [Original versus replacement I/O](../hardware/io-gaps.csv)
+
 [Hardware-assisted LCD renderer and 37-profile results](TILE-PANEL-37.md) covers the 240 x 64 display, PMP service, page changes and alarm latency.
 
 [CPU1 CAT cache and input history](CAT-CACHE-37.md) explains the post-TX routing latch, the four 2021 builds and how CI-V addressing changes interband behaviour.

@@ -124,9 +124,9 @@ def trial(arg):
             run("rx2", 500)
             for i in range(4):
                 run("power" + str(i), 600, 11)
-        elif mode == "panel":
+        elif mode in ("panel", "reverse"):
             for i in range(13):
-                run("b" + str(i), 475, 3)
+                run("b" + str(i), 475, 2 if mode == "reverse" else 3)
             for i in range(4):
                 run("level" + str(i), 650, 11)
             for i in range(2):
