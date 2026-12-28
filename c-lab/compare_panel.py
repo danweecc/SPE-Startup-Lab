@@ -11,6 +11,11 @@ from build import build,image_file
 
 class Session:
     def __init__(self,mode="AUTO",index=7,path=None):
+        self.probe=None
+        if mode=="AUTO ATU":
+            from probe_panel import PanelProbe
+            self.probe=PanelProbe(index)
+            mode="AUTO"
         self.mode=mode
         self.temp=None
         self.ptt=0
@@ -24,8 +29,8 @@ class Session:
             if not all(image_file(str(j)+"auto").exists() for j in (1,2)):
                 build(watch=True,autonomous=True)
             from pin_supply import Supply
-            self.supply=Supply(index)
-            r=self.r=Pair(index)
+            self.supply=self.probe or Supply(index)
+            r=self.r=Pair(index,journal=bool(self.probe))
             r.advance(320,stimulus=self.supply)
             r.board=SimpleNamespace(live=True)
             r.io=SimpleNamespace(online=True,set=lambda *args:None)
@@ -110,7 +115,7 @@ def main():
     label(bar,"STARTUP LAB",TEAL,14)
     label(bar,"OFFLINE    /    Temporary EEPROM",GOLD)
     bar=row(root)
-    mode=pick(bar,["AUTO","WATCH","Original"],12)
+    mode=pick(bar,["AUTO","AUTO ATU","WATCH","Original"],12)
     profile=pick(bar,[x["name"] for x in catalog()],27)
     profile.current(args.profile)
     mode.current(0)
@@ -135,6 +140,10 @@ def main():
         ptt.current(0)
         freq.set("7100")
         drive.set(0)
+        if session.probe:
+            probe_box.pack(fill="x",before=actions)
+        else:
+            probe_box.pack_forget()
 
     btn(bar,"Load / reset",load)
     title=label(row(root),"",TEAL,12)
@@ -167,6 +176,28 @@ def main():
         except (ValueError,tk.TclError) as e:messagebox.showerror("Input",str(e))
     btn(bar,"Apply",apply)
     label(row(root),"AN4 applies to AUTO only. The original target uses its own frequency source.",GOLD,9)
+    probe_box=ttk.Frame(root)
+    bar=row(probe_box)
+    antenna=pick(bar,[f"ANT {i}" for i in range(1,7)],8)
+    antenna.current(0)
+    def assign(source):
+        if session.r.get(109) or session.probe.on:
+            messagebox.showerror("Load","Cancel tuning before changing the antenna load.")
+            return
+        try:
+            session.probe.assign(antenna.current()+1,source)
+        except (OSError,ValueError,KeyError,IndexError,OverflowError) as e:
+            messagebox.showerror("Antenna load",str(e))
+    def sweep():
+        path=filedialog.askopenfilename(title="Antenna sweep",filetypes=[("S11 / impedance","*.s1p *.csv")])
+        if path: assign(path)
+    btn(bar,"Load sweep",sweep)
+    btn(bar,"50 Ω",lambda:assign(50+0j))
+    btn(bar,"82.8 + j27.4 Ω",lambda:assign(82.8145+27.4115j))
+    btn(bar,"Tune / cancel",lambda:press(9))
+    meter=label(row(probe_box),"",TEAL,10)
+    history=tk.Label(probe_box,bg=CARD,fg=INK,font=("Consolas",10),justify="left",anchor="w",height=5)
+    history.pack(fill="x")
     def toggle():
         nonlocal paused
         paused=not paused
@@ -179,6 +210,7 @@ def main():
             try:bridge=Bridge(args.port)
             except OSError as e:messagebox.showerror("LAB",str(e))
     bar=row(root)
+    actions=bar
     btn(bar,"Pause / resume",toggle)
     btn(bar,"Toggle SPE-dash LAB",lab)
     def tick():
@@ -190,8 +222,12 @@ def main():
                 session.step()
             state="Paused" if paused else "Running"
             link=f"LAB 127.0.0.1:{args.port}" if bridge else "LAB off"
-            title.config(text=f"{session.mode}   /   {session.name}     {state}     {link}")
+            title.config(text=f"{'AUTO ATU' if session.probe else session.mode}   /   {session.name}     {state}     {link}")
             status.config(text=session.status())
+            if session.probe:
+                meter.config(text=session.probe.display(session.r))
+                history.config(text="Time           Frequency    L       C     Side  ATU F/R   ANT F/R   SWR\n"+
+                               "\n".join(list(session.probe.history)[-4:]))
             lcd.config(text="\n".join(x[:40].ljust(40) for x in session.r.m.screen()[:8]))
         except Exception as e:
             paused=True

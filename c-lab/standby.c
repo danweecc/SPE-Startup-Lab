@@ -11,6 +11,10 @@ static const u32 low[] = {1780,  3400,  6900,  10000, 13900, 17900,
                           20900, 24700, 27500, 49500, 5000};
 static const u32 high[] = {2100,  4100,  7400,  10200, 14500, 18300,
                            21600, 25100, 30000, 54000, 5500};
+static u32 lower_limit(u32 j) {
+  /* Only the AUTO 1K Taurus profile has measured selectors down to 26.3 MHz. */
+  return AUTONOMOUS && j==8 && sim_read(50)==25 ? 26300 : low[j];
+}
 static const u8 code[] = {0, 1, 3, 4, 5, 6, 7, 8, 9, 10, 2};
 static const struct window *held;
 static u32 held_route, last_cat;
@@ -90,9 +94,9 @@ static u32 compare_sources(u32 cat, u32 measured, u32 bands) {
     return 0;
   u32 a = 11, b = 11;
   for (u32 j = 0; j < 11 && j < bands; j++) {
-    if (cat >= low[j] && cat <= high[j])
+    if (cat >= lower_limit(j) && cat <= high[j])
       a = j;
-    if (measured >= low[j] && measured <= high[j])
+    if (measured >= lower_limit(j) && measured <= high[j])
       b = j;
   }
   if (a == 11 || b == 11)
@@ -272,7 +276,7 @@ static void route(u32 idx, u32 side) {
     u32 other_bank=bands==12 ? bank : 1-side;
     u32 f=sim_read(36-side);
     for (u32 j=0;j<11 && j<bands;j++) {
-      if (f<low[j] || f>high[j]) continue;
+      if (f<lower_limit(j) || f>high[j]) continue;
       u32 b=(bands==10 ? 0x8001 : 0x8100)+2*(other_bank*bands+j);
       u32 alt=ee_read(b)+256*ee_read(b+1), first=(alt>>12)&3;
       u32 candidate=(alt>>(4*first))&7;
@@ -392,7 +396,7 @@ void instruments(void) {
     sim_out(142, compare_sources(sim_read(35 + side), sim_read(V_KHZ), bands));
   if (sim_read(63))
     sim_out(170, compare_sources(sim_read(35 + side), sim_read(102), bands));
-  while (ix < 11 && (khz < low[ix] || khz > high[ix]))
+  while (ix < 11 && (khz < lower_limit(ix) || khz > high[ix]))
     ix++;
   if (status.fault || sim_read(56) || status.good < 2 || ix >= 11 ||
       ix >= bands) {

@@ -1,11 +1,15 @@
-"""Exercise CPU2 CAT power via physical-model UART queues and SPI."""
+"""Exercise acquisition, override, recovery and verified return over UART and SPI."""
 import re
 from autonomous import Pair, catalog
 from settings import layout, choices, edit_image
 from pin_supply import Supply
 
 
-def run(i,side=0,mode=1):
+def run(i,side=0,mode=1,scenario="normal"):
+    from build import ELFFile,image_file
+    with image_file("2auto").open("rb") as f:
+        sym=ELFFile(f).get_section_by_name(".symtab").get_symbol_by_name("power_audit")[0]
+        address=(sym["st_value"]&0x1fffffff)+4*side
     radio=['','FLEX-RADIO','KENWOOD','YAESU','ICOM'][mode]
     row=next(x for x in choices(i) if x['radio']==radio and x['bit7']!='1'
              and (mode!=3 or x['model_code']=='13'))
@@ -38,9 +42,42 @@ def run(i,side=0,mode=1):
     if mode==1:
         r.key(13)
     advance(360)
+    def answer(v):
+        data=bytes([254,254,224,100,20,10,v//100,(v//10%10)*16+v%10,253]) if civ else b'PC%03d;'%v
+        r.p.rx[port].extend(data)
+        advance(32)
+
+    def state():
+        return r.p.c.get(address)>>24
+
     level=r.get(154)
+    target=(255*level+50)//100 if civ else level
+    original=173 if civ else 73
+    permitted=not (mode in (2,3) and level<5)
+    if permitted:
+        assert state()==1,(mode,state(),bytes(r.p.tx[port]))
+        answer(target)
+        assert state()==2
+    before=bytes(r.p.tx[port]).count(query)
     r.key(13)
-    advance(240)
+    advance(160)
+    if permitted:
+        assert state()==3 and bytes(r.p.tx[port]).count(query)>before
+        if scenario=="drop":
+            # Radio was disconnected during standby. No unverified increase.
+            advance(1100)
+            assert state()==3 and bytes(r.p.tx[port]).count(query)>before+1
+        answer(59 if scenario=="edit" else target)
+        if scenario=="edit":
+            assert state()==5
+        else:
+            advance(140)
+            if scenario=="drop":
+                # First restoration command also disappeared.
+                answer(target)
+                advance(140)
+            answer(original)
+            assert state()==4,(mode,state(),bytes(r.p.tx[port]))
     tx=bytes(r.p.tx[port])
     changes=re.findall(rb'PC[0-9]{3};',tx)
     if civ:
@@ -50,14 +87,18 @@ def run(i,side=0,mode=1):
         expected=[b'PC%03d;'%level,b'PC073;']
     if mode in (2,3) and level<5:
         expected=[]
+    if scenario=="edit": expected=expected[:1]
+    if scenario=="drop": expected+=expected[-1:]
     assert changes==expected,(i,side,mode,level,changes,r.m.report(),r.get(110),tx)
     assert not r.m.changes
-    return [i,catalog()[i]['name'],side+1,radio,level,173 if civ else 73,len(changes)]
+    return [i,catalog()[i]['name'],side+1,radio,level,173 if civ else 73,len(changes),scenario,state()]
 
 
 def cases():
     for i in range(37):
         yield i,0,1
+        yield i,0,1,'drop'
+        yield i,0,1,'edit'
         yield i,1,1
         yield i,0,2
         if any(x['radio']=='YAESU' and x['model_code']=='13' and x['bit7']!='1' for x in choices(i)):
@@ -66,12 +107,16 @@ def cases():
             yield i,0,4
 
 
+def trial(args):
+    return run(*args)
+
+
 if __name__=='__main__':
     import sys,csv
     from concurrent.futures import ProcessPoolExecutor
     with ProcessPoolExecutor(7) as pool,open(sys.argv[1],"w",newline="") as f:
         w=csv.writer(f,lineterminator="\n")
-        w.writerow("profile build input radio target original set_restore_frames".split())
-        for row in pool.map(run,*zip(*cases())):
+        w.writerow("profile build input radio target original set_restore_frames scenario audit".split())
+        for row in pool.map(trial,cases()):
             w.writerow(row)
             f.flush()

@@ -307,7 +307,7 @@ static u32 pc_frame(void) {
   } else
     cached = 0;
   sim_out(154, valid ? level : 255);
-  return 0xc8000000u | (side << 17) | (allow << 16) |
+  return 0xc8000000u | (AUTONOMOUS && sim_read(153) ? 1u<<18 : 0) | (side << 17) | (allow << 16) |
          (side ? (level << 8) | 255 : 0xff00 | level);
 }
 void foreground(void) {

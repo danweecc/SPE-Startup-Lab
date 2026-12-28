@@ -69,6 +69,22 @@ u32 transfer_step(u32 tx) {
   sim_out(939, returning);
   if (rf || now - last_rf < 6 || sense != cmd || now - changed < (AUTONOMOUS ? 14 : 13) ||
       !sim_read(1008) || sim_read(988) != 3 || relay_feedback()) return 0;
+#if AUTONOMOUS
+  /* K_OUT is settled. Require CPU2 to answer a newly issued inhibit
+   * command before closing KIN. A pre-reset echo cannot qualify it. */
+  static u32 requested;
+  extern void require_new_mute(void);
+  extern u32 confirmed_mute(void);
+  if (tx && cmd==1) {
+    if (!requested) {
+      require_new_mute();
+      requested=1;
+      return 0;
+    }
+    if (!confirmed_mute()) return 0;
+  }
+  requested=0;
+#endif
   if (tx && cmd == 3) {
     granted = 1;
     return 1;

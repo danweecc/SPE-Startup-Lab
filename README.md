@@ -1,5 +1,7 @@
 # SPE Startup Lab
 
+[TR0003 sweep across 37 builds, graphical tuner, CAT readback and reset tests](c-lab/TR0003.md)
+
 [Autonomous ATU, exciter power, SO2R, relay timing and cold starts](c-lab/AUTO-ATU.md)
 
 [RA14 and RA15 protection timing, PTT scheduling and routing across 37 builds](hardware/PROTECTION-TIMING.md)

@@ -12,8 +12,17 @@ static struct parser port[2];
 struct power_session {
   u32 queried, known, original, overridden, last, desired, valid, timestamp,
       sent;
+#if AUTONOMOUS
+  u32 enabled, verify, expected, changed, observed;
+#endif
 };
 static struct power_session power[2];
+#if AUTONOMOUS
+enum { PC_IDLE, PC_SET_PENDING, PC_APPLIED, PC_RETURN_PENDING,
+       PC_RETURNED, PC_CONFLICT };
+/* Read-only debugger observation. No guest commands or simulator inputs. */
+volatile u32 power_audit[2];
+#endif
 static u32 phase, active;
 static int radio_keyed(void) {
   return peer_board() ? ptt_levels() != 0 : (pins(5) & 4096) == 0;
@@ -166,7 +175,7 @@ static u32 power_mode(u32 side, struct parser *p) {
 static void pc_response(u32 side, struct parser *p, u32 mode) {
   struct power_session *x = &power[side];
   u8 *s = p->data;
-  if (!x->queried || x->overridden || p->bad || status.ms - x->sent > 500)
+  if (!x->queried || (!AUTONOMOUS && x->overridden) || p->bad || status.ms - x->sent > 500)
     return;
   u32 v = 0;
   if (mode == 4) {
@@ -188,6 +197,27 @@ static void pc_response(u32 side, struct parser *p, u32 mode) {
     if (v > 100 || (mode != 1 && v < 5))
       return;
   }
+#if AUTONOMOUS
+  if (x->overridden) {
+    x->queried=0;
+    x->observed=v;
+    if (x->verify==PC_RETURN_PENDING && v==x->original) {
+      x->verify=PC_RETURNED;
+      x->overridden=x->known=0;
+    } else if (v==x->expected) {
+      if (x->verify==PC_RETURN_PENDING)
+        x->changed=1; /* Retry only after a fresh read of our own override. */
+      else x->verify=PC_APPLIED;
+    } else if (v==x->original) {
+      x->verify=PC_RETURNED;
+      x->overridden=x->known=0;
+    } else {
+      /* An independent edit or a different radio. Never overwrite it. */
+      x->verify=PC_CONFLICT;
+    }
+    return;
+  }
+#endif
   x->original = v;
   x->known = 1;
   x->queried = 0;
@@ -224,8 +254,39 @@ static void service_pc(u32 side, u32 base, u32 mode) {
     x->queried = 0;
   if (!x->overridden && status.ms - x->sent > 750)
     x->known = 0;
+#if AUTONOMOUS
+  power_audit[side]=(x->verify<<24)|(x->original<<16)|(x->observed<<8)|x->expected;
+  if ((!x->enabled && !x->overridden) || x->verify==PC_CONFLICT) return;
+  if (x->verify==PC_RETURNED && !want) return;
+#endif
   if (radio_keyed())
     return; /* Do not raise drive under PTT. */
+#if AUTONOMOUS
+  if (x->overridden) {
+    if (x->verify!=PC_RETURN_PENDING && !want) {
+      x->verify=PC_RETURN_PENDING;
+      x->queried=x->changed=0;
+      x->sent=status.ms-100;
+    }
+    if (x->verify==PC_RETURN_PENDING && x->changed) {
+      if (status.ms-x->sent<=500) set_pc(side,base,mode,x->original);
+      x->changed=0;
+      x->sent=status.ms;
+      return;
+    }
+    if (x->verify!=PC_APPLIED || x->last==x->desired || status.ms-x->sent>500) {
+      u32 delay=x->verify==PC_APPLIED ? 500 : 50;
+      if (!x->queried && status.ms-x->sent>=delay) {
+        if (mode==4) civ_power(side,base,256);
+        else request(base,(const u8 *)"PC;",3);
+        x->queried=1;
+        x->sent=status.ms;
+      }
+      return;
+    }
+    if (x->queried || status.ms-x->sent>500) return;
+  }
+#endif
   if (!want && x->overridden) {
     set_pc(side, base, mode, x->original);
     x->overridden = x->known = x->queried = 0;
@@ -234,6 +295,12 @@ static void service_pc(u32 side, u32 base, u32 mode) {
            mode == 4 ? (255 * x->desired + 50) / 100 : x->desired);
     x->overridden = 1;
     x->last = x->desired;
+#if AUTONOMOUS
+    x->expected=mode==4 ? (255*x->desired+50)/100 : x->desired;
+    x->verify=PC_SET_PENDING;
+    x->sent=status.ms;
+    x->queried=0;
+#endif
   } else if (!x->overridden && !x->queried && phase % 500 == 250 &&
              active == side) {
     if (mode == 4)
@@ -388,6 +455,9 @@ void foreground(void) {
     struct parser *p = port + type - 33;
     if (!p->configured || p->config != (w & 0xffffff)) {
       struct power_session *x = power + type - 33;
+#if AUTONOMOUS
+      if (x->overridden) x->verify=PC_CONFLICT;
+#endif
       x->queried = x->known = x->overridden = x->valid = 0;
       sim_out(153 + type - 33, 0);
       p->config = w & 0xffffff;
@@ -399,6 +469,9 @@ void foreground(void) {
   } else if (type == 50) {
     for (u32 j = 0; j < 2; j++) {
       u32 value = (w >> (8 * j)) & 255;
+#if AUTONOMOUS
+      power[j].enabled=!!(w & (1u<<18));
+#endif
       power[j].timestamp = status.ms;
       power[j].valid = (w & 0x10000) && ((w >> 17) & 1) == j && value <= 100;
       power[j].desired = value;

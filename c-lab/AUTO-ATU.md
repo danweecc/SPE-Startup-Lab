@@ -1,5 +1,7 @@
 # Autonomous tuning and radio control in Startup Lab
 
+[Newer experiments with the AUTO ATU panel, complete TR0003 comparison, verified CAT return and a fresh mute interlock](TR0003.md). The timing and command-only restoration results below describe the earlier baseline.
+
 **Simulator only.** These experiments execute the replacement CPU1 and CPU2 applications against 37 catalog profiles. They use temporary EEPROMs, virtual contacts and UART queues. Only the transfer timing comparison uses recordings of original applications. No amplifier, bootloader, serial device or vendor firmware upload is involved. The test source, detector scaling, relay timing and journal space have no approval for hardware use.
 
 ## How a tuning cycle works

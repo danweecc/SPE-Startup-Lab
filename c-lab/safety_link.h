@@ -8,6 +8,15 @@
 #if ROLE == 1
 static u32 intent_sends, owner_epoch;
 static u32 serial_no, previous, armed, last_ack, echoed;
+#if AUTONOMOUS
+static u32 fence, awaiting, confirmed;
+void require_new_mute(void) {
+  fence=serial_no;
+  awaiting=1;
+  confirmed=0;
+}
+u32 confirmed_mute(void) { return confirmed; }
+#endif
 static u32 intent(void) {
   return status.fault || ((sim_read(1015)&0x10000) && !pair_good) ? 0 : (sim_read(960) & 3) |
            ((sim_read(41) & 1) << 2) | (sim_read(992) ? 8 : 0);
@@ -38,7 +47,18 @@ static void observe_ack(u32 w) {
      * from the current inhibit epoch, including after sequence rollover. */
     if (match && !(intent() & 8) && previous == intent() &&
         ((serial_no - seq) & 255) < intent_sends)
+    {
       sim_out(1008, ((w >> 12) & 3) == 3);
+#if AUTONOMOUS
+      /* Reject responses to commands sent before the settling interval. */
+      u32 distance=(seq-fence)&255;
+      if (awaiting && distance && distance<128 && sim_read(1008) &&
+          (intent()&3) && sim_read(1004)==(intent()&3) && !(w&(1u<<25))) {
+        awaiting=0;
+        confirmed=1;
+      }
+#endif
+    }
     u32 release = (w >> 12) & 3;
     u32 target = 1 + ((intent() >> 2) & 1);
     sim_out(988, match && previous == intent() && (intent() & 8) &&
@@ -55,6 +75,9 @@ static void observe_ack(u32 w) {
 }
 static u32 safety_word(void) {
   if (previous != intent()) {
+#if AUTONOMOUS
+    confirmed=0;
+#endif
     sim_out(988, 3);
     sim_out(1008, 0);
     intent_sends = 0;

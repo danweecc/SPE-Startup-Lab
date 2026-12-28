@@ -69,16 +69,16 @@ class Pair:
     def get(self,k):
         return self.m.c.get(0x6040+4*(k if k<277 else k-928+277))
 
-    def reset_cpu(self,side):
-        """Replace only the expired core. The SPI bus and external devices survive."""
+    def reset_cpu(self,side,*,independent=False):
+        """Reset one core after watchdog expiry or an injected power loss. The SPI bus and external devices survive."""
         if side not in (1,2):
             raise ValueError(side)
         old=(self.m,self.p)[side-1]
-        if not old.dispatch.watchdog:
+        if not independent and not old.dispatch.watchdog:
             raise RuntimeError("watchdog has not expired")
-        retained=bytes(old.u.mem_read(0x80,44))
+        retained=None if independent else bytes(old.u.mem_read(0x80,44))
         c=Core(self.images[side-1],side-1,0,strict=side==2,
-               retained=retained,wdt_reset=True)
+               retained=retained,wdt_reset=not independent)
         c.port.update(old.port)
         c.adc[:]=old.adc
         if side==1:
