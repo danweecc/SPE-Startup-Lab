@@ -1,6 +1,6 @@
 # SPE Expert hardware reference
 
-[Charged supply interruption, warning timers and repeated SPI reports](CHARGED-RESTART.md)
+[Remote power, independent brownout and interrupted saves](SHUTDOWN.md) · [Charged supply interruption, warning timers and repeated SPI reports](CHARGED-RESTART.md)
 
 [CPU2 restart, missed PTT release and the update reset path](CPU2-RESTART.md)
 

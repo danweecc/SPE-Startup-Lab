@@ -125,6 +125,8 @@ python -m unittest test_remote_arm test_supply_logic test_interlocks
 
 ## Power-on during the Morse farewell
 
+[Follow-up on external holds, interrupted saves and separate CPU resets](SHUTDOWN.md)
+
 [185 virtual wake trials](p0-study/farewell.csv) · [Reproduction script](../experiments/farewell37.py)
 
 A wake level can supply the logic while CPU1 is waiting for power to disappear. It does not cause a reset by itself. In 37 simulated application pairs, pressing OFF from standby, then asserting USB wake or REMOTE ON during the closing tones never returned the application to normal operation. Neither source changed the final virtual EEPROM contents relative to uninterrupted shutdown. This comparison does not establish the outcome of cutting power during storage.
