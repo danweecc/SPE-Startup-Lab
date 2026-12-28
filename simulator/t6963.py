@@ -98,7 +98,9 @@ class LCD:
             self.read_latch = None
             self.auto_read = v == 0xB1
             self.auto = v == 0xB0
-        elif v in (0x80, 0x81, 0x83, 0x84):
+        elif v in (0xe0, 0xe8) and hasattr(self, "screen_command"):
+            self.screen_command(v)
+        elif v in (0x80, 0x81, 0x83, 0x84, 0x88, 0x89, 0x8b, 0x8c):
             self.mode = v
         elif v >> 4 == 9:
             self.display = v
@@ -121,33 +123,39 @@ class LCD:
         def get(a):
             return self.ram[a & self.mask]
 
+        mode = self.mode & ~8
+        blink_off = getattr(self, "blink_off", False)
         out = bytearray()
         for y in range(64):
             for x in range(40):
                 code = get(reg[64] + (y // 8) * reg[65] + x)
                 idx = 8 * code + y % 8
                 t = (
-                    (font[idx] if code < 128 else get((reg[34] & 31) * 2048 + idx))
+                    (font[idx] if code < 128 and not self.mode & 8 else get((reg[34] & 31) * 2048 + idx))
                     if self.display & 4
                     else 0
                 )
                 g = (
-                    get(reg[66] + (y // 8 if self.mode == 0x84 else y) * reg[67] + x)
+                    get(reg[66] + (y // 8 if mode == 0x84 else y) * reg[67] + x)
                     if self.display & 8
                     else 0
                 )
-                out.append(
-                    (
-                        t ^ (63 if g == 5 else 0)
-                        if self.mode == 0x84
-                        else t ^ g
-                        if self.mode == 0x81
-                        else t & g
-                        if self.mode == 0x83
-                        else t | g
-                    )
-                    & 63
-                )
+                if mode == 0x84:
+                    attr = g & 7
+                    if blink_off and g & 8:
+                        attr = 0 if attr == 3 else 3
+                    value = 0 if attr == 3 else t ^ (63 if attr == 5 else 0)
+                elif mode == 0x81:
+                    value = t ^ g
+                elif mode == 0x83:
+                    value = t & g
+                else:
+                    value = t | g
+                if (self.display & 2 and reg[0x21] == ((y // 8) << 8 | x)
+                        and y % 8 >= 7 - (reg.get(0xa0, 0) & 7)
+                        and not (self.display & 1 and blink_off)):
+                    value ^= 63
+                out.append(value & 63)
         return bytes(out)
 
 
@@ -159,11 +167,39 @@ class SAP1024B(LCD):
             raise ValueError("Invalid busy interval")
         super().__init__(osc=osc, ram_kib=ram_kib, **kwargs)
         self.cycle = (busy_clocks * 1000000000 + osc - 1) // osc
+        self.screen_error = False
+        self.blink_off = False  # Explicit phase, no assumed blink oscillator.
         self.shift_hz = osc / 2
         if self.shift_hz > 2750000:
             raise ValueError("Leader Time shift clock exceeds 2.75 MHz")
         # Section 6.1 budgets eight dot clocks per character, even at FS=1.
         self.nominal_frame_hz = self.shift_hz / (40 * 8 * 64)
+
+
+    def status(self):
+        return super().status() | (64 if self.screen_error else 0)
+
+    def screen_command(self, command):
+        # 40-column, single-scan module. Reject ambiguous copies across lines.
+        from lab import font
+
+        offset = (self.ptr - self.reg[0x42]) & 65535
+        copy = command == 0xe8
+        self.read_latch = None
+        self.screen_error = bool(
+            self.reg[0x41] != 40 or self.reg[0x43] != 40 or offset >= 2560
+            or (copy and (offset % 40 or self.mode & 4))
+        )
+        if self.screen_error:
+            return
+        pixels = self.raster(font)
+        if copy:
+            for j in range(40):
+                self.ram[(self.ptr+j) & self.mask] = pixels[offset+j]
+            self.stores += 40
+            self.ready += 39 * self.cycle
+        else:
+            self.read_latch = pixels[offset]
 
 
 class Link:

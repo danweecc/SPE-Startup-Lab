@@ -1,7 +1,8 @@
 """Replacement CPU1 PMP link. All layout, caching and transfers run in MIPS C."""
 
 from pathlib import Path
-from t6963 import LCD
+import os
+from t6963 import LCD, SAP1024B
 from unicorn import UC_MEM_READ
 from continuous import BASE, PC, IO
 
@@ -21,7 +22,8 @@ class PanelBus:
                 & 65535
             )
         self.m = m
-        self.d = LCD(osc=osc, memory=m.lcd)
+        cls = SAP1024B if os.environ.get("SPE_LCD_MODULE") == "LT-24064A1-603" else LCD
+        self.d = cls(osc=osc, memory=m.lcd)
         # WAITM=6 gives seven clocks, two more than stock.
         self.d.rd = 556
         self.d.wr = 584
@@ -90,7 +92,12 @@ class PanelBus:
                 m.c.put(a, 0x02E3 | (32768 if self.hold or d.now < self.until else 0))
             elif a == IO + 0x7040:
                 m.c.put(a, self.latched)
-                self.latched = d.status()
+                if self.address & 1:
+                    self.latched = d.status()
+                elif d.auto_read or d.read_latch is not None:
+                    value = d.read_data()
+                    if value is not None:
+                        self.latched = value
                 self.until = d.now
         elif a == IO + 0x7020:
             self.address = value & 255

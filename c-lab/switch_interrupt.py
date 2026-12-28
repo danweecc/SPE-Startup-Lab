@@ -11,6 +11,8 @@ from types import SimpleNamespace
 from peer_trials import Unified, VirtualPA, catalog, new_workspace
 from rf_guard import Exciter
 from rf_path import PowerTail
+from run import SIM
+from unicorn import UC_HOOK_MEM_READ
 from unified import SPANS
 
 
@@ -20,7 +22,14 @@ def trial(args):
     with TemporaryDirectory() as td:
         path = Path(td) / "lab"
         new_workspace(path, i)
-        r = Unified(path, strict=True)
+        timed = "--timed" in sys.argv
+        r = Unified(path, strict=True, timed_relays=timed)
+        if timed:
+
+            def reject(*args):
+                raise AssertionError("Guest read synthetic contact position")
+
+            r.m.u.hook_add(UC_HOOK_MEM_READ, reject, begin=SIM + 384, end=SIM + 387)
         for f, code in ((7140, 1), (7160, 3)):
             s = next(x[-1] for x in SPANS[i] if x[0] <= f <= x[1])
             for bank in range(2):
@@ -88,6 +97,24 @@ def trial(args):
             assert bytes(r.m.ee) == initial
         if case in ("watchdog", "brownout"):
             peak = None
+        final = [r.mode, r.m.report()["fault"], r.p.report()["fault"], r.m.lines[5] & 2]
+        other = []
+        if timed:
+            mismatch = any(
+                r.contacts.actual.get(k, False) != v
+                for k, v in r.contacts.command.items()
+            )
+            r.dual_ptt(0, 1, 2)
+            r.advance(70)
+            r.dual_ptt(1, 1, 2)
+            r.advance(70)
+            other = [
+                int(mismatch),
+                r.mode,
+                int(bool(r.m.lines[5] & 2)),
+                r.pa.output["watts"],
+            ]
+            assert not r.m.report()["permit"] and not r.p.report()["permit"]
         return [
             name,
             case,
@@ -95,10 +122,8 @@ def trial(args):
             overlap,
             round(peak, 4) if peak is not None else None,
             trip,
-            r.mode,
-            r.m.report()["fault"],
-            r.p.report()["fault"],
-            r.m.lines[5] & 2,
+            *final,
+            *other,
         ]
 
 
@@ -107,6 +132,11 @@ if __name__ == "__main__":
         w = csv.writer(f, lineterminator="\n")
         w.writerow(
             "build case first_pending_ms overlap_ms peak_W fault_ms mode cpu1 cpu2 RF1_mask".split()
+            + (
+                "mismatch rekey RF1_inhibit watts".split()
+                if "--timed" in sys.argv
+                else []
+            )
         )
         for row in pool.map(
             trial,
@@ -114,13 +144,17 @@ if __name__ == "__main__":
                 (i, c)
                 for i in range(len(catalog()))
                 for c in (
-                    "normal",
-                    "tail",
-                    "return",
-                    "stuck",
-                    "link",
-                    "watchdog",
-                    "brownout",
+                    ("normal", "tail", "return", "stuck")
+                    if "--timed" in sys.argv
+                    else (
+                        "normal",
+                        "tail",
+                        "return",
+                        "stuck",
+                        "link",
+                        "watchdog",
+                        "brownout",
+                    )
                 )
             ],
         ):

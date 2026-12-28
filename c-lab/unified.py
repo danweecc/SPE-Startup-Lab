@@ -58,7 +58,10 @@ class Unified(Pair):
 
         return boot(path, snapshot, stimulus=getattr(self, "recovery_input", None))
 
-    def __init__(self, path, write=False, *, strict=False):
+    def __init__(self, path, write=False, *, strict=False, timed_relays=False):
+        if timed_relays and not strict:
+            raise ValueError("Timed relay experiment requires strict mode")
+        self.timed_relays = timed_relays
         self.strict = strict
         self.enabled = False
         self.load = complex(82.81448, 27.41153)
@@ -460,6 +463,9 @@ class Unified(Pair):
             residual = self.rf_tail.step(power)
             if residual < 1e-6:
                 self.rf_tail.watts = 0.0
+            if self.timed_relays and not power and residual > self.rf_monitor.threshold:
+                # Sample the same decaying envelope via the virtual forward detector.
+                self.m.adc[2] = max(self.m.adc[2], min(1023, round(math.sqrt(512 * residual))))
             if not power and residual > self.rf_monitor.threshold:
                 self.put(96, int(dirty) | 2)
             drive = (
@@ -805,7 +811,7 @@ class Unified(Pair):
                 self.p.c.put(SIM + 4 * (160 + side), mode)
         if self.strict:
             a,b=self.prefs["radios"]
-            self.put(1015,(self.get(1015)&255)|0x10000|(a<<8)|(b<<11))
+            self.put(1015,(self.get(1015)&255)|0x10000|(int(self.timed_relays)<<17)|(a<<8)|(b<<11))
         for j in range(72):
             self.put(180 + j, self.prefs["levels"].get(str(j), -1) + 1)
         self.put(155, 1)

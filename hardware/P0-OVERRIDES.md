@@ -1,6 +1,6 @@
 # When CPU1 overrides P0
 
-[Normal calculation](P0.md) · [Service access](../docs/SERVICE.md) · [Stock events](p0-study/overrides.csv) · [Writer addresses and seeded checks](p0-study/seed.csv) · [Closed-loop tuning](p0-study/cycles.csv)
+[Carrier loss timers and new drive policy](ATU-TIMEOUT.md) · [Normal calculation](P0.md) · [Service access](../docs/SERVICE.md) · [Stock events](p0-study/overrides.csv) · [Writer addresses and seeded checks](p0-study/seed.csv) · [Closed-loop tuning](p0-study/cycles.csv)
 
 **TUNE can program the drive reference before the search starts.** A second, independent path bypasses cold compensation in the calibration editor. Reading the potentiometer alone cannot tell you whether the search is running, whether the service editor is active or what power is reaching the PA.
 
@@ -57,7 +57,7 @@ For 08_06_26_A_V3.pk2 the RAM offsets are 0x3B1 for ATU enable and 0x3AA for ser
 
 In overrides.csv each event is elapsed simulated milliseconds within that step, a letter and value, then a CPU1 offset in hex. F and B identify stores to the two RAM bytes. P records A0 on entry to the P0 writer and the return-address-derived caller, which may be upstream of a tail jump. The P0 column holds the last latched byte even when there was no new command. The changed column shows value changes only. Empty cells do not exclude same-value writes. The carrier case uses simple input stimuli. Use cycles.csv for closed-loop timing.
 
-The seed table lists directly identifiable GP-relative stores and direct jump/call sites. Computed references may escape this static filter. The experiment covers these menu paths, one input and band, and specific synthetic calibration data. The replacement keeps ordinary compensation and deliberately does not emulate warranty writes or silently enable service overrides.
+The seed table lists directly identifiable GP-relative stores and direct jump/call sites. Computed references may escape this static filter. The experiment covers these menu paths, one input and band, and specific synthetic calibration data. The replacement now has separate [manual and automatic P0 paths](ATU-TIMEOUT.md). It does not emulate warranty writes or silently enable service overrides.
 
 ## Replacement pair under interrupted switching
 

@@ -2,7 +2,8 @@
 
 import csv, sys
 from pathlib import Path
-from t6963 import LCD
+import os
+from t6963 import LCD, SAP1024B
 
 FONT = (Path(__file__).resolve().parents[1] / "evidence" / ("spe-font.bin")).read_bytes()
 
@@ -119,7 +120,11 @@ def compare(frames, osc):
         "tiles-dirty",
         "tiles-full",
     ):
-        d = LCD(osc)
+        if os.environ.get("SPE_LCD_MODULE") == "LT-24064A1-603":
+            d = SAP1024B(osc=osc)
+            d.rd, d.wr = 556, 584
+        else:
+            d = LCD(osc)
         tiled = strategy.startswith("tiles")
         if tiled and len(glyphs) > 129:
             continue

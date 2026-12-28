@@ -11,7 +11,8 @@ static void pot(u32 n, u32 byte) {
   *(volatile u32 *)0xbf805820u = ((17 + n) << 8) | byte;
   gpio(6, 4096, 1);
 }
-static void select_supply(u32 id, u32 level) {
+enum drive_path { NORMAL_DRIVE, AUTOMATIC_DRIVE, MANUAL_DRIVE };
+static void select_supply(u32 id, u32 level, enum drive_path path) {
   static const u8 codes[][3] = {
 #include "build/p1.inc"
   };
@@ -39,11 +40,15 @@ static void select_supply(u32 id, u32 level) {
   if (band >= 4) --band;
   else if (band == 3) band = small ? 11 : 0;
   if (band && band <= width) {
-    const u8 *row = correction[id][level];
-    u32 key = 1 + (id << 6) + level * 16 + band;
+    /* P0 alone changes for tuning. P1 must retain the operator's level. */
+    u32 tuning = path != NORMAL_DRIVE;
+    u32 literal = tuning && small && id != 11;
+    u32 lookup = !tuning || literal ? level : id == 24 ? 1 : 2;
+    const u8 *row = correction[id][lookup];
+    u32 key = 1 + (id << 6) + lookup * 16 + band;
     if (last_drive != key) {
-      base = ee_read(0x805f + width * level + band - 1);
-      if (base > 250) base = drive[id][level][band - 1];
+      base = ee_read(0x805f + width * lookup + band - 1);
+      if (base > 250) base = drive[id][lookup][band - 1];
       trim = row[0] ? ee_read(0x80a6 + band - 1) : 0;
       if (trim > base) trim = 0;
       last_drive = key;
@@ -53,12 +58,14 @@ static void select_supply(u32 id, u32 level) {
     u32 sub = trim + (temp < 35 ? row[temp + 1] : 0);
     /* Avoid wrapping an invalid cold calibration to a large SPI byte. */
     u32 value = base > sub ? base - sub : 0;
+    if (literal) value = 140;
+    else if (path == AUTOMATIC_DRIVE) value = base;
     if (sent != value + 1) {
       pot(0, value);
       sent = value + 1;
     }
   }
-  if (!small || selected==level+1) return;
+  if (path != NORMAL_DRIVE || !small || selected==level+1) return;
   u32 code=ee_read(0x80a3+level);
   if (code==255) code=codes[id][level];
   if (id==6 || id==28 || id==34 || id==35)
@@ -183,6 +190,7 @@ static void address_match(void) {
   sim_out(95, 0);
 }
 static void start(void) {
+  if (sim_read(1015)) select_supply(sim_read(50),sim_read(118),AUTOMATIC_DRIVE);
   reset_search();
   search_started = status.ms;
   active = 1;
@@ -213,14 +221,16 @@ void combined(u32 tick) {
                    (id >= 16 && id <= 19) || id == 28 || id >= 34));
     initialized = 1;
   }
-  if (sim_read(1015)) select_supply(sim_read(50),sim_read(118));
+  if (sim_read(1015) && !active)
+    select_supply(sim_read(50),sim_read(118),
+                  sim_read(116) ? MANUAL_DRIVE : NORMAL_DRIVE);
   u32 checks = (sim_read(56) || !sim_read(38) ? 2 : 0) |
                (status.good < 2 ? 4 : 0) |
                (status.fault || ((pins(0) & 0xc000) != 0xc000) ? 8 : 0);
   sim_out(149, checks);
   if (tick) relay_pending();
   /* Virtual contact feedback. Never let an unsettled bank wait forever. */
-  if (!sim_read(96))
+  if (!relay_feedback())
     dirty_since = 0;
   else if (!dirty_since)
     dirty_since = status.ms;
@@ -316,7 +326,7 @@ void combined(u32 tick) {
     if (!gated) sim_out(113, 0);
   }
   u32 input = sim_read(37), rf = adc(2);
-  u32 busy = input || rf || (sim_read(96) & 2) ||
+  u32 busy = input || rf || (relay_feedback() & 2) ||
              (sim_read(968) && sim_read(151));
   /* Synthetic ATU probes run only with both radios inhibited. */
   u32 muted = !sim_read(968) || (sim_read(1008) && sim_read(988) == 3);
@@ -372,7 +382,7 @@ void combined(u32 tick) {
   if (tick)
     instruments();
   if (status.fault) { show(U_FAULT); return; }
-  u32 ready = !relay_pending() && !sim_read(96) && status.state == READY && status.good >= 2 &&
+  u32 ready = !relay_pending() && !relay_feedback() && status.state == READY && status.good >= 2 &&
               sim_read(60) && frequency() == routed_frequency() &&
               !sim_read(56) && !checks;
   if (!input)
@@ -396,7 +406,7 @@ void combined(u32 tick) {
     if (key == 9) {
       u32 ok = (sim_read(50) == 24 ? !busy : input == 1 + sim_read(41));
       if (ok && ready && !blocked && !operate && sim_read(57) &&
-          !sim_read(96)) {
+          !relay_feedback()) {
         address_match();
         if (manual_save(frequency())) {
           sim_out(114, 2);

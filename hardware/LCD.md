@@ -64,7 +64,25 @@ Set `SPE_LCD_MODULE=LT-24064A1-603` together with `SPE_LCD_HZ=2457600` before cr
 
 The [SAP1024B datasheet, sections 6 and 9](https://www.orientdisplay.com/wp-content/uploads/2022/08/SAP1024B_V6_Sep_29_2005.pdf#page=11) describes a shift clock at half the oscillator rate and an eight-dot timing budget per character. At 40 columns by eight text rows, 2.4576 MHz therefore models a nominal 60 Hz scan. The actual module oscillator remains unknown. The assumed 16 oscillator clocks of busy time per accepted operation can be varied independently using `busy_clocks` in the Python model.
 
-The emulator checks STA0/1 together in ordinary mode and returns STA2 for auto reads or STA3 for auto writes. The model implements C1/C3/C5 read addressing, B1 auto read, B2 reset, bit operations and address wrapping. The [37-build replay](p0-study/leader.csv) recorded 1,952,665 accepted writes and 3,905,330 polls with no early accesses. No busy reads occurred either, so the replay does not validate the chosen busy interval. The existing screen decoder and ROM font approximation remain in use. Screen Copy, Screen Peek and measured bus delays are outside this profile.
+The emulator checks STA0/1 together in ordinary mode and returns STA2 for auto reads or STA3 for auto writes. The model implements C1/C3/C5 read addressing, B1 auto read, B2 reset, bit operations and address wrapping. The [37-build replay](p0-study/leader.csv) recorded 1,952,665 accepted writes and 3,905,330 polls with no early accesses. No busy reads occurred either, so the replay does not validate the chosen busy interval. The existing screen decoder and ROM font approximation remain in use. The [SAP1024B command specification, sections 18–19](https://www.ercankoclar.com/wp-content/uploads/2015/05/SAP1024B.pdf#page=37) defines E0 Screen Peek and E8 Screen Copy. The module profile implements combined pixel reads, aligned single-line copies, STA6 errors, external character RAM, cursor patterns and a selectable blink phase. It rejects copies in attribute mode and nonaligned line starts. The latter is a conservative choice. Copy time is estimated as 40 operations. Physical timing, blink rate, nonstandard geometries and exact ROM fonts remain unverified.
+
+### Rendering benchmarks
+
+[Transfer tests](p0-study/render-all.csv) exercise three CPU1 frames per profile. The [harness](../simulator/lcd_render_bench.py) checks resulting pixels and services each transfer as soon as possible. These are modeled bus times in milliseconds at 2.4576 MHz, 16 busy clocks and replacement PMP read/write budgets of 556/584 ns.
+
+| Strategy | First frame | 14.100 to 14.102 MHz | Change to 7.100 MHz |
+|---|---:|---:|---:|
+| Full bitmap, addressed bytes | 42.869 | 42.869 | 42.869 |
+| Full bitmap, Auto Write | 21.463 | 21.463 | 21.463 |
+| Changed bitmap spans | 17.405 | 1.698 | 5.531 |
+| Full tile map | 2.719 | 2.719 | 2.719 |
+| Changed tile spans | 3.020 | 0.234 | 0.803 |
+
+Both tile methods need an additional 720-byte custom font preload costing 6.066 ms here. A full tile map wins on the initial frame because fragmented spans require more address changes. Only ten tile bytes changed on retune. The advantage depends on glyph reuse and available character RAM. [More oscillator and digit sweeps](p0-study/render.csv).
+
+The [running replacement driver](p0-study/tiles.csv) passed 14 screen checks per profile, 518 total. Retune to visible page completion took 56.5–91.5 simulated ms, light/dark reversal 138.5–141.5 ms and selection of the preloaded alert page 1–1.5 ms. These measurements include application scheduling, composition and bounded transfer opportunities. Physical glass response is excluded.
+
+To repeat, set the environment variables above, use the build environment in c-lab, add the current directory to PYTHONPATH, then run `python ../simulator/lcd_render_bench.py build/render.csv build/render-all.csv` and `python check_tiles.py build/tiles.csv`.
 
 ![Replacement standby, decoded from simulated LCD RAM](standby.png)
 

@@ -1,6 +1,7 @@
 /* Logical standby fixture. The expander bit layout and delays are for the
  * simulator only. This module has no path to transmit or change stored ATU. */
 #include "profile.h"
+#include "relay_lock.h"
 void *memcpy(void *dst, const void *src, __SIZE_TYPE__ n) {
   for (u32 i = 0; i < n; i++)
     ((u8 *)dst)[i] = ((const u8 *)src)[i];
@@ -47,7 +48,7 @@ void invalidate_route(void) {
 int memory_open(u32 f);
 int memory_save(const int *data);
 int manual_save(u32 f) {
-  if (!valid || !held || !sim_read(57) || sim_read(96) || selected_bypass ||
+  if (!valid || !held || !sim_read(57) || relay_feedback() || selected_bypass ||
       status.state != READY || !sim_read(116) || status.fault || !f ||
       status.antenna != port || !(ind | cap))
     return 0;
@@ -340,7 +341,7 @@ void instruments(void) {
   amps = adc(7);
   temp = adc(5) / 3;
   /* Feedback bit 1 represents residual RF after inhibition. */
-  u32 feedback = sim_read(63) ? sim_read(96) : 0;
+  u32 feedback = sim_read(63) ? relay_feedback() : 0;
   /* Private quiet-window experiment. Never treat PA inhibition alone as
    * silence. */
   u32 qualified = sim_read(63) && sim_read(128) == 1;
@@ -505,7 +506,7 @@ void instruments(void) {
 
 /* LAB only, volatile. Keep all routing inside the normal guard sequence. */
 int direct_control(u32 kind, u32 value) {
-  if (!profile || sim_read(96) || sim_read(116) || status.state != READY)
+  if (!profile || relay_feedback() || sim_read(116) || status.state != READY)
     return 0;
   u32 bands = profile->layout >> 8 & 255;
   if (kind == 1) {

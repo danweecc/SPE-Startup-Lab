@@ -22,10 +22,16 @@ void relay_command(u32 dev, u32 reg, u8 value) {
   sim_out(992, 0);
   sim_out(180, pending);
 }
+/* In the timing experiment the guest cannot see mechanical position.
+ * A pending bit is only a minimum wait since the last coil command. */
+u32 relay_feedback(void) {
+  if (sim_read(1015) & 0x20000) return pending != 0;
+  return sim_read(96);
+}
 u32 relay_pending(void) {
   if (!pending) return 0;
   u32 now = status.ms;
-  if (sim_read(96) || sim_read(151) || adc(2) || (sim_read(1016) & 65535))
+  if ((!(sim_read(1015) & 0x20000) && sim_read(96)) || sim_read(151) || adc(2) || (sim_read(1016) & 65535))
     quiet_since = now;
   if (now - quiet_since >= 5) {
     for (u32 i = 0; i < GROUPS; ++i)
@@ -41,7 +47,7 @@ u32 relay_pending(void) {
 u32 transfer_step(u32 tx) {
   static u32 cmd, changed, last_rf, mismatch, returning, granted;
   u32 now = status.ms, sense = sim_read(183);
-  u32 rf = adc(2) || sim_read(151) || (sim_read(96) & 2) ||
+  u32 rf = adc(2) || sim_read(151) || (relay_feedback() & 2) ||
            (sim_read(1016) & 65535);
   if (rf) last_rf = now;
   if (sense != cmd) {
@@ -58,7 +64,7 @@ u32 transfer_step(u32 tx) {
   }
   sim_out(184, returning);
   if (rf || now - last_rf < 6 || sense != cmd || now - changed < 13 ||
-      !sim_read(1008) || sim_read(988) != 3 || sim_read(96)) return 0;
+      !sim_read(1008) || sim_read(988) != 3 || relay_feedback()) return 0;
   if (tx && cmd == 3) {
     granted = 1;
     return 1;
