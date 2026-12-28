@@ -25,7 +25,7 @@ With SPI exchanges disabled, mask 1 still appeared at 752 ms and persisted to 2,
 
 ### What restores both inhibits
 
-[148 restart branches](p0-study/mask-start.csv) · [SPI filtering harness](../experiments/mask_start.py)
+[148 restart branches](p0-study/mask-start.csv) Â· [SPI filtering harness](../experiments/mask_start.py)
 
 CPU2 reset at 4,700 ms, PTT1 released 10 ms later. Each branch resumes the same checkpoint at reset +740 ms. The harness substitutes idle words on the CPU2 receive path for the next 60 ms. This isolates message classes during resynchronization only. Earlier messages and CPU1 state are shared.
 
@@ -78,7 +78,7 @@ Times here start at fault assertion. With the original CPUs running normally the
 
 * The eight long timers are all six 2K releases plus 14_10_15_A_15s.pk2 and 31_07_18_C_15s.pk2. The latter two have additional checks before the SWR timer starts. Their comparisons against 51 and 101 use internal units. They cannot be applied directly to AN1.
 
-[Independent ADC steps](p0-study/trip-fields.csv) · [Operand probe](../experiments/trip_fields.py)
+[Independent ADC steps](p0-study/trip-fields.csv) Â· [Operand probe](../experiments/trip_fields.py)
 
 In both 15s builds the active-low SWR line must be accompanied by a forward field of at least 51 and a reflected field of at least 101 on this timer path. The 2015 RAM offsets are 0x2F0 and 0x2EC respectively. The 2018 offsets are 0x304 and 0x300. At fixed AN0 of 180 the forward field remained 581 (2015) or 515 (2018) while increasing AN1 from 8 to 160 moved the reflected field from 0 to 178. At fixed AN1 of 40 the reflected field stayed 11 when halving AN0 to 90 dropped the forward field to 144 or 128. This identifies the dependencies in the fixture without assuming a physical watt calibration.
 * With RA15 held low and AN1 at 8, neither early pk2 queued the SWR event in 1.8 seconds. With AN1 at 160 as well, the timer started after 100.5 and 113.5 ms respectively, then counted another 1,000 ticks. AN1 at 160 alone also failed to produce that event on these two images. These results apply to the tested operating point.
@@ -120,11 +120,11 @@ python check_tiles.py "$out/lcd-columns.csv"
 
 ## Paired restart in the replacement simulator
 
-[37 profile results](p0-study/wake-pairs.csv) · [Test driver](../c-lab/wake_trials.py)
+[37 profile results](p0-study/wake-pairs.csv) Â· [Test driver](../c-lab/wake_trials.py)
 
 The strict supervised board's reset control from OFF invokes `standby_restart()`. While OFF the guest continues servicing the peer. The simulator rejects a restart during discharge, pending storage, asserted PTT, detected RF, protection or missing inhibit acknowledgement. A rejected request must be repeated. This control is separate from the SPE-dash USB queue. It restarts the two virtual applications together and waits up to 80 simulated ms for a fresh inhibited response with the supply off. Firmware recovery and physical wake circuitry are outside this test.
 
-Both replacement images must be rebuilt together. Their private SPI route word 0x3B now carries the six-bit lab profile number in bits 19–14. CPU2 withholds its rail request until a matching route arrives and latches a link fault on mismatch. This is a consistency check for a paired fixture, not hardware identification. After a nonzero temperature reading, a continuous AN0 loss lasting 20 ms trips the simulated thermal guard. An initially unpopulated channel or a sensor stuck at a plausible fixed temperature cannot be diagnosed by this rule.
+Both replacement images must be rebuilt together. Their private SPI route word 0x3B now carries the six-bit lab profile number in bits 19â€“14. CPU2 withholds its rail request until a matching route arrives and latches a link fault on mismatch. This is a consistency check for a paired fixture, not hardware identification. After a nonzero temperature reading, a continuous AN0 loss lasting 20 ms trips the simulated thermal guard. An initially unpopulated channel or a sensor stuck at a plausible fixed temperature cannot be diagnosed by this rule.
 
 All profiles rejected restart at 100 ms with the rail discharging and later with PTT2 asserted. The paired restart reached HOLD, then STANDBY after a fresh 7.100 MHz counter input. A 5 ms dropout was tolerated. Sustained loss asserted both inhibits. Injecting a wrong profile in a separate run yielded a link fault on every profile. These are replacement C applications running against virtual hardware profiles, separate from the original firmware traces.
 
