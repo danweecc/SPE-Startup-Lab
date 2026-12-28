@@ -10,6 +10,10 @@
 #define PAIR_OFF (1u<<18)
 #define PAIR_WAKE (1u<<19)
 #define PAIR_LIMIT 32u
+#if AUTONOMOUS
+#define NEW_PEER ((57u<<26)|0x524553u)
+#define NEW_ACK ((56u<<26)|0x41434bu)
+#endif
 static u32 partner_id, pair_seen, pair_seq, pair_last, pair_good, pair_ready;
 static u32 part(u32 id, u32 slot) {
   return (id >> ((slot & 1)*16)) & 65535;
@@ -40,6 +44,12 @@ u32 peer_ready(void) {
 }
 static u32 pair_expected, pair_waiting, pair_started;
 static u32 pair_word(void) {
+#if AUTONOMOUS
+  if (pair_waiting==2) {
+    pair_waiting=0;
+    return NEW_ACK;
+  }
+#endif
   /* Do not replace an outstanding COMMIT with another sequence. */
   if (commit_sent && pair_waiting) return 0;
   u32 phase = AUTONOMOUS && status.fault ? 0 : power_phase;
@@ -53,10 +63,13 @@ static u32 pair_word(void) {
 }
 static void pair_reply(u32 w) {
 #if AUTONOMOUS
-  if (pair_good && w==((57u<<26)|0x524553u)) fail(LINK);
+  if (w==NEW_PEER) {
+    if (pair_good) fail(LINK);
+    pair_waiting=2;
+  }
 #endif
   if (commit_sent && pair_waiting && status.ms-commit_at>8) fail(LINK);
-  if ((w>>26)==PAIR_TYPE && pair_waiting && ((w>>20)&63)==pair_expected) {
+  if ((w>>26)==PAIR_TYPE && pair_waiting==1 && ((w>>20)&63)==pair_expected) {
     pair_waiting=0;
     if (observe_part(w,sim_read(131))) fail(LINK);
     pair_last=status.ms;
@@ -85,22 +98,25 @@ static void peer_handshake(u32 w) {
     pair_seen=pair_good=partner_id=pair_ready=prepared=0;
 #endif
   }
+#if AUTONOMOUS
+  /* Do not silently resume an existing session after a dropped boot frame.
+   * No ID fragments are accepted until CPU1 has acknowledged the restart. */
+  static u32 announced;
+  if (!announced) {
+    if (w==NEW_ACK) announced=1;
+    else if ((w>>26)==PAIR_TYPE) pair_reply_word=NEW_PEER;
+    return;
+  }
+#endif
   if ((w>>26)==PAIR_TYPE) {
     u32 seq=(w>>20)&63;
     if (pair_seen && (((seq-pair_seq)&63)==0 || ((seq-pair_seq)&63)>=32)) return;
-    u32 first=!pair_seen;
     pair_seq=seq;
     pair_last=status.ms;
     status.fault |= observe_part(w,LOCAL_ID);
     pair_off=!!(w&PAIR_OFF);
     pair_ready=pair_off && (w&PAIR_WAKE);
     pair_reply_word=pair_payload(LOCAL_ID,seq);
-#if AUTONOMOUS
-    /* Announce a fresh processor even if its provisioned ID is unchanged. */
-    if (first) pair_reply_word=(57u<<26)|0x524553u;
-#else
-    (void)first;
-#endif
   }
 }
 #endif

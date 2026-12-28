@@ -13,9 +13,7 @@ struct route {
   u32 ports, visible, tun, rx, touched, explicit_tun, mode;
 };
 static struct route rules[2];
-static struct edit {
-  u32 addr, value;
-} pending[80];
+static struct edit pending[80];
 static u32 count, step, id, bands, two, shared, fixed, also, audit, problems;
 u32 antenna_mode(u32 bank) { return rules[shared ? 0 : bank].mode; }
 int eligible_antenna(u32 bank, u32 port) {
@@ -268,10 +266,15 @@ u32 dependencies(u32 op) {
     sim_out(56, problems);
     return 1;
   }
+#if AUTONOMOUS
+  extern int queue_settings(const struct edit *,u32);
+  return queue_settings(pending,count);
+#else
   for (u32 j = 0; j < 6 && step - 2 - 2 * bands < count; j++, step++) {
     struct edit e = pending[step - 2 - 2 * bands];
     if (!change(e.addr, 255, e.value))
       return 2;
   }
   return step - 2 - 2 * bands < count ? 3 : 1;
+#endif
 }

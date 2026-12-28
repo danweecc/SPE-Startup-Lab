@@ -14,7 +14,7 @@ class PanelBus:
     def __init__(self, m, osc=2457600):
         from build import image_file, ELFFile
 
-        with image_file("1watch").open("rb") as f:
+        with image_file("1graphic" if getattr(m,"autonomous",False) else "1watch").open("rb") as f:
             self.text_address = (
                 ELFFile(f)
                 .get_section_by_name(".symtab")
@@ -49,7 +49,7 @@ class PanelBus:
         # Separate idle opportunities. One C call attempts at most one
         # command/data byte. No geometry or transfer completion on host.
         m = self.m
-        if dispatch.stalled or dispatch.watchdog:
+        if getattr(m,"autonomous",False) or dispatch.stalled or dispatch.watchdog:
             return
         start = m.now * 1000 // 36
         end = start + delta * 1000 // 36
@@ -75,6 +75,8 @@ class PanelBus:
     def access(self, a, op, value):
         m = self.m
         d = self.d
+        if getattr(m,"autonomous",False):
+            d.now=max(d.now,m.now*1000//36)
         if a == IO + 0x7040:
             # PMADDR alone does not change U9. A bus cycle latches all 8 bits.
             self.outputs = self.address

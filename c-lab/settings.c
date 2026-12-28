@@ -49,6 +49,9 @@ void settings_tick(void) {
   }
   if (!op)
     return;
+#if AUTONOMOUS
+  if (op==15) return; /* Inhibit configuration traffic through journal completion. */
+#endif
   // A disconnected preview guest receives a sorted list of field/value pairs.
   if (op == 13 || op == 14) {
     static u32 next;
@@ -87,7 +90,17 @@ void settings_tick(void) {
     if (operation == 12)
       sim_out(38, !sim_read(56) && serial(0) && serial(1));
   }
+#if AUTONOMOUS
+  if (operation==11 && result==4) {
+    sim_out(58,3);
+    sim_out(42,15);
+    return;
+  }
+#endif
   if (operation == 11 && result != 3) {
+#if AUTONOMOUS
+    if (result==2) sim_out(117,1);
+#endif
     sim_out(58, result);
     if (result == 1) {
       configure();

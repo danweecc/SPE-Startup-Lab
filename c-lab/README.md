@@ -1,5 +1,7 @@
 # Dual PIC32 C lab
 
+[WATCH and AUTO qualification across 37 profiles](QUALIFICATION.md) · [Run the complete simulator suite](qualify.py)
+
 [Counter stability, ATU boundary recall and CAT restart recovery](STABILITY.md)
 
 [Development walkthrough and screenshots](../docs/DEVELOPMENT.md) · [Run the unified pair](UNIFIED.md) · [Two-radio interlock](SAFETY-LINK.md)

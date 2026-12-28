@@ -79,12 +79,36 @@ static int allowed_control(u32 frequency) {
          !sim_read(109) && !sim_read(138) && !sim_read(111);
 }
 static int allowed(void) { return allowed_control(0) && sim_read(57); }
+static u32 local;
 #include "journal.h"
 /* Local panel/ATU and lab editor requests share the same masked page map.
  * The bridge proposes a logical span in staging, never raw page addresses. */
-static u32 local;
 #if AUTONOMOUS
 static u32 read_at, read_count, read_pos;
+/* AUTONOMOUS menu writes are sparse. Reserve a flag per logical field
+ * in the idle staging area, never a new physical EEPROM allocation. */
+int queue_settings(const struct edit *items,u32 n) {
+  const struct layout *m=map();
+  if (!sim_read(57) || writing || active || read_count || sim_read(145) ||
+      sim_read(137) || sim_read(138) || sim_read(37) || status.fault ||
+      m->count>sizeof(staged)/2 || n>80) return 2;
+  if (!n) return 1;
+  u32 lo=m->count, hi=0;
+  for (u32 j=0;j<m->count;j++) staged[m->count+j]=0;
+  for (u32 k=0;k<n;k++) {
+    u32 a=items[k].addr, j=0;
+    while (j<m->count && (m->fields[j]&65535)!=a) j++;
+    if (j==m->count || a==m->identity) return 2;
+    staged[j]=items[k].value;
+    staged[m->count+j]=1;
+    if (j<lo) lo=j;
+    if (j>=hi) hi=j+1;
+  }
+  sim_out(146,hi);
+  sim_out(147,3);
+  sim_out(145,lo+1);
+  return 4;
+}
 #endif
 #if AUTONOMOUS
 int queue_match(u32 address,u32 bank,u32 ant,u32 slot,const int *data) {
@@ -127,7 +151,7 @@ void config_tick(void) {
     sim_out(145, 0);
     active = 0;
     generation = sim_read(132);
-    if (first >= end || end > total() || !local || local > 2) {
+    if (first >= end || end > total() || !local || local > (AUTONOMOUS ? 3 : 2)) {
       status.fault |= BUS;
       sim_out(137, 7);
       return;
@@ -144,6 +168,10 @@ void config_tick(void) {
   if (writing == 2) {
     u32 result = sim_read(137);
 #if AUTONOMOUS
+    if (local==3) {
+      sim_out(58,result==2 ? 1 : 2);
+      sim_out(117,1); /* re-read even after rollback */
+    }
     if (result==2) {
       sim_out(132,generation+1);
       sim_out(117,1);

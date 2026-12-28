@@ -110,6 +110,9 @@ static u32 overlay(void) {
   for (u32 j = begin_idx(); j < end_idx(); j++) {
     if (j < first || j >= end)
       continue;
+#if AUTONOMOUS
+    if (local==3 && !staged[map()->count+j]) continue;
+#endif
     u32 f = field(j), v = addr(j, f) & 63;
     u8 value = (page[v] & ~mask(j, f)) | (staged[j] & mask(j, f));
     changed |= page[v] ^ value;

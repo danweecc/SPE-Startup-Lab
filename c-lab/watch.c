@@ -194,7 +194,10 @@ static void service(void) {
    * A diagnostic echo cannot clear a fault or commit a restart. */
   static u32 fault_slot;
   u32 recovery=0;
-  if (armed && status.fault && word && !previous && (++fault_slot & 3)==2 &&
+  if (armed && !status.fault && word && previous==intent() && !(previous & 11) &&
+      sim_read(42)==15 && !(++fault_slot & 3)) {
+    spi_send(pair_word());
+  } else if (armed && status.fault && word && !previous && (++fault_slot & 3)==2 &&
       !park.since && (status.fault & (LINK|PEER))) {
     spi_send((54u<<26)|SAFE_TAG|sim_read(50));
   } else if (armed && status.fault && word && !previous && (fault_slot & 3)==2 &&
@@ -405,5 +408,11 @@ void foreground(void) {
     if (!dashboard_reply && (sim_read(133) & 1) && (status.fault || sim_read(137) != 1 ||
                                sim_read(141) != 2))
       draw_step();
+#if AUTO_GRAPHICS
+    /* A bounded foreground slice. No host jump into the idle pump. */
+    extern void lcd_pump(void);
+    for (u32 i=0;i<3 && sim_read(252) && sim_read(252)!=10;i++)
+      lcd_pump();
+#endif
   }
 }

@@ -1,5 +1,7 @@
 # Counter stability, restart recall and exciter recovery
 
+The [follow-up qualification](QUALIFICATION.md) tests repeated restart notices and lost acknowledgements. This page records the original one-shot announcement.
+
 These tests exercise our replacement CPU1 and CPU2 in Startup Lab with the 37 board and firmware profiles. They do not change the original applications. No real amplifier, exciter or physical EEPROM was connected. The [earlier recovery study](RECOVERY.md) describes the baseline.
 
 ## Why 106 searches disappeared at −50 ppm

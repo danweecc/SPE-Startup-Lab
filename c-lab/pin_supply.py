@@ -16,17 +16,11 @@ class Supply:
         self.fall = fall_ms
         self.voltage = 0.0
         self.target = 0
-        self.name = catalog()[index]["name"]
-        self.big = self.name.endswith(".pk1")
-        if self.big:
-            self.levels = {3:300, 1:350, 0:480}
-        else:
-            path = Path(__file__).resolve().parents[1]/"hardware/power-study/power-path.csv"
-            with path.open() as f:
-                row = next(x for x in csv.DictReader(f) if x["build"] == self.name
-                           and x["case"] == "default" and x["step"] == "0")
-            volts = (360,441,503) if self.name.endswith(".pk2") else (320,380,480)
-            self.levels = {int(row[k]):v for k,v in zip(("low","mid","max"),volts)}
+        from auto_board import board
+        profile=board(index)
+        self.name=profile.name
+        self.big=profile.supply=='RG1:0'
+        self.levels=dict(zip(profile.selectors,profile.decivolts))
 
     def __call__(self, r, us):
         enable = r.p.lines.get(5, int(not self.big)) & 1

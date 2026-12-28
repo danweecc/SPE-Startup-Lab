@@ -28,7 +28,12 @@ void local_init(void) {
   local_write(161,(board_id[4]>>4)&7);
   local_write(63,1);
   local_write(151,1); /* Require a complete scan before declaring quiet. */
+#if AUTO_GRAPHICS
+  local_write(133,3);
+  local_write(152,(board_id[4]>>7)&1);
+#else
   local_write(133,2);
+#endif
   local_write(968,1);
   local_write(988,3);
   local_write(936,1);

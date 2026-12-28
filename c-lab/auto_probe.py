@@ -3,15 +3,18 @@ from types import SimpleNamespace
 from relay_bank import Contacts, Timing
 from plant import counts, gamma, network, swr
 from detector import Detector
-from antenna_detector import family,stimulus
+from antenna_detector import stimulus
 from rf_network import Network
 from pin_supply import Supply
 from autonomous import Pair, catalog
 
 
 class Probe:
-    def __init__(self,i,load,noisy=False):
-        self.family=family(catalog()[i]['images'][0]['sha'])
+    def __init__(self,i,load,noisy=False,*,dynamic=False):
+        from auto_board import board
+        from auto_envelope import Envelope
+        self.envelope=Envelope(board(i),sigma=.55 if noisy else 0) if dynamic else None
+        self.family=board(i).detector
         self.detector=Detector(701) if noisy else None
         self.model=Network() if noisy else network
         self.tail=0
@@ -35,6 +38,11 @@ class Probe:
         l,c,h=self.relays.network
         w=self.watts if request else 0
         seen=self.model(r.frequency_khz,self.load,l,c if h is not None else 0,h or 0)
+        if self.envelope:
+            samples,_=self.envelope.step(r.delta/36000,w,gamma(seen),gamma(self.load),0,0,
+                                         False,1 if r.m.ee[r.profile.identity_address]==61 else 2)
+            r.m.adc[:4]=samples[:4]
+            return
         f,_=counts(self.load,w)
         pair=counts(seen,w)
         if self.detector and (w or self.tail):

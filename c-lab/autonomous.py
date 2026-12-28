@@ -1,21 +1,20 @@
 """Offline, no Unified controller, no dashboard, no private memory."""
 import struct, secrets
-from pathlib import Path
-from tempfile import TemporaryDirectory
-from settings import Core, readback, catalog, layout, transaction
-from unified import new_workspace
+from settings import Core, readback, catalog, layout
+from auto_board import board
 from pair_spi import PairSPI
 from lab import IO
 
 
 class Pair:
-    def __init__(self,i,page_test=False,*,journal=False,restart=None,seeds=None,cat_power=False,radio_modes=(0,0),cold=False,store=None):
+    def __init__(self,i,page_test=False,*,journal=False,restart=None,seeds=None,cat_power=False,radio_modes=(0,0),cold=False,store=None,graphics=False,dark=False):
+        if (graphics and page_test) or (dark and not graphics):
+            raise ValueError("Invalid graphical profile")
+        self.graphics=graphics
         self.store=store
         if store and store.identity[1]!=i: raise ValueError("Wrong profile")
-        with TemporaryDirectory() as td:
-            db=Path(td)/"lab"
-            new_workspace(db,i)
-            self.base=transaction(db)[2]
+        self.profile=board(i)
+        self.base=self.profile.fixture()
         if journal:
             assert not page_test
             if restart is None:
@@ -23,7 +22,8 @@ class Pair:
             else:
                 self.base=bytes(restart)
         self.family=int(catalog()[i]["name"][-1])
-        a,b=[bytearray(readback(f"{cpu}auto")) for cpu in (1,2)]
+        a=bytearray(readback("1graphic" if graphics else "1auto"))
+        b=bytearray(readback("2auto"))
         if page_test:
             a=bytearray(readback("1page"))
         struct.pack_into("<II",a,0x1f00,0x53504331,i)
@@ -36,13 +36,16 @@ class Pair:
         struct.pack_into("<I",a,0x1f0c,seeds[0])
         if len(radio_modes)!=2 or any(v not in range(5) for v in radio_modes):
             raise ValueError("invalid radio modes")
-        struct.pack_into("<I",a,0x1f10,int(bool(cat_power))|radio_modes[0]<<1|radio_modes[1]<<4)
+        struct.pack_into("<I",a,0x1f10,int(bool(cat_power))|radio_modes[0]<<1|radio_modes[1]<<4|int(bool(dark))<<7)
         struct.pack_into("<5I",b,0x1f00,0x53504332,i,int(not(layout(i)&255)),self.family,seeds[1])
         self.images=(bytes(a),bytes(b))
         def primary(m):
             m.port.update({0:0xC001,5:4096})
             m.storage.write_protected=not (page_test or journal)
             m.panel_contacts=()
+            if graphics:
+                from panel_bus import PanelBus
+                m.panel_bus=PanelBus(m)
             m.pot_bus=True
             m.ee[:]=self.base
             m.adc[5]=75
@@ -91,6 +94,9 @@ class Pair:
         c.adc[:]=old.adc
         if side==1:
             c.panel_contacts=old.panel_contacts
+            if self.graphics:
+                from panel_bus import PanelBus
+                c.panel_bus=PanelBus(c)
             c.pot_bus=True
             c.i2c=old.i2c
             c.pots=old.pots

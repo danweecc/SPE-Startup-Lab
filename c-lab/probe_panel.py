@@ -7,8 +7,8 @@ from sweep import Sweep
 
 
 class PanelProbe(Probe):
-    def __init__(self,index):
-        super().__init__(index,50+0j,True)
+    def __init__(self,index,*,dynamic=False):
+        super().__init__(index,50+0j,True,dynamic=dynamic)
         self.loads={}
         self.history=deque(maxlen=40)
         self.antenna=1

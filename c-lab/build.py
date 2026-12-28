@@ -58,7 +58,9 @@ def readback(side):
         return bytes(image[: (end + 4095) & ~4095])
 
 
-def build(watch=False, quiet=False, strict=False, autonomous=False, page_test=False):
+def build(watch=False, quiet=False, strict=False, autonomous=False, page_test=False, graphics=False):
+    if graphics and (not autonomous or page_test):
+        raise ValueError("graphics is an AUTO CPU1 variant")
     if page_test and not autonomous:
         raise ValueError('page_test requires autonomous')
     if autonomous and not watch:
@@ -79,12 +81,12 @@ def build(watch=False, quiet=False, strict=False, autonomous=False, page_test=Fa
         transfer_maps(OUT / "transfer.inc")
     if strict and not watch:
         raise ValueError("strict peer needs WATCH")
-    for side in ([2] if strict and not autonomous else [1, 2]):
+    for side in ([1] if graphics else [2] if strict and not autonomous else [1, 2]):
         if autonomous:
             strict = side == 2
         target = "2strictwatch" if strict else f"{side}watch" if watch else side
         if autonomous:
-            target = "1page" if page_test and side==1 else f"{side}auto"
+            target = "1graphic" if graphics else "1page" if page_test and side==1 else f"{side}auto"
         objects = []
         for src in (
             [
@@ -143,6 +145,7 @@ def build(watch=False, quiet=False, strict=False, autonomous=False, page_test=Fa
                 "-Werror",
                 f"-DROLE={side}",
                 f"-DAUTONOMOUS={int(autonomous)}",
+                f"-DAUTO_GRAPHICS={int(graphics)}",
                 f"-DPAGE_TEST={int(page_test and side==1)}",
                 f"-DSTRICT_PEER={int(strict)}",
                 "-DINTEGER_ONLY",

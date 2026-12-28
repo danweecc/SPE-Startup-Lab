@@ -12,9 +12,17 @@ from build import build,image_file
 class Session:
     def __init__(self,mode="AUTO",index=7,path=None):
         self.probe=None
-        if mode=="AUTO ATU":
+        self.graphics=mode in ("AUTO LCD","AUTO dark")
+        dark=mode=="AUTO dark"
+        if self.graphics:
+            mode="AUTO"
+        self.label=mode
+        self.save_menu=mode=="AUTO SET"
+        if self.save_menu:
+            mode="AUTO"
+        if mode in ("AUTO ATU","AUTO RF"):
             from probe_panel import PanelProbe
-            self.probe=PanelProbe(index)
+            self.probe=PanelProbe(index,dynamic=mode=="AUTO RF")
             mode="AUTO"
         self.mode=mode
         self.temp=None
@@ -25,19 +33,20 @@ class Session:
             self.name=Path(path).name
             return
         self.name=catalog()[index]["name"]
-        # AUTO also seeds its disposable settings via the WATCH guest.
-        if not all(image_file(str(j)+"watch").exists() for j in (1,2)):
-            build(watch=True)
         if mode=="AUTO":
             if not all(image_file(str(j)+"auto").exists() for j in (1,2)):
                 build(watch=True,autonomous=True)
+            if self.graphics and not image_file("1graphic").exists():
+                build(watch=True,autonomous=True,graphics=True)
             from pin_supply import Supply
             self.supply=self.probe or Supply(index)
-            r=self.r=Pair(index,journal=bool(self.probe))
+            r=self.r=Pair(index,journal=self.save_menu or bool(self.probe),graphics=self.graphics,dark=dark)
             r.advance(320,stimulus=self.supply)
             r.board=SimpleNamespace(live=True)
             r.io=SimpleNamespace(online=True,set=lambda *args:None)
         else:
+            if not all(image_file(str(j)+"watch").exists() for j in (1,2)):
+                build(watch=True)
             self.temp=TemporaryDirectory()
             db=Path(self.temp.name)/"lab"
             new_workspace(db,index)
@@ -116,7 +125,7 @@ def main():
     label(bar,"STARTUP LAB",TEAL,14)
     label(bar,"OFFLINE    /    Temporary EEPROM",GOLD)
     bar=row(root)
-    mode=pick(bar,["AUTO","AUTO ATU","WATCH","Original"],12)
+    mode=pick(bar,["AUTO","AUTO ATU","AUTO RF","AUTO SET","AUTO LCD","AUTO dark","WATCH","Original"],12)
     profile=pick(bar,[x["name"] for x in catalog()],27)
     profile.current(args.profile)
     mode.current(0)
@@ -157,7 +166,7 @@ def main():
         try:session.key(k)
         except ValueError as e:status.config(text=str(e))
     bar=row(root)
-    for name,k in [("INPUT",1),("ANT",4),("DISPLAY",12),("OPERATE",13),("SET",17),("â—€",15),("â–¶",16)]:
+    for name,k in [("INPUT",1),("ANT",4),("DISPLAY",12),("OPERATE",13),("CAT",14),("SET",17),("â—€",15),("â–¶",16)]:
         btn(bar,name,lambda k=k:press(k))
     bar=row(root)
     label(bar,"PTT")
@@ -223,13 +232,23 @@ def main():
                 session.step()
             state="Paused" if paused else "Running"
             link=f"LAB 127.0.0.1:{args.port}" if bridge else "LAB off"
-            title.config(text=f"{'AUTO ATU' if session.probe else session.mode}   /   {session.name}     {state}     {link}")
+            title.config(text=f"{session.label}   /   {session.name}     {state}     {link}")
             status.config(text=session.status())
             if session.probe:
                 meter.config(text=session.probe.display(session.r))
                 history.config(text="Time           Frequency    L       C     Side  ATU F/R   ANT F/R   SWR\n"+
                                "\n".join(list(session.probe.history)[-4:]))
-            lcd.config(text="\n".join(x[:40].ljust(40) for x in session.r.m.screen()[:8]))
+            if session.graphics:
+                bus=session.r.m.panel_bus
+                if getattr(lcd,'previous',None)!=(bus,bus.flips):
+                    from lab import pixels,font
+                    data=b"P6\n240 64\n255\n"+b"".join(pixels[v] for v in bus.d.raster(font))
+                    lcd.image=tk.PhotoImage(data=data,format="PPM").zoom(3,3)
+                    lcd.config(image=lcd.image,text="",width=720,height=192)
+                    lcd.previous=(bus,bus.flips)
+            else:
+                lcd.previous=None
+                lcd.config(image="",width=41,height=8,text="\n".join(x[:40].ljust(40) for x in session.r.m.screen()[:8]))
         except Exception as e:
             paused=True
             messagebox.showerror("Simulation paused",str(e))

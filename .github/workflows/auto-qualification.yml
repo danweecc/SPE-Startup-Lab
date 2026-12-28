@@ -1,0 +1,33 @@
+name: Dual PIC32 qualification
+on:
+  workflow_dispatch:
+  push:
+    paths: ['c-lab/**', 'simulator/**', 'evidence/**', 'hardware/**', '.github/workflows/auto-qualification.yml']
+  pull_request:
+    paths: ['c-lab/**', 'simulator/**', 'evidence/**', 'hardware/**', '.github/workflows/auto-qualification.yml']
+permissions:
+  contents: read
+jobs:
+  firmware-free:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      SPE_FAST: native
+      SPE_LCD_MODULE: LT-24064A1-603
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements.txt -r c-lab/requirements.txt
+      - run: python fast_blocks.py
+      - run: python c-lab/check_qualification.py
+      - working-directory: c-lab
+        env:
+          PYTHONPATH: ../simulator:../experiments:.
+        run: |
+          python qualify.py ../results --workers 3
+          python check_qualification.py ../results
+          python -m unittest test_auto_board test_restart_store
