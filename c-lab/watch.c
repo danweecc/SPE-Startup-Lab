@@ -38,6 +38,8 @@ void fail(u32 cause) { latch(cause); }
 void state(u32 next) { status.state = next; }
 void boot(void) {
   inhibit_all();
+  // RF1 must be latched high before enabling its driver.
+  *(volatile u32 *)0xbf886144u = 2;
   hal_init();
   protection_init();
   sample_at = 1;
@@ -275,7 +277,10 @@ void foreground(void) {
     capture_state();
     extern void telemetry_tick(void);
     telemetry_tick();
-    if (sim_read(133) & 1)
+    // Avoid combining a DMA page submission and scan-line composition.
+    // The idle PMP pump continues to drain the pinned frame.
+    if ((sim_read(133) & 1) && (status.fault || sim_read(137) != 1 ||
+                               sim_read(141) != 2))
       draw_step();
   }
 }

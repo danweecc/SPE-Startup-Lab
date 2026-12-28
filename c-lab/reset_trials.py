@@ -42,6 +42,17 @@ def trial(args):
         alive = r.p if cpu == 1 else r.m
         prior = alive.report()["ms"]
         expired = dropped = last_power = None
+        cut = None
+        if case.startswith("spi"):
+            from single_reset import InterruptedWord
+            cut = InterruptedWord(r.m if cpu == 1 else r.p, int(case[3:]))
+            for _ in range(50):
+                r.step()
+                if cut.prefix is not None:
+                    break
+            cut.end()
+            assert cut.delivered == int(cut.edges == 32)
+
         if case == "watchdog":
             victim = r.m if cpu == 1 else r.p
             victim.dispatch.stalled = True
@@ -95,6 +106,8 @@ def trial(args):
         r.dual_ptt(0, 1, 2)
         r.advance(100)
         assert bytes(r.m.ee) == before and alive.report()["ms"] > prior
+        if cut:
+            return [name, cpu, cut.edges, cut.delivered, cut.blocked, first, mask, high, after, r.mode]
         return [
             name,
             *([expired, dropped, last_power, gap_peak, after_peak] if floating or case == "watchdog" else []),
@@ -115,7 +128,8 @@ if __name__ == "__main__":
     with ProcessPoolExecutor(6) as pool, open(sys.argv[1], "w", newline="") as f:
         w = csv.writer(f, lineterminator="\n")
         w.writerow(
-            ["build"]
+            "build cpu edges delivered blocked zero_ms inhibit_ms resumed held released".split()
+            if "--spi" in sys.argv else ["build"]
             + ("expiry_ms dropped last_power_ms gap_peak_W later_peak_W".split()
                if "--pulls" in sys.argv or "--watchdog" in sys.argv else [])
             + "cpu case queued first_zero_ms both_masked_ms resumed_peak held released fault1 fault2".split()
@@ -127,7 +141,8 @@ if __name__ == "__main__":
                 for i in range(len(catalog()))
                 for c in [1, 2]
                 for v in (
-                    ("pull_low", "pull_high") if "--pulls" in sys.argv
+                    ("spi1", "spi16", "spi31", "spi32") if "--spi" in sys.argv
+                    else ("pull_low", "pull_high") if "--pulls" in sys.argv
                     else ("watchdog",) if "--watchdog" in sys.argv
                     else ("tx", "gap", "move")
                 )

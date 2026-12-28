@@ -1,5 +1,7 @@
 # How quickly can RF return after RF1 goes low?
 
+[RF1 at reset and the U13 input](RF1-RESET.md)
+
 [Analog ALC, passive RF feedthrough, fine timing and TR0003 pulsed tuning](ALC-FEEDTHROUGH.md)
 
 [Hardware index](README.md) · [Bias circuit and distribution](BIAS-READINESS.md) · [RF contacts and stock traces](RF-ROUTING.md) · [2011 2K-FA drawings](https://speexpertamps.groups.io/g/main/attachment/18266/0/Expert+Exhibit+2K-FA_+Schematics.pdf)

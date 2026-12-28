@@ -41,6 +41,8 @@ A separate calculation holds the forward detector at 72 counts. For each network
 
 Use unexpected RF or a protection trip as a reason to stop. Treat a missing response as ambiguous. A muted exciter, loss of drive, detector failure or incorrect route can look similar. Do not deliberately transmit through a suspect path to identify a contact. The next useful evidence is a board trace from a contact or current sensor to an unused input. Even coil current alone would only confirm electrical actuation.
 
+See the [RF1 circuit and follow-up reset tests](RF1-RESET.md) for the subsequent register, SPI and EEPROM results.
+
 ## Watchdog, SPI and reset pin assumptions
 
 The [watchdog runs](p0-study/watchdog.csv) stall just one foreground task while its interrupts continue. Output was still present at the 5 ms expiry sample on all 74 runs. The harness then discards queued SPI words (11 for CPU1 stalls, one for CPU2 stalls) and restarts the affected processor. Output was zero at the first 0.5 ms post-restart observation. Both variants latched FAULT through PTT release. This models lost queued words, not a half-clocked wire transfer. Reset is applied by the harness.
@@ -56,7 +58,7 @@ The [148 pull experiments](p0-study/pulls.csv) separately hold a freshly initial
 
 With RF1 low, peak output in the gap was 350 W on pk5 and 400 W elsewhere. All profiles remained silent after the gap. The PA model does not establish when external drive stops. Do not add the two experiments' delays as though they were one measured trace. The unknown RF1 pull is a priority for schematic verification.
 
-The separate [EEPROM cut test](../c-lab/check_cuts.py) recovered the old image after a torn target page and the complete new image after a lost acknowledgement on all 37 profiles. This is a cold restart of the virtual journal fixture. Independent resets during active EEPROM writes are still excluded.
+The separate [EEPROM cut test](../c-lab/check_cuts.py) recovered the old image after a torn target page and the complete new image after a lost acknowledgement on all 37 profiles. This is a cold restart of the virtual journal fixture. The separate [independent reset study](RF1-RESET.md#independent-resets) now covers two active transaction boundaries.
 
 ## Related replacement changes
 

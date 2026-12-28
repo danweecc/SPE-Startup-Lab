@@ -6,7 +6,7 @@ from collections import Counter, deque
 from build import ROOT, build, readback
 
 sys.path.insert(0, str(ROOT.parent / "simulator"))
-from continuous import IO, Chip
+from continuous import IO, Chip, PC
 from unicorn import UC_MEM_READ
 from expander import Bus
 from flash import PAGE, PF, Pair
@@ -62,6 +62,8 @@ def install(pair, images, cut=None):
 
 class Core(Guest):
     def __init__(self, buf, side, model, *, strict=False):
+        from reset_pads import ResetPads
+        self.pads = ResetPads()
         self.strict = strict
         self.adc_stalled = False
         self.private_writes = set()
@@ -131,6 +133,14 @@ class Core(Guest):
         self.flag(0x81030, 1 << (5 + 4 * i))
 
     def io(self, u, op, a, size, value, data):
+        k = a - IO
+        if 0x86040 <= k < 0x86080 or 0x86140 <= k < 0x86180 or 0x9060 <= k < 0x9070:
+            if op != UC_MEM_READ:
+                self.pads.write(k, value, u.reg_read(PC) & 0x7ffff)
+            elif k in (0x86040, 0x86140, 0x9060):
+                self.c.put(a, {0x86040: self.pads.b.tris, 0x86140: self.pads.f.tris,
+                               0x9060: self.pads.b.digital}[k])
+                return
         if self.strict:
             if op == UC_MEM_READ and a - IO in (0x2010, 0x2210, 0x2410, 0x2610):
                 i = (a - IO - 0x2010) // 512
@@ -155,7 +165,6 @@ class Core(Guest):
                     984,
                     988,
                 ):
-                    from continuous import PC
 
                     kind = "read" if op == UC_MEM_READ else "write"
                     from strict_peer import location
@@ -231,6 +240,9 @@ class Core(Guest):
         if SIM <= a < SIM + 0x1000:
             return
         if a == IO + 0x5A20:
+            if op != UC_MEM_READ and getattr(self, "shift", None) is not None:
+                self.shift.send(value)
+                return
             return Board.io(self, u, op, a, size, value, data)
         return Chip.io(self, u, op, a, size, value, data)
 

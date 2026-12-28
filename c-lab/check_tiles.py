@@ -64,10 +64,12 @@ def trial(i):
 
         retune = changed("retune", lambda: r.frequency(14102))
         match("settle")
+        partial = r.lcd_bitmap()
         flip = changed("invert", lambda: r.lcd_dark(True))
         match("dark")
         r.lcd_dark(False)
         match("light")
+        assert partial == r.lcd_bitmap(), ("partial versus full composition", i)
         s = CombinedServer(0, True)
         s.close()
 

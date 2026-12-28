@@ -323,6 +323,7 @@ void draw_step(void) {
   extern int tile_pending(void);
   extern void tile_submit(const u8 *, u32);
   static u32 changed, alarm, restarted;
+  static u32 saved[FIELD_COUNT], simple, reusable, polarity, dirty;
   // Discard at most one stale partial frame per composition. Continuous
   // tuning must still let a complete snapshot reach the PMP queue.
   if (y && !restarted && (view.value[FREQ] != state_now.value[FREQ] ||
@@ -337,6 +338,13 @@ void draw_step(void) {
   // Compose into the other buffer while PMP drains the pinned frame.
   // A superseded frame is never queued behind a newer on-screen update.
   int pending=tile_pending();
+  static u32 idle_skip;
+  if (idle_skip && !status.fault && state_now.value[FREQ] == view.value[FREQ] &&
+      state_now.value[MODE] == view.value[MODE] && sim_read(152) == inverted) {
+    --idle_skip;
+    return;
+  }
+  idle_skip = 0;
   if (!y) {
     for (u32 j = 0; j < FIELD_COUNT; j++)
       view.value[j] = state_now.value[j];
@@ -360,12 +368,43 @@ void draw_step(void) {
     u32 an4 = sim_read(151);
     drive = (an4 * an4 * 242u + 523264u) / 1046529u;
     committing = sim_read(137) == 1;
+    // Reuse only rows of the last submitted plain receive screen.
+    // Other layouts and polarity changes always recompose from scratch.
+    u32 *v = view.value;
+    simple = (v[MODE] == 1 || v[MODE] == 2 || v[MODE] == 7) &&
+             !v[FAULTS] && !explorer && !editing && !manual && !committing;
+    dirty = 7;
+    if (simple && reusable && polarity == inverted) {
+      dirty = 0;
+      if (v[BAND] != saved[BAND] || v[INPUT] != saved[INPUT] ||
+          v[ANT] != saved[ANT] || v[ATU] != saved[ATU] ||
+          v[POWER_IDX] != saved[POWER_IDX]) dirty |= 1;
+      if (v[FREQ] != saved[FREQ] || v[MODE] != saved[MODE] ||
+          v[MUTE] != saved[MUTE]) dirty |= 2;
+      if (v[VOLTS] != saved[VOLTS] || v[AMPS] != saved[AMPS] ||
+          v[TEMP] != saved[TEMP]) dirty |= 4;
+      if (!dirty) {
+        idle_skip = 5;
+        restarted = 0;
+        return;
+      }
+    }
     if (view.value[MODE] == 8)
       for (u32 row = 0; row < 6; row++)
         for (u32 col = 0; col < 24; col++) {
           u8 ch = display_bytes[row * 40 + col];
           menu_lines[row][col] = ch <= 94 ? ch + 32 : ' ';
         }
+  }
+  if (dirty != 7 && !(dirty & (y < 16 ? 1 : y < 44 ? 2 : 4))) {
+    // Copy up to two clean rows per pass. Never touch the pinned front.
+    u32 end = y < 16 ? 16 : y < 44 ? 44 : 64;
+    if (end > y + 2) end = y + 2;
+    for (u32 j = 30*y; j < 30*end; ++j)
+      panel[back][j] = panel[back^1][j];
+    y = end;
+    if (y != 64) return;
+    goto complete;
   }
   line = panel[back] + 30 * y;
   for (u32 i = 0; i < 30; i++)
@@ -377,9 +416,13 @@ void draw_step(void) {
   for (u32 i=0; i<30; ++i)
     changed |= line[i] ^ panel[back^1][30*y+i];
   if (++y == 64) {
+  complete:
     restarted = 0;
     y = 0;
     if (!pending && (changed || !frame)) {
+      reusable = simple;
+      polarity = inverted;
+      for (u32 j = 0; j < FIELD_COUNT; ++j) saved[j] = view.value[j];
       sim_out(134, (++frame << 1) | back);
       tile_submit(panel[back], (frame << 1) | back);
       back ^= 1;

@@ -1,6 +1,6 @@
 # SPE Expert hardware reference
 
-[Relay feedback and reset assumptions](CONTACT-FEEDBACK.md) | [ATU timeouts and recovery](ATU-TIMEOUT.md) · [TUNE and service overrides](P0-OVERRIDES.md) · [P0 drive compensation and RF1 switching](P0.md) · [Signal confidence](SIGNAL-CONFIDENCE.md) · [One row per build](signals.csv) · [Pin comparison](PINS.md)
+[RF1 electrical path and application startup](RF1-RESET.md) | [Relay feedback and reset assumptions](CONTACT-FEEDBACK.md) | [ATU timeouts and recovery](ATU-TIMEOUT.md) · [TUNE and service overrides](P0-OVERRIDES.md) · [P0 drive compensation and RF1 switching](P0.md) · [Signal confidence](SIGNAL-CONFIDENCE.md) · [One row per build](signals.csv) · [Pin comparison](PINS.md)
 
 [Quick start](../README.md) · [LCD bus](LCD.md) · [Buttons, LEDs and buzzer](PANEL.md) · [Relay inventory](RELAYS.md) · [Protection and control](CONTROL.md)
 

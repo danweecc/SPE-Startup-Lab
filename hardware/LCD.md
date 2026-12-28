@@ -66,6 +66,10 @@ The [SAP1024B datasheet, sections 6 and 9](https://www.orientdisplay.com/wp-cont
 
 The emulator checks STA0/1 together in ordinary mode and returns STA2 for auto reads or STA3 for auto writes. The model implements C1/C3/C5 read addressing, B1 auto read, B2 reset, bit operations and address wrapping. The [37-build replay](p0-study/leader.csv) recorded 1,952,665 accepted writes and 3,905,330 polls with no early accesses. No busy reads occurred either, so the replay does not validate the chosen busy interval. The existing screen decoder and ROM font approximation remain in use. The [SAP1024B command specification, sections 18–19](https://www.ercankoclar.com/wp-content/uploads/2015/05/SAP1024B.pdf#page=37) defines E0 Screen Peek and E8 Screen Copy. The module profile implements combined pixel reads, aligned single-line copies, STA6 errors, external character RAM, cursor patterns and a selectable blink phase. It rejects copies in attribute mode and nonaligned line starts. The latter is a conservative choice. Copy time is estimated as 40 operations. Physical timing, blink rate, nonstandard geometries and exact ROM fonts remain unverified.
 
+### Partial receive updates
+
+The [latest row-group benchmark](RF1-RESET.md#display-scheduling) reduced frequency-only retune time to 44–48 ms. Earlier measurements follow for comparison.
+
 ### Updated refresh scheduling
 
 The [new comparison](CONTACT-FEEDBACK.md#related-replacement-changes) supersedes the earlier end-to-end latency figures below. The modeled bus timings are unchanged.
