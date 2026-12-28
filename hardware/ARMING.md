@@ -122,3 +122,26 @@ python experiments/acquisition_sites.py "$FW"
 python simulator/wiring.py
 python -m unittest test_remote_arm test_supply_logic test_interlocks
 ```
+
+## Power-on during the Morse farewell
+
+[185 virtual wake trials](p0-study/farewell.csv) · [Reproduction script](../experiments/farewell37.py)
+
+A wake level can supply the logic while CPU1 is waiting for power to disappear. It does not cause a reset by itself. In 37 simulated application pairs, pressing OFF from standby, then asserting USB wake or REMOTE ON during the closing tones never returned the application to normal operation. Neither source changed the final virtual EEPROM contents relative to uninterrupted shutdown. This comparison does not establish the outcome of cutting power during storage.
+
+The harness measures CPU1 OC4 tone edges and starts each request 10 ms into the first or last qualifying tone. On 36 builds it saw the ten marks of 7 and 3. The 2011 2K trace was different and lacked a baseline STATUS response. Its raw duration classification should not be interpreted as a decoded Morse character. The original non-Taurus 1K is outside this collection.
+
+* A one-second KTerm wake during the first mark ended before ON_ALIM fell. The normal shutdown completed.
+* During the last mark of 73 the same pulse held logic up for another 599–607 simulated ms after ON_ALIM fell. The 2011 case overlapped by only 11 ms. Power dropped at the end of the pulse. No fresh application instance started.
+* Holding the USB wake combination or CAT REMOTE ON kept all 37 powered in a self-branch until the stimulus was released two seconds beyond the baseline shutdown time. No STATUS bytes were seen in the 350 ms probe window starting 150 ms after the baseline drop. Rows with live150 = 0 skip that probe.
+* USB DTR asserted alone was inactive in this [modeled wiring](../docs/MOTHERBOARD.md). The USB wake combination is DTR deasserted and RTS asserted at the host API. An adapter driving CAT REMOTE ON from DTR is a different path.
+
+For 08_06_26_A_V3.pk2 the ten tones ran from +1,069 through +2,528 ms relative to OFF, with normal power release near +2,789 ms. CPU1 calls the hold-clear routine at +16518 and branches to itself at +16528. In a separate replay, STATUS at +1,140 ms still returned a standby report during the tones. With a held wake the LCD memory retained SHUTDOWN / STORING DATA even after CPU1 entered the loop. Remote-triggered shutdown also reached that loop. After all wake sources cleared and virtual power actually fell, a new KTerm sequence restarted both processors and STATUS responded again.
+
+For automation, queue a new ON request locally until shutdown completes. Treat an isolated standby reply or an open USB port as insufficient evidence of a new session. Do not force a mains interruption. The simulator assumes a wake circuit, startup grace and immediate loss of logic when the last hold disappears. It does not determine the physical minimum off interval, backlight state or watchdog response.
+
+Run from c-lab with the usual native simulator setup and both simulator and experiments on PYTHONPATH.
+
+~~~powershell
+python ../experiments/farewell37.py $firmware "$out/farewell.csv"
+~~~
