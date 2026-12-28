@@ -25,6 +25,7 @@ def run(task):
         with session(path) as db:
             db.execute("CREATE TABLE internal_u3(version INTEGER)")
 
+    scattered = len(options) > 2 and options[2]
     rng = random.Random(seed * 100 + i)
     with TemporaryDirectory() as root:
         p = Path(root) / "unit"
@@ -84,7 +85,12 @@ def run(task):
                     bus.attach(guest(i, before[2]))
                     for _, k, d in trace[:j]:
                         bus.program(k, d)
-                    if prefix:
+                    if scattered:
+                        # Replay STOP and a cut at 0, fractional, or full tWR.
+                        bus.pending = (bus.m.now + 36*bus.program_us*(64-prefix)//64, addr, data)
+                        bits = bus.power_loss(rng.getrandbits(32))
+                        assert bits == 8*prefix
+                    elif prefix:
                         bus.program(addr, data[:prefix])
                     expected = (
                         new if j == len(trace) - 1 and prefix == 64 else before[2]
@@ -94,7 +100,13 @@ def run(task):
 
                     def interrupt(m, b, tick):
                         if b.pending and len(b.trace) == cut_at:
-                            b.cut(rng.randrange(1, 64))
+                            if scattered:
+                                if b.m.now < b.pending[0] - 18*b.program_us:
+                                    return
+                                bits = b.power_loss(rng.getrandbits(32))
+                                assert 0 < bits < 512
+                            else:
+                                b.cut(rng.randrange(1, 64))
                             raise Cut
 
                     try:
@@ -115,7 +127,7 @@ def run(task):
                     assert transaction(q)[2] == expected
                     cases += 1
         return dict(
-            profile=i, seed=seed, cases=cases, recovery_cuts=retries, programs=stats
+            profile=i, seed=seed, scattered=scattered, cases=cases, recovery_cuts=retries, programs=stats
         )
 
 
@@ -127,6 +139,7 @@ if __name__ == "__main__":
     p.add_argument("--rounds", type=int, default=1, help="0 runs until interrupted")
     p.add_argument("--seed", type=int, default=2027)
     p.add_argument("--workers", type=int, default=4)
+    p.add_argument("--scattered", action="store_true")
     args = p.parse_args()
     if args.rounds < 0:
         p.error("negative rounds")
@@ -135,7 +148,7 @@ if __name__ == "__main__":
         while not args.rounds or n < args.rounds:
             for row in pool.map(
                 run,
-                [(i, args.seed + n, args.emergency, args.internal) for i in range(37)],
+                [(i, args.seed + n, args.emergency, args.internal, args.scattered) for i in range(37)],
             ):
                 print(json.dumps(row), flush=True)
             n += 1

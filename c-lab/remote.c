@@ -278,6 +278,12 @@ u32 remote_key(void) {
       else if (cmd == 0x80)
         screen();
 #if WATCH
+      else if ((sim_read(1015)&0x10000) && (sim_read(133)&2) && cmd==0xa5) {
+        extern void boot_report(void);
+        boot_report();
+      } else if ((sim_read(1015)&0x10000) && (sim_read(133)&2) &&
+                 (cmd==0xa6 || cmd==0xa7) && sim_read(110)==5)
+        return cmd;
       else if (sim_read(63) && (sim_read(133) & 2) && cmd >= 0xa0 &&
                cmd <= 0xa4)
         telemetry(cmd);

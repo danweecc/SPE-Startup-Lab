@@ -360,11 +360,23 @@ void on_timer(void) {
 #endif
   status.ms = ++phase / 2;
 }
+#if STRICT_PEER
+#include "pair_boot.h"
+#endif
 #include "safety_link.h"
 void foreground(void) {
   if (!STRICT_PEER && sim_read(950)) board_probe();
   u32 w = spi_read(), type = w >> 26;
+#if STRICT_PEER
+  peer_handshake(w);
+#endif
   receive_command(w);
+#if STRICT_PEER
+  if (pair_off || !pair_good || status.fault) {
+    command_bits=rail_request=0;
+    sim_out(960,0);
+  }
+#endif
   if (type == 33 || type == 34) {
     struct parser *p = port + type - 33;
     if (!p->configured || p->config != (w & 0xffffff)) {
@@ -400,6 +412,13 @@ void foreground(void) {
   u32 slot = phase % 5;
   // Strict lab pair only. Advance even when the measured value is steady.
   u32 generation = STRICT_PEER ? (phase / 5) & 63 : 0;
+#if STRICT_PEER
+  if (pair_reply_word) {
+    u32 ready=pair_good && pair_ready && !status.fault && !ptt_levels() &&
+              !rail_request && !rail_qualified && !rail_phase && inhibit_mask==3;
+    spi_send(pair_reply_word | (pair_off ? PAIR_OFF : 0) | (ready ? PAIR_WAKE : 0));
+  } else
+#endif
   if (slot < 2)
     spi_send(((5 + slot) << 26) | (generation << 20) | port[slot].khz | (port[slot].evidence << 17));
   else if (slot == 2)

@@ -117,6 +117,32 @@ class Bus:
             self.program(a, data[:prefix])
         self.request = self.pending = None
 
+    def power_loss(self, seed=0):
+        """Interrupt one 64-byte write at the current simulated clock.
+        Before STOP there is no programming. During tWR a reproducible
+        subset of bits reaches its intended value. Never touch other pages.
+        """
+        import random
+        count = 0
+        if self.pending:
+            due, address, data = self.pending
+            span = 36 * self.program_us
+            elapsed = max(0, min(span, span + self.m.now - due))
+            count = 512 * elapsed // span if span else 512
+            if len(data) != PAGE or address % PAGE:
+                raise ValueError("expected aligned page")
+            if count:
+                buf, k = self.loc(address)
+                image = bytearray(buf[k:k+PAGE])
+                order = list(range(512))
+                random.Random(seed).shuffle(order)
+                for bit in order[:count]:
+                    i, b = divmod(bit, 8)
+                    image[i] ^= (image[i] ^ data[i]) & (1 << b)
+                self.program(address, image)
+        self.cut()
+        return count
+
     def tick(self):
         m = self.m
         now = m.now

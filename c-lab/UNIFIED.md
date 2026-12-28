@@ -1,5 +1,7 @@
 # Unified replacement CPU1 and CPU2
 
+[Cooperative shutdown and paired warm restart in the replacement firmware](COOPERATIVE-POWER.md)
+
 [Protection interrupts and event history](INTERRUPTS.md) | [RF model and switching interlocks](RF-PATH.md) | [Switch timing, protection lines, manual tuning and ANT persistence](SWITCH-37.md) | [Paired replay results, PA model, fault tests and protocol additions](REPLAY.md)
 
 This experiment runs two replacement MIPS programs continuously on the simulated PIC32s. Each of the 37 profiles supplies settings, identity checks, frequency windows and memory layout. No vendor image is required. The 1K-FA uses a different architecture and is outside this experiment.

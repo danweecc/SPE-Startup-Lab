@@ -1,5 +1,7 @@
 # SPE Startup Lab
 
+[Cooperative shutdown and paired warm restart in the replacement firmware](c-lab/COOPERATIVE-POWER.md)
+
 [Supply sequencing, watchdog evidence, SPI2 restart and meter rendering](hardware/RESET-SEQUENCE.md)
 
 Run both PIC32 processors of an SPE Expert amplifier on your computer. Change the radio frequency, press a front-panel key or interrupt the link between the processors. Watch the LCD, relay commands and SPI traffic respond together.

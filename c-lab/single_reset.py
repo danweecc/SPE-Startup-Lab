@@ -45,7 +45,8 @@ def restart(r, cpu, *, interrupt=False):
         r.put(57, r.write)
         r.put(63, 1)
         r.put(1015, old.c.get(SIM + 4 * 1015))
-        r.put(131, old.c.get(SIM + 4 * 131))
+        import secrets
+        r.put(131, secrets.randbits(32) or 1)
         r.put(133, getattr(r, "features", 0))
         if interrupted:
             from page_bus import Bus

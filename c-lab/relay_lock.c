@@ -20,7 +20,7 @@ void relay_command(u32 dev, u32 reg, u8 value) {
   if (i >= 4 || (i == 3 && (diff & 252))) hold(FILTER_BANK);
   quiet_since = status.ms;
   sim_out(992, 0);
-  sim_out(180, pending);
+  sim_out(935, pending);
 }
 /* In the timing experiment the guest cannot see mechanical position.
  * A pending bit is only a minimum wait since the last coil command. */
@@ -38,7 +38,7 @@ u32 relay_pending(void) {
       if ((pending & (1u << i)) && (int)(now - until[i]) >= 0)
         pending &= ~(1u << i);
   }
-  sim_out(180, pending);
+  sim_out(935, pending);
   return pending;
 }
 
@@ -46,7 +46,7 @@ u32 relay_pending(void) {
  * Never move contacts solely on the strength of a software mute. */
 u32 transfer_step(u32 tx) {
   static u32 cmd, changed, last_rf, mismatch, returning, granted;
-  u32 now = status.ms, sense = sim_read(183);
+  u32 now = status.ms, sense = sim_read(938);
   u32 rf = adc(2) || sim_read(151) || (relay_feedback() & 2) ||
            (sim_read(1016) & 65535);
   if (rf) last_rf = now;
@@ -62,7 +62,7 @@ u32 transfer_step(u32 tx) {
     granted = 0;
     tx = 0;
   }
-  sim_out(184, returning);
+  sim_out(939, returning);
   if (rf || now - last_rf < 6 || sense != cmd || now - changed < 13 ||
       !sim_read(1008) || sim_read(988) != 3 || relay_feedback()) return 0;
   if (tx && cmd == 3) {
@@ -72,6 +72,6 @@ u32 transfer_step(u32 tx) {
   if (!tx && !cmd) return 0;
   cmd = tx ? (cmd ? 3 : 1) : (cmd == 3 ? 1 : 0);
   changed = now;
-  sim_out(182, cmd);
+  sim_out(937, cmd);
   return 0;
 }

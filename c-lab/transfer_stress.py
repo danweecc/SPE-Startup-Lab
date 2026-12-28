@@ -44,7 +44,7 @@ def trial(i):
             nonlocal movements, tx, old
             for j in range(ms * 2):
                 r.step()
-                cmd, sense = r.get(182), r.get(183)
+                cmd, sense = r.get(937), r.get(938)
                 if cmd != old:
                     assert (old, cmd) in ((0, 1), (1, 3), (3, 1), (1, 0)), (
                         name,
@@ -59,14 +59,14 @@ def trial(i):
                     old = cmd
                     movements += 1
                 if r.get(992) or r.mode == "TX":
-                    assert cmd == sense == 3 and not r.get(180) and not r.get(96), (
+                    assert cmd == sense == 3 and not r.get(935) and not r.get(96), (
                         name,
                         r.time,
                         r.mode,
                         sense,
                     )
                 if a.output["bias_request"] or a.output["bias"]:
-                    assert cmd == sense == 3 and not r.get(180) and not r.get(96), (
+                    assert cmd == sense == 3 and not r.get(935) and not r.get(96), (
                         name,
                         r.time,
                         a.output,
@@ -94,7 +94,7 @@ def trial(i):
         key(False)
         a.drive = 0
         advance(70)
-        assert old == 0 and not r.get(183)
+        assert old == 0 and not r.get(938)
         # Keep OPERATE active for a second stream of overlapping PTT edges
         # and short SPI gaps, below the peer timeout.
         races = Random(19700 + i)
@@ -108,7 +108,7 @@ def trial(i):
             key(False)
             advance(races.randint(1, 45))
         advance(90)
-        assert old == 0 and not r.get(183) and r.mode == "OPERATE", (name, r.mode, old)
+        assert old == 0 and not r.get(938) and r.mode == "OPERATE", (name, r.mode, old)
         counts = [0] * 5
         # One hundred seeded perturbations followed by a terminal peer loss.
         for k in range(100):

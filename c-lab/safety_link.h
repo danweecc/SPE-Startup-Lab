@@ -9,7 +9,7 @@
 static u32 intent_sends, owner_epoch;
 static u32 serial_no, previous, armed, last_ack, echoed;
 static u32 intent(void) {
-  return status.fault ? 0 : (sim_read(960) & 3) |
+  return status.fault || ((sim_read(1015)&0x10000) && !pair_good) ? 0 : (sim_read(960) & 3) |
            ((sim_read(41) & 1) << 2) | (sim_read(992) ? 8 : 0);
 }
 static void observe_ack(u32 w) {

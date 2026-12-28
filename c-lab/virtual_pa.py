@@ -106,7 +106,7 @@ class VirtualPA:
             )
             tx = settled and not (r.m.lines.get(5, 2) & 2) and not (r.p.port[5] & 4096)
         if getattr(r, "transfer", None) is not None:
-            tx = tx and r.get(182) == r.get(183) == 3 and not r.get(180)
+            tx = tx and r.get(937) == r.get(938) == 3 and not r.get(935)
         if self.bridge:
             from comparators import DRIVE, SWR
 

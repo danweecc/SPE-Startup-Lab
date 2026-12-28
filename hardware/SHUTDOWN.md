@@ -1,5 +1,7 @@
 # Remote power, interrupted shutdown and recovery
 
+[Cooperative shutdown and paired warm restart in the replacement firmware](../c-lab/COOPERATIVE-POWER.md)
+
 [Wake wiring and Morse 73](ARMING.md#power-on-during-the-morse-farewell) · [CPU restart and inhibition](CHARGED-RESTART.md) · [Hardware index](README.md)
 
 **An external wake source can keep CPU1 in its final loop.** USB silence alone cannot establish a clean reset. These results cover 37 dual-PIC32 application pairs in the virtual motherboard. The original 1K-FA uses a separate architecture. Do not induce brownouts or interrupt saves on real hardware.

@@ -5,7 +5,7 @@
 #include "lab.h"
 #if STRICT_PEER
 struct identity_record {
-  u32 magic, id, cat_offset, family;
+  u32 magic, id, cat_offset, family, session;
 };
 static const volatile struct identity_record identity
     __attribute__((section(".identity"), used)) = {0, 0, 0, 0};

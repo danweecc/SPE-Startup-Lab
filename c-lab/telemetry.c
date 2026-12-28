@@ -79,3 +79,21 @@ void telemetry(u32 op) {
   if (full)
     sim_out(136, sim_read(136) + 1);
 }
+
+/* Separate query keeps the v1 state and backup encodings unchanged. */
+void boot_report(void) {
+  crc=65535;
+  emit(0x5053,2);
+  emit(1,1);
+  emit(3,1);
+  emit(4,2);
+  emit(sim_read(131),4);
+  emit(sim_read(942),4);
+  emit(status.ms,4);
+  emit(sim_read(941),1);
+  emit(sim_read(943) | (sim_read(945)<<1) | (sim_read(944)<<2),1);
+  emit(sim_read(110),1);
+  emit(sim_read(988),1);
+  remote_tx(crc);
+  remote_tx(crc>>8);
+}

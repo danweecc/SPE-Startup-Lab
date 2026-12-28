@@ -67,6 +67,9 @@ nav{position:sticky;top:0;background:#10161df5;padding:8px 0;z-index:1}
 <button data-op="operate">OPERATE / STANDBY</button><button data-op="input">INPUT</button><button data-op="antenna">ANT</button>
 <button data-op="level">POWER</button>
 <button data-op="shutdown">OFF</button><button data-op="reset">Restart after OFF or fault</button>
+<span id="pairedPower" hidden><button data-op="wake">Queue warm restart</button>
+<button data-op="cancel_wake">Cancel restart</button></span>
+<output id="pairState"></output>
 <div class="grid"><label>Load resistance (&Omega;)<input id="resistance" type="number" value="82.81448"></label>
 <label>Reactance (&Omega;)<input id="reactance" type="number" value="27.41153"></label></div>
 <details><summary>PA model and fault tests</summary>
@@ -260,6 +263,10 @@ async function monitor(){
      if(m.lab){
        const t=m.lab;
        const board=t.cpu2_board;
+       el('pairedPower').hidden=!(board && t.paired && t.mode==='OFF');
+       el('pairState').textContent=t.boot_pair?.[1] ?
+         ('CPU1 / CPU2 '+t.boot_pair.map(x=>x.toString(16).padStart(8,'0')).join(' / ')+
+          (t.paired?' · paired ':' · unconfirmed ')+t.power_phase+(t.wake_pending?' · wake queued':'')) : '';
        el('peerReadout').textContent=board?
          'AN0 '+board.an0+'    AN8 '+board.an8+'    Tach mask '+board.tach+'    Alarm '+(board.alarm?'on':'off')+'\n'+
          'PR3 '+board.period+'    OC1 '+board.oc1+'    OC2 '+board.oc2+'    Inhibit mask '+board.mask+'    CPU2 cause '+board.cause:'Independent sensors off';

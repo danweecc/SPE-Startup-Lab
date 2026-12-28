@@ -135,7 +135,25 @@ class Unified(Pair):
         self.pages.attach(self.m)
         self.advance(10)
 
+    def queue_wake(self, cancel=False):
+        if not (self.strict and self.board_active and self.pa and self.pa.supervised
+                and self.mode == "OFF"):
+            raise ValueError("Requires strict supervised OFF")
+        self.put(940, 2 if cancel else 1)
+
     def standby_restart(self):
+        """Compatibility call. Firmware still decides when the pair can reset."""
+        self._restart_guard()
+        old = self.m
+        self.queue_wake()
+        for _ in range(160):
+            self.step()
+            if self.m is not old:
+                return
+        self.put(940, 2)
+        raise ValueError("Wait for cooperative shutdown")
+
+    def _restart_guard(self):
         """Explicit paired wake for the strict supervised test fixture only."""
         if not (self.strict and self.board_active and self.pa and self.pa.supervised
                 and self.mode == "OFF"):
@@ -144,14 +162,25 @@ class Unified(Pair):
         if (not self.p.port[5] & 4096 or not self.p.port[3] & 0x4000
                 or self.forced or self.auto_pins or any(self.m.adc[2:5])
                 or (self.pa.bridge and any(self.m.adc[:2]))
-                or self.get(137) == 1 or self.get(181) or self.transfer is not None
+                or self.get(137) == 1 or self.get(936) or self.transfer is not None
+                or self.pages.pending or self.pages.request or not self.get(943)
                 or self.saving is not None or self.get(960) or self.get(992)
                 or self.get(1000) or self.get(1004) or not self.get(1008)
                 or b["mask"] != 3 or b["cause"] != "none" or b["alarm"]
                 or not 0 < b["an0"] < 225 or b["tach"] != 15):
             raise ValueError("Await idle inputs, storage, discharge and both inhibits")
+
+    def _commit_wake(self):
+        try:
+            self._restart_guard()
+        except ValueError:
+            self.put(940,2)
+            self.notice = "Restart withheld by board inputs"
+            return
+        b = self.board_status()
+        prior = (self.get(131), self.p.session)
         pa = self.pa
-        self.reset("power-on")
+        self.reset("warm")
         self.pa = pa
         self.peer_board(temperature=b["an0"], module=b["an8"], tach=b["tach"])
         # Require a new inhibited response from the replacement pair.
@@ -159,7 +188,9 @@ class Unified(Pair):
             self.step()
             if self.mode == "FAULT" or self.get(960) or self.get(992):
                 break
-            if (self.mode in ("HOLD", "STANDBY") and self.get(38) == 1 and self.get(1008) and
+            if (self.mode in ("HOLD", "STANDBY") and self.get(38) == 1 and self.get(1008)
+                    and self.get(943) and self.get(942) == self.p.session
+                    and self.get(131) != prior[0] and self.p.session != prior[1] and
                     self.board_status()["mask"] == 3 and not self.get(1000)):
                 return
         self.recovery_failed = True
@@ -173,7 +204,7 @@ class Unified(Pair):
                 if self.m.dispatch.watchdog or self.p.dispatch.watchdog
                 else "manual"
             )
-        if reason not in ("brownout", "watchdog", "manual", "power-on"):
+        if reason not in ("brownout", "watchdog", "manual", "power-on", "warm"):
             raise ValueError(reason)
         held = reason in ("watchdog", "brownout") and not (self.p.port[5] & 4096)
         # Preserve external inhibit inputs during a pending recovery.
@@ -419,17 +450,17 @@ class Unified(Pair):
         ):
             raise ValueError("Transfer fixture requires idle supervised standby")
         self.transfer = Contacts(timing)
-        self.put(181, 1)
+        self.put(936, 1)
 
     def plant_tick(self):
         if self.transfer is not None:
             x = self.transfer
             x.advance(self.time)
-            cmd = self.get(182)
+            cmd = self.get(937)
             for i, line in enumerate(("K_OUT", "KIN")):
                 x.set(self.time, line, (cmd >> i) & 1)
             actual = int(x.k_out) | (int(x.actual.get("KIN", False)) << 1)
-            self.put(183, actual | (4 if x.pending or actual != cmd else 0))
+            self.put(938, actual | (4 if x.pending or actual != cmd else 0))
         if self.strict:
             self.divider.step(self,self.counter)
         elif self.counter and self.time % (8 // self.mult) == 0:
@@ -733,6 +764,9 @@ class Unified(Pair):
             manual = self.get(114) == 2
             self.put(114, 0)
             self.commit_match(manual)
+        if (self.strict and self.get(941)==4 and self.get(944) and self.get(945)
+                and self.mode=="OFF" and not self.get(940)):
+            self._commit_wake()
 
     def finish_transfer(self):
         # CPU1 has already masked, written and read back the I2C changes.
@@ -770,6 +804,10 @@ class Unified(Pair):
             watchdog=[self.m.dispatch.watchdog, self.p.dispatch.watchdog],
             mute_phase=self.get(130),
             reset_reason=self.reset_reason,
+            boot_pair=[self.get(131), self.get(942)],
+            paired=bool(self.get(943)),
+            power_phase=("RUN", "DRAIN", "PARKED", "PREPARE", "COMMIT")[self.get(941)],
+            wake_pending=bool(self.get(945)),
             ms=self.time,
             frequency=self.get(108),
             comparison=(
@@ -1009,7 +1047,9 @@ class CombinedServer(Server):
 
         if action == "control":
             cmd = q["command"]
-            if cmd == "reset":
+            if cmd in ("wake", "cancel_wake"):
+                r.queue_wake(cmd == "cancel_wake")
+            elif cmd == "reset":
                 if r.mode not in ("FAULT", "OFF"):
                     raise ValueError("shutdown first")
                 if r.strict and r.board_active and r.mode == "OFF":

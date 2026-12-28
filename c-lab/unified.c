@@ -154,7 +154,7 @@ static void show(u32 next) {
     /* Diagnostic policy: normal, standby bypass, offline ATU or shutdown. */
     sim_out(1012, next == U_FAULT || next == U_OFF ? 4 :
                   active ? 3 : operate ? 1 : 2);
-    if (sim_read(181) && !transfer_step(next == U_TX) && next == U_TX)
+    if (sim_read(936) && !transfer_step(next == U_TX) && next == U_TX)
       next = U_HOLD;
     sim_out(992, next == U_TX);
     if (next == U_TX && sim_read(988) != 1 + sim_read(41))
@@ -207,6 +207,41 @@ static void start(void) {
   show(U_TUNE);
   lcd(1, "ATU SEARCH / PA OFF");
 }
+/* Cooperative OFF, strict replacement board only. The supervisor resets
+ * both processors on COMMIT. Continue foreground/IRQ work throughout. */
+enum shutdown_phase { RUNNING, DRAIN, PARKED, PREPARE, COMMIT };
+static u32 wake_pending, wake_since, quiet_since, farewell_at, note_index;
+static void shutdown_tick(u32 key) {
+  static const u8 marks[] = {3,3,1,1,1,1,1,1,3,3}; /* 7 3 */
+  u32 now = status.ms;
+  if (note_index < 10 && (int)(now-farewell_at)>=0) {
+    u32 duration = 55 * marks[note_index++];
+    tone(CLICK,1200,duration);
+    farewell_at = now + duration + (note_index==5 ? 165 : 55);
+  }
+  u32 event=sim_read(940);
+  sim_out(940,0);
+  if (key==0xa7 || key==10 || event==2) wake_pending=0;
+  else if ((event==1 || key==0xa6) && !wake_pending) {
+    wake_pending=1;
+    wake_since=now;
+  }
+  u32 unsafe = sim_read(37) || adc(2) || adc(3) || adc(4) ||
+      protection_pending() || (pins(0)&0xc000)!=0xc000 || status.fault;
+  if (unsafe || now-wake_since>6000) wake_pending=0;
+  u32 idle = !unsafe && sim_read(968) && sim_read(943) && sim_read(1008) &&
+      sim_read(988)==3 && !sim_read(960) && !sim_read(992) &&
+      !sim_read(1000) && !sim_read(1004) && sim_read(137)!=1 &&
+      !sim_read(936) && !relay_feedback() && note_index==10 &&
+      (int)(now-farewell_at)>=0;
+  if (!idle) quiet_since=0;
+  else if (!quiet_since) quiet_since=now;
+  u32 safe = idle && now-quiet_since>=20;
+  u32 phase = !safe ? DRAIN : !wake_pending ? PARKED :
+              sim_read(941)>=PREPARE && sim_read(944) ? COMMIT : PREPARE;
+  sim_out(941,phase);
+  sim_out(945,wake_pending);
+}
 u32 paint_due(void);
 void combined(u32 tick) {
   if (tick)
@@ -229,7 +264,7 @@ void combined(u32 tick) {
                    (id >= 16 && id <= 19) || id == 28 || id >= 34));
     initialized = 1;
   }
-  if (sim_read(1015) && !active)
+  if (sim_read(1015) && !active && mode!=U_OFF)
     select_supply(sim_read(50),sim_read(118),
                   sim_read(116) ? MANUAL_DRIVE : NORMAL_DRIVE);
   u32 checks = (sim_read(56) || !sim_read(38) ? 2 : 0) |
@@ -246,6 +281,7 @@ void combined(u32 tick) {
     fail(PROTECT);
   extern int config_busy(void);
   if (config_busy()) {
+    if (sim_read(111)==10 || keypad()==10) sim_out(946,1);
     if (sim_read(37) || adc(2))
       blocked = 1;
     sim_out(111, 0);
@@ -260,10 +296,15 @@ void combined(u32 tick) {
   if (!key)
     key = sim_read(111);
   sim_out(111, 0);
+  if (sim_read(946)) { key=10; sim_out(946,0); }
   static u32 displayed_trip, displayed_hold;
   if (status.fault) {
     if (active)
       cancel();
+    wake_pending=0;
+    sim_out(940,0);
+    sim_out(941,0);
+    sim_out(945,0);
     show(U_FAULT);
     if (sim_read(115) && sim_read(115) != displayed_trip) {
       displayed_trip = sim_read(115);
@@ -275,13 +316,19 @@ void combined(u32 tick) {
     return;
   }
   if (mode == U_OFF) {
-    if (sim_read(181)) transfer_step(0);
+    if (sim_read(936)) transfer_step(0);
+    if (sim_read(1015)&0x10000) shutdown_tick(key);
     return;
   }
   if (key == 10) {
     tone(QUIET, 0, 0);
     cancel();
     show(U_OFF);
+    if (sim_read(1015)&0x10000) {
+      note_index=quiet_since=wake_pending=0;
+      farewell_at=status.ms;
+      sim_out(941,DRAIN);
+    }
     lcd(1, "SHUTDOWN / PA OFF");
     return;
   }
@@ -400,14 +447,14 @@ void combined(u32 tick) {
               !sim_read(56) && !checks;
   if (!input)
     blocked = 0;
-  if (sim_read(181) && (sim_read(182) || sim_read(183)) && !input)
+  if (sim_read(936) && (sim_read(937) || sim_read(938)) && !input)
     ready = 0;
   /* A premature PTT must be released, including during a level change.
    * CPU2 echoes the qualified command, so an old STABLE cannot qualify a new level. */
   u32 qualified = !sim_read(968) ||
                   (sim_read(1000) == 3 && sim_read(1004) == sim_read(118) + 1);
   if (input == 3) blocked = 1;
-  if (input && sim_read(181) && sim_read(184)) blocked = 1;
+  if (input && sim_read(936) && sim_read(939)) blocked = 1;
   if (input && (!ready || (operate && !qualified)))
     blocked = 1;
   if (sim_read(116)) {

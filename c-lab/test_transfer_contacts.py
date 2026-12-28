@@ -39,10 +39,10 @@ class Transfer(unittest.TestCase):
             if j == 100:
                 r.p.port[5] = 4096
             r.step()
-            if r.get(182) != cmd[-1]:
-                cmd.append(r.get(182))
+            if r.get(937) != cmd[-1]:
+                cmd.append(r.get(937))
             if r.get(992):
-                self.assertEqual(r.get(183), 3)
+                self.assertEqual(r.get(938), 3)
         self.assertEqual(cmd, [0, 1, 3, 1, 0])
 
     def test_stuck(self):
@@ -59,7 +59,7 @@ class Transfer(unittest.TestCase):
         r.p.port[5] = 0
         r.advance(80)
         self.assertEqual(r.mode, "HOLD")
-        self.assertFalse(r.get(182))
+        self.assertFalse(r.get(937))
         r.pa.drive = 0
         r.advance(35)
         self.assertFalse(r.get(992))
@@ -79,7 +79,7 @@ class Transfer(unittest.TestCase):
         r = self.r
         r.p.port[5] = 0
         r.advance(8)
-        self.assertEqual(r.get(182), 1)
+        self.assertEqual(r.get(937), 1)
         r.p.partner = SimpleNamespace(spi=deque())
         r.advance(40)
         self.assertEqual(r.mode, "FAULT")

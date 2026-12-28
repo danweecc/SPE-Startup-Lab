@@ -35,11 +35,11 @@ def trial(task):
         r.frequency(14060)
         for j in range(250):
             r.step()
-            if r.get(180):
+            if r.get(935):
                 break
-        assert r.get(180), n
+        assert r.get(935), n
         r.advance(offset)
-        mask = r.get(180)
+        mask = r.get(935)
         if action == "ptt":
             r.p.port[5] = 0
         if action == "frequency":
@@ -59,7 +59,7 @@ def trial(task):
                 or r.mode == "TX"
             )
             seen += bool(bias)
-            unsafe += bool(bias and (r.get(96) or r.get(180)))
+            unsafe += bool(bias and (r.get(96) or r.get(935)))
         row = [n, action, offset, mask, seen, unsafe, r.mode, r.snapshot[1]]
         assert not unsafe and not r.snapshot[1], row
         if action == "trip":

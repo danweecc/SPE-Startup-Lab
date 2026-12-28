@@ -97,6 +97,7 @@ void on_timer(void) {
     half = 0;
   }
 }
+#include "pair_boot.h"
 #include "safety_link.h"
 static u32 pc_frame(void);
 /* Replacement pair only. Traffic in one slot cannot refresh another.
@@ -165,6 +166,7 @@ static void service(void) {
     word = check_reports(word);
     type = word >> 26;
   }
+  if (sim_read(1015) & 0x10000 && sim_read(131)) pair_reply(word);
   observe_ack(word);
   /* Configuration refresh can outlast the peer timeout. During that
    * interval continue only the inhibited safety report. */
@@ -172,11 +174,12 @@ static void service(void) {
                 (word && sim_read(42) && !sim_read(38) && !(intent() & 8)))) {
     spi_send(safety_word());
   } else if (word && !status.fault && !sim_read(56) && sim_read(38) == 1) {
-    u32 slot = status.sent % (sim_read(1015) ? 5 : sim_read(63) ? 4 : 3);
+    u32 slot = status.sent % ((sim_read(1015)&0x10000) && sim_read(131) ? 6 : sim_read(1015) ? 5 : sim_read(63) ? 4 : 3);
     u32 config = sim_read(39 + (slot == 1));
     if (config <= 0x7ffff && ((config >> 8) & 127) <= (sim_read(61) ? 7 : 6)) {
       /* The legacy 0x23 slot stays standby-only. Supervised pairs use 0x3C. */
       spi_send(armed && slot == 2 ? safety_word()
+               : slot == 5 ? pair_word()
                : slot == 4 ? (59u<<26) | (1u<<24) | ((sim_read(50) & 63u)<<14) | (sim_read(1015) & 0x3fff)
                : slot == 3   ? pc_frame()
                : slot == 2 ? 0x8c002202u | (sim_read(41) & 1)
