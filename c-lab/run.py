@@ -62,7 +62,13 @@ def install(pair, images, cut=None):
 
 
 class Core(Guest):
-    def __init__(self, buf, side, model, *, strict=False, retained=None):
+    def __init__(self, buf, side, model, *, strict=False, retained=None, wdt_reset=False):
+        self.wdt_reset = wdt_reset
+        self.wdt_period = self.wdt_age = self.wdt_feeds = 0
+        self.halted = False
+        self.ack_frame = None
+        self.first_panel_address = None
+        self.panel_low_cycles = 0
         self.retained = retained
         from reset_pads import ResetPads
         self.reset_sfr = ResetController()
@@ -101,7 +107,20 @@ class Core(Guest):
             self.execute = self.dispatch.execute
         self.adc[0] = self.adc[5] = 75
 
+    def arm_watchdog(self, ms):
+        self.wdt_period = ms * 36000
+        self.wdt_age = 0
+        self.c.put(IO,0x8000)
+
     def step(self, delta):
+        if self.wdt_period:
+            # Independent wall clock, including a fully stopped CPU.
+            self.wdt_age += delta
+            if self.wdt_age >= self.wdt_period:
+                self.dispatch.watchdog = True
+                return
+            if self.halted:
+                return
         if self.has_work:
             if not self.reset_sfr.triggered:
                 try:
@@ -112,6 +131,8 @@ class Core(Guest):
         super().step(delta)
 
     def execute(self, budget):
+        if self.wdt_reset:
+            self.c.put(IO+0xf600,16)
         if self.retained is not None:
             self.u.mem_write(0x80, self.retained)
             self.c.put(IO+0xf600,64)
@@ -146,6 +167,18 @@ class Core(Guest):
 
     def io(self, u, op, a, size, value, data):
         k = a - IO
+        if k==0x7040 and not self.peer:
+            address = self.c.get(IO+0x7020)&255
+            if self.first_panel_address is None:
+                self.first_panel_address = address
+            self.panel_low_cycles += int(not (address&4))
+        if self.ack_frame and k==0x5a10 and op==UC_MEM_READ and self.ack_frame.busy:
+            self.c.put(a,0x808 | int(bool(self.spi)))
+            return
+        if k==8 and op!=UC_MEM_READ and self.wdt_period and value&1:
+            self.wdt_age = 0
+            self.wdt_feeds += 1
+            return
         if k==0xf604 and op!=UC_MEM_READ:
             self.c.put(IO+0xf600,self.c.get(IO+0xf600) & ~value)
             return
@@ -258,6 +291,9 @@ class Core(Guest):
         if SIM <= a < SIM + 0x1000:
             return
         if a == IO + 0x5A20:
+            if (op!=UC_MEM_READ and self.ack_frame and value>>26==58 and value&(1<<17)):
+                self.ack_frame.start(self,value)
+                return
             if op != UC_MEM_READ and getattr(self, "shift", None) is not None:
                 self.shift.send(value)
                 return

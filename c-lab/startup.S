@@ -58,6 +58,8 @@ rx_irq:
     nop
     jal tx_publish
     nop
+    jal watchdog_progress
+    nop
     j idle
     nop
 #endif

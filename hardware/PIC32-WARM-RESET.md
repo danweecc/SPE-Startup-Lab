@@ -1,5 +1,7 @@
 # Can the two PIC32s restart each other?
 
+[Watchdog recovery, retained RAM, power latch and final SPI timing](WATCHDOG-RECOVERY.md)
+
 **Both processors can reset themselves while logic power stays on.** The available drawings show no path by which a healthy CPU can force the other CPU's reset pin low. The replacement pair therefore agrees over SPI2 and then each performs its own software reset. A failed last exchange can leave only one CPU restarted. The design must handle this as a fault.
 
 ## Electrical trace

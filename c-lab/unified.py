@@ -58,11 +58,16 @@ class Unified(Pair):
 
         return boot(path, snapshot, stimulus=getattr(self, "recovery_input", None))
 
-    def __init__(self, path, write=False, *, strict=False, timed_relays=False, software_reset=False):
+    def __init__(self, path, write=False, *, strict=False, timed_relays=False, software_reset=False, watchdog_ms=0):
+        if watchdog_ms and (not strict or timed_relays or watchdog_ms not in (16,32,64,128)):
+            raise ValueError("Use a strict untimed pair and 16/32/64/128 ms")
+        self.recovery_failed = False
+        self.watchdog_ms = watchdog_ms
         if software_reset and (not strict or timed_relays):
             raise ValueError("Software reset requires the strict, untimed pair")
         self.software_reset = software_reset
         self.reset_events = []
+        self.ack_stuck = False
         if timed_relays and not strict:
             raise ValueError("Timed relay experiment requires strict mode")
         self.timed_relays = timed_relays
@@ -113,6 +118,10 @@ class Unified(Pair):
         self.filters = SimpleNamespace(coil=0)
         self.det = None
         self.put(57, self.write)
+        self.wdt_trips = [0,0]
+        if self.watchdog_ms:
+            for chip in (self.m,self.p):
+                chip.arm_watchdog(self.watchdog_ms)
         self.put(947, self.software_reset)
         self.put(106, self.carrier)
         self.put(63, 1)
@@ -758,10 +767,19 @@ class Unified(Pair):
             or (not self.p.port[5] & 4096 and not self.keyed_save)
             or bool(self.forced),
         )
+        if self.software_reset:
+            if self.p.ack_frame is None:
+                from mx_reset import FinalFrame
+                self.p.ack_frame=FinalFrame()
+            self.p.ack_frame.advance(18000, self.ack_stuck)
         super().step()
         if self.get(137) in (2, 3):
             self.finish_transfer()
-        if self.m.dispatch.watchdog or self.p.dispatch.watchdog:
+        if self.watchdog_ms:
+            for cpu,chip in enumerate((self.m,self.p),1):
+                if chip.dispatch.watchdog:
+                    self.watchdog_restart(cpu)
+        elif self.m.dispatch.watchdog or self.p.dispatch.watchdog:
             self.put(110, 6)
             self.m.c.put(0x108, self.m.c.get(0x108) | 32)
             self.m.c.put(0x104, 12)
@@ -783,6 +801,26 @@ class Unified(Pair):
         elif (not self.software_reset and self.strict and self.get(941)==4 and self.get(944) and self.get(945)
                 and self.mode=="OFF" and not self.get(940)):
             self._commit_wake()
+
+    def watchdog_restart(self,cpu):
+        from single_reset import restart
+        self.wdt_trips[cpu-1] += 1
+        self.reset_events.append((self.time,cpu,("WDTO",)))
+        # A second hang or unsupported bus state stops the experiment.
+        # No injected boot-loop retries, paired reset or automatic OPERATE.
+        try:
+            if self.wdt_trips[cpu-1]>1:
+                raise ValueError("Repeated watchdog trip")
+            restart(self,cpu,interrupt=True,watchdog=True)
+        except ValueError as exc:
+            self.recovery_failed=True
+            self.notice=str(exc)
+            self.put(110,6)
+            return
+        if cpu==1:
+            self.put(947,self.software_reset)
+        self.reset_reason="watchdog"
+        self.notice=f"CPU{cpu} watchdog reset. Inspect before manual reset."
 
     def finish_transfer(self):
         # CPU1 has already masked, written and read back the I2C changes.
@@ -818,6 +856,7 @@ class Unified(Pair):
             selftest=self.get(149),
             saving=self.saving,
             watchdog=[self.m.dispatch.watchdog, self.p.dispatch.watchdog],
+            watchdog_trips=self.wdt_trips.copy(),
             mute_phase=self.get(130),
             reset_reason=self.reset_reason,
             boot_pair=[self.get(131), self.get(942)],
@@ -1230,6 +1269,7 @@ if __name__ == "__main__":
     parser.add_argument("--port", type=int, default=17332)
     parser.add_argument("--graphics", action="store_true")
     parser.add_argument("--strict-peer", action="store_true")
+    parser.add_argument("--watchdog-ms",type=int,default=0,choices=(16,32,64,128))
     parser.add_argument("--software-reset", action="store_true",help="Use independent PIC32 software resets with --strict-peer")
     parser.add_argument(
         "--dark", action="store_true", help="Enable inverted graphical LCD"
@@ -1243,7 +1283,7 @@ if __name__ == "__main__":
         parser.error("--emergency requires --new")
     if a.strict_peer:
         build(watch=True,strict=True)
-    r = Unified(a.workspace, a.write,strict=a.strict_peer,software_reset=a.software_reset)
+    r = Unified(a.workspace, a.write,strict=a.strict_peer,software_reset=a.software_reset,watchdog_ms=a.watchdog_ms)
     if a.graphics or a.dark:
         r.features_on(1)
         if a.dark:

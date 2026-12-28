@@ -50,7 +50,7 @@ def resolve(m, target, audit=False):
     return m.c.get(SIM + 216)
 
 
-def guest(i, image, *, strict=False, retained=None):
+def guest(i, image, *, strict=False, retained=None, wdt_reset=False):
     if len(image) != SIZE:
         raise ValueError("expected a complete 256 KiB virtual EEPROM")
     program = readback("1watch")
@@ -61,7 +61,7 @@ def guest(i, image, *, strict=False, retained=None):
         data = bytearray(program)
         struct.pack_into("<II", data, 0x1F00, 0x53504331, i)
         program = bytes(data)
-    m = Core(program, 0, 0, retained=retained)
+    m = Core(program, 0, 0, retained=retained, wdt_reset=wdt_reset)
     if strict:
         m.panel_contacts = ()
     m.ee[:] = image

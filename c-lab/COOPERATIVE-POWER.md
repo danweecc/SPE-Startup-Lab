@@ -1,5 +1,7 @@
 # Cooperative OFF and a coordinated warm restart
 
+[Watchdog recovery, retained RAM, power latch and final SPI timing](../hardware/WATCHDOG-RECOVERY.md)
+
 [Reset wiring and the independent PIC32 software-reset experiment](../hardware/PIC32-WARM-RESET.md)
 
 A wake request during the Morse **73** queues one restart. CPU1 finishes the farewell, checks that the virtual PA has discharged and asks CPU2 to confirm both inhibits. Only then does the simulator reset the pair. A successful restart ends in **HOLD** until a valid frequency returns. It never restores OPERATE automatically.

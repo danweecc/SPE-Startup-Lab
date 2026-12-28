@@ -26,3 +26,29 @@ class ResetController:
             self.events.append("READ")
             self.triggered = True
             raise ResetRead
+
+
+class FinalFrame:
+    """Only the final CPU2 echo. PBCLK and Count are both 36 MHz here."""
+    busy = False
+    ticks = 0
+
+    def start(self, chip, word):
+        from continuous import IO
+        if self.busy:
+            raise RuntimeError("Overlapping final SPI2 frames")
+        if (chip.c.get(IO+0x5a00)!=0x80008a20 or
+                chip.partner.c.get(IO+0x5a00)!=0xc0008a00):
+            raise RuntimeError("Unexpected framed SPI2 configuration")
+        self.word = word
+        self.receiver = chip.partner
+        self.busy = True
+        # One lead clock plus 32 data clocks. No credit for a partial word.
+        self.ticks = self.remaining = 33*2*(chip.c.get(IO+0x5a30)+1)
+
+    def advance(self, ticks, stuck):
+        if self.busy and not stuck:
+            self.remaining -= ticks
+            if self.remaining<=0:
+                self.receiver.spi.append(self.word)
+                self.busy = False

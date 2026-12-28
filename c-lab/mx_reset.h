@@ -12,6 +12,11 @@ static u32 next_id(u32 id) { return id==0xffffffffu ? 1 : id+1; }
 static void mx_resume(void) {
   u32 cause = MX_SFR(0xf600), tag = handoff.tag;
   handoff.tag = 0;
+  /* A watchdog restart must not resume OPERATE or a pending restart. */
+  if (cause & 16) {
+    status.fault |= 128u;
+    return;
+  }
   software_boot = !!(cause & 64);
   if (!software_boot) {
     if (tag==MX_TAG) status.fault |= LINK;

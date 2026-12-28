@@ -5,7 +5,7 @@ from settings_lab import front_panel
 from strict_peer import create_peer
 
 
-def restart(r, cpu, *, interrupt=False):
+def restart(r, cpu, *, interrupt=False, watchdog=False):
     """Interrupt a strict virtual transfer only on explicit request.
 
     A CPU reset leaves the EEPROM powered. Complete a page whose STOP
@@ -33,11 +33,11 @@ def restart(r, cpu, *, interrupt=False):
     retained = bytes(source.u.mem_read(0x80,20)) if source.reset_sfr.triggered else None
     if cpu == 2:
         old = r.p
-        fresh = create_peer(i, retained=retained, seed=old.boot_seed if retained is not None else None)
+        fresh = create_peer(i, retained=retained, wdt_reset=watchdog, seed=old.boot_seed if retained is not None else None)
         r.p = fresh
     else:
         old = r.m
-        fresh = guest(i, r.snapshot[2] if interrupted else bytes(old.ee), strict=True, retained=retained)
+        fresh = guest(i, r.snapshot[2] if interrupted else bytes(old.ee), strict=True, retained=retained, wdt_reset=watchdog)
         fresh.c.put(SIM + 244, 1)
         fresh.pot_bus = True
         fresh.pots[:] = old.pots
@@ -59,11 +59,15 @@ def restart(r, cpu, *, interrupt=False):
             r.draft = None
             r.keyed_save = False
             r.notice = "CPU1 restarted. Read back configuration before retry."
-        front_panel.install(fresh, r.fields)
+        # A WDTO boot parks in FAULT before creating a settings menu.
+        if not watchdog:
+            front_panel.install(fresh, r.fields)
         r.pages.attach(fresh)
         r.apply_preferences()
         if getattr(r, "features", 0) & 1:
             r.attach_panel()
+    if old.wdt_period:
+        fresh.arm_watchdog(old.wdt_period // 36000)
     fresh.adc[:] = old.adc
     fresh.port.update(old.port)
     fresh.overrides.update(old.overrides)

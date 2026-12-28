@@ -1,5 +1,7 @@
 # Cold start, charged PA reset and SPI2 recovery
 
+[Watchdog recovery, retained RAM, power latch and final SPI timing](WATCHDOG-RECOVERY.md)
+
 [Reset wiring and the independent PIC32 software-reset experiment](PIC32-WARM-RESET.md)
 
 [CPU2 restart, missed PTT release and the update reset path](CPU2-RESTART.md)

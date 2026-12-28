@@ -1,5 +1,7 @@
 # SPE Expert hardware reference
 
+[Watchdog recovery, retained RAM, power latch and final SPI timing](WATCHDOG-RECOVERY.md)
+
 [Reset wiring and the independent PIC32 software-reset experiment](PIC32-WARM-RESET.md)
 
 [Remote power, independent brownout and interrupted saves](SHUTDOWN.md) · [Charged supply interruption, warning timers and repeated SPI reports](CHARGED-RESTART.md)

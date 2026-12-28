@@ -319,8 +319,19 @@ u32 ee_read(u32 addr) {
   REG(0x5208) = 4;
   return result;
 }
+#if WATCH
+/* Clear an already enabled MX watchdog after foreground work AND TX
+ * publication. An interrupt-only loop cannot keep this watchdog alive. */
+void watchdog_progress(void) {
+  if (REG(0) & 0x8000u) REG(8) = 1;
+}
+#endif
 void hal_init(void) {
+#if WATCH && ROLE == 1
+  REG(0x5a00) = 0xc0008a00u; /* framed 32-bit SPI2 slave */
+#else
   REG(0x5a00) = 0x8000;
+#endif
 #if WATCH
   REG(0x81118) = 16;
   REG(0x81078) = 512;

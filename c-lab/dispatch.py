@@ -260,7 +260,7 @@ class Dispatch:
         if 0 < ((m.cp[11, 0] - prev) & 0xFFFFFFFF) <= delta:
             m.flag(0x81030, 1)
         self.drain()
-        if m.now - self.last_work >= self.timeout and not self.watchdog:
+        if not m.wdt_period and m.now - self.last_work >= self.timeout and not self.watchdog:
             self.watchdog = True
             self.stats["watchdog"] += 1
             m.c.put(0x118, 0)

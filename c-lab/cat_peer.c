@@ -57,7 +57,7 @@ void boot(void) {
 #endif
   hal_init();
 #if STRICT_PEER
-  REG(0x5a00) = 0x8820;
+  REG(0x5a00) = 0x80008a20u; /* framed master, retain lab BRG */
 #endif
   status.state = status.fault ? FAULT : SYNC;
 }
@@ -424,7 +424,14 @@ void foreground(void) {
       status.fault |= LINK;
       committing=0;
     } else if ((int)(status.ms-reset_due)>=0) {
-      mx_reset(LOCAL_ID,partner_id);
+      /* A write to SPI2BUF is not proof the last bit has left SDO2. */
+      u32 sr=REG(0x5a10);
+      if ((sr & 0x808)==8) {
+        mx_reset(LOCAL_ID,partner_id);
+      } else if (status.ms-reset_due>=3) {
+        status.fault |= LINK;
+        committing=0;
+      }
     }
     return;
   }

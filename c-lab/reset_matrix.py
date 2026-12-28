@@ -27,9 +27,12 @@ def trial(task):
     i, case = task
     with TemporaryDirectory() as td:
         path = Path(td)/"reset"
-        r = fixture(i,path,True)
+        r = fixture(i,path,True,32)
         r.reset = r._commit_wake = r._restart_guard = forbidden
         old = transaction(path)[2]
+        r.ack_stuck = case=="busy"
+        if case=="repeat":
+            r.p.c.put(IO+0x5a30,124 if i==24 else 0)
         prior = query(r)
         plant = r.pa
         cut = None
@@ -42,6 +45,7 @@ def trial(task):
             r.advance(350)
             assert r.mode=="OPERATE" and r.get(1004)
             uart(r,10)
+            master=r.p
             start = r.time
             r.send(frame(0xa6))
             if n:
@@ -61,6 +65,8 @@ def trial(task):
                 if r.mode=="FAULT":
                     break
             if case=="repeat":
+                assert master.ack_frame.ticks==66*(9 if n else 125 if i==24 else 1)
+                assert r.m.first_panel_address is not None and r.m.panel_low_cycles==0
                 assert len(delays)==n+1 and r.mode=="HOLD"
                 r.advance(110)
                 if n:
@@ -68,6 +74,7 @@ def trial(task):
                     r.frequency(7100)
                     r.advance(120)
                 assert r.mode=="STANDBY" and r.get(1008)
+                assert r.m.panel_low_cycles==0 and not any(r.wdt_trips)
                 after=query(r)
                 assert after.change(prior)=="both"
                 assert after[:2]==tuple((v+1)&0xffffffff or 1 for v in prior[:2])
@@ -83,7 +90,7 @@ def trial(task):
             assert transaction(path)[2]==bytes(r.m.ee)==old
         order="".join(str(cpu) for _,cpu,_ in r.reset_events)
         assert all(ev==("KEY0","KEY1","KEY2","ARM","READ") for _,_,ev in r.reset_events)
-        assert order==dict(repeat="1212",drop_commit="",drop_echo="2",late_ptt="1")[case]
+        assert order==dict(repeat="1212",drop_commit="",drop_echo="2",late_ptt="1",busy="")[case]
         gaps=[b[0]-a[0] for a,b in zip(r.reset_events[::2],r.reset_events[1::2])]
         return [catalog()[i]["name"],case,order or "none",max(gaps,default=""),
                 max(delays,default=""),r.mode,r.board_status()["mask"],"unchanged"]
@@ -91,7 +98,7 @@ def trial(task):
 
 if __name__=="__main__":
     ids=[7] if "--one" in sys.argv else range(len(catalog()))
-    tasks=[(i,c) for i in ids for c in ("repeat","drop_commit","drop_echo","late_ptt")]
+    tasks=[(i,c) for i in ids for c in ("repeat","drop_commit","drop_echo","late_ptt","busy")]
     with ProcessPoolExecutor(8) as pool, open(sys.argv[1],"w",newline="") as f:
         w=csv.writer(f,lineterminator="\n")
         w.writerow("build case reset_order max_gap_ms max_off_to_paired_ms mode mask eeprom".split())
