@@ -29,6 +29,8 @@ class Session:
         self.mode=mode
         self.temp=None
         self.ptt=0
+        from quiet_observer import QuietObserver
+        self.observer=QuietObserver()
         if mode=="Original":
             from timeline import fresh
             self.r=fresh(Path(path),{})
@@ -48,6 +50,7 @@ class Session:
             r=self.r=Pair(index,clocks=clocks,events=events,cold=full,restart=self.workspace.image if self.workspace else None,
                           journal=self.save_menu or bool(self.probe),graphics=self.graphics,dark=dark)
             r.advance(320,stimulus=self.supply)
+            if self.graphics:self.observer.sample(r)
             if self.workspace: self.workspace.checkpoint(r.m)
             r.board=SimpleNamespace(live=True)
             r.io=SimpleNamespace(online=True,set=lambda *args:None)
@@ -70,6 +73,7 @@ class Session:
         r=self.r
         if self.mode=="AUTO":
             r.advance(1,stimulus=self.supply,recover=True)
+            if self.graphics:self.observer.sample(r)
             if self.workspace: self.workspace.checkpoint(r.m)
             return
         r.step()
@@ -100,6 +104,9 @@ class Session:
         msg=f"{MODES[r.get(110)]}   |   {r.time/1000:.2f} s   |   CPU faults  {r.m.report()['fault']} / {r.p.report()['fault']}"
         if self.mode=="AUTO":
             msg+=f"   |   K_OUT {r.contacts()&1}    KIN {r.contacts()>>1}    RF1 {r.m.lines[5]>>1&1}    Inhibit {r.p.lines[1]>>14&3}"
+        if self.graphics:
+            from continuous import IO
+            msg+=f"   |   RF {self.observer.state}   |   OC2 {r.m.c.get(IO+0x3220)/32:g}%   OC3 {r.m.c.get(IO+0x3420)/32:g}%"
         return msg
 
 
@@ -195,6 +202,12 @@ def main():
     for name,k in [("INPUT",1),("ANT",4),("DISPLAY",12),("OPERATE",13),("CAT",14),("SET",17),("â—€",15),("â–¶",16)]:
         btn(bar,name,lambda k=k:press(k))
     bar=row(root)
+    def adjust(cmd):
+        if session.graphics:press(cmd)
+        else:status.config(text="Select AUTO Full or AUTO LCD for display controls")
+    for name,cmd in (("Contrast −",0xa8),("Contrast +",0xa9),("Light −",0xab),("Light +",0xac)):
+        btn(bar,name,lambda cmd=cmd:adjust(cmd))
+    bar=row(root)
     label(bar,"PTT")
     ptt=pick(bar,["Off","Input 1","Input 2"],10)
     ptt.current(0)
@@ -267,12 +280,17 @@ def main():
                                "\n".join(list(session.probe.history)[-4:]))
             if session.graphics:
                 bus=session.r.m.panel_bus
-                if getattr(lcd,'previous',None)!=(bus,bus.flips):
+                from continuous import IO
+                duty=tuple(session.r.m.c.get(IO+addr) for addr in (0x3220,0x3420))
+                if getattr(lcd,'previous',None)!=(bus,bus.flips,duty):
                     from lab import pixels,font
-                    data=b"P6\n240 64\n255\n"+b"".join(pixels[v] for v in bus.d.raster(font))
+                    # Illustrative tone curve with the stock default at unity.
+                    contrast,light=duty[0]/2640,duty[1]/3200
+                    lut=bytes(min(255,max(0,round((128+(n-128)*contrast)*(.2+.8*light)))) for n in range(256))
+                    data=b"P6\n240 64\n255\n"+b"".join(pixels[v] for v in bus.d.raster(font)).translate(lut)
                     lcd.image=tk.PhotoImage(data=data,format="PPM").zoom(3,3)
                     lcd.config(image=lcd.image,text="",width=720,height=192)
-                    lcd.previous=(bus,bus.flips)
+                    lcd.previous=(bus,bus.flips,duty)
             else:
                 lcd.previous=None
                 lcd.config(image="",width=41,height=8,text="\n".join(x[:40].ljust(40) for x in session.r.m.screen()[:8]))

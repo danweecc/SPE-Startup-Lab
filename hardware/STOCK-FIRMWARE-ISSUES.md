@@ -34,6 +34,10 @@ The [first replay](save-study/alias.csv) put tags 1–72 at 0x8200–0x8247 and 
 
 **Practical consequence.** A restore loop cannot make two different values coexist at the same RAM address. Report the conflict and keep both requested values in the backup. On a layout with inactive bands, check which affected slots the hardware actually uses. Do not infer compatibility from the date or attempt a downgrade on this evidence.
 
+### A second overwrite triggered by OPERATE
+
+**All 19 affected layouts also expose the end of input 2 to a 61-word sample buffer.** A matched replay held PTT released with no drive, entered OPERATE and then requested OFF. In all 19, the extra bytes changed to zero. Standby controls preserved the same input 2 bytes. With virtual drive, some builds saved sample-dependent values. This extends the earlier isolated 2K result to a reachable operating path. Read the [per-model addresses and controlled comparisons](POWER-TABLE-BOUNDS.md) before interpreting a power backup.
+
 ## 2. An older SPI selection can release the wrong transmitter inhibit
 
 **Reproduced timing-dependent mismatch.** In the [original sweep](PTT-SELECTOR.md), PTT2 selected input 2 on RD7. At the 80 ms observation, the inhibit commands released input 1 in 124 of 3,774 tests, input 2 in 3,242 and neither in 408. Each build received 51 timing offsets with each of two CAT configurations. The [finer replay](rf-study/zoompeer.csv) reproduced 41 mismatches across 23 builds in four selected offsets per build.
@@ -43,6 +47,8 @@ CPU2 accepts the PTT2 request. A type 0x23 CPU1 status word can subsequently res
 The verified mismatch is between digital selections. Physical inhibit polarity on smaller boards, radio response and actual RF remain unverified. A replacement should bind release to a current request and matching input, and keep both inhibited on disagreement.
 
 ## 3. Other reproducible behaviors requiring qualification
+
+The [IC5 capture replay](PANEL-AND-RF.md#cpu2-ic5-on-rd12) found a buffer that stopped updating after three samples on 29 smaller models. The observed path has no identified consumer. The electrical source remains unknown, so this is not classified as a confirmed control failure.
 
 | Finding | Evidence | Remaining uncertainty |
 |---|---|---|

@@ -490,7 +490,35 @@ void watchdog_progress(void) {
   if (REG(0) & 0x8000u) REG(8) = 1;
 }
 #endif
+#if AUTO_GRAPHICS
+/* Stock CPU1 timer period and OC defaults. The display preview models
+ * electrical duty only. Do not infer a driver polarity for real boards. */
+void display_pwm(u32 cmd) {
+  if (!cmd) {
+    REG(0xa00)=0;
+    REG(0xa10)=0;
+    REG(0xa20)=3199;
+    REG(0x3200)=REG(0x3400)=0;
+    REG(0x3210)=REG(0x3410)=0;
+    REG(0x3220)=2640;
+    REG(0x3420)=3200;
+    REG(0x860c4)=6;
+    REG(0x3200)=REG(0x3400)=0x800e;
+    REG(0xa00)=0x8000;
+    return;
+  }
+  u32 reg=cmd<0xab ? 0x3220 : 0x3420;
+  u32 v=REG(reg);
+  u32 step=cmd<0xab ? 80 : 160;
+  if (cmd==0xa8 || cmd==0xab) v=v>step ? v-step : 0;
+  else v=v>=3200-step ? 3200 : v+step;
+  REG(reg)=v;
+}
+#endif
 void hal_init(void) {
+#if AUTO_GRAPHICS
+  display_pwm(0);
+#endif
 #if WATCH && ROLE == 1
   /* CPU1 register bring-up for the virtual board. No relay, pot or
    * transmitter command here. Bus completion is still modelled. */

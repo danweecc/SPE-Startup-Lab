@@ -166,6 +166,14 @@ Run both PIC32 applications on a virtual board, watch SPI2 and LCD activity and 
 
 ## Change history
 
+### 0.20.1 · Original power-table defects and display controls
+
+[Download the firmware-free ZIP](https://github.com/danweecc/SPE-Startup-Lab/releases/download/v0.20.1/SPE-Startup-Lab-v0.20.1.zip)
+
+* [Memory-boundary study](../hardware/POWER-TABLE-BOUNDS.md) adds controlled evidence for input 2 corruption after OPERATE.
+* [Display and RF study](../hardware/PANEL-AND-RF.md) adds PWM controls, IC5 buffer tracing, an RF observer and randomized virtual recovery tests.
+* The C lab requirements now install NumPy for the scalar estimator.
+
 ### 0.20.0 · Autonomous execution, timing and stock firmware issues
 
 [Download the firmware-free ZIP](https://github.com/danweecc/SPE-Startup-Lab/releases/download/v0.20.0/SPE-Startup-Lab-v0.20.0.zip)

@@ -47,8 +47,7 @@ class Pins:
         return v&b.digital
 
     def pwm(self,c):
-        if not c.peer:return
-        for ch in (0,1):
+        for ch in ((0,1) if c.peer else (1,2)):
             base=IO+0x3000+512*ch
             key=(3,ch)
             if c.c.get(base)&32768 and c.c.get(IO+0xa00)&32768:

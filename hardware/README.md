@@ -1,5 +1,7 @@
 # SPE Expert hardware reference
 
+[Power-table memory boundaries and the OPERATE trigger](POWER-TABLE-BOUNDS.md) · [Display controls, IC5 and RF observation](PANEL-AND-RF.md)
+
 [Original firmware issues, affected builds and evidence](STOCK-FIRMWARE-ISSUES.md)
 
 [CPU1 settings-save timing, UART and PWM traces, RF presence and full snapshots](SAVE-TIMING.md)

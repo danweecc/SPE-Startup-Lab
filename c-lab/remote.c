@@ -279,6 +279,13 @@ u32 remote_key(void) {
 #if WATCH
       if (cmd==0x80 || cmd==0x90) dashboard_reply=1;
 #endif
+#if AUTO_GRAPHICS
+      if (cmd==0xa8 || cmd==0xa9 || cmd==0xab || cmd==0xac) {
+        extern void display_pwm(u32);
+        display_pwm(cmd);
+        return 0;
+      }
+#endif
       if (cmd == 0x90)
         report_status();
       else if (cmd == 0x80)
