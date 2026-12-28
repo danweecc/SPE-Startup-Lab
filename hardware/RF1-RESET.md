@@ -82,3 +82,5 @@ python reset_trials.py "$out/spi-cut.csv" --spi
 $env:SPE_LCD_MODULE = "LT-24064A1-603"
 python check_tiles.py "$out/dirty.csv"
 ~~~
+
+[Supply sequencing, watchdog evidence, SPI2 restart and meter rendering](RESET-SEQUENCE.md)

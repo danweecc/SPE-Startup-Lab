@@ -373,6 +373,7 @@ class Rig:
         self.buzzer = Buzzer()
         self.n = 0
         self.spi_restart = None
+        self.frame_model = None
 
     def reset_cpu(self, i):
         if self.observer:self.observer.reset()
@@ -519,9 +520,12 @@ class Rig:
                 restart.mark(self, "clock")
             self.n += 1
             a, b = m.latch, p.pending
-            if a >> 26 == 35 and self.link:
+            frame_valid = True
+            if self.frame_model is not None:
+                frame_valid = self.frame_model.accept(m, p, a, b, self.link)
+            if frame_valid and a >> 26 == 35 and self.link:
                 self.board.power_index = (a >> 4) & 3
-            enabled = [self.link and bool(c.c.get(IO + 0x5A00) & 32768) for c in (m, p)]
+            enabled = [frame_valid and self.link and bool(c.c.get(IO + 0x5A00) & 32768) for c in (m, p)]
             self.trace.append(
                 (
                     self.n,

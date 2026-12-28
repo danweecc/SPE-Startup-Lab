@@ -1,5 +1,7 @@
 # SPI2 between the two PIC32 applications
 
+[Supply sequencing, watchdog evidence, SPI2 restart and meter rendering](../hardware/RESET-SEQUENCE.md)
+
 [37-build queue and arbitration study](../hardware/SPI-ARBITRATION.md)
 
 [TX inhibit across 37 builds, CAT cables and the replacement SPI handshake](../hardware/TX-INHIBIT.md)

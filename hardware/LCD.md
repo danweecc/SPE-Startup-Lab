@@ -1,5 +1,7 @@
 # How CPU1 drives the LCD
 
+[Supply sequencing, watchdog evidence, SPI2 restart and meter rendering](RESET-SEQUENCE.md)
+
 [How stock firmware renders the LCD](RENDERING.md) · [Cell update maps](render-map.svg) · [37-build redraw data](render-phases.csv)
 
 [Hardware index](README.md) · [Shared LED latch](PANEL.md) · [Stock trace by build](stock-latch.csv)

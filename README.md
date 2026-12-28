@@ -1,5 +1,7 @@
 # SPE Startup Lab
 
+[Supply sequencing, watchdog evidence, SPI2 restart and meter rendering](hardware/RESET-SEQUENCE.md)
+
 Run both PIC32 processors of an SPE Expert amplifier on your computer. Change the radio frequency, press a front-panel key or interrupt the link between the processors. Watch the LCD, relay commands and SPI traffic respond together.
 
 [Quick start](#quick-start) · [Hardware discoveries](#what-we-have-learned-about-the-hardware) · [Replacement firmware](#replacement-firmware-in-development) · [Test SPE-dash](docs/DASH-CHECK.md) · [Research library](docs/README.md)

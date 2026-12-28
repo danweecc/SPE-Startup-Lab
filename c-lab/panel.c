@@ -324,6 +324,7 @@ void draw_step(void) {
   extern void tile_submit(const u8 *, u32);
   static u32 changed, alarm, restarted;
   static u32 saved[FIELD_COUNT], simple, reusable, polarity, dirty;
+  static u32 saved_valid, saved_drive, split1, split2, split3;
   // Discard at most one stale partial frame per composition. Continuous
   // tuning must still let a complete snapshot reach the PMP queue.
   if (y && !restarted && (view.value[FREQ] != state_now.value[FREQ] ||
@@ -368,21 +369,39 @@ void draw_step(void) {
     u32 an4 = sim_read(151);
     drive = (an4 * an4 * 242u + 523264u) / 1046529u;
     committing = sim_read(137) == 1;
-    // Reuse only rows of the last submitted plain receive screen.
-    // Other layouts and polarity changes always recompose from scratch.
-    u32 *v = view.value;
-    simple = (v[MODE] == 1 || v[MODE] == 2 || v[MODE] == 7) &&
-             !v[FAULTS] && !explorer && !editing && !manual && !committing;
-    dirty = 7;
-    if (simple && reusable && polarity == inverted) {
+    // Never reuse across screen layouts, polarity changes or protection.
+    u32 *v = view.value, mode = v[MODE];
+    simple = 0;
+    if (!v[FAULTS] && !explorer && !editing && !committing) {
+      if (manual && (mode == 1 || mode == 9 || mode == 7)) simple = 3;
+      else if (mode == 3 || mode == 9) simple = 2;
+      else if (!manual && (mode == 1 || mode == 2 || mode == 7)) simple = 1;
+    }
+    split1 = simple == 1 ? 16 : 9;
+    split2 = simple == 1 ? 44 : simple == 2 ? 42 : 34;
+    split3 = simple == 1 ? 64 : 50;
+    dirty = 15;
+    if (simple && simple == reusable && polarity == inverted) {
       dirty = 0;
       if (v[BAND] != saved[BAND] || v[INPUT] != saved[INPUT] ||
           v[ANT] != saved[ANT] || v[ATU] != saved[ATU] ||
-          v[POWER_IDX] != saved[POWER_IDX]) dirty |= 1;
-      if (v[FREQ] != saved[FREQ] || v[MODE] != saved[MODE] ||
-          v[MUTE] != saved[MUTE]) dirty |= 2;
-      if (v[VOLTS] != saved[VOLTS] || v[AMPS] != saved[AMPS] ||
-          v[TEMP] != saved[TEMP]) dirty |= 4;
+          v[POWER_IDX] != saved[POWER_IDX] || mode != saved[MODE]) dirty |= 1;
+      if (simple == 1) {
+        if (v[FREQ] != saved[FREQ] || mode != saved[MODE] ||
+            v[MUTE] != saved[MUTE]) dirty |= 2;
+        if (v[VOLTS] != saved[VOLTS] || v[AMPS] != saved[AMPS] ||
+            v[TEMP] != saved[TEMP]) dirty |= 4;
+      } else {
+        if (saved_valid != view.valid || v[SWR_ATU] != saved[SWR_ATU] ||
+            v[SWR_ANT] != saved[SWR_ANT]) dirty |= simple == 2 ? 2 : 4;
+        if (v[IND] != saved[IND] || v[CAP] != saved[CAP])
+          dirty |= simple == 2 ? 8 : 2;
+        if (simple == 2) {
+          if (v[WATTS] != saved[WATTS] || mode != saved[MODE]) dirty |= 6;
+          if (v[FREQ] != saved[FREQ] || drive != saved_drive ||
+              v[TEMP] != saved[TEMP] || mode != saved[MODE]) dirty |= 8;
+        }
+      }
       if (!dirty) {
         idle_skip = 5;
         restarted = 0;
@@ -396,9 +415,9 @@ void draw_step(void) {
           menu_lines[row][col] = ch <= 94 ? ch + 32 : ' ';
         }
   }
-  if (dirty != 7 && !(dirty & (y < 16 ? 1 : y < 44 ? 2 : 4))) {
+  if (dirty != 15 && !(dirty & (y < split1 ? 1 : y < split2 ? 2 : y < split3 ? 4 : 8))) {
     // Copy up to two clean rows per pass. Never touch the pinned front.
-    u32 end = y < 16 ? 16 : y < 44 ? 44 : 64;
+    u32 end = y < split1 ? split1 : y < split2 ? split2 : y < split3 ? split3 : 64;
     if (end > y + 2) end = y + 2;
     for (u32 j = 30*y; j < 30*end; ++j)
       panel[back][j] = panel[back^1][j];
@@ -421,6 +440,8 @@ void draw_step(void) {
     y = 0;
     if (!pending && (changed || !frame)) {
       reusable = simple;
+      saved_valid = view.valid;
+      saved_drive = drive;
       polarity = inverted;
       for (u32 j = 0; j < FIELD_COUNT; ++j) saved[j] = view.value[j];
       sim_out(134, (++frame << 1) | back);
