@@ -94,7 +94,7 @@ class Panel:
         self.path = path
         self.bridge = None
         self.r = None
-        root.title("SPE  /  Startup Lab 0.19.0     •     Dual PIC32")
+        root.title("SPE  /  Startup Lab 0.20.0     •     Dual PIC32")
         if self.scheduler.mode != "reference":
             root.title(root.title() + " / " + self.scheduler.mode)
         root.configure(bg=BG)

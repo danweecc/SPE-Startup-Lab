@@ -166,6 +166,14 @@ Run both PIC32 applications on a virtual board, watch SPI2 and LCD activity and 
 
 ## Change history
 
+### 0.20.0 · Autonomous execution, timing and stock firmware issues
+
+[Download the firmware-free ZIP](https://github.com/danweecc/SPE-Startup-Lab/releases/download/v0.20.0/SPE-Startup-Lab-v0.20.0.zip)
+
+* [Stock Firmware Issues](../hardware/STOCK-FIRMWARE-ISSUES.md) documents power-table overlaps, PTT selection and the evidence for each model.
+* [AUTO Full](../c-lab/INTEGRATION.md) combines the replacement pair, independent clocks, graphical LCD, persistent virtual settings and model-specific cooling.
+* [CPU1 timing and rollback](../hardware/SAVE-TIMING.md) covers asynchronous EEPROM, telemetry, nested protection interrupts and complete offline snapshots across 37 profiles.
+
 ### 0.19.0 · First standalone release
 
 [Download the firmware-free ZIP](https://github.com/danweecc/SPE-Startup-Lab/releases/download/v0.19.0/SPE-Startup-Lab-v0.19.0.zip) · [Getting started](../README.md#quick-start) · [Hardware index](../hardware/README.md)

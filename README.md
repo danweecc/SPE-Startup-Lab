@@ -4,7 +4,7 @@ Run both PIC32 processors of an SPE Expert amplifier on your computer. Change th
 
 [Original firmware issues by model and build](hardware/STOCK-FIRMWARE-ISSUES.md) · [CPU1 timing, RF sensing and full EEPROM rollback](hardware/SAVE-TIMING.md)
 
-**[Download v0.19.0 ZIP](https://github.com/danweecc/SPE-Startup-Lab/releases/download/v0.19.0/SPE-Startup-Lab-v0.19.0.zip)** · [Changelog](docs/REFERENCE.md#change-history) · [Quick start](#quick-start) · [CPU block diagrams](#how-the-two-processors-work-together) · [Hardware discoveries](#what-we-have-learned-about-the-hardware) · [Replacement firmware](#replacement-firmware-in-development) · [Test SPE-dash](docs/DASH-CHECK.md) · [Research library](docs/README.md)
+**[Download v0.20.0 ZIP](https://github.com/danweecc/SPE-Startup-Lab/releases/download/v0.20.0/SPE-Startup-Lab-v0.20.0.zip)** · [Changelog](docs/REFERENCE.md#change-history) · [Quick start](#quick-start) · [CPU block diagrams](#how-the-two-processors-work-together) · [Hardware discoveries](#what-we-have-learned-about-the-hardware) · [Replacement firmware](#replacement-firmware-in-development) · [Test SPE-dash](docs/DASH-CHECK.md) · [Research library](docs/README.md)
 
 ![Simulated 1.3K-FA showing the 40 m power meter, front-panel buttons and both directions of SPI2 traffic](docs/images/live.png)
 
@@ -12,11 +12,13 @@ Run both PIC32 processors of an SPE Expert amplifier on your computer. Change th
 
 > **For offline experiments only.** Keep the amplifier disconnected. Vendor firmware, bootloaders and private EEPROM images are excluded. The simulator cannot certify RF protection, relay timing or recovery after a failed update. Never flash the experimental programs to a board.
 
-**Development branch after v0.19.0.** [Compare startup on both PIC32s](c-lab/PERIPHERAL-INIT.md) across 37 builds. [Run AUTO Full](c-lab/INTEGRATION.md) for a combined replacement pair, persistent virtual settings, ATU, CAT and graphical LCD. The guide covers model-specific CPU2 cooling and the measured fault sequence. See [WATCH and AUTO qualification](c-lab/QUALIFICATION.md) for standalone AUTO startup, SET and CAT save recovery, the graphical LCD and the new timing tests. These changes require this source checkout.
+## What changed in v0.20.0
 
-## What changed in v0.19.0
+[Compare startup on both PIC32s](c-lab/PERIPHERAL-INIT.md) across 37 builds. [Run AUTO Full](c-lab/INTEGRATION.md) for a combined replacement pair, persistent virtual settings, ATU, CAT and graphical LCD. The guide covers model-specific CPU2 cooling and the measured fault sequence. See [WATCH and AUTO qualification](c-lab/QUALIFICATION.md) for standalone AUTO startup, SET and CAT save recovery, the graphical LCD and the new timing tests. The new [Stock Firmware Issues register](hardware/STOCK-FIRMWARE-ISSUES.md) lists affected builds and explains how power settings can change during shutdown.
 
-This first standalone release includes 37 profiles, an interactive tuner and the replacement CPU1 and CPU2 C sources. The ZIP includes recorded experiments so you can check the results without owning an amplifier.
+### First standalone release in v0.19.0
+
+The first standalone release introduced 37 profiles, an interactive tuner and the replacement CPU1 and CPU2 C sources. The ZIP includes recorded experiments so you can check the results without owning an amplifier.
 
 | Question | What the simulator showed |
 |---|---|
