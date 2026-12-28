@@ -1,5 +1,7 @@
 # SPE Expert hardware reference
 
+[CPU1 startup below 400 µs, RF sensing limits, EEPROM rollback and readiness checklist](STARTUP-HEADROOM.md)
+
 [Asynchronous EEPROM, telemetry under load and independent reset experiments](ASYNC-STORAGE.md)
 
 [RA14 and RA15 protection timing, PTT scheduling and routing across 37 builds](PROTECTION-TIMING.md)

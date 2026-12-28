@@ -421,6 +421,11 @@ void foreground(void) {
 #endif
   extern u32 dashboard_reply;
   dashboard_reply=0;
+#if AUTO_GRAPHICS
+  /* The settings audit can finish on the first instruments pass. Give
+   * that pass the slot. The next one can start the LCD and route fetch. */
+  u32 starting=!sim_read(252) && sim_read(42);
+#endif
   service();
   extern u32 protection_pending(void);
   if (protection_pending())
@@ -430,7 +435,11 @@ void foreground(void) {
   if (status.fault) { inhibit_all(); status.state=FAULT; }
   route_input();
   u32 serviced=sim_read(141)>=1 && sim_read(141)<=3;
-  storage_tick();
+#if AUTO_GRAPHICS
+  u32 split=starting && !sim_read(42) && !status.fault && !serviced;
+  if (!split)
+#endif
+    storage_tick();
 #endif
   panel_update();
   if (!sim_read(63) || !(sim_read(133)&1))
@@ -454,7 +463,7 @@ void foreground(void) {
 #if AUTO_GRAPHICS
         /* A settings commit can still be active while the journal status
          * is changing. Defer composition, never protection or PMP timeout. */
-        (status.fault || (!serviced && !sim_read(42) && sim_read(141)!=2 &&
+        (status.fault || (!split && !serviced && !sim_read(42) && sim_read(141)!=2 &&
                          sim_read(135)==before_telemetry)) &&
 #endif
         (status.fault || sim_read(137) != 1 || sim_read(141) != 2))

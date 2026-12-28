@@ -164,10 +164,15 @@ _start:
 #endif
     la $t0,__zero
     la $t1,__end
+#if AUTONOMOUS && ROLE == 1
+    jal clear_range
+    nop
+#else
 1:  sw $zero,0($t0)
     addiu $t0,$t0,4
     bne $t0,$t1,1b
     nop
+#endif
 #if WATCH && ROLE == 1
     # Clear panel, staging and tile storage. Leave the stack and retained
     # records alone. No assumption of a pre-cleared SRAM image.
@@ -175,17 +180,27 @@ _start:
     ori $t0,$t0,0x3000
     lui $t1,0xa000
     ori $t1,$t1,0x5e00
+#if AUTONOMOUS && ROLE == 1
+    jal clear_range
+    nop
+#else
 2:  sw $zero,0($t0)
     addiu $t0,$t0,4
     bne $t0,$t1,2b
     nop
+#endif
     ori $t0,$sp,0
     lui $t1,0xa000
     ori $t1,$t1,0x8000
+#if AUTONOMOUS && ROLE == 1
+    jal clear_range
+    nop
+#else
 3:  sw $zero,0($t0)
     addiu $t0,$t0,4
     bne $t0,$t1,3b
     nop
+#endif
 #endif
 #if AUTONOMOUS
     lui $t0,0xa000
@@ -247,3 +262,35 @@ interrupt:
     leave_frame
     eret
     nop
+
+#if AUTONOMOUS && ROLE == 1
+.text
+.type clear_range,@function
+# Zero [t0,t1) in 64-byte runs. The linker aligns BSS to words only.
+# No stack, calls or writes to retained state before C initialization.
+clear_range:
+    subu $t2,$t1,$t0
+    andi $t2,$t2,63
+    subu $t2,$t1,$t2
+    beq $t0,$t2,2f
+    nop
+1:
+    .irp offset,0,4,8,12,16,20,24,28,32,36,40,44,48,52,56,60
+    sw $zero,\offset($t0)
+    .endr
+    addiu $t0,$t0,64
+    bne $t0,$t2,1b
+    nop
+2:
+    beq $t0,$t1,4f
+    nop
+3:
+    sw $zero,0($t0)
+    addiu $t0,$t0,4
+    bne $t0,$t1,3b
+    nop
+4:
+    jr $ra
+    nop
+.size clear_range,.-clear_range
+#endif

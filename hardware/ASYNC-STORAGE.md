@@ -1,5 +1,7 @@
 # CPU1 asynchronous EEPROM and telemetry
 
+See the [follow-up measurements](STARTUP-HEADROOM.md) for the optimized startup, reset vector timing and byte-level rollback audit.
+
 These measurements use the replacement CPU1 AUTO Full and CPU2 AUTO pair with 37 firmware-derived board profiles. They cover the modeled CPUs, virtual UARTs, I²C2 and EEPROM. No physical amplifier was connected. The CPU1 driver applies to AUTO. The separate WATCH test target retains its existing storage implementation. The change does not touch any stock firmware or bootloader.
 
 ## What changed
