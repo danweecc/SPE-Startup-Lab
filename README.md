@@ -1,5 +1,7 @@
 # SPE Startup Lab
 
+[Native interrupts, continuous ADC, EEPROM recovery and the three-mode panel](c-lab/NATIVE.md)
+
 [Autonomous dual-PIC32 execution, RF switching and EEPROM tests](c-lab/AUTONOMOUS.md)
 
 [Cooperative shutdown and paired warm restart in the replacement firmware](c-lab/COOPERATIVE-POWER.md)

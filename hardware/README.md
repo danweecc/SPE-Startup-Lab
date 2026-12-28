@@ -1,5 +1,7 @@
 # SPE Expert hardware reference
 
+[Replacement processor interrupts, ADC and fault testing](../c-lab/NATIVE.md)
+
 [Autonomous replacement firmware and switching results](../c-lab/AUTONOMOUS.md)
 
 [Cold reset, current simulator dependencies and readiness checklist](SELF-CONTAINED.md)

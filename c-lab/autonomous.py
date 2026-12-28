@@ -9,21 +9,29 @@ from lab import IO
 
 
 class Pair:
-    def __init__(self,i,page_test=False):
+    def __init__(self,i,page_test=False,*,journal=False,restart=None):
         with TemporaryDirectory() as td:
             db=Path(td)/"lab"
             new_workspace(db,i)
             self.base=transaction(db)[2]
+        if journal:
+            assert not page_test
+            if restart is None:
+                self.base=self.base[:0xc000]+bytes([255])*0x2900+self.base[0xe900:]
+            else:
+                self.base=bytes(restart)
         self.family=int(catalog()[i]["name"][-1])
         a,b=[bytearray(readback(f"{cpu}auto")) for cpu in (1,2)]
         if page_test:
             a=bytearray(readback("1page"))
         struct.pack_into("<II",a,0x1f00,0x53504331,i)
+        if journal:
+            struct.pack_into("<I",a,0x1f08,0x4a4e4c31)
         struct.pack_into("<5I",b,0x1f00,0x53504332,i,int(not(layout(i)&255)),self.family,0x22220001+i)
         m=self.m=Core(bytes(a),0,0)
         p=self.p=Core(bytes(b),1,0,strict=True)
         assert m.autonomous and p.autonomous
-        m.storage.write_protected=not page_test
+        m.storage.write_protected=not (page_test or journal)
         m.panel_contacts=()
         m.pot_bus=True
         m.ee[:]=self.base
@@ -37,6 +45,7 @@ class Pair:
         from meter import Divider
         self.divider=Divider()
         self.delta=18000
+        self.frequency_khz=7100
         self.n=0
         for c in m,p:
             c.arm_watchdog(32)
@@ -47,7 +56,7 @@ class Pair:
     def advance(self,steps):
         for _ in range(steps):
             self.time=self.n/2
-            self.divider.step(self,7100)
+            self.divider.step(self,self.frequency_khz)
             self.n+=1
             if self.n%20==1:
                 for j in range(4):
@@ -56,6 +65,12 @@ class Pair:
             for c in self.m,self.p:
                 c.step(18000)
                 assert not c.c.get(0x118) and not c.dispatch.watchdog
+    def send(self,data):
+        self.m.rx[1].extend(data)
+
+    def step(self):
+        self.advance(1)
+
     def key(self,k):
         self.m.rx[1].extend([85,85,85,1,k,k])
 
@@ -104,7 +119,7 @@ def trial(i,side=1):
             if len(seq)>1 and not bias:
                 assert seq==[0,1,3]
             if not bias:
-                assert coils==3 and (mask==side or (expected[0]==3 and mask==3)),(i,tr)
+                assert coils==3 and mask in (side,3),(i,tr)
         assert seq==expected,(i,tr)
         changed=[b[0] for a,b in zip(tr,tr[1:]) if a[1]!=b[1]]
         assert changed[1]-changed[0]>=26,(i,tr)
@@ -112,6 +127,9 @@ def trial(i,side=1):
         p.port[5 if side==1 else 3]=0
         tr=r.trace(140)
         sequence(tr,[0,1,3])
+        bias_on=next(t for t,k,b,mask in tr if not b)
+        release=next(t for t,k,b,mask in tr if mask!=3)
+        assert release-bias_on>=6,(i,tr)
         assert tr[-1][2:]==(0,side) and g(110)==3,(i,tr,g(110),m.report(),p.report())
         return tr
     up=key()

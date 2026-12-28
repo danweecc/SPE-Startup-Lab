@@ -142,6 +142,10 @@ enum {
 };
 static u32 search_started, mode, operate, active, side, blocked, redraw, page;
 static void show(u32 next) {
+#if AUTONOMOUS
+  static u32 preparing, bias_at;
+  u32 biased=0;
+#endif
   if (next == U_TX && relay_pending()) next = U_HOLD;
   if (sim_read(968)) {
     /* Diagnostic policy: normal, standby bypass, offline ATU or shutdown. */
@@ -149,6 +153,20 @@ static void show(u32 next) {
                   active ? 3 : operate ? 1 : 2);
     if (sim_read(936) && !transfer_step(next == U_TX) && next == U_TX)
       next = U_HOLD;
+#if AUTONOMOUS
+    /* Only pre-bias after settling and an acknowledged mute. Never
+     * release an exciter while the supply or protection inputs are bad. */
+    if (next==U_TX && !status.fault && !protection_pending() &&
+        (pins(0)&0xc000)==0xc000 && sim_read(1004)==sim_read(118)+1 &&
+        (preparing || (sim_read(1008) && !sim_read(151)))) {
+      if (!preparing) { bias_at=status.ms; preparing=1; }
+      biased=1;
+      if (status.ms-bias_at<4) next=U_HOLD;
+    } else {
+      preparing=0;
+      if (next==U_TX) next=U_HOLD;
+    }
+#endif
     sim_out(992, next == U_TX);
     if (next == U_TX && sim_read(988) != 1 + sim_read(41))
       next = U_HOLD;
@@ -158,7 +176,13 @@ static void show(u32 next) {
     redraw = 1;
   /* Offline strict plant only. Keep the PA grant permanently zero. */
   if (sim_read(1015) & 0x10000)
-    gpio(5, 2, next != U_TX || status.fault || protection_pending() ||
+    gpio(5, 2,
+#if AUTONOMOUS
+         !biased ||
+#else
+         next != U_TX ||
+#endif
+         status.fault || protection_pending() ||
          (pins(0) & 0xc000) != 0xc000);
   mode = next;
   sim_out(110, next);

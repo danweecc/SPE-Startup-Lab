@@ -28,40 +28,62 @@ void local_init(void) {
   local_write(1015,0x30021); /* timed transfers, fixed two-input test route */
   local_write(131,0x13100001+board_id[1]);
   local_write(255,2);
-  /* No journal provisioning or storage authorisation at startup. */
+  /* Only specially provisioned disposable test images may recover/write. */
+  if (board_id[2]==0x4a4e4c31 && !status.fault) {
+    local_write(57,1);
+    local_write(139,1);
+  }
 }
-static const u8 channels[]={2,3,4,0,1,5,8};
+static const u8 channels[]={0,1,2,3,4,5,8};
 #else
 void local_init(void) {}
 void local_write(u32 k,u32 v) { (void)k; (void)v; }
-static const u8 channels[]={1,2,0,8};
+static const u8 channels[]={0,1,2,8};
 #endif
-static u32 sample[9], next, waiting, timeout, voltage_seq;
-u32 voltage_generation(void) { return voltage_seq; }
+static volatile u32 acquired[9], generation;
+static u32 sample[9], seen, timeout;
+u32 voltage_generation(void) { return seen; }
+void adc_start(void) {
+  REG(0x9000)=0;
+  REG(0x9050)=ROLE==1 ? 0x13f : 0x107;
+  REG(0x9010)=0x402 | ((sizeof channels-1)<<2);
+  REG(0x9020)=0x1f0e;
+  REG(0x810f8)=8u<<24;
+  REG(0x81044)=2;
+  REG(0x81078)=2;
+  REG(0x9000)=0x80e4;
+}
+void adc_irq(void) {
+  REG(0x81044)=2;
+  u32 base=(REG(0x9010)&128) ? 0x9070 : 0x90f0;
+  for (u32 i=0;i<sizeof channels;i++)
+    acquired[channels[i]]=REG(base+16*i)&1023;
+  ++generation;
+}
 void scan_tick(void) {
-  if (waiting) {
-    if (!(REG(0x9000)&1)) {
-      if (++timeout>=4) {
-        status.fault |= BUS;
+  u32 n=generation;
+  if (seen==n) {
+    if (++timeout>=4) {
+      status.fault|=BUS;
 #if ROLE == 1
-        local_write(151,1); /* A stopped scan cannot prove RF quiet. */
+      local_write(151,1);
 #endif
-      }
-      return;
     }
-    u32 ch=channels[next];
-    sample[ch]=REG(0x9070)&1023;
-    if (ch==1) ++voltage_seq;
-#if ROLE == 1
-    if (!(status.fault&BUS) && (ch==8 || local_read(151)==0))
-      local_write(151,sample[4]|sample[0]|sample[2]);
-#endif
-    next=(next+1)%sizeof channels;
+    return;
   }
-  waiting=1;
+  /* Publish only a coherent scan, even if the ADC interrupts this copy. */
+  u32 next[sizeof channels];
+  for (u32 i=0;i<sizeof channels;i++) next[i]=acquired[channels[i]];
+  if (generation!=n) {
+    if (++timeout>=4) status.fault|=BUS;
+    return;
+  }
+  for (u32 i=0;i<sizeof channels;i++) sample[channels[i]]=next[i];
+  seen=n;
   timeout=0;
-  REG(0x9040)=channels[next]<<16;
-  REG(0x9008)=2;
+#if ROLE == 1
+  if (!(status.fault&BUS)) local_write(151,sample[4]|sample[0]|sample[2]);
+#endif
 }
 static u32 sensor(u32 ch) {
 #if ROLE == 1

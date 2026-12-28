@@ -120,6 +120,7 @@ static u32 overlay(void) {
 /* Pack the old bytes and their positions. A complete original-page CRC
  * detects damage outside the intended edits before any rollback write. */
 static int short_record(void) {
+  if (AUTONOMOUS) return 0; /* No persistent rotating-slot index yet. */
   if (first < begin_idx() || end > end_idx())
     return 0;
   u32 n = 0;
@@ -314,7 +315,8 @@ static void journal_step(void) {
         fetch(SCRATCH, HEADER);
         return;
       }
-    fetch(slot_base + 64, SHORT_CHECK);
+    if (AUTONOMOUS) phase=DONE;
+    else fetch(slot_base + 64, SHORT_CHECK);
     break;
   case HEADER:
     if (page[0] != 'S' || page[1] != 'J' || page[2] != 1 ||

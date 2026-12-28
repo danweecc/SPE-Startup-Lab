@@ -1,5 +1,13 @@
 .set noreorder
 .set noat
+#if AUTONOMOUS
+#include "irq_frame.inc"
+#else
+.macro enter_frame
+.endm
+.macro leave_frame
+.endm
+#endif
 .macro open_irq
 #if WATCH
     mfc0 $k0,$13
@@ -14,10 +22,20 @@
     nop
 #if WATCH && ROLE == 1
 .section .ext3,"ax"
+    j entry_ext3
+    nop
+.text
+entry_ext3:
+    enter_frame
     li $a0,1
     j ext_irq
     nop
 .section .ext4,"ax"
+    j entry_ext4
+    nop
+.text
+entry_ext4:
+    enter_frame
     li $a0,2
     j ext_irq
     nop
@@ -26,15 +44,40 @@ ext_irq:
     open_irq
     jal protection_edge
     nop
+    leave_frame
     eret
     nop
 #endif
 #if WATCH
+#if AUTONOMOUS
+.section .adc,"ax"
+    j adc_entry
+    nop
+.text
+adc_entry:
+    enter_frame
+    open_irq
+    jal adc_irq
+    nop
+    leave_frame
+    eret
+    nop
+#endif
 .section .uart1,"ax"
+    j entry_uart1
+    nop
+.text
+entry_uart1:
+    enter_frame
     li $a0,0
     j rx_irq
     nop
 .section .uart2,"ax"
+    j entry_uart2
+    nop
+.text
+entry_uart2:
+    enter_frame
     li $a0,1
     j rx_irq
     nop
@@ -43,6 +86,7 @@ rx_irq:
     open_irq
     jal uart_irq
     nop
+    leave_frame
     eret
     nop
 #if ROLE == 1
@@ -121,6 +165,10 @@ _start:
 #endif
     jal boot
     nop
+#if AUTONOMOUS
+    jal adc_start
+    nop
+#endif
     lui $t0,0x9d00
     mtc0 $t0,$15,1
     lui $t0,0xbf88
@@ -144,8 +192,8 @@ idle:
 #endif
     nop
 .text
-# Startup Lab provides shadow registers on interrupt entry.
 interrupt:
+    enter_frame
     lui $t0,0xbf88
     li $t1,1
     sw $t1,0x1034($t0)
@@ -165,5 +213,6 @@ interrupt:
     addiu $t1,$t1,1
     sw $t1,0xc0($t0)
 #endif
+    leave_frame
     eret
     nop

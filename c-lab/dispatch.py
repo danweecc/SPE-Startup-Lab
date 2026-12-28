@@ -11,6 +11,7 @@ SOURCES = (
     (15, 1 << 15, 0),
     (19, 1 << 19, 0),
     (24, 3 << 27, 0),
+    (27, 2, 16),
     (32, 1536, 16),
 )
 
@@ -150,6 +151,8 @@ class Dispatch:
                 p[ch] &= ~bit
         best = None
         for v, b, k in SOURCES:
+            if v==27 and not m.autonomous:
+                continue
             if not p[k // 16] & b or v in self.stack:
                 continue
             ipc = (m.c.get(IO + 0x81090 + 16 * (v // 4)) >> (8 * (v % 4))) & 31
@@ -168,7 +171,7 @@ class Dispatch:
             pri, v = item
             cp = m.cp
             u = m.u
-            ctx = u.context_save()
+            ctx = None if m.autonomous else u.context_save()
             saved = cp[12, 0], cp[13, 0], cp[14, 0]
             pc = u.reg_read(PC)
             self.trace.append((tuple(self.stack), v, pc))
@@ -189,8 +192,16 @@ class Dispatch:
                 if v == 0 and not m.autonomous:
                     self.work = True
             finally:
-                u.context_restore(ctx)
-                cp[12, 0], cp[13, 0], cp[14, 0] = saved
+                if m.autonomous:
+                    # The guest frame restored EPC and Status. Model only ERET.
+                    if m.returned:
+                        if cp[14,0]!=pc or cp[12,0]!=(saved[0]|2):
+                            raise RuntimeError("bad native IRQ frame")
+                        cp[12,0] &= ~2
+                        u.reg_write(PC,cp[14,0])
+                else:
+                    u.context_restore(ctx)
+                    cp[12, 0], cp[13, 0], cp[14, 0] = saved
                 self.stack.pop()
                 m.active = bool(self.stack)
                 m.returned = False
@@ -261,6 +272,8 @@ class Dispatch:
         if m.timing:
             m.timing.advance(m.now + delta)
         self.sample()
+        if m.autonomous:
+            m.scan_advance(delta)
         m.now += delta
         prev = m.cp[9, 0]
         m.cp[9, 0] = (prev + delta) & 0xFFFFFFFF

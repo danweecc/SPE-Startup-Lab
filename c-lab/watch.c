@@ -303,6 +303,22 @@ static u32 pc_frame(void) {
 void foreground(void) {
   if (sim_read(950)) board_probe();
   extern void journal_recover(void);
+#if AUTONOMOUS
+  extern void storage_tick(void);
+  if (sim_read(139)==1) {
+    inhibit_all();
+    (void)spi_read();
+    spi_send(0);
+    if (sim_read(141)>=1 && sim_read(141)<=3) { storage_tick(); return; }
+    if (status.fault || adc(0) || adc(2) || (pins(0)&0xc000)!=0xc000)
+      sim_out(139,3);
+    else journal_recover();
+    if (sim_read(139)==3) fail(BUS);
+    return;
+  }
+  if (sim_read(139)==3) { inhibit_all(); return; }
+  sim_out(138,!!(sim_read(151)||sim_read(37)));
+#else
   if (sim_read(139)) {
     if (sim_read(139) == 1) {
       inhibit_all();
@@ -314,6 +330,7 @@ void foreground(void) {
     }
     return;
   }
+#endif
   extern u32 dashboard_reply;
   dashboard_reply=0;
   service();
@@ -324,7 +341,7 @@ void foreground(void) {
   extern void route_input(void);
   if (status.fault) { inhibit_all(); status.state=FAULT; }
   route_input();
-  extern void storage_tick(void);
+  u32 serviced=sim_read(141)>=1 && sim_read(141)<=3;
   storage_tick();
 #endif
   panel_update();
@@ -332,7 +349,10 @@ void foreground(void) {
     lcd_flush();
   if (sim_read(63)) {
     extern void config_tick(void);
-    config_tick();
+#if AUTONOMOUS
+    if (!serviced)
+#endif
+      config_tick();
     capture_state();
     extern void telemetry_tick(void);
     telemetry_tick();

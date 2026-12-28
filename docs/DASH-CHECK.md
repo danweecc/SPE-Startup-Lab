@@ -1,5 +1,7 @@
 # Testing SPE-dash with Startup Lab
 
+[Compare Original, WATCH and AUTO firmware over LAB](../c-lab/NATIVE.md#compare-with-spe-dash)
+
 Use the **LAB (Startup Lab, localhost)** port to run the graphical dashboard against a simulated amplifier on the same computer. You can test the complete path from a browser button to the guest firmware and back to the display. You need neither an amplifier nor a virtual COM driver.
 
 These examples assume the full repository. If you downloaded the Startup Lab ZIP, run the simulator commands inside its extracted folder and build the dashboard from the [matching source](https://github.com/danweecc/SPE-dash/tree/startup-lab-v0.18.0) in a separate terminal. Use a checkout containing both [the Rust LAB port](https://github.com/danweecc/SPE-dash/blob/main/core/src/lab.rs) and [the matching bridge](../simulator/bridge.py). Build both sides together. The dashboard requires the LAB2 clock handshake. The v0.15.0 Startup Lab ZIP and LAB1-only bridges predate it. The commands below use PowerShell, Python 3.12 and Rust with Cargo. Run simulator commands from **SPE-Startup-Lab** and Cargo commands from **SPE-dash**.

@@ -101,6 +101,7 @@ class Core(Guest):
         if self.autonomous:
             from mx_eeprom import Storage
             self.storage=Storage()
+        self.scan_ticks=0
         self.adc_due = None
         self.scan_log = Counter()
         self.watch_image = self.autonomous or buf[0x1120:0x1124] == b"WORK"
@@ -164,6 +165,32 @@ class Core(Guest):
             for port in range(7):
                 self.c.put(IO + 0x86000 + 64 * port, 65535)
         return super().execute(budget)
+
+    def scan_advance(self,delta):
+        cfg=self.c.get(IO+0x9000)
+        if self.adc_stalled or cfg&0x8004!=0x8004:
+            return
+        mode=self.c.get(IO+0x9010)
+        css=self.c.get(IO+0x9050)
+        timing=self.c.get(IO+0x9020)
+        count=1+((mode>>2)&15)
+        if mode&0x402!=0x402 or count>8 or css.bit_count()!=count or css&self.pads.b.digital:
+            raise RuntimeError("invalid split ADC scan")
+        period=count*2*((timing&255)+1)*(12+((timing>>8)&31))
+        groups,self.scan_ticks=divmod(self.scan_ticks+delta,period)
+        for _ in range(groups):
+            base=0x90f0 if mode&128 else 0x9070
+            for ch in range(16):
+                if css>>ch&1:
+                    self.c.put(IO+base,self.adc[ch])
+                    self.scan_log[ch]+=1
+                    base+=16
+            mode^=128
+            self.c.put(IO+0x9010,mode)
+            if self.c.get(IO+0x81040)&2:
+                self.scan_log["overrun"]+=1
+            self.flag(0x81040,2)
+            self.dispatch.drain()
 
     def tach_edge(self, i, ms):
         base = IO + 0x2000 + 512 * i

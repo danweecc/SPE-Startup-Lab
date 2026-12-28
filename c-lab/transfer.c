@@ -83,7 +83,23 @@ static int allowed(void) { return allowed_control(0) && sim_read(57); }
 /* Local panel/ATU and lab editor requests share the same masked page map.
  * The bridge proposes a logical span in staging, never raw page addresses. */
 static u32 local;
+#if AUTONOMOUS
+static u32 read_at, read_count, read_pos;
+#endif
 void config_tick(void) {
+#if AUTONOMOUS
+  if (read_count) {
+    for (u32 k=0;k<12 && read_pos<read_count;k++,read_pos++) {
+      u32 j=read_at+read_pos, f=field(j);
+      reply[16+read_pos]=ee_read(addr(j,f)) & mask(j,f);
+    }
+    if (read_pos==read_count) {
+      answer(status.fault&BUS ? IO_ERROR : OK,read_count);
+      read_count=0;
+    }
+    return;
+  }
+#endif
   if (!writing && sim_read(145)) {
     first = sim_read(145) - 1;
     end = sim_read(146);
@@ -107,8 +123,16 @@ void config_tick(void) {
   }
   if (writing == 2) {
     u32 result = sim_read(137);
+#if AUTONOMOUS
+    if (result==2) {
+      sim_out(132,generation+1);
+      sim_out(117,1);
+      result=4;
+    }
+#else
     if (result == 2)
       return;
+#endif
     sim_out(137, 0);
     writing = active = 0;
     if (!local)
@@ -136,6 +160,9 @@ void config_tick(void) {
 }
 int config_busy(void) { return writing != 0 || sim_read(145) != 0; }
 void config_byte(u32 index, u8 byte, u32 n) {
+#if AUTONOMOUS
+  if (read_count || writing) return;
+#endif
   rx[index] = byte;
   if (index + 1 < n)
     return;
@@ -161,6 +188,12 @@ void config_byte(u32 index, u8 byte, u32 n) {
     u32 count = total() - off;
     if (count > 60)
       count = 60;
+#if AUTONOMOUS
+    read_at=off;
+    read_pos=0;
+    read_count=count;
+    return;
+#endif
     for (u32 i = 0; i < count; i++) {
       u32 j = off + i, f = field(j);
       reply[16 + i] = ee_read(addr(j, f)) & mask(j, f);

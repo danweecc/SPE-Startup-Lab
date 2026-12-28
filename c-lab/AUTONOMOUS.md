@@ -1,5 +1,7 @@
 # Running the two replacement processors without the application supervisor
 
+[Historical baseline. See the current implementation and results](NATIVE.md)
+
 **Offline only.** AUTO is a separate experimental build of the replacement applications. The graphical lab continues to use WATCH. The tests use no serial device, physical amplifier, original firmware package or persistent user workspace. Do not install these binaries on a board. In particular, the page-test image deliberately changes disposable memory.
 
 [Operating sequences](../hardware/reset-study/autonomous.csv) · [Fault and storage results](../hardware/reset-study/autonomous-faults.csv) · [Earlier dependency audit](../hardware/SELF-CONTAINED.md) · [Original RF detector mapping](../hardware/RF-CHAIN.md)
