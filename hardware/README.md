@@ -1,5 +1,7 @@
 # SPE Expert hardware reference
 
+[Reset wiring and the independent PIC32 software-reset experiment](PIC32-WARM-RESET.md)
+
 [Remote power, independent brownout and interrupted saves](SHUTDOWN.md) · [Charged supply interruption, warning timers and repeated SPI reports](CHARGED-RESTART.md)
 
 [CPU2 restart, missed PTT release and the update reset path](CPU2-RESTART.md)

@@ -1,5 +1,7 @@
 # Cooperative OFF and a coordinated warm restart
 
+[Reset wiring and the independent PIC32 software-reset experiment](../hardware/PIC32-WARM-RESET.md)
+
 A wake request during the Morse **73** queues one restart. CPU1 finishes the farewell, checks that the virtual PA has discharged and asks CPU2 to confirm both inhibits. Only then does the simulator reset the pair. A successful restart ends in **HOLD** until a valid frequency returns. It never restores OPERATE automatically.
 
 This is an experiment with **two replacement C programs** and 37 profile-specific workspaces. The build names identify the EEPROM layouts and board profiles. The experiment does not execute 37 vendor shutdown routines. See [original shutdown observations](../hardware/SHUTDOWN.md) for the separate DTR and REMOTE ON experiments. The 1K-FA is outside this PIC32 model.

@@ -36,10 +36,12 @@ static void latch(u32 cause) {
 }
 void fail(u32 cause) { latch(cause); }
 void state(u32 next) { status.state = next; }
+#include "mx_reset.h"
 void boot(void) {
   inhibit_all();
   // RF1 must be latched high before enabling its driver.
   *(volatile u32 *)0xbf886144u = 2;
+  mx_resume();
   hal_init();
   protection_init();
   sample_at = 1;

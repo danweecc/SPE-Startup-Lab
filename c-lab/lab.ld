@@ -14,6 +14,8 @@ SECTIONS {
   .rodata : { *(.rodata .rodata.* .srodata*) }
   .data : { *(.data .data.* .sdata .sdata.*) }
   ASSERT(SIZEOF(.data) == 0, "Use explicit initialization")
+  .retained 0xa0000080 (NOLOAD) : { KEEP(*(.retained)) }
+  ASSERT(SIZEOF(.retained)<=20, "Reset record overflow")
   .bss 0xa0000100 (NOLOAD) : {
     __zero = .;
     KEEP(*(.report))

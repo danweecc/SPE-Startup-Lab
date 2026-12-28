@@ -207,8 +207,10 @@ static void start(void) {
   show(U_TUNE);
   lcd(1, "ATU SEARCH / PA OFF");
 }
-/* Cooperative OFF, strict replacement board only. The supervisor resets
- * both processors on COMMIT. Continue foreground/IRQ work throughout. */
+/* Strict replacement board. Publish phase for observation, but keep the
+ * decision in guest RAM. The software-reset backend requires a final echo. */
+extern u32 power_phase, peer_ready(void);
+extern void committed_reset(void);
 enum shutdown_phase { RUNNING, DRAIN, PARKED, PREPARE, COMMIT };
 static u32 wake_pending, wake_since, quiet_since, farewell_at, note_index;
 static void shutdown_tick(u32 key) {
@@ -238,8 +240,9 @@ static void shutdown_tick(u32 key) {
   else if (!quiet_since) quiet_since=now;
   u32 safe = idle && now-quiet_since>=20;
   u32 phase = !safe ? DRAIN : !wake_pending ? PARKED :
-              sim_read(941)>=PREPARE && sim_read(944) ? COMMIT : PREPARE;
-  sim_out(941,phase);
+              power_phase>=PREPARE && peer_ready() ? COMMIT : PREPARE;
+  if (phase==COMMIT && sim_read(947)) committed_reset();
+  sim_out(941,power_phase=phase);
   sim_out(945,wake_pending);
 }
 u32 paint_due(void);
@@ -303,7 +306,7 @@ void combined(u32 tick) {
       cancel();
     wake_pending=0;
     sim_out(940,0);
-    sim_out(941,0);
+    sim_out(941,power_phase=0);
     sim_out(945,0);
     show(U_FAULT);
     if (sim_read(115) && sim_read(115) != displayed_trip) {
@@ -327,7 +330,7 @@ void combined(u32 tick) {
     if (sim_read(1015)&0x10000) {
       note_index=quiet_since=wake_pending=0;
       farewell_at=status.ms;
-      sim_out(941,DRAIN);
+      sim_out(941,power_phase=DRAIN);
     }
     lcd(1, "SHUTDOWN / PA OFF");
     return;

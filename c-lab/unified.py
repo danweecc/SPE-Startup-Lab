@@ -58,7 +58,11 @@ class Unified(Pair):
 
         return boot(path, snapshot, stimulus=getattr(self, "recovery_input", None))
 
-    def __init__(self, path, write=False, *, strict=False, timed_relays=False):
+    def __init__(self, path, write=False, *, strict=False, timed_relays=False, software_reset=False):
+        if software_reset and (not strict or timed_relays):
+            raise ValueError("Software reset requires the strict, untimed pair")
+        self.software_reset = software_reset
+        self.reset_events = []
         if timed_relays and not strict:
             raise ValueError("Timed relay experiment requires strict mode")
         self.timed_relays = timed_relays
@@ -109,6 +113,7 @@ class Unified(Pair):
         self.filters = SimpleNamespace(coil=0)
         self.det = None
         self.put(57, self.write)
+        self.put(947, self.software_reset)
         self.put(106, self.carrier)
         self.put(63, 1)
         self.put(131, int.from_bytes(os.urandom(4), "little") or 1)
@@ -148,7 +153,7 @@ class Unified(Pair):
         self.queue_wake()
         for _ in range(160):
             self.step()
-            if self.m is not old:
+            if self.m is not old and (not self.software_reset or self.get(943)):
                 return
         self.put(940, 2)
         raise ValueError("Wait for cooperative shutdown")
@@ -764,7 +769,18 @@ class Unified(Pair):
             manual = self.get(114) == 2
             self.put(114, 0)
             self.commit_match(manual)
-        if (self.strict and self.get(941)==4 and self.get(944) and self.get(945)
+        if self.software_reset and (self.m.reset_sfr.triggered or self.p.reset_sfr.triggered):
+            # Model only the SFR side effect on the requesting core. No
+            # coordination, simulated power cycle or forced reset of its peer.
+            from single_reset import restart
+            for cpu, core in enumerate((self.m,self.p),1):
+                if core.reset_sfr.triggered:
+                    self.reset_events.append((self.time,cpu,tuple(core.reset_sfr.events)))
+                    restart(self,cpu)
+                    if cpu==1:
+                        self.put(947,1)
+                        self.reset_reason="software"
+        elif (not self.software_reset and self.strict and self.get(941)==4 and self.get(944) and self.get(945)
                 and self.mode=="OFF" and not self.get(940)):
             self._commit_wake()
 
@@ -1214,6 +1230,7 @@ if __name__ == "__main__":
     parser.add_argument("--port", type=int, default=17332)
     parser.add_argument("--graphics", action="store_true")
     parser.add_argument("--strict-peer", action="store_true")
+    parser.add_argument("--software-reset", action="store_true",help="Use independent PIC32 software resets with --strict-peer")
     parser.add_argument(
         "--dark", action="store_true", help="Enable inverted graphical LCD"
     )
@@ -1226,7 +1243,7 @@ if __name__ == "__main__":
         parser.error("--emergency requires --new")
     if a.strict_peer:
         build(watch=True,strict=True)
-    r = Unified(a.workspace, a.write,strict=a.strict_peer)
+    r = Unified(a.workspace, a.write,strict=a.strict_peer,software_reset=a.software_reset)
     if a.graphics or a.dark:
         r.features_on(1)
         if a.dark:

@@ -23,9 +23,9 @@ def query(r):
     return report
 
 
-def fixture(i,path):
+def fixture(i,path,software_reset=False):
     new_workspace(path,i)
-    r=Unified(path,True,strict=True)
+    r=Unified(path,True,strict=True,software_reset=software_reset)
     r.frequency(7100)
     r.features_on(2)
     r.advance(120)

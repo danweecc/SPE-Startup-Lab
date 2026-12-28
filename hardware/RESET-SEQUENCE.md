@@ -1,5 +1,7 @@
 # Cold start, charged PA reset and SPI2 recovery
 
+[Reset wiring and the independent PIC32 software-reset experiment](PIC32-WARM-RESET.md)
+
 [CPU2 restart, missed PTT release and the update reset path](CPU2-RESTART.md)
 
 [Hardware index](README.md) · [RF1 pad and schematic](RF1-RESET.md) · [Power logic](SUPPLY.md) · [Interprocessor scheduling](SPI-ARBITRATION.md)

@@ -18,6 +18,10 @@ static u32 phase, active;
 static int radio_keyed(void) {
   return peer_board() ? ptt_levels() != 0 : (pins(5) & 4096) == 0;
 }
+#if STRICT_PEER
+#include "mx_reset.h"
+#define LOCAL_ID (software_boot ? warm_id : identity.session)
+#endif
 void boot(void) {
 #if STRICT_PEER
   /* Reset contract for the simulated board. Preload inactive latches. */
@@ -29,6 +33,7 @@ void boot(void) {
   }
   gpio(1, 0xc000, 1);
   REG(0x86044) = 0xc000;
+  mx_resume();
   /* The virtual oscillator supplies 72 MHz. Select PBCLK /2. */
   REG(0xf008) = 0x180000;
   REG(0xf004) = 0x100000;
@@ -413,10 +418,31 @@ void foreground(void) {
   // Strict lab pair only. Advance even when the measured value is steady.
   u32 generation = STRICT_PEER ? (phase / 5) & 63 : 0;
 #if STRICT_PEER
+  if (committing) {
+    if (status.fault || ptt_levels() || rail_request || rail_qualified ||
+        rail_phase || inhibit_mask!=3) {
+      status.fault |= LINK;
+      committing=0;
+    } else if ((int)(status.ms-reset_due)>=0) {
+      mx_reset(LOCAL_ID,partner_id);
+    }
+    return;
+  }
   if (pair_reply_word) {
     u32 ready=pair_good && pair_ready && !status.fault && !ptt_levels() &&
               !rail_request && !rail_qualified && !rail_phase && inhibit_mask==3;
-    spi_send(pair_reply_word | (pair_off ? PAIR_OFF : 0) | (ready ? PAIR_WAKE : 0));
+    /* An isolated COMMIT cannot arm reset. Require a preceding READY
+     * with the next sequence number, then echo before local reset. */
+    u32 accept=ready && (w & PAIR_COMMIT) && prepared &&
+               status.ms-prepared_at<=8 && (prepared&63)==pair_seq;
+    prepared=ready && !(w & PAIR_COMMIT) ? pair_seq+1 : 0;
+    prepared_at=status.ms;
+    spi_send(pair_reply_word | (pair_off ? PAIR_OFF : 0) |
+             (ready ? PAIR_WAKE : 0) | (accept ? PAIR_COMMIT : 0));
+    if (accept) {
+      committing=1;
+      reset_due=status.ms+1;
+    }
   } else
 #endif
   if (slot < 2)

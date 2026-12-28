@@ -21,16 +21,17 @@ def location(pc):
     return "(no symbol)"
 
 
-def create_peer(i):
+def create_peer(i, *, retained=None, seed=None):
     image = bytearray(readback("2strictwatch"))
     family = int(catalog()[i]["name"][-1])
     if not 0 <= i < 37 or not 1 <= family <= 5 or any(image[0x1F00:0x1F14]):
         raise ValueError("Unexpected profile or missing blank identity record")
     struct.pack_into(
-        "<5I", image, 0x1F00, 0x53504332, i, int(not (layout(i) & 255)), family, secrets.randbits(32) or 1
+        "<5I", image, 0x1F00, 0x53504332, i, int(not (layout(i) & 255)), family, seed or secrets.randbits(32) or 1
     )
-    p = Core(bytes(image), 1, 0, strict=True)
-    p.session = struct.unpack_from('<I',image,0x1F10)[0]
+    p = Core(bytes(image), 1, 0, strict=True, retained=retained)
+    p.boot_seed = struct.unpack_from('<I',image,0x1F10)[0]
+    p.session = p.c.get(0x80) if retained is not None else p.boot_seed
     from lab import IO
 
     required = {

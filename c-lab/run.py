@@ -8,6 +8,7 @@ from build import ROOT, build, readback
 sys.path.insert(0, str(ROOT.parent / "simulator"))
 from continuous import IO, Chip, PC
 from unicorn import UC_MEM_READ
+from mx_reset import ResetController, ResetRead
 from expander import Bus
 from flash import PAGE, PF, Pair
 from guest import Demo, Guest
@@ -61,8 +62,10 @@ def install(pair, images, cut=None):
 
 
 class Core(Guest):
-    def __init__(self, buf, side, model, *, strict=False):
+    def __init__(self, buf, side, model, *, strict=False, retained=None):
+        self.retained = retained
         from reset_pads import ResetPads
+        self.reset_sfr = ResetController()
         self.pads = ResetPads()
         self.strict = strict
         self.adc_stalled = False
@@ -100,10 +103,19 @@ class Core(Guest):
 
     def step(self, delta):
         if self.has_work:
-            return self.dispatch.step(delta)
+            if not self.reset_sfr.triggered:
+                try:
+                    return self.dispatch.step(delta)
+                except ResetRead:
+                    pass
+            return
         super().step(delta)
 
     def execute(self, budget):
+        if self.retained is not None:
+            self.u.mem_write(0x80, self.retained)
+            self.c.put(IO+0xf600,64)
+            self.retained=None
         if self.strict and not hasattr(self, "reset_entry"):
             # Synthetic in-memory reset vector. No SPE boot ROM or loader.
             import struct
@@ -134,6 +146,12 @@ class Core(Guest):
 
     def io(self, u, op, a, size, value, data):
         k = a - IO
+        if k==0xf604 and op!=UC_MEM_READ:
+            self.c.put(IO+0xf600,self.c.get(IO+0xf600) & ~value)
+            return
+        if k in (0xf230, 0xf610, 0xf614, 0xf618):
+            self.reset_sfr.access(k, op == UC_MEM_READ, value)
+            return
         if 0x86040 <= k < 0x86080 or 0x86140 <= k < 0x86180 or 0x9060 <= k < 0x9070:
             if op != UC_MEM_READ:
                 self.pads.write(k, value, u.reg_read(PC) & 0x7ffff)
