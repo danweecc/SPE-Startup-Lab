@@ -69,6 +69,9 @@ class Core(Guest):
         self.capture_reads=[0]*4
         self.panel_bus = None
         self.pots = [None, None]
+        self.pot_bus = False
+        self.pot_log = deque(maxlen=512)
+        self.pot_pending = None
         self.timing = None
         self.recent = deque(maxlen=10)
         self.bus = [[], []]
@@ -97,6 +100,22 @@ class Core(Guest):
         if self.has_work:
             return self.dispatch.step(delta)
         super().step(delta)
+
+    def execute(self, budget):
+        if self.strict and not hasattr(self, "reset_entry"):
+            # Synthetic in-memory reset vector. No SPE boot ROM or loader.
+            import struct
+            from continuous import PC
+
+            self.reset_entry = 0xBFC00000
+            self.u.mem_map(0x1FC00000, 4096)
+            self.u.mem_write(
+                0x1FC00000, struct.pack("<4I", 0x3C1A9D00, 0x375A1000, 0x03400008, 0)
+            )
+            self.u.reg_write(PC, self.reset_entry)
+            for port in range(7):
+                self.c.put(IO + 0x86000 + 64 * port, 65535)
+        return super().execute(budget)
 
     def tach_edge(self, i, ms):
         base = IO + 0x2000 + 512 * i
@@ -155,12 +174,28 @@ class Core(Guest):
             ):
                 self.c.put(IO + 0x9000, 0x8000)
                 return
+        if self.pot_bus and SIM + 448 <= a < SIM + 456:
+            raise RuntimeError("CPU1 attempted direct count injection")
         if a - IO == 0x5820 and op != UC_MEM_READ and not self.peer:
+            if self.pot_bus:
+                if (
+                    self.lines.get(6, 0) & 4096
+                    or self.pot_pending is not None
+                    or value >> 8 not in (17, 18)
+                ):
+                    raise RuntimeError("Unframed pot transfer")
+                self.pot_pending = value
+                return
             if value >> 12 == 1:
                 for j in (0, 1):
                     if value & (256 << j):
                         self.pots[j] = value & 255
             return
+        if self.pot_bus and op!=UC_MEM_READ and a-IO==0x861a8 and value&4096 and self.pot_pending is not None:
+            word=self.pot_pending
+            self.pots[(word>>8)-17]=word&255
+            self.pot_log.append((self.now,word))
+            self.pot_pending=None
         if self.panel_bus and a-IO in (0x7010,0x7020,0x7040):
             return self.panel_bus.access(a,op,value)
         if self.timing and self.timing.io(u, op, a, a - IO, value):

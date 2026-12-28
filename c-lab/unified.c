@@ -5,20 +5,50 @@ void reset_search(void);
 void trim(u32 k);
 int manual_save(u32 f);
 static u32 initialized, dirty_since;
-/* Strict bench only. Record selection on the virtual SPI1 device. */
+/* Simulator only. Shared active-low RG12 selects the dual SPI1 device. */
+static void pot(u32 n, u32 byte) {
+  gpio(6, 4096, 0);
+  *(volatile u32 *)0xbf805820u = ((17 + n) << 8) | byte;
+  gpio(6, 4096, 1);
+}
 static void select_supply(u32 id, u32 level) {
   static const u8 codes[][3] = {
 #include "build/p1.inc"
   };
-  static u32 selected;
-  if (id >= sizeof codes/3 || level > 2 || (id == 25 && level == 2) ||
-      !codes[id][0] || selected == level+1 || status.fault || sim_read(37)) return;
-  u32 code = ee_read(0x80a3 + level);
-  if (code == 255) code = codes[id][level];
-  if (id == 6 || id == 28 || id == 34 || id == 35)
-    gpio(0, 64, level == 2);
-  *(volatile u32 *)0xbf805820u = 0x1200 | code;
-  selected = level+1;
+  static const u8 drive[][3][11] = {
+#include "build/p0.inc"
+  };
+  static u32 selected, last_drive, started;
+  if (id >= sizeof codes / 3 || level > 2 || (id == 25 && level == 2) ||
+      status.fault || sim_read(37) || adc(2))
+    return;
+  if (!started) {
+    gpio(6, 4096, 1);
+    *(volatile u32 *)0xbf886184u = 4096;
+    *(volatile u32 *)0xbf805830u = 8;
+    *(volatile u32 *)0xbf805800u = 0x8420;
+    started = 1;
+  }
+  u32 small = codes[id][0] != 0, width = small ? 11 : 10;
+  u32 band = status.band;
+  if (!small && band >= 4)
+    --band;
+  if (!small && status.band == 3)
+    band = 0;
+  if (band && band <= width && last_drive != level * 16 + band) {
+    u32 code = ee_read(0x805f + width * level + band - 1);
+    if (code > 250)
+      code = drive[id][level][band - 1];
+    pot(0, code);
+    last_drive = level * 16 + band;
+  }
+  if (!small || selected==level+1) return;
+  u32 code=ee_read(0x80a3+level);
+  if (code==255) code=codes[id][level];
+  if (id==6 || id==28 || id==34 || id==35)
+    gpio(0,64,level==2);
+  pot(1,code);
+  selected=level+1;
 }
 /* Unified virtual tone generator. SIM179 holds Hz, zero for silence.
  * No per-cycle toggles, sleeps, queued clicks or interrupt work. */

@@ -20,6 +20,9 @@ class VirtualPA:
             0 <= drive <= 100 and 0 <= cooling <= 1 and 0 <= temp <= 150
         ):
             raise ValueError("Check drive, cooling and temperature")
+        self.name = name
+        self.selector = None
+        self.alc_loop = None
         self.two = name.endswith("pk1")
         self.limit = (
             2000
@@ -67,14 +70,25 @@ class VirtualPA:
             from settings import SIM
 
             cmd = r.p.c.get(SIM + 960 * 4)
-            target = self.rails[cmd - 1] if 1 <= cmd <= 3 else 0.0
+            if getattr(r.p, "strict", False):
+                if self.selector is None:
+                    from selector_plant import SupplyPins
+
+                    self.selector = SupplyPins(self.name)
+                target = self.selector.read(r, self.rails)
+            else:
+                target = self.rails[cmd - 1] if 1 <= cmd <= 3 else 0.0
             state = r.p.c.get(SIM + 972 * 4)
             reason = r.p.c.get(SIM + 976 * 4)
-            mask = r.p.c.get(SIM + 988 * 4)
+            mask = (
+                (r.p.lines.get(1, 0) >> 14) & 3
+                if self.selector
+                else r.p.c.get(SIM + 988 * 4)
+            )
             qualified = r.p.c.get(SIM + 984 * 4)
 
             for i, x in enumerate(self.rails):
-                if not getattr(r.p,"strict",False):
+                if not getattr(r.p, "strict", False):
                     r.p.c.put(SIM + (961 + i) * 4, round(10 * x))
         tau = 60 if target > self.rail else 300
         if self.supervised and not target:
@@ -114,9 +128,17 @@ class VirtualPA:
                 and not reason
             )
         )
+        if self.selector:
+            # A selector fault is invisible to the virtual PA until the actual
+            # rail or inhibit outputs change. Firmware reports are diagnostic.
+            request = tx and mask == 1 + r.get(41)
         gate = bias_path(request, self.trips.inhibit, self.rail)
         tx = gate.drain_available and (r.m.port[0] & 0xC000) == 0xC000
-        self.bias_ms = (self.bias_ms + 0.5) if tx and abs(self.rail - target) < 1 else 0
+        self.bias_ms = (
+            (self.bias_ms + 0.5)
+            if tx and (self.selector or abs(self.rail - target) < 1)
+            else 0
+        )
         bias = self.bias_ms >= 4
         ceiling = self.limit * (0.35, 0.65, 1)[level]
         # Optional first-order virtual exciter response. The comparator samples
@@ -127,6 +149,17 @@ class VirtualPA:
         tau = 4 if goal < self.gain_control else 45
         self.gain_control += (goal - self.gain_control) * (-math.expm1(-0.5 / tau))
         actual = drive * (self.gain_control if feedback else 1.0)
+        if self.selector and feedback and r.m.pots[0] is not None:
+            from alc_micro import Loop
+
+            if self.alc_loop is None:
+                self.alc_loop = Loop(us=50)
+            for _ in range(10):
+                actual = self.alc_loop.step(
+                    drive if not r.p.port[5] & 4096 else 0, r.m.pots[0]
+                )
+        else:
+            self.alc_loop = None
         requested = actual * 50 if self.bias_ms >= 8 else 0.0
         watts = min(ceiling, requested)
         idle = 0.5 if bias else 0.0
@@ -152,8 +185,12 @@ class VirtualPA:
         heat = 4 + v * current - watts + (actual if self.supervised and watts else 0)
         if self.supervised and not self.freeze_samples:
             self.sample_count = self.sample_count % 0xFFFFFF + 1
-            r.p.adc[1] = min(1023, round(v / 0.0782)) if self.fixed_an1 is None else self.fixed_an1
-            if not getattr(r.p,"strict",False):
+            r.p.adc[1] = (
+                min(1023, round(v / 0.0782))
+                if self.fixed_an1 is None
+                else self.fixed_an1
+            )
+            if not getattr(r.p, "strict", False):
                 r.p.c.put(SIM + 964 * 4, self.sample_count)
         self.sink.heat(0.0005, heat, self.cooling)
         if self.supervised:
@@ -188,6 +225,9 @@ class VirtualPA:
         self.output = dict(
             rail=round(v, 2),
             target_v=target,
+            supply_pins=self.selector.last if self.selector else None,
+            selector_fault=self.selector.fault if self.selector else None,
+            ra6_mismatch=self.selector.ra6_mismatch if self.selector else False,
             supervision=("off", "starting", "settling", "stable", "draining", "fault")[
                 state
             ]

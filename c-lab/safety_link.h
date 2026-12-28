@@ -129,6 +129,11 @@ static u32 link_report(u32 active) {
   if (!enabled) { board_finish(3); return 0; }
   u32 cmd = command_bits & 3;
   u32 ok = rail_qualified;
+  if (dual() && inhibit_mask && inhibit_mask!=3 && !ok && owner) {
+    /* Loss of a qualified rail while keyed requires both radios to unkey. */
+    locked=1;
+    owner=3;
+  }
   inhibit_mask = 3;
   if (status.fault) {
     rail_request = 0;
@@ -140,6 +145,10 @@ static u32 link_report(u32 active) {
                      : !(pins(5) & 4096)))
     inhibit_mask = active + 1;
   board_finish(inhibit_mask);
+#if STRICT_PEER
+  /* Selector and inhibit decisions precede the virtual supply request. */
+  gpio(5,1, (!!rail_request && !status.fault) == big_board(PEER_ID));
+#endif
   sim_out(988, inhibit_mask);
   return SAFE_TAG | (board_reason << 1) | (seen_seq << 16) | (inhibit_mask << 12) |
          (cmd << 10) | (ok << 8) | (rail_phase << 4);

@@ -64,6 +64,10 @@ def trial(i):
             level = r.get(118)
             b = stock[level]
             p1 = r.m.pots[1]
+            assert r.pa.output["target_v"] == r.pa.rails[level]
+            assert (r.p.lines[5] & 1) == int(large)
+            assert r.m.pots[0] is not None and r.m.pot_pending is None
+            assert r.m.lines[6] & 4096
             rg = r.p.lines.get(6, 0) & 3
             ra6 = (r.m.lines.get(0, 0) >> 6) & 1
             assert r.mode == "OPERATE" and r.p.c.get(SIM + 984 * 4) == level + 1, (
@@ -95,6 +99,10 @@ def trial(i):
                     ra6,
                     min(r.p.capture_reads),
                     r.p.c.get(SIM + 980 * 4),
+                    r.m.pots[0],
+                    b["P0"],
+                    r.p.lines[5] & 1,
+                    r.pa.output["target_v"],
                 ]
             )
         assert len({row[1] for row in rows}) == len(rows)
@@ -105,7 +113,7 @@ if __name__ == "__main__":
     with ProcessPoolExecutor(5) as pool, open(sys.argv[1], "w", newline="") as f:
         w = csv.writer(f, lineterminator="\n")
         w.writerow(
-            "build level gate_ms multiplier k1900 k7100 k14050 k14051 k28500 k50500 loss return P1 RG10 RA6 min_capture_reads feedback_dV".split()
+            "build level gate_ms multiplier k1900 k7100 k14050 k14051 k28500 k50500 loss return P1 RG10 RA6 min_capture_reads feedback_dV P0_base P0_stock RF0 target_V".split()
         )
         for rows in pool.map(trial, range(len(catalog()))):
             w.writerows(rows)

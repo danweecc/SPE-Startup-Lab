@@ -74,3 +74,31 @@ class StrictEvidence(unittest.TestCase):
                 self.assertEqual((r["mode"], r["mask"]), ("HOLD", "3"))
             if r["case"] == "fresh":
                 self.assertEqual(r["mode"], "TX")
+
+    def test_selector_faults(self):
+        rows = data("strict-study/faults.csv")
+        self.assertEqual(
+            Counter(x["case"] for x in rows),
+            {"enable": 37, "selector": 37, "unused": 6, "aux": 4},
+        )
+        for x in rows:
+            if x["case"] == "aux":
+                self.assertTrue(x["build"].endswith("pk4"))
+                self.assertEqual(x["initial_V"], x["injected_V"])
+                self.assertEqual(x["mode"], "TX")
+                continue
+            self.assertNotEqual(x["initial_V"], x["injected_V"])
+            self.assertEqual(x["mode"], "FAULT")
+            self.assertLess(float(x["inhibited_ms"]), float(x["fault_ms"]))
+
+    def test_requalification(self):
+        for x in self.cases("sequence", 8):
+            if x["stage"] == "sag":
+                self.assertEqual(x["end_mask"], "3")
+                self.assertEqual(x["mode"], "HOLD")
+                self.assertGreaterEqual(float(x["ready_ms"]), 23)
+            if x["stage"] == "rekey":
+                self.assertEqual(x["mode"], "TX")
+            if x["stage"] == "band":
+                self.assertEqual(x["end_mask"], "3")
+                self.assertLess(float(x["expander_ms"]), float(x["P0_ms"]))

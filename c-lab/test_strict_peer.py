@@ -94,3 +94,43 @@ class Strict(unittest.TestCase):
             r.reset("brownout")
             self.assertTrue(r.p.strict)
             self.assertFalse(r.p.report()["permit"])
+
+    def test_pot_frame_and_feedback(self):
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+
+        from lab import IO
+        from peer_trials import Unified, VirtualPA, catalog, new_workspace, uart
+
+        with TemporaryDirectory() as td:
+            path = Path(td) / "test"
+            new_workspace(path, 7)
+            r = Unified(path, strict=True)
+            self.assertEqual(r.p.reset_entry, 0xBFC00000)
+            self.assertEqual(r.p.c.get(IO + 0x86140) & 1, 0)
+            r.frequency(7100)
+            r.advance(110)
+            r.pa = VirtualPA(catalog()[7]["name"], 8, 0.5, 25, supervised=True)
+            r.peer_board()
+            r.prefs["alc"] = True
+            r.advance(60)
+            uart(r, 13)
+            r.advance(350)
+            self.assertEqual(r.m.pots, [52, 95])
+            self.assertIsNone(r.m.pot_pending)
+            self.assertTrue(r.m.lines[6] & 4096)
+            self.assertEqual(r.pa.output["target_v"], 36)
+            r.dual_ptt(1, 1, 2)
+            r.advance(70)
+            self.assertEqual(r.mode, "TX")
+            self.assertGreater(r.pa.output["effective_drive"], 7)
+            r.m.pots[0] = 0
+            r.pa.drive = 13
+            r.advance(50)
+            self.assertEqual(r.pa.output["source_drive"], 13)
+            self.assertEqual(r.mode, "TX")
+            self.assertLess(r.pa.output["effective_drive"], 12.9)
+            r.pa.selector.inject("off")
+            r.advance(90)
+            self.assertEqual(r.mode, "FAULT")
+            self.assertEqual(r.pa.output["target_v"], 0)

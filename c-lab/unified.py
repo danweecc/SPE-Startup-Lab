@@ -967,6 +967,11 @@ class CombinedServer(Server):
                 else:
                     r.p.port[5] = 0 if q["on"] else 4096
                 r.advance(10)
+            elif cmd == "selector_fault":
+                if not r.strict or not r.pa or not r.pa.selector:
+                    raise ValueError("Requires supervised strict mode")
+                r.pa.selector.inject(q["fault"])
+                r.advance(10)
             elif cmd == "cpu2":
                 if type(q["alarm"]) is not bool or type(q["tach"]) is not int:
                     raise ValueError("Invalid alarm or tach mask")

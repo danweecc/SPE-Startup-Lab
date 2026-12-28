@@ -19,15 +19,42 @@ static int radio_keyed(void) {
   return peer_board() ? ptt_levels() != 0 : (pins(5) & 4096) == 0;
 }
 void boot(void) {
-  hal_init();
 #if STRICT_PEER
+  /* Reset contract for the simulated board. Preload inactive latches. */
+  gpio(5, 1, !big_board(PEER_ID));
+  REG(0x86144) = 1;
+  if (big_board(PEER_ID)) {
+    gpio(6, 3, 1);
+    REG(0x86184) = 3;
+  }
   gpio(1, 0xc000, 1);
   REG(0x86044) = 0xc000;
+  /* The virtual oscillator supplies 72 MHz. Select PBCLK /2. */
+  REG(0xf008) = 0x180000;
+  REG(0xf004) = 0x100000;
+  if ((REG(0xf000) & 0x180000) != 0x80000)
+    status.fault |= INVALID;
+  REG(0x81008) = 0x1000;
+  REG(0x9010) = 0;
+  REG(0x9020) = 0x0f05;
+  REG(0x9060) = 0xfef8;
   REG(0x9000) = 0x8000;
+  for (u32 i = 0x6000; i <= 0x6200; i += 0x200) {
+    REG(i + 0x40) = 233;
+    REG(i + 0x10) = 0x1400;
+    REG(i) = 0x8000;
+  }
+  REG(0x5a30) = 8;
   if (identity.magic != 0x53504332 || identity.id >= 37 ||
-      identity.cat_offset > 1) status.fault |= INVALID;
+      identity.family < 1 || identity.family > 5 ||
+      (identity.family == 1) != big_board(PEER_ID) || identity.cat_offset > 1)
+    status.fault |= INVALID;
 #endif
-  status.state = SYNC;
+  hal_init();
+#if STRICT_PEER
+  REG(0x5a00) = 0x8820;
+#endif
+  status.state = status.fault ? FAULT : SYNC;
 }
 static int number(u8 b) { return b >= '0' && b <= '9'; }
 static u32 ascii(struct parser *p, u32 digits) {
@@ -327,8 +354,10 @@ static void receive(u32 side) {
 }
 void on_timer(void) {
   status.permit = 0;
+#if !STRICT_PEER
   u32 model = board_fixture();
-  gpio(5, 1, model ? model == 1 : (STRICT_PEER ? big_board(PEER_ID) : sim_read(51)) == 0);
+  gpio(5, 1, model ? model == 1 : sim_read(51) == 0);
+#endif
   status.ms = ++phase / 2;
 }
 #include "safety_link.h"

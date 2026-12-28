@@ -42,6 +42,14 @@ def check(folder):
             page.wait_for_function(
                 "()=>document.querySelector('#peerReadout').textContent.includes('OC1 314')"
             )
+            if r.strict:
+                for fault in ("high", "normal"):
+                    page.select_option("#pinFault", fault)
+                    page.click("#pinApply")
+                    page.wait_for_function(
+                        "s=>document.querySelector('#pinState').textContent.includes('Override '+s)",
+                        arg=fault,
+                    )
             page.locator("#peerBoard").screenshot(path=folder / "cpu2-controls.png")
             page.select_option("#peerTach", "14")
             page.click("#applyPeer")

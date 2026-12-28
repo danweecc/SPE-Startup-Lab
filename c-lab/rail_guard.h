@@ -7,10 +7,10 @@
 enum rail_state { R_OFF, R_START, R_SETTLE, R_STABLE, R_DRAIN, R_TRIP };
 enum rail_cause { R_NONE, R_STALE, R_HIGH, R_LOW, R_TIMEOUT, R_STUCK, R_BAD };
 struct rail_guard {
-  u32 state, cause, command, since, good, seq, last, bad;
+  u32 state, cause, command, since, good, seq, last, bad, recovering;
 };
-static u32 rail_step(struct rail_guard *g, u32 now, u32 command,
-                     u32 target, u32 voltage, u32 seq) {
+static u32 rail_step(struct rail_guard *g, u32 now, u32 command, u32 target,
+                     u32 voltage, u32 seq) {
   if (g->cause)
     return g->cause;
   if (command > 3 || (command && (target < 280 || target > 540)))
@@ -23,7 +23,7 @@ static u32 rail_step(struct rail_guard *g, u32 now, u32 command,
     g->state = !command ? R_DRAIN : g->command ? R_SETTLE : R_START;
     g->command = command;
     g->since = now;
-    g->good = g->bad = 0;
+    g->good = g->bad = g->recovering = 0;
   }
   if (seq == g->seq) {
     if (now - g->last >= 25)
@@ -44,13 +44,29 @@ static u32 rail_step(struct rail_guard *g, u32 now, u32 command,
   }
   u32 error = voltage > target ? voltage - target : target - voltage;
   if (g->state == R_STABLE) {
-    if (10 * error <= target)
+    if (10 * error <= target) {
+      if (g->bad) {
+        /* Load removal can lift the rail back inside the run window.
+         * Require a full settle interval before qualifying it again. */
+        g->state = R_SETTLE;
+        g->recovering = 1;
+        g->since = now;
+        g->good = 0;
+      }
       g->bad = 0;
-    else if (!g->bad)
+    } else if (!g->bad)
       g->bad = now;
     else if (now - g->bad >= 10)
       return g->cause = voltage < target ? R_LOW : R_HIGH;
   } else {
+    if (g->state == R_SETTLE && g->recovering) {
+      if (10 * error <= target)
+        g->bad = 0;
+      else if (!g->bad)
+        g->bad = now;
+      else if (now - g->bad >= 10)
+        return g->cause = voltage < target ? R_LOW : R_HIGH;
+    }
     if (now - g->since >= (g->state == R_START ? 2200u : 1200u))
       return g->cause = R_TIMEOUT;
     if (20 * error > target)
@@ -82,13 +98,15 @@ static u32 rail_service(void) {
   static u32 conversions, sample;
   u32 target = target_voltage(command);
   static u32 previous_level;
-  if (identity.family == 1 && command && command != previous_level && command <= 3 && !status.fault) {
-    previous_level=command;
+  if (identity.family == 1 && command && command != previous_level &&
+      command <= 3 && !status.fault) {
+    previous_level = command;
     u32 selector = command == 1 ? 3 : command == 2 ? 1 : 0;
     /* Clear the high bit first, and assert the low bit before the high. */
-    gpio(6,2,0);
-    gpio(6,1,selector & 1);
-    if (selector & 2) gpio(6,2,1);
+    gpio(6, 2, 0);
+    gpio(6, 1, selector & 1);
+    if (selector & 2)
+      gpio(6, 2, 1);
   }
   u32 result = adc(1);
   if (*(volatile u32 *)0xbf809000u & 1u) {

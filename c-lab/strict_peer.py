@@ -29,6 +29,33 @@ def create_peer(i):
         "<4I", image, 0x1F00, 0x53504332, i, int(not (layout(i) & 255)), family
     )
     p = Core(bytes(image), 1, 0, strict=True)
+    from lab import IO
+
+    required = {
+        0xF000: 0x80000,
+        0x81000: 0x1000,
+        0x9000: 0x8000,
+        0x9020: 0xF05,
+        0x9060: 0xFEF8,
+        0x6000: 0x8000,
+        0x6200: 0x8000,
+        0x6040: 233,
+        0x6240: 233,
+        0x6010: 0x1400,
+        0x6210: 0x1400,
+        0x5A00: 0x8820,
+        0x5A30: 8,
+    }
+    for offset, value in required.items():
+        if p.c.get(IO + offset) != value:
+            raise RuntimeError(f"CPU2 initialization mismatch at {offset:x}")
+    if (
+        p.cp[11, 0] != 18000
+        or p.cp[15, 1] != 0x9D000000
+        or p.lines[1] & 0xC000 != 0xC000
+        or (p.lines[5] & 1) != int(family != 1)
+    ):
+        raise RuntimeError("CPU2 startup interlock mismatch")
     p.port[0] = 1
     p.port[3] = 0x4000
     p.adc[1] = p.adc[2] = 0

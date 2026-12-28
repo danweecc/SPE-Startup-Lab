@@ -24,6 +24,20 @@ def generate(path):
                 "{" + ",".join(row[k] or "0" for k in ("low", "mid", "max")) + "},",
                 file=out_file,
             )
+    drives = {}
+    for r in load("history-fields.csv"):
+        if r["field"].startswith("P0 "):
+            _, level, band = r["field"].split()
+            drives[int(r["id"]), level, int(band)] = int(r["fallback"])
+    with (path.parent / "p0.inc").open("w") as f:
+        for i in range(len(defaults)):
+            levels = []
+            for level in ("LOW", "MID", "MAX"):
+                codes = [
+                    drives[i, level, k] if i != 24 or k < 10 else 0 for k in range(11)
+                ]
+                levels.append("{" + ",".join(map(str, codes)) + "}")
+            print("{" + ",".join(levels) + "},", file=f)
     rows = load("cat-choices.csv")
     atu = load("atu-ranges-29.csv") + load("atu-ranges-extra.csv")
     blocks = {}

@@ -64,6 +64,7 @@ class Pair:
             if getattr(self, "strict", False):
                 from strict_peer import create_peer
 
+                m.pot_bus = True
                 self.p = create_peer(i)
                 m.c.put(SIM + 1015 * 4, 0x10021)
             else:
