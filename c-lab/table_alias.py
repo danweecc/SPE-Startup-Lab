@@ -1,9 +1,10 @@
 """Distinct 1..72 tags test for PC table aliasing in the paired simulator."""
 
+from itertools import repeat
 from probe_inputs import jobs, Path, sys, csv, ProcessPoolExecutor, configured, dis
 
 
-def trial(job):
+def trial(job, bounded=False):
     i, name, b, c = job
     d = dis(b)
     refs = [
@@ -27,7 +28,7 @@ def trial(job):
     r = configured(job, True, True)
     m = r.m
     r.p.port[6] = r.p.port.get(6, 0) | 32768
-    tags = bytes(range(1, 73))
+    tags = bytes(1 + (k + 13) % 49 for k in range(72)) if bounded else bytes(range(1, 73))
     m.ee[0x8200:0x8248] = tags
     r.advance(2200)
     snap = bytes(m.u.mem_read(ram[0], 72))
@@ -52,10 +53,10 @@ def trial(job):
 
 if __name__ == "__main__":
     with ProcessPoolExecutor(6) as pool, open(sys.argv[2], "w", newline="") as f:
-        w = csv.writer(f)
+        w = csv.writer(f,lineterminator='\n')
         w.writerow(
             "id build input2_ee ram1 ram2 stride off_bytes first6_ram2 changed_after_off".split()
         )
-        for x in pool.map(trial, jobs(Path(sys.argv[1]))):
+        for x in pool.map(trial, jobs(Path(sys.argv[1])), repeat('--bounded' in sys.argv)):
             w.writerow(x)
             f.flush()

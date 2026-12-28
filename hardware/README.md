@@ -1,5 +1,9 @@
 # SPE Expert hardware reference
 
+[Original firmware issues, affected builds and evidence](STOCK-FIRMWARE-ISSUES.md)
+
+[CPU1 settings-save timing, UART and PWM traces, RF presence and full snapshots](SAVE-TIMING.md)
+
 [CPU1 startup below 400 µs, RF sensing limits, EEPROM rollback and readiness checklist](STARTUP-HEADROOM.md)
 
 [Asynchronous EEPROM, telemetry under load and independent reset experiments](ASYNC-STORAGE.md)

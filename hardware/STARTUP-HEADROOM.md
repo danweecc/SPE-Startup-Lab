@@ -1,5 +1,7 @@
 # CPU1 startup, RF sensing and rollback
 
+See the [later settings-save study](SAVE-TIMING.md) for the revised CPU1 timings and exact rollback tool.
+
 [Hardware index](README.md) · [Profile names and model IDs](headroom-study/signals.csv) · [Previous asynchronous storage measurements](ASYNC-STORAGE.md)
 
 **CPU1 AUTO Full stayed below 400 µs in both startup tests on all 37 profiles.** These are estimates for the replacement firmware running in Startup Lab at nominal 72 MHz. The profiles cover 13 1.3K-FA, 13 1.5K-FA, six 2K-FA, four 1.5K Taurus and one 1K Taurus. The older 1K-FA is outside this PIC32 study. Original applications were run separately for peripheral comparison. No physical amplifier was connected. Neither replacement image is ready to install.

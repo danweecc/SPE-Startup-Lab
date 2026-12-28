@@ -395,7 +395,24 @@ void lcd_pump(void) {
  * Yield on a busy PMP, a deferred merge or the end of a run. */
 void lcd_slice(void) {
   if (!sim_read(252) || phase==LOST) return;
+  extern u32 dashboard_reply;
+  /* A full reply may coincide with nested protection interrupts. Leave
+   * one pass for the UART, never skip two pumps or an expired deadline. */
+  static u32 yielded;
+  if (dashboard_reply && !yielded && (int)(status.ms-until)<0) {
+    yielded=1;
+    return;
+  }
+  yielded=0;
+  /* Two foreground passes can coincide when protection preempts the
+   * timer. Keep the bus alive during fault logging and EEPROM unwind. */
+  static u32 fault_passes;
+  if (!status.fault) fault_passes=0;
   u32 quota=status.ms<32 ? 3 : 8;
+  if (status.fault && fault_passes<2) {
+    ++fault_passes;
+    quota=1;
+  }
   for (u32 i=0;i<quota;i++) {
     /* Always service the timeout even if BUSY never clears. */
     if (i && (MODE & 0x8000)) return;

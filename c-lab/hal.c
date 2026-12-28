@@ -58,6 +58,21 @@ static volatile u8 diagnostic_tx[128], dashboard_tx[TX_SIZE];
 #define TX_DATA(ch,t) ((t)->data)
 #endif
 static u32 staged[2], rejected[2];
+#if AUTO_GRAPHICS
+/* Reserve one complete reply in the unpublished tail. The ISR may only
+ * free space until tx_publish runs after foreground returns. */
+volatile u8 *reply_ring(u32 size,u32 *start) {
+  u32 at=outgoing[1].head+staged[1];
+  if (size>TX_SIZE || at-outgoing[1].tail>TX_SIZE-size) {
+    rejected[1]=1;
+    return 0;
+  }
+  *start=at;
+  staged[1]+=size;
+  return dashboard_tx;
+}
+_Static_assert(TX_SIZE==2048,"telemetry ring mask");
+#endif
 void queue_byte(u32 ch, u8 b) {
   volatile struct transmitter *t = outgoing + ch;
   u32 at = t->head + staged[ch];
@@ -197,6 +212,7 @@ u32 spi_read(void) {
 #else
 u32 spi_read(void) { return spi_take(); }
 #endif
+#if !AUTO_GRAPHICS
 u32 adc(u32 channel) {
 #if AUTONOMOUS
   return sensor(channel);
@@ -206,6 +222,7 @@ u32 adc(u32 channel) {
   return REG(0x9070);
 #endif
 }
+#endif
 #if !STRICT_PEER
 u32 keypad(void) {
   static u32 previous;

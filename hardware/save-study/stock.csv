@@ -1,0 +1,38 @@
+model,build,off_low_tags,extra_high_tags,ptt_wrong_of_102,ptt_wrong_of_4_zoom,contact_study
+1.3K-FA,14_10_15_A_15s.pk2,0x821e 0x821f 0x8220 0x8221 0x8222 0x8223,,2,0,0
+1.3K-FA,31_07_18_C_15s.pk2,0x821e 0x821f 0x8220 0x8221 0x8222 0x8223,0x8232 0x8233 0x8234 0x8235 0x8236 0x8237 0x8238 0x8239 0x823a 0x823b 0x823c 0x823d 0x823e 0x823f 0x8240 0x8241 0x8242 0x8243 0x8244 0x8245 0x8246 0x8247,2,0,0
+1.3K-FA,30_09_20_D.pk2,0x8221 0x8222 0x8223,,0,0,1
+1.3K-FA,02_12_20_C.pk2,0x8221 0x8222 0x8223,,0,0,1
+1.3K-FA,09_03_21_A.pk2,0x8221 0x8222 0x8223,,2,1,1
+1.3K-FA,09_11_21_B_V3.pk2,0x8221 0x8222 0x8223,,6,2,0
+1.3K-FA,09_11_21_C_V3.pk2,0x8221 0x8222 0x8223,,6,2,0
+1.3K-FA,21_09_22_A_V3.pk2,0x8221 0x8222 0x8223,,5,2,0
+1.3K-FA,19_09_23_A_V3.pk2,0x8221 0x8222 0x8223,,5,2,1
+1.3K-FA,26_07_24_A_V3.pk2,0x8221 0x8222 0x8223,,5,2,1
+1.3K-FA,22_10_24_A_V3.pk2,0x8221 0x8222 0x8223,,5,2,1
+1.3K-FA,15_04_26_A_V3.pk2,0x8221 0x8222 0x8223,,5,2,0
+1.3K-FA,08_06_26_A_V3.pk2,0x8221 0x8222 0x8223,,5,2,0
+1.5K Taurus,02_05_24_A_T.pk4,unchanged,,5,2,1
+1.5K Taurus,28_03_25_A_T.pk4,unchanged,,5,2,1
+1.5K Taurus,29_04_25_A_T.pk4,unchanged,,5,2,1
+1.5K Taurus,08_06_26_A_T.pk4,unchanged,,5,2,0
+1.5K-FA,29_07_19_A.pk3,0x821e 0x821f 0x8220,,6,1,0
+1.5K-FA,17_04_20_A.pk3,0x821e 0x821f 0x8220,,0,0,0
+1.5K-FA,17_04_20_E.pk3,0x821e 0x821f 0x8220,,0,0,0
+1.5K-FA,30_09_20_D.pk3,unchanged,,0,0,1
+1.5K-FA,02_12_20_C.pk3,unchanged,,0,0,1
+1.5K-FA,09_04_21_B.pk3,unchanged,,2,1,1
+1.5K-FA,13_05_21_A.pk3,unchanged,,2,1,1
+1.5K-FA,01_07_21_A.pk3,unchanged,,2,1,1
+1.5K-FA,28_09_21_A_V3.pk3,unchanged,,6,2,1
+1.5K-FA,18_10_21_B_V3.pk3,unchanged,,6,2,0
+1.5K-FA,24_01_24_A_V3.pk3,unchanged,,5,2,1
+1.5K-FA,29_07_25_A_V3.pk3,unchanged,,5,2,0
+1.5K-FA,08_06_26_A_V3.pk3,unchanged,,5,2,0
+1K Taurus,08_06_26_A_T.pk5,unchanged,,5,2,0
+2K-FA,17_05_11_A.pk1,no table,,2,0,0
+2K-FA,16_03_16_A_3s.pk1,0x821e 0x821f 0x8220,,2,0,0
+2K-FA,11_10_17_C_3s.pk1,0x821e 0x821f 0x8220,,2,0,0
+2K-FA,13_08_20_A.pk1,0x821e 0x821f 0x8220,,2,0,0
+2K-FA,13_08_20_D.pk1,unchanged,,2,0,0
+2K-FA,08_06_26_A.pk1,unchanged,,2,0,0

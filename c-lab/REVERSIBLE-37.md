@@ -1,5 +1,7 @@
 # Reversible U3 journal and CAT power tables
 
+See the [bounded original power-table tests](../hardware/STOCK-FIRMWARE-ISSUES.md) and [full EEPROM snapshot instructions](../hardware/SAVE-TIMING.md#full-eeprom-snapshots-and-rollback).
+
 Simulator only. Use the original 37-build catalog. All addresses are hexadecimal unless specified. This study follows [the original U2/U3 census](INSIDE-37.md). No stock image was altered or installed on hardware.
 
 ## Try it on an offline workspace

@@ -8,7 +8,7 @@ from binascii import crc_hqx
 import csv,sys
 
 
-def trial(i):
+def trial(i, observer=None):
     r=Pair(i,graphics=True,journal=True,events=True,clocks=(PLL(ppm=-30),PLL(ppm=30)))
     r.m.storage.ticks_per_bit=96
     # Begin after both oscillators have started so ELF hooks survive reset.
@@ -19,9 +19,15 @@ def trial(i):
     def sample(dst):
         p.total.clear()
         old=p.sample()[2]
+        if observer:observer.before(r,p)
         r.advance(1)
+        if observer:observer.after(r,p,p.sample()[2]-old)
         dst.append((p.sample()[2]-old,r.n,p.total.most_common(2)))
-    for _ in range(334):sample(warm)
+    if observer:
+        r.advance(334)
+        warm.append((0,0,[("unmeasured",0)]))
+    else:
+        for _ in range(334):sample(warm)
     for k in (17,17,16,17):
         r.key(k)
         r.advance(36)
@@ -41,7 +47,8 @@ def trial(i):
         assert end+2<=len(tx) and crc_hqx(tx[start:end],65535)==int.from_bytes(tx[end:end+2],'little')
         pos=end+2
         frames+=1
-    assert frames==16 and r.get(132)==1 and not (r.m.report()['fault'] or r.p.report()['fault']),(i,frames,r.get(132),r.m.report())
+    assert frames==16 and r.get(132)==(observer.commits if observer else 1) and r.m.report()['fault']==(observer.expected if observer else 0) and not r.p.report()['fault'],(i,frames,r.get(132),r.m.report())
+    if observer:observer.finish(r)
     return [i,frames,*[a for dst in (warm,busy) for a in (*max(dst)[:2],sum(x[0]>36000 for x in dst),max(dst)[2][0][0])]]
 
 

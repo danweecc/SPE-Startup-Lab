@@ -9,6 +9,9 @@ struct layout {
   u32 pages;
 };
 #include "build/transfer.inc"
+#if AUTO_GRAPHICS
+const u32 *const reply_checks=checks;
+#endif
 static u8 staged[STAGE_BYTES] __attribute__((section(".staging")));
 static u8 rx[78], reply[78];
 static u32 first, end, active, used, generation, rolling, last, writing;

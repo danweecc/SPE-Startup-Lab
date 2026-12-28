@@ -1,15 +1,12 @@
 /* Autonomous bench build. All application state is in guest SRAM.
  * Preserve the WATCH field numbers during migration. No shared page. */
 #if ROLE == 1
-struct operating_store {
-  u32 application[277], supervision[96];
-};
-static volatile struct operating_store local __attribute__((section(".local")));
+volatile struct operating_store operating __attribute__((section(".local")));
 static volatile u32 *field(u32 k) {
-  if (k < 277) return local.application+k;
-  if (k >= 928 && k < 1024) return local.supervision+(k-928);
+  if (k < 277) return operating.application+k;
+  if (k >= 928 && k < 1024) return operating.supervision+(k-928);
   status.fault |= INVALID;
-  return local.application;
+  return operating.application;
 }
 u32 local_read(u32 k) { return *field(k); }
 void local_write(u32 k,u32 v) {
@@ -18,8 +15,8 @@ void local_write(u32 k,u32 v) {
   if (k==1020) gpio(0,0x2000,v);
 }
 void local_init(void) {
-  for (u32 i=0;i<277;i++) local.application[i]=0;
-  for (u32 i=0;i<96;i++) local.supervision[i]=0;
+  for (u32 i=0;i<277;i++) operating.application[i]=0;
+  for (u32 i=0;i<96;i++) operating.supervision[i]=0;
   if (board_id[0]!=0x53504331 || board_id[1]>=37) status.fault|=INVALID;
   local_write(50,board_id[1]);
   local_write(61,1);
@@ -57,7 +54,13 @@ extern u32 peer_aux(void);
 static const u8 channels[]={0,1,2,3,4,5,8};
 #endif
 static volatile u32 acquired[9], generation;
+#if AUTO_GRAPHICS
+u32 scan_values[9];
+#define sample scan_values
+static u32 seen, timeout;
+#else
 static u32 sample[9], seen, timeout;
+#endif
 u32 voltage_generation(void) { return seen; }
 void adc_start(void) {
   REG(0x9000)=0;
@@ -134,6 +137,9 @@ void scan_tick(void) {
   }
 #endif
 }
+#if AUTO_GRAPHICS
+#undef sample
+#else
 static u32 sensor(u32 ch) {
 #if ROLE == 1
   /* The old virtual rail channels now come from the peer SPI report. */
@@ -143,3 +149,4 @@ static u32 sensor(u32 ch) {
   if (ch>8 || ch==6 || ch==7) { status.fault|=INVALID; return 0; }
   return sample[ch];
 }
+#endif

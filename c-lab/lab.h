@@ -60,7 +60,29 @@ void hal_init(void);
 void board_probe(void);
 u32 board_fixture(void);
 u32 protection_pending(void);
-#if AUTONOMOUS
+#if AUTONOMOUS && ROLE == 1
+/* Constant indices reduce to a volatile SRAM access. Keep validation for
+ * computed fields and route the bench latch through the existing driver. */
+struct operating_store {
+  u32 application[277], supervision[96];
+};
+extern volatile struct operating_store operating;
+u32 local_read(u32);
+void local_write(u32,u32);
+/* Out-of-line copies generated for dynamic indices are guest-only. */
+static inline u32 sim_read(u32) __asm__("operating_read");
+static inline void sim_out(u32,u32) __asm__("operating_write");
+static inline u32 sim_read(u32 k) {
+  if (k < 277) return operating.application[k];
+  if (k >= 928 && k < 1024) return operating.supervision[k-928];
+  return local_read(k);
+}
+static inline void sim_out(u32 k,u32 v) {
+  if (k < 277) operating.application[k]=v;
+  else if (k >= 928 && k < 1024 && k != 1020) operating.supervision[k-928]=v;
+  else local_write(k,v);
+}
+#elif AUTONOMOUS
 u32 sim_read(u32 index) __asm__("local_read");
 void sim_out(u32 index, u32 value) __asm__("local_write");
 #else
@@ -71,7 +93,19 @@ void uart(u8 byte);
 void spi_send(u32 value);
 u32 spi_read(void);
 void lcd(u32 row, const char *s);
+#if AUTO_GRAPHICS
+/* Only the foreground publishes a new coherent scan. The ISR owns the
+ * separate acquisition bank. Channels 6 and 7 come from the peer. */
+extern u32 scan_values[9];
+static inline u32 adc(u32 channel) {
+  if (channel==6 || channel==7) return sim_read(33+channel-6);
+  if (channel<=8) return scan_values[channel];
+  status.fault|=INVALID;
+  return 0;
+}
+#else
 u32 adc(u32 channel);
+#endif
 u32 pins(u32 port);
 void gpio(u32 port, u32 mask, u32 high);
 u32 keypad(void);

@@ -2,6 +2,8 @@
 
 Run both PIC32 processors of an SPE Expert amplifier on your computer. Change the radio frequency, press a front-panel key or interrupt the link between the processors. Watch the LCD, relay commands and SPI traffic respond together.
 
+[Original firmware issues by model and build](hardware/STOCK-FIRMWARE-ISSUES.md) · [CPU1 timing, RF sensing and full EEPROM rollback](hardware/SAVE-TIMING.md)
+
 **[Download v0.19.0 ZIP](https://github.com/danweecc/SPE-Startup-Lab/releases/download/v0.19.0/SPE-Startup-Lab-v0.19.0.zip)** · [Changelog](docs/REFERENCE.md#change-history) · [Quick start](#quick-start) · [CPU block diagrams](#how-the-two-processors-work-together) · [Hardware discoveries](#what-we-have-learned-about-the-hardware) · [Replacement firmware](#replacement-firmware-in-development) · [Test SPE-dash](docs/DASH-CHECK.md) · [Research library](docs/README.md)
 
 ![Simulated 1.3K-FA showing the 40 m power meter, front-panel buttons and both directions of SPI2 traffic](docs/images/live.png)
@@ -184,7 +186,7 @@ The [hardware guide](hardware/README.md) follows signals from the connector to t
 
 [RAM and timing study](c-lab/RAM-TIMING.md) · [Linked memory layout](hardware/ram-study/layout.csv) · [Keyed fault tests](hardware/ram-study/keyed.csv)
 
-AUTO Full now services [EEPROM transfers asynchronously](hardware/ASYNC-STORAGE.md). The [earlier journal scan fix](hardware/CPU1-BUDGET.md) removed a settings overrun. CPU1 now has 1,852 bytes free before the panel buffer after allowing for the read cache and driver. Across 37 profiles, [CPU1 startup and rollback tests](hardware/STARTUP-HEADROOM.md) measured 208.0 µs from reset entry to first idle and a maximum 384.1 µs per 500 µs startup interval. A save with 100 dashboard requests per second peaked at 427.2 µs. Restoring settings and ATU data leaves journal bytes changed. Keep a complete independent EEPROM snapshot. Physical timing remains unverified. An independent CPU1 reset can still start relay movement before simulated drive disappears. The [clock and SPI study](c-lab/PHASE-STUDY.md) explains how the processors exchange replies as their clocks drift.
+AUTO Full now services [EEPROM transfers asynchronously](hardware/ASYNC-STORAGE.md). The [earlier journal scan fix](hardware/CPU1-BUDGET.md) removed a settings overrun. CPU1 has 1,820 bytes free before the panel buffer. Across 37 profiles, [the new timing study](hardware/SAVE-TIMING.md) measured 209.0 µs from reset entry to first idle and up to 291.8 µs per startup interval. At 100 dashboard requests per second, the settings-save peak dropped from 427.2 to 293.6 µs. Overlapping interrupts raised it to 360.3 µs in the most demanding alignment tested. [Full EEPROM rollback](hardware/SAVE-TIMING.md#full-eeprom-snapshots-and-rollback) restores the journal and unknown bytes to a separate simulator workspace. Preserve an independent baseline before editing. Physical timing remains unverified. An independent CPU1 reset can still start relay movement before simulated drive disappears. The [clock and SPI study](c-lab/PHASE-STUDY.md) explains how the processors exchange replies as their clocks drift.
 
 **Why the simulator shows separate inhibit and relay signals.** With simulated PTT held and both warning inputs asserted, both transfer commands released after 18.5 ms. With SPI traffic interrupted, both exciter inhibits asserted within 9 ms but the transfer commands remained active at 80 ms. These are command observations with no applied RF. They do not establish when physical contacts move or RF disappears.
 
