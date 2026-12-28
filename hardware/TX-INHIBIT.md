@@ -1,5 +1,7 @@
 # Transmitter inhibit during switching and protection
 
+[PTT overlap and SO2R](PTT-OVERLAP.md) · [Input selection and inhibit timing](PTT-SELECTOR.md) · [Filter writes, RA7 and cooling](BOARD-EVENTS.md)
+
 [Rapid PTT re-keying, CPU2 countdown and transfer commands across 37 builds](PTT-REKEY.md)
 
 [37-build table](inhibit-study/summary.csv) · [Bias circuit and initial 0x30 tests](BIAS-READINESS.md) · [Hardware index](README.md) · [Replacement SPI and PA model](../c-lab/SAFETY-LINK.md)
@@ -57,6 +59,8 @@ Use the checks file for the following comparisons. These runs allow 600 ms for P
 A return to the standby-style mask is compatible with bypass. It is not proof of RF silence. Separate overdrive and SWR responses also depend on model, detector inputs, duration and startup state.
 
 ### SO2R and input handover
+
+> See the [later verified antenna comparison](PTT-OVERLAP.md) before interpreting these earlier configuration probes.
 
 The [follow-up study](RF-ROUTING.md) uses SET, SAVE and a fresh boot to verify the checkbox. The results below describe the earlier synthetic configuration.
 

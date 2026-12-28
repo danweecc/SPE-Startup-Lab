@@ -1,5 +1,7 @@
 # Which contacts can see RF?
 
+[PTT overlap and SO2R](PTT-OVERLAP.md) · [Input selection and inhibit timing](PTT-SELECTOR.md) · [Filter writes, RA7 and cooling](BOARD-EVENTS.md)
+
 [Analog ALC, passive RF feedthrough, fine timing and TR0003 pulsed tuning](ALC-FEEDTHROUGH.md)
 
 [Bias recovery, ATU shunt wiring, RF returning during travel and pulsed tuning](BIAS-RECOVERY.md)
@@ -76,6 +78,8 @@ The [ALC circuit](CONTROL.md#digital-potentiometer-and-alc) has separate referen
 The raw CSV uses phase-relative times. P0 is blank until observed. In the summary, vertical bars separate successive values. Commands are counted by logical group. Overlap includes RF returning during movement. A blank settlement time means that no completion was seen within the phase.
 
 ## Two radios and the SO2R checkbox
+
+> **Correction.** The following results used ANT1 on both bands. Extended runs displayed an antenna selection error on every verified SO2R build. Changing only the 40 m slot restored handover on all 32. See the [controlled comparison](PTT-OVERLAP.md).
 
 [Checked](rf-study/radios-on.csv) · [Unchecked](rf-study/radios-off.csv) · [Harness](../c-lab/two_radios.py)
 

@@ -1,5 +1,7 @@
 # SPE Startup Lab
 
+[PTT overlap and SO2R](hardware/PTT-OVERLAP.md) · [Input selection and inhibit timing](hardware/PTT-SELECTOR.md) · [Filter writes, RA7 and cooling](hardware/BOARD-EVENTS.md)
+
 [Power meter calibration, verification procedure and protection thresholds across 37 builds](hardware/POWER-CALIBRATION.md)
 
 [Does firmware wait for RF to cease? 37-build ADC, SPI and PTT traces](hardware/RF-GATE.md)

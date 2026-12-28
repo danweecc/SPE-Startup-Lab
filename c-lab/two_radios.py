@@ -13,9 +13,10 @@ from switch_study import rig
 from core_matrix import jobs
 
 
-def trial(job):
+def trial(job, *, image_only=False, enabled=None):
     i, n, *_ = job
-    enabled = sys.argv[3:] != ["off"]
+    if enabled is None:
+        enabled = sys.argv[3:] != ["off"]
     r = rig(job)
     cfg = dict(
         radio="ICOM",
@@ -61,8 +62,11 @@ def trial(job):
             key(16)
         return False
 
+    original = bytes(r.m.ee)
     boot()
     if not menu():
+        if image_only:
+            return 'absent', original
         return [[n, "absent"]]
     if ("[ ]" in focus()) == enabled:
         key(17)
@@ -84,6 +88,8 @@ def trial(job):
         or any(ord(c) > 127 for c in focus()) != enabled
     ):
         return [[n, "not_checked"]]
+    if image_only:
+        return "on" if enabled else "off", image
     r = rig(job)
     r.m.ee[:] = image
     rows = []
