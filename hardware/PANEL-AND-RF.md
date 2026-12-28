@@ -47,10 +47,37 @@ The simulation uses a zero baseline on AN0â€“4. Counter and detector failure fla
 ## Stress and recovery
 
 * [37 panel runs](bounds-study/panel.csv) sent 128 seeded display commands per build, 4,736 in total, under telemetry. The test checked duty limits, return to startup settings after CPU1 reset, no EEPROM changes, PTT, each detector, unavailable sources and simultaneous protection inputs.
-* In a separate phase of each run, rapidly changing frequency and detector stimuli triggered the existing route protection on **all 37**. The first trip occurred after 18â€“91 stimulus steps. The virtual paths stayed inhibited. These are expected fault observations, not 37 uninterrupted operating runs. The first combined test also tripped during display changes. Separating the stimuli showed the route fault without further display commands. The test does not distinguish timeout from losing quiet or acknowledgement during routing.
+* In a separate phase of each run, rapidly changing frequency and detector stimuli triggered the existing route protection on **all 37**. The first trip occurred after 18â€“91 stimulus steps. The virtual paths stayed inhibited. These are expected fault observations, not 37 uninterrupted operating runs. The first combined test also tripped during display changes. Separating the stimuli showed the route fault without further display commands. The phase trace below identifies the timeout path in every run.
 * [Five extended runs](bounds-study/extended.csv) covered 18 keyed cycles per model family, 95 commits, 2,970 reports and 200.403 simulated seconds in total. Each ended with a seeded fault and reboot. The longest continuous run was about 42 seconds. These are repeated-transition tests, not overnight operating evidence.
 * [Repeated interruption tests](bounds-study/restarts.csv) carried each recovered EEPROM into the next cycle. Each profile endured three cuts with a randomized programmed prefix on the target page. Recovery must match all bytes outside the journal. [The rollback tool](SAVE-TIMING.md#full-eeprom-snapshots-and-rollback) also restores the journal from an independent baseline.
 * [Ordinary saves](bounds-study/stress.csv) and [185 interrupt comparisons](bounds-study/collisions.csv) retained the measured 293.6 and 360.3 Âµs peaks respectively. These modeled observations have the same limits as the earlier timing study.
+
+## Endurance across 37 profiles
+
+[Individual results](bounds-study/soak100.csv) · [Test sequence](../c-lab/init_soak.py)
+
+All 37 replacement pairs completed 100 cycles each under independent processor clocks, with simulated temperature changes, CAT frames on both ports and timed EEPROM activity. Each cycle selected a frequency, exercised a settings save, entered OPERATE, keyed and released virtual PTT and returned to STANDBY. The harness checked the virtual contacts and inhibit signal, panel overruns, relay overlap and processor fault reports. It also checked for serial overflows.
+
+| Measurement | Result |
+|---|---:|
+| Completed cycles | 3,700 |
+| Commits including one initial tune per profile | 3,737 |
+| Telemetry reports | 121,399 |
+| Display flips | 128,525 |
+| Simulated time per profile before reboot | 210.3335–235.8915 s |
+| Combined simulated time before reboot | 8,214.773 s |
+
+After the 100 cycles each profile received one seeded fault. The 14 drive, 6 SWR and 8 simultaneous line tests ended with CPU1 fault 8 and CPU2 fault 0. The 9 stalled fan tests ended with CPU1 fault 64 and CPU2 fault 4 (two cases) or 5 (seven cases). These are final raw fault masks. Single-line tests included an extra keyed check. All runs ended with the contacts open and inhibit asserted. Each saved EEPROM remained identical through the fault and the following 200 ms cold restart check, with no new writes or faults after restart.
+
+The sum covers independent runs. No single session reached four minutes. The test provides repeated transition coverage and does not establish overnight stability or physical performance.
+
+## Why the RF stress test trips
+
+The [panel replay](../c-lab/panel_endurance.py) samples CPU1 output 130 before and after each 500 µs step. All 37 [records](bounds-study/panel.csv) show REQUEST_RF (1) immediately before FAILED_RF (5). The first trip time is measured from the start of each simulation, including setup and display commands. The original twelve result fields matched the earlier replay for every profile.
+
+In [guard_route](../c-lab/standby.c), REQUEST and VERIFY share a 100 ms deadline. The controller needs acknowledgement and 5 ms of continuous quiet before it can move to ROUTE. Losing confirmation during verification returns it to REQUEST without extending the deadline. The only failure transition from REQUEST is timeout. Losing confirmation during ROUTE or RELEASE would instead show phase 3 or 4 preceding failure.
+
+These tests identify the branch taken in the **replacement CPU1**. They cannot separate missing acknowledgement from insufficient quiet during the wait. No conclusion about actual RF at relay contacts follows from a software state transition.
 
 ## Repeat from c-lab
 
@@ -60,6 +87,7 @@ Use a private firmware directory for the IC5 replay. The other commands run with
 python capture_consumers.py FIRMWARE_DIRECTORY
 python panel_endurance.py ../hardware/bounds-study/panel.csv
 python init_soak.py ../hardware/bounds-study/extended.csv --events --mixed --ids 0,2,4,6,25 --cycles 18
+python init_soak.py ../hardware/bounds-study/soak100.csv --events --mixed --all --cycles 100
 python repeat_recovery.py ../hardware/bounds-study/restarts.csv
 python async_stress.py ../hardware/bounds-study/stress.csv
 python save_collision.py ../hardware/bounds-study/stress.csv ../hardware/bounds-study/collisions.csv

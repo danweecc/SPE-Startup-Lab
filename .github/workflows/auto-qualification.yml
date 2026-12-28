@@ -30,4 +30,4 @@ jobs:
         run: |
           python qualify.py ../results --workers 3
           python check_qualification.py ../results
-          python -m unittest test_auto_board test_restart_store
+          python -m unittest test_auto_board test_restart_store test_bounds_study

@@ -73,6 +73,24 @@ class Bounds(unittest.TestCase):
             self.assertEqual((r['restart_oc2'],r['restart_oc3']),('2640','3200'))
             self.assertEqual((r['guard_fault'],r['phase']),('8','5'))
             self.assertGreater(int(r['quiet_samples']),0)
+            self.assertEqual((r['prior_phase'],r['cause']),('1','timeout'))
+            self.assertTrue(100 <= float(r['first_trip_ms']) < float(r['ms']))
         self.assertEqual(len(read('collisions')),185)
         self.assertLess(max(int(r['peak']) for r in read('collisions')),28800)
         self.assertEqual(sum(int(r['cycles']) for r in read('extended')),90)
+
+    def test_mixed_endurance(self):
+        rows=read('soak100')
+        self.assertCountEqual([int(r['id']) for r in rows],range(37))
+        self.assertEqual({r['cause'] for r in rows},{'fan','drive','swr','both'})
+        for r in rows:
+            with self.subTest(profile=r['id']):
+                self.assertEqual((r['cycles'],r['commits']),('100','101'))
+                self.assertGreater(float(r['ms']),200000)
+                for field in ('telemetry','flips','min_edges','pulses'):
+                    self.assertGreater(int(r[field]),0)
+                if r['cause']=='fan':
+                    self.assertEqual(r['cpu1_fault'],'64')
+                    self.assertIn(r['cpu2_fault'],('4','5'))
+                else:
+                    self.assertEqual((r['cpu1_fault'],r['cpu2_fault']),('8','0'))

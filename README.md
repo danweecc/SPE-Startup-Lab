@@ -4,13 +4,19 @@ Run both PIC32 processors of an SPE Expert amplifier on your computer. Change th
 
 [Original firmware issues by model and build](hardware/STOCK-FIRMWARE-ISSUES.md) · [CPU1 timing, RF sensing and full EEPROM rollback](hardware/SAVE-TIMING.md)
 
-**[Download v0.20.1 ZIP](https://github.com/danweecc/SPE-Startup-Lab/releases/download/v0.20.1/SPE-Startup-Lab-v0.20.1.zip)** · [Changelog](docs/REFERENCE.md#change-history) · [Quick start](#quick-start) · [CPU block diagrams](#how-the-two-processors-work-together) · [Hardware discoveries](#what-we-have-learned-about-the-hardware) · [Replacement firmware](#replacement-firmware-in-development) · [Test SPE-dash](docs/DASH-CHECK.md) · [Research library](docs/README.md)
+[37-profile endurance and RF timeout results](hardware/PANEL-AND-RF.md#endurance-across-37-profiles)
+
+**[Download v0.20.2 ZIP](https://github.com/danweecc/SPE-Startup-Lab/releases/download/v0.20.2/SPE-Startup-Lab-v0.20.2.zip)** · [Changelog](docs/REFERENCE.md#change-history) · [Quick start](#quick-start) · [CPU block diagrams](#how-the-two-processors-work-together) · [Hardware discoveries](#what-we-have-learned-about-the-hardware) · [Replacement firmware](#replacement-firmware-in-development) · [Test SPE-dash](docs/DASH-CHECK.md) · [Research library](docs/README.md)
 
 ![Simulated 1.3K-FA showing the 40 m power meter, front-panel buttons and both directions of SPI2 traffic](docs/images/live.png)
 
 *The desktop panel is paused during a simulated transmission. The lower pane shows CPU2 reporting PTT1 and CPU1 sending a release command. Pause and step through an exchange to compare the bus with the LCD.*
 
 > **For offline experiments only.** Keep the amplifier disconnected. Vendor firmware, bootloaders and private EEPROM images are excluded. The simulator cannot certify RF protection, relay timing or recovery after a failed update. Never flash the experimental programs to a board.
+
+## What changed in v0.20.2
+
+All 37 replacement profiles completed 100 simulated cycles each, followed by an injected fault and cold restart. The separate RF stress replay traced all 37 trips to the 100 ms request timeout before routing. [See the results and repeat the tests](hardware/PANEL-AND-RF.md#endurance-across-37-profiles). This release changes the tests and documentation only.
 
 ## What changed in v0.20.1
 

@@ -18,8 +18,13 @@ def run(i):
     def pwm():return [c.c.get(IO+k) for k in (0x3220,0x3420)]
     expected=[2640,3200]
     assert pwm()==expected and c.c.get(IO+0xa20)==3199
+    transitions=[]
     def tick(**health):
+        before=r.get(130)
         r.advance(1)
+        after=r.get(130)
+        if before!=after:
+            transitions.append((r.n,before,after))
         return o.sample(r,**health)
     r.frequency_khz=0
     assert 'quiet evidence' in [tick() for _ in range(40)],(i,o.state,o.progress)
@@ -73,13 +78,18 @@ def run(i):
     assert tick()!='quiet evidence'
     r.advance(100)
     assert bytes(r.m.ee)==original and not r.contacts()
-    return [i,128,r.n/2,silent,reports,j+1,trip,phase,*expected,r.m.c.get(IO+0x3220),r.m.c.get(IO+0x3420)]
+    failed=[edge for edge in transitions if edge[2]==5]
+    prior=failed[0][1] if failed else -1
+    # See guard_route in standby.c. No path from VERIFY to FAILED via
+    # ROUTE in one call as the same quiet and ack values are reused.
+    cause={1:'timeout',2:'timeout',3:'lost_confirmation',4:'lost_confirmation',-1:'none'}[prior]
+    return [i,128,r.n/2,silent,reports,j+1,trip,phase,*expected,r.m.c.get(IO+0x3220),r.m.c.get(IO+0x3420),prior,cause,failed[0][0]/2 if failed else -1]
 
 
 if __name__=='__main__':
     with ProcessPoolExecutor(4) as pool,open(sys.argv[1],'w',newline='') as f:
         w=csv.writer(f,lineterminator='\n')
-        w.writerow('id commands ms quiet_samples reports rf_steps guard_fault phase oc2 oc3 restart_oc2 restart_oc3'.split())
+        w.writerow('id commands ms quiet_samples reports rf_steps guard_fault phase oc2 oc3 restart_oc2 restart_oc3 prior_phase cause first_trip_ms'.split())
         for row in pool.map(run,range(37)):
             w.writerow(row)
             f.flush()
