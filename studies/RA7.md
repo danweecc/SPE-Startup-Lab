@@ -1,6 +1,6 @@
 # CPU1 RA7 and switching in the SPE Expert amplifiers
 
-> Archived offline study. The original workspace scripts and raw files mentioned below are only partly included here. See the [current experiments](../SWITCHING.md) and [safety guidance](../GUIDE.md).
+> Archived offline study. The original workspace scripts and raw files mentioned below are only partly included here. See the [current experiments](../docs/SWITCHING.md) and [safety guidance](../docs/GUIDE.md).
 
 ## Electrical evidence
 

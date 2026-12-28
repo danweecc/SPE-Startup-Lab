@@ -5,7 +5,7 @@ from t6963 import LCD
 from unicorn import UC_MEM_READ
 from continuous import BASE, PC, IO
 
-FONT = Path(__file__).resolve().parent.parent.joinpath("spe-font.bin").read_bytes()
+FONT = Path(__file__).resolve().parent.parent.joinpath("evidence", "spe-font.bin").read_bytes()
 SIM = IO + 0x70000
 
 

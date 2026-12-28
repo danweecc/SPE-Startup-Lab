@@ -70,9 +70,9 @@ For the replacement pair, retain independent voltage qualification, freshness ch
 Use the native offline environment with the private firmware directory. The last command regenerates the compact table and runs consistency checks.
 
 ~~~sh
-python ptt_rails.py PATH_TO_COLLECTION hardware/rail-study/ptt-rails.csv
-python ptt_rails.py PATH_TO_COLLECTION hardware/rail-study/ptt-extra.csv extra
-python test_ptt_rails.py
+python experiments/ptt_rails.py PATH_TO_COLLECTION hardware/rail-study/ptt-rails.csv
+python experiments/ptt_rails.py PATH_TO_COLLECTION hardware/rail-study/ptt-extra.csv extra
+python tests/test_ptt_rails.py
 ~~~
 
 Times in the traces are simulated milliseconds relative to initial sampling. The held case starts 100 ms before key closure. Phase offsets precede initial sampling. In the summary early20 is 1 for an observed bias request. Positive alc*_lead means RF1 went low before RF0 enable. The *_ms columns describe baseline ALC-triggered PTT. zero_bias_delay and zero_hold are measured from PTT. power_lead is the new SPI level time minus the first bias request. Blank P1 means no command observed.

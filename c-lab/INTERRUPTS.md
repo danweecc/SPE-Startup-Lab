@@ -1,6 +1,6 @@
 # Nested interrupts, serial rings and protection history
 
-[Unified pair](UNIFIED.md) | [RF and switching study](RF-PATH.md) | [2K board evidence](../MOTHERBOARD.md)
+[Unified pair](UNIFIED.md) | [RF and switching study](RF-PATH.md) | [2K board evidence](../docs/MOTHERBOARD.md)
 
 This is a simulation of the replacement CPU1 and CPU2. No vendor application, physical amplifier, bootloader or calibration was modified. The analog bias gate is independent of CPU interrupt delivery. These tests do not establish physical response times or safe RF operation.
 

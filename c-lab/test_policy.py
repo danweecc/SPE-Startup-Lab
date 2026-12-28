@@ -19,7 +19,7 @@ class Policies(unittest.TestCase):
     def test_observations(self):
         for bank in ("a", "b"):
             with (
-                Path(__file__).resolve().parents[1] / f"policy-{bank}.csv"
+                Path(__file__).resolve().parents[1] / f"evidence/policy-{bank}.csv"
             ).open() as f:
                 rows = list(csv.DictReader(f))
             self.assertEqual({int(x["id"]) for x in rows}, set(range(len(catalog()))))

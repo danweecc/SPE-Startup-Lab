@@ -68,7 +68,7 @@ The meaning depends on the model. [CPU1 receive locations](port-study/peer04.csv
 
 On the 2011 2K drawing, follow CPU1 RF1 through the /BIAS buffer U13 and the /ON_BIAS request to page 15. The drive and SWR comparators feed the bias control through D6 and D7. U22C/D and Q2/Q3 are in the bias drive path. Separate diode, resistor, capacitor and 74HCT14 paths produce the two active-low CPU inputs. A comparator can therefore inhibit bias before a warning input has qualified. A CPU poll interval alone is a poor estimate of the hardware cutoff delay.
 
-For the indicated 1 kΩ, 4.7 kΩ and 470 nF network the ideal charging time constant is about 0.39 ms and discharge about 2.21 ms. These are not switching delays. Diode drops, actual logic thresholds and board revisions matter. The [comparator model](../comparators.py) keeps user-selected pin delays, pin holds and bias holds separate. With analog protection and the PA model active, a raw inhibit now cuts simulated quiescent current as well as RF output, even while the MCU pin is pending. The external exciter can persist. SWR uses the simulated load as a stimulus and does not solve detector collapse after bias removal. The simulator does not assign RA7 a physical function or infer bias voltage from a potentiometer command.
+For the indicated 1 kΩ, 4.7 kΩ and 470 nF network the ideal charging time constant is about 0.39 ms and discharge about 2.21 ms. These are not switching delays. Diode drops, actual logic thresholds and board revisions matter. The [comparator model](../simulator/comparators.py) keeps user-selected pin delays, pin holds and bias holds separate. With analog protection and the PA model active, a raw inhibit now cuts simulated quiescent current as well as RF output, even while the MCU pin is pending. The external exciter can persist. SWR uses the simulated load as a stimulus and does not solve detector collapse after bias removal. The simulator does not assign RA7 a physical function or infer bias voltage from a potentiometer command.
 
 ## Optional supply models
 
@@ -79,7 +79,7 @@ In RF & I/O, use the PA simulation controls, choose the PA module and click **Ap
 | [Mean Well RSP-2000-48, p. 2](https://www.meanwell.com/Upload/PDF/RSP-2000/RSP-2000-SPEC.PDF#page=2) | 19.2–55.2 V | 42 A | 1500 / 60 ms | 44.1 A |
 | [Mean Well RSP-3000-48, p. 2](https://www.meanwell.com/Upload/PDF/RSP-3000/RSP-3000-SPEC.PDF#page=2) | 9.6–56 V | 62.5 A | 1000 / 80 ms | 62.5 A |
 
-The [module model](../rsp.py) uses full-load timing examples, a linear 48 V rise and the selected fall constant. Setup follows PA module power independently of RF0. Interrupting PA power alone models 10 ms hold-up while logic stays awake. Removing whole-board mains immediately stops execution. The simulated overload ceiling converts the lower end of the rated-power protection range at 48 V to a fixed current. Board current limiting can act first. After 5 s at overload the module latches off unless the continuous 3000 option is selected. A simulated rail at or above 57.6 V also latches off. Normal programming cannot reach this level. Cycling RF0 does not clear the latch. Remove PA power for longer than hold-up and restore it. The board's injected thermal and fan alarms inhibit output while asserted.
+The [module model](../simulator/rsp.py) uses full-load timing examples, a linear 48 V rise and the selected fall constant. Setup follows PA module power independently of RF0. Interrupting PA power alone models 10 ms hold-up while logic stays awake. Removing whole-board mains immediately stops execution. The simulated overload ceiling converts the lower end of the rated-power protection range at 48 V to a fixed current. Board current limiting can act first. After 5 s at overload the module latches off unless the continuous 3000 option is selected. A simulated rail at or above 57.6 V also latches off. Normal programming cannot reach this level. Cycling RF0 does not clear the latch. Remove PA power for longer than hold-up and restore it. The board's injected thermal and fan alarms inhibit output while asserted.
 
 DC OK means loaded voltage within 10% of target in this fixture. It is a diagnostic estimate, not a measured alarm threshold. It drives no CPU pin. The stock tests above used controlled ADC values independently of these module approximations.
 
@@ -103,19 +103,19 @@ $env:SPE_FAST = 'native'
 $env:PYTHONPATH = (Get-Location).Path
 $out = Join-Path $env:TEMP 'spe-port-study'
 python fast_blocks.py
-python port_sweep.py "$env:FW" "$out"
-python port_sweep.py "$env:FW" "$out/extra" --extra
-python port_sweep.py "$env:FW" "$out/reverse" --reverse
-python port_sweep.py "$env:FW" "$out/peer" --peer
-python band_ports.py "$env:FW" "$out"
-python port_special.py "$env:FW" "$out"
-python port_report.py "$env:FW" "$out" "$out"
+python simulator/port_sweep.py "$env:FW" "$out"
+python simulator/port_sweep.py "$env:FW" "$out/extra" --extra
+python simulator/port_sweep.py "$env:FW" "$out/reverse" --reverse
+python simulator/port_sweep.py "$env:FW" "$out/peer" --peer
+python experiments/band_ports.py "$env:FW" "$out"
+python experiments/port_special.py "$env:FW" "$out"
+python experiments/port_report.py "$env:FW" "$out" "$out"
 Push-Location c-lab
 python -c "from build import build; build(watch=True,quiet=True)"
 python fault_parity.py "$out/candidate-fault.csv"
 Pop-Location
-python port_compare.py "$out"
+python simulator/port_compare.py "$out"
 python -m unittest test_port_study test_rsp test_pa_supply
 ~~~
 
-The [observer](../port_trace.h) records physical PORT reads by PC, address, size and helper return address. The [scanner](../port_report.py) checks direct loads, a known indexed helper signature and jump stubs at offset 0x200 + 32 × vector for vectors 0–63. Offsets are relative to application base 0x9D000000. M means CPU1 and P means CPU2. The first linear ERET is an approximate handler boundary, not a call graph. The mask heuristic checks nearby extraction instructions. Coverage is complete for these identified patterns and observed reads. An unexecuted computed address, an alternate vector table or an unseen hardware state can escape the scan. No bootloader or real hardware was exercised.
+The [observer](../simulator/port_trace.h) records physical PORT reads by PC, address, size and helper return address. The [scanner](../experiments/port_report.py) checks direct loads, a known indexed helper signature and jump stubs at offset 0x200 + 32 × vector for vectors 0–63. Offsets are relative to application base 0x9D000000. M means CPU1 and P means CPU2. The first linear ERET is an approximate handler boundary, not a call graph. The mask heuristic checks nearby extraction instructions. Coverage is complete for these identified patterns and observed reads. An unexecuted computed address, an alternate vector table or an unseen hardware state can escape the scan. No bootloader or real hardware was exercised.

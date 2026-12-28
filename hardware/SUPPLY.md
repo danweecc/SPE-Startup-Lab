@@ -2,7 +2,7 @@
 
 [Remote shutdown arming, ADC timing and power control](ARMING.md) · [Per-build wiring](wiring.csv)
 
-[Hardware index](README.md) · [RF0 holds and protection](INTERLOCKS.md) · [Motherboard](../MOTHERBOARD.md) · [SPI fields](../SPI2.md)
+[Hardware index](README.md) · [RF0 holds and protection](INTERLOCKS.md) · [Motherboard](../docs/MOTHERBOARD.md) · [SPI fields](../docs/SPI2.md)
 
 **The wake circuit can keep the processors alive while the PA supply is disabled. Conversely, power can disappear while the last RF0 sample still requests supply.** Keep these states separate when implementing replacement firmware. Every test here is offline, using 37 original application pairs and synthetic storage. No physical rails, RF, relay contacts or shutdown safety margins were measured.
 
@@ -25,7 +25,7 @@ The 2K wiring is a **reference model** for the smaller boards. Running 37 firmwa
 
 In Power and faults, enable Wake circuit and use Hard cut on a disposable virtual EEPROM. Leave AC and Logic on. With USB attached and open, select KTerm to generate a brief wake. Front ON now sustains the local request across the simulated logic startup delay. The panel shows all active remote sources. External DTR is an independent adapter input, including with virtual USB disconnected. The older RS232 DTR cable option follows the virtual USB DTR control. Leave it off to test USB in isolation.
 
-[Early release](supply-wake.csv) · [Delayed release](supply-wake-late.csv) · [Wake test](../wake_paths.py)
+[Early release](supply-wake.csv) · [Delayed release](supply-wake-late.csv) · [Wake test](../experiments/wake_paths.py)
 
 The harness starts cold. It applies DTR only, both, then RTS only. Next it hands the request from USB to CAT1, CAT2 and finally independent external DTR with USB detached. Consecutive sources overlap for 250 ms. All 37 retained the asserted remote report throughout the three overlaps. The KTerm pulse and local front start both ended running with remote released. A hard simulated cut separates the independent starts. Changed bytes compare the full virtual image before and after a stage, while operations include repeated writes.
 
@@ -41,14 +41,14 @@ A 1,150 ms front OFF key in OPERATE left all 37 running in the legacy low-RG15 f
 
 ## CPU2 supply control
 
-[Control matrix and writer timing](supply-control.csv) · [State model](../supply_logic.py) · [Thermal timer boundaries](rf0-hold.csv)
+[Control matrix and writer timing](supply-control.csv) · [State model](../simulator/supply_logic.py) · [Thermal timer boundaries](rf0-hold.csv)
 
 For each build we executed boot, OPERATE, PTT, independent ADC steps, release, standby, 16 field substitutions, a fresh alternate-mode key cycle and a drive trip. Substitutions change only the incoming type 0x23 bits 7–4 in the virtual peer queue. The sent nibble is what CPU1 originally sent. Forced columns show what the test substituted. Times in the edge column are slice-start milliseconds followed by level and hexadecimal writer offset.
 
 1. With bit 7 clear, ordinary RF0 follows bit 6 on 2K and inverts it on all smaller units. The smaller peers kept that inverse relationship across all four power codes and both bit 7 values.
 2. With bit 7 set, 2K takes a keyed path. Starting with RF0 explicitly low and selecting field 11 left it low in receive on **all six**. PTT raised it on all six. This distinguishes a fresh start from the inherited high in the [earlier experiment](INTERLOCKS.md). Bit 7 alone does not switch on the supply.
 3. After unkey, 2011 drops immediately at this resolution, 2016–2020 wait about 250 ms and June 2026 uses its [temperature-dependent 30–360 second countdown](INTERLOCKS.md#june-2026-2k-release-timer). At or above 40 °C it retains the final count until cooler. Returning to field 00 took all six low during the 500 ms test, including June 2026.
-4. The peer reference is a stable-state predictor tested against 777 commanded stages. It has no authority over processor output. It does not model every possible asynchronous field change, reset, lost message or invalid packet. The earlier [link-loss investigation](../SPI-LOSS.md) covers missing messages.
+4. The peer reference is a stable-state predictor tested against 777 commanded stages. It has no authority over processor output. It does not model every possible asynchronous field change, reset, lost message or invalid packet. The earlier [link-loss investigation](../docs/SPI-LOSS.md) covers missing messages.
 
 | Type 0x23 bits 5:4 | 2K RG1:RG0 | Interpretation |
 |---|---|---|
@@ -96,7 +96,7 @@ At 7.140 MHz with a virtual 65 + j15 Ω load and 10 W demand, all 37 reached the
 
 [Matched phase results](supply-standby-paired.csv) · [Comparator](../c-lab/supply_compare.py) · [Guest diagnostics](../c-lab/board_probe.c)
 
-The [PA model](../pa_supply.py) keeps an independent RF0 request, RF1 bias request, RA7 observation and optional drive/forward detector samples. The existing selectable rise and decay constants are simulated. Voltage sensor gain can be varied separately from current gain. A missing detector sample yields unknown and can suppress the model's output when require_rf_sample is selected. Use observe_rf before each step. A reported quiet state never grants PA permission. Board hard cut clears the virtual supply immediately.
+The [PA model](../simulator/pa_supply.py) keeps an independent RF0 request, RF1 bias request, RA7 observation and optional drive/forward detector samples. The existing selectable rise and decay constants are simulated. Voltage sensor gain can be varied separately from current gain. A missing detector sample yields unknown and can suppress the model's output when require_rf_sample is selected. Use observe_rf before each step. A reported quiet state never grants PA permission. Board hard cut clears the virtual supply immediately.
 
 The separate C diagnostic is opt-in through the local guest mailbox. It samples temperature channels, exercises CPU1 SPI1 P0/P1 writes, sets CPU2 RF0 direction with standby preloaded, reads AN1/AN2 and tests the 0x21 expander latches while leaving both ports as inputs. The test words are arbitrary loopback data. It does not drive a fan, select physical expander loads, switch the PA on or implement a deployable hardware driver. Normal guest operation retains its legacy ADC contract.
 
@@ -107,15 +107,15 @@ Both implementations started from identical synthetic settings with the standby 
 Use absolute FW and OUT paths, the native Lab runtime and guest build prerequisites. Only the first command group requires original application packages. Reports below are scratch outputs.
 
 ```sh
-python supply_probe.py "$FW" "$OUT/supply.csv"
-python supply_probe.py "$FW" "$OUT/paths.csv" --paths
-python supply_probe.py "$FW" "$OUT/tune-edges.csv" --tune
-python supply_probe.py "$FW" "$OUT/off37.csv" --off
-python supply_probe.py "$FW" "$OUT/released.csv" --off --released
-python supply_sites.py "$FW" "$OUT" "$OUT/sites.csv"
-python wake_paths.py "$FW" "$OUT/wake.csv"
-python wake_paths.py "$FW" "$OUT/wake-late.csv" --late
-(cd c-lab && python supply_compare.py "$FW" "$OUT/standby-paired.csv")
+python experiments/supply_probe.py "$FW" "$OUT/supply.csv"
+python experiments/supply_probe.py "$FW" "$OUT/paths.csv" --paths
+python experiments/supply_probe.py "$FW" "$OUT/tune-edges.csv" --tune
+python experiments/supply_probe.py "$FW" "$OUT/off37.csv" --off
+python experiments/supply_probe.py "$FW" "$OUT/released.csv" --off --released
+python experiments/supply_sites.py "$FW" "$OUT" "$OUT/sites.csv"
+python experiments/wake_paths.py "$FW" "$OUT/wake.csv"
+python experiments/wake_paths.py "$FW" "$OUT/wake-late.csv" --late
+(cd c-lab && python simulator/supply_compare.py "$FW" "$OUT/standby-paired.csv")
 python -m unittest test_supply_logic test_interlocks test_pa_supply
 (cd c-lab && python -m unittest test_supply_guest test_interlocks)
 ```

@@ -42,4 +42,4 @@ python ptt_modes.py FW peersweep.csv --sweep
 python ptt_modes.py FW zoompeer.csv --zoom
 ~~~
 
-[Overlap harness](../c-lab/overlap.py) · [Selector trace](../c-lab/ptt_modes.py) · [Firmware-free checks](../test_overlap.py)
+[Overlap harness](../c-lab/overlap.py) · [Selector trace](../c-lab/ptt_modes.py) · [Firmware-free checks](../tests/test_overlap.py)

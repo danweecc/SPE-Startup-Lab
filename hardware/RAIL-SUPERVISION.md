@@ -61,8 +61,8 @@ For the eight voltage samples on each of 36 responding builds, all 288 STATUS 0x
 Use the repository's native simulation environment and a local original firmware collection. Run from the project root, then enter c-lab for the replacement tests. The unit tests also check the committed CSV evidence.
 
 ~~~sh
-python rail_transitions.py PATH_TO_COLLECTION transitions.csv
-python discharge_trials.py PATH_TO_COLLECTION shutdown.csv
+python simulator/rail_transitions.py PATH_TO_COLLECTION transitions.csv
+python experiments/discharge_trials.py PATH_TO_COLLECTION shutdown.csv
 cd c-lab
 python rail_trials.py replacement.csv
 python -m unittest test_rail_guard

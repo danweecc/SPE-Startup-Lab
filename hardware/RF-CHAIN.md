@@ -10,7 +10,7 @@ All 37 stock CPU1/CPU2 pairs ran offline at the lab's 40 m setup. This includes 
 
 The [2011 2K drawings](https://speexpertamps.groups.io/g/main/attachment/18266/0/Expert+Exhibit+2K-FA_+Schematics.pdf) show the filter board meter on PDF page 27, the antenna-side meter on page 10 and the ATU shunt on page 35. Pages 6, 8, 14, 15 and 18 follow the signals into CPU1. With the tuner inserted, the PA sees the transformed load while the antenna detector sees the load on the other side. A good PA match can coexist with high antenna SWR. Reusing one SWR value for both loses this distinction.
 
-Page 33 (SCE-PE000085) shows the L-SWR pickup, two 1N34 rectifiers, 220 pF and 10 nF filtering, separate trims and unequal divider resistors (30.1 and 14.7 kΩ). At the drawing's 90 W reference the respective forward and reflected settings are 0.6 and 0.9 V. They are separate calibration points. The raw ADC ratio would therefore be misleading. The smaller boards' coupling factors and diode curves are unverified. See [analog response estimates](../detector_audit.py).
+Page 33 (SCE-PE000085) shows the L-SWR pickup, two 1N34 rectifiers, 220 pF and 10 nF filtering, separate trims and unequal divider resistors (30.1 and 14.7 kΩ). At the drawing's 90 W reference the respective forward and reflected settings are 0.6 and 0.9 V. They are separate calibration points. The raw ADC ratio would therefore be misleading. The smaller boards' coupling factors and diode curves are unverified. See [analog response estimates](../simulator/detector_audit.py).
 
 | CPU1 pad (pin) | 2K reference | Evidence from stock applications |
 |---|---|---|
@@ -24,17 +24,17 @@ Page 33 (SCE-PE000085) shows the L-SWR pickup, two 1N34 rectifiers, 220 pF and 1
 | RA14 / INT3 (66) | /PW_IN_PROT | Active-low drive fault |
 | RA15 / INT4 (67) | /SWR1_PROT | Active-low PA mismatch fault |
 
-The pin names describe available functions. They do not imply that stock firmware enables external interrupts. The analog sheet includes TLV271 stages, diode networks and 74HCT14 logic. Its “SWR >2.5” marking belongs to the hardware branch. The independent software thresholds and persistence tests are described in [protection](../PROTECTION.md). The simulated pin experiments do not establish the real comparator's trip point.
+The pin names describe available functions. They do not imply that stock firmware enables external interrupts. The analog sheet includes TLV271 stages, diode networks and 74HCT14 logic. Its “SWR >2.5” marking belongs to the hardware branch. The independent software thresholds and persistence tests are described in [protection](../docs/PROTECTION.md). The simulated pin experiments do not establish the real comparator's trip point.
 
 ## What becomes PEP?
 
-[Acquisition offsets](acquisition-sites.csv) · [Isolated pulses](isolated.csv) · [Reverse-order hold test](split.csv) · [40 m calibration and temperature bins](../meter-37.csv)
+[Acquisition offsets](acquisition-sites.csv) · [Isolated pulses](isolated.csv) · [Reverse-order hold test](split.csv) · [40 m calibration and temperature bins](../evidence/meter-37.csv)
 
 The [scan timing](ARMING.md) gives roughly one main scan per simulated millisecond. CPU1 accumulates seven means and two maxima per 96 scans (128 in May 2011 2K). In the identity CSV slots 1–9 are max AN0, max AN4, then mean AN0, AN1, AN2, AN3, AN4, AN5 and AN8. In May 2011 the max AN4 moves to slot 6, after the first four means. The offsets below are hexadecimal from CPU1 application base 0x9D000000 in June 2026 V3 pk2.
 
 * +39D8…+3B64 collects the samples. +3ACC/+3AD0 store the maxima. +165B8…+16664 accumulates detector means over two blocks and shifts by one. The peak and mean paths can legitimately disagree.
 * +166BC…+167A4 scales mean AN8, squares it and applies a coefficient and indexed correction. It stores two values at GP−7E34 and GP−7E2A. The [follow-up](ANALOG.md) traces the gain display on the 2K and explains the limits of the evidence on smaller boards. +16808…+16894 processes mean AN0 and +168AC reads max AN0.
-* For the reference fixture the squared conversion is `((N * 10000 // 310) ** 2 // 10000) * coeff // 1000`. Apply the operating RF percentage then the temperature factor in thousandths with integer truncation. See [the per-build conversion](../power_pickoff.py) for standby differences. The CSV's average_dW and peak_raw_dW are internal halfwords at the addresses historically called pa_result and standby_result. The latter also changes with the peak in OPERATE. Neither field alone is the final LCD string. Squaring a mean envelope does not yield true average RF power for arbitrary modulation.
+* For the reference fixture the squared conversion is `((N * 10000 // 310) ** 2 // 10000) * coeff // 1000`. Apply the operating RF percentage then the temperature factor in thousandths with integer truncation. See [the per-build conversion](../simulator/power_pickoff.py) for standby differences. The CSV's average_dW and peak_raw_dW are internal halfwords at the addresses historically called pa_result and standby_result. The latter also changes with the peak in OPERATE. Neither field alone is the final LCD string. Squaring a mean envelope does not yield true average RF power for arbitrary modulation.
 
 With AN0/1/2/3/4/5/8 = 180/36/240/48/100/75/320, each stage lasted 960 ms. Alternating AN0 between 100 and 260 every 8 ms kept its mean at 180. The PA OUT row changed in **37/37**, while both SWRs and the mean-path result stayed constant. Alternating AN4 between 50 and 150 alone or changing AN8 to zero before the high peak changed that row in **0/37**. For November 2021 B V3 pk2 identity 13 the mean result stayed at 581 deciwatts, raw peak rose from 599 to 1252 and the LCD went from 58 to 121 W pep.
 
@@ -42,7 +42,7 @@ Order matters. With the high peak first, all 37 still showed a changed row at th
 
 ## SWR and hardware identity
 
-In the June V3 example, for the ordinary operating path, PA forward F = AN0 × 163 // 100 and reverse R = AN1. Antenna F = AN2 and R = AN3 × 111 // 100. Standby substitutes 165 and 108. Below the relevant forward floor the result is zero. Otherwise the ratio in hundredths is `100 * (F + R) // (F - R)` when F exceeds R, with 9999 for a nonpositive denominator before any path-specific cap. Use corrected envelopes, not watts. The [antenna implementation](../antenna_detector.py) includes a floor of 21, integer truncation and a 549 cap on the alternate path.
+In the June V3 example, for the ordinary operating path, PA forward F = AN0 × 163 // 100 and reverse R = AN1. Antenna F = AN2 and R = AN3 × 111 // 100. Standby substitutes 165 and 108. Below the relevant forward floor the result is zero. Otherwise the ratio in hundredths is `100 * (F + R) // (F - R)` when F exceeds R, with 9999 for a nonpositive denominator before any path-specific cap. Use corrected envelopes, not watts. The [antenna implementation](../simulator/antenna_detector.py) includes a floor of 21, integer truncation and a 549 cap on the alternate path.
 
 The [second PA sampling path](fast-sites.csv) collects 32 AN0/AN1 pairs. The branch constants are 47 calls and a scaled forward floor of 26 on 31 smaller packages, 47 and 21 on five 2K builds, 42 and 21 on May 2011 2K. These are routine calls, not elapsed milliseconds. June V3 +CC18…+CD70 writes a distinct result at RAM 0x316, separate from the main 0x344 PA and 0x342 antenna words. A replacement tuner should preserve this distinction.
 
@@ -61,7 +61,7 @@ The 2024 and March 2025 Taurus 61 tests followed the common path. In the indepen
 
 ## PA feedback and protection decisions
 
-[518 keyed trials](pa-full.csv) · [Supply calculations](SUPPLY.md) · [Current comparator replay](../RAILS.md) · [RF0 polarity](INTERLOCKS.md)
+[518 keyed trials](pa-full.csv) · [Supply calculations](SUPPLY.md) · [Current comparator replay](../docs/RAILS.md) · [RF0 polarity](INTERLOCKS.md)
 
 CPU2 averages AN1 (VPA) and AN2 (IPA) over 128 samples and sends them in SPI type 02 bits 9:0 and 25:16 respectively. CPU1 calculates tenths of a volt with `((7820*N+5000)//10000)*gain//1000`. For count 480 the reported range was 373–379. The pre-display current formulas from the earlier replay predict the observed high-current endpoints on all builds. Conventional `(8064*N+5000)//10000` gives 202 at 250. Taurus `max(N-512,0)*8695//10000` gives 250 at 800. These internal current units precede the final display calibration.
 
@@ -77,7 +77,7 @@ Each case restored a common keyed snapshot and ran 4.5 simulated seconds. The no
 | Both forward channels zero, normal current | 0/37 | — |
 | Both zero, high current at V counts 0, 480 or 900 | 34/37 each | 3166.5–3186.5 |
 
-* **Drive and mismatch branches.** The [earlier event replay](../PROTECTION.md) associated drive with mask 02 and SWR with mask 01. July 2018 and October 2015 pk2 needed the combined stimulus here. At AN1 = 160 alone neither responded. With the pin also low RF1 rose after 1140.5 and 1127.5 ms respectively. The combined case reversed the final RF0 relative to control on every package. The 2K and smaller peers have opposite normal levels.
+* **Drive and mismatch branches.** The [earlier event replay](../docs/PROTECTION.md) associated drive with mask 02 and SWR with mask 01. July 2018 and October 2015 pk2 needed the combined stimulus here. At AN1 = 160 alone neither responded. With the pin also low RF1 rose after 1140.5 and 1127.5 ms respectively. The combined case reversed the final RF0 relative to control on every package. The 2K and smaller peers have opposite normal levels.
 * **Delayed current-versus-forward branch.** The earlier replay found an internal current threshold of 120, forward below 11 and a 3000-count interval in the common path. October 2015 pk2, May 2011 pk1 and March 2016 pk1 gave no RF1 indication in this test. The same three retained the control RF0 endpoint. The different 1K Taurus result compared with the earlier [RF0 test](INTERLOCKS.md) used a different current stimulus. Do not infer a universal overcurrent or voltage cutoff.
 * **Limits.** low_V and zero_V_only repeat the same input. The zero-forward cases leave drive and reverse inputs present deliberately. Longer software timers, alarm history, thermal derating, other gates and physical analog shutdown remain separate. An absence of RF1 in this window cannot establish continued RF output. Do not reproduce these fault injections on an amplifier.
 
@@ -109,13 +109,13 @@ Open **Memory → Motherboard inspector** in the front panel with a recognized s
 From the project directory with the native simulator environment and a private package directory, use a separate output folder for scratch files. No package bytes are in the CSVs. The final command checks the published evidence without firmware.
 
 ```text
-python rf_chain.py FIRMWARE chain.csv
-python rf_chain.py FIRMWARE pa-full.csv --guards
-python rf_chain.py FIRMWARE fast-sites.csv --sites
-python rf_identity.py FIRMWARE rf-ident.csv
-python rf_identity.py FIRMWARE isolated.csv --isolate
-python rf_identity.py FIRMWARE split.csv --hold
-python fan_matrix.py FIRMWARE fan-matrix.csv
-python pin_sites.py FIRMWARE pin-sites.csv
+python experiments/rf_chain.py FIRMWARE chain.csv
+python experiments/rf_chain.py FIRMWARE pa-full.csv --guards
+python experiments/rf_chain.py FIRMWARE fast-sites.csv --sites
+python experiments/rf_identity.py FIRMWARE rf-ident.csv
+python experiments/rf_identity.py FIRMWARE isolated.csv --isolate
+python experiments/rf_identity.py FIRMWARE split.csv --hold
+python experiments/fan_matrix.py FIRMWARE fan-matrix.csv
+python experiments/pin_sites.py FIRMWARE pin-sites.csv
 python -m unittest test_rf_chain test_remote_arm test_supply_logic test_interlocks
 ```

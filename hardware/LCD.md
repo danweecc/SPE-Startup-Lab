@@ -44,7 +44,7 @@ The display is **240 × 64 monochrome**. The stock text plane has 40 columns and
 | 22 | Select offset 3. Character 80 begins at 1C00 |
 | 21, A0, 9C | Cursor position, cursor pattern, display enabled |
 
-Word arguments travel low byte first. Eight builds uploaded 96 custom characters and 29 uploaded 103. All 37 used the same command set in the panel test. The stock routines did not use B0 Auto Write in these runs. See [addressed runs and build exceptions](../LCD-PMP-37.md).
+Word arguments travel low byte first. Eight builds uploaded 96 custom characters and 29 uploaded 103. All 37 used the same command set in the panel test. The stock routines did not use B0 Auto Write in these runs. See [addressed runs and build exceptions](../docs/LCD-PMP-37.md).
 
 ## Timing and replacement firmware
 

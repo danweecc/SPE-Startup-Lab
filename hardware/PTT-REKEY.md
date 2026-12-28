@@ -55,18 +55,18 @@ All times above are milliseconds after the initial release. Eight 2020–21 buil
 
 ## Limits and reproduction
 
-The paired firmware ran offline on input 1 at 7.140 MHz in the [RF gate fixture](../rf_gate.py), with 500 ms extra settling and 10 µs observation slices. PTT2 and simultaneous input changes were not exercised. The original non-Taurus 1K uses different hardware. A command pulse cannot prove a contact moved, that an exciter obeyed inhibit, or that RF was present at a contact. No safe hardware delay can be inferred from this sequence.
+The paired firmware ran offline on input 1 at 7.140 MHz in the [RF gate fixture](../simulator/rf_gate.py), with 500 ms extra settling and 10 µs observation slices. PTT2 and simultaneous input changes were not exercised. The original non-Taurus 1K uses different hardware. A command pulse cannot prove a contact moved, that an exciter obeyed inhibit, or that RF was present at a contact. No safe hardware delay can be inferred from this sequence.
 
 For replacement firmware simulations, keep the raw input, peer report, inhibit output and contact feedback separate. A return of PTT during release must not be treated as proof that the old route is still settled.
 
 Run from the project root. Only the replays require private firmware.
 
 ```text
-python rekey.py FIRMWARE_DIRECTORY rekey.csv
-python rekey.py FIRMWARE_DIRECTORY rephase.csv --mode phase
-python rekey.py FIRMWARE_DIRECTORY respi.csv --mode spi
-python rekey.py FIRMWARE_DIRECTORY relink.csv --mode link
-python ptt_counter.py FIRMWARE_DIRECTORY recount.csv
+python simulator/rekey.py FIRMWARE_DIRECTORY rekey.csv
+python simulator/rekey.py FIRMWARE_DIRECTORY rephase.csv --mode phase
+python simulator/rekey.py FIRMWARE_DIRECTORY respi.csv --mode spi
+python simulator/rekey.py FIRMWARE_DIRECTORY relink.csv --mode link
+python experiments/ptt_counter.py FIRMWARE_DIRECTORY recount.csv
 python -m unittest test_rekey
 ```
 

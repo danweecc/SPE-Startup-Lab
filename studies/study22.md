@@ -1,6 +1,6 @@
 # SPE Expert 1.3K-FA switching and protection changes
 
-> Archived offline study. The original workspace scripts and raw files mentioned below are only partly included here. See the [current experiments](../SWITCHING.md) and [safety guidance](../GUIDE.md).
+> Archived offline study. The original workspace scripts and raw files mentioned below are only partly included here. See the [current experiments](../docs/SWITCHING.md) and [safety guidance](../docs/GUIDE.md).
 
 Primary comparison of 09_11_21_C_V3.pk2 (15) and 21_09_22_A_V3.pk2 (16). June 2026 08_06_26_A_V3.pk2 (7) provides a later control. Numbers in parentheses are original manifest indices. Code offsets are from CPU1 0x9D000000. RAM offsets are low addresses with GP 0xA0008170. All timings are observations on the 0.5 ms dual-CPU simulator. No physical amplifier was connected.
 

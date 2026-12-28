@@ -69,8 +69,8 @@ The 240 by 64 display now shows three columns for active-path watts, tuner SWR a
 From tools/startup-lab, with its dependencies installed and sibling menu-lab on PYTHONPATH, use absolute paths to a private library and an empty private RAM directory.
 
 ```text
-python meter_fixture.py LIBRARY RAM
-python meter37.py LIBRARY RAM meter.csv
+python experiments/meter_fixture.py LIBRARY RAM
+python experiments/meter37.py LIBRARY RAM meter.csv
 cd c-lab
 python -c "from build import build; build(True)"
 python -m unittest test_compact

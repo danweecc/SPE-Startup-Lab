@@ -1,6 +1,6 @@
 # Hidden LCD capture index
 
-[Return to the illustrated guide](../UNDOCUMENTED.md)
+[Return to the illustrated guide](../docs/UNDOCUMENTED.md)
 
 Startup Lab renders the paired applications’ LCD character and attribute memory. Times are simulator ticks since startup. Rows marked Menu Lab use its checked LCD response and the same font and reverse-video rendering. The emulator used disposable settings. Model-specific fixtures included identity 46 for June standard 1.5K, 25 for May 2021 1.5K and 61 for Taurus. The signed trim examples started at +003. The marked-board examples used a seeded service byte. Empty slots and readouts are test data.
 

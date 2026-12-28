@@ -16,7 +16,7 @@ All 37 original application pairs ran offline, each with a fresh synthetic EEPRO
 
 [Transition summary](route-times.csv) contains both directions with three conditions per build. Connected and open use 0.5 ms scheduling. Fine uses 0.05 ms from the 7.140 MHz step through the return transition. The [edge log](route-edges.csv) records fine samples when selected signals change. Times are relative to each frequency change. I²C byte order is retained within each time slice. Events in one slice cannot be ordered against another peripheral more precisely. Repeated writes that preserve the band word do not count as transitions. Changing the slice also changes simulated scheduling slightly.
 
-**RF limits.** The [radio fixture](../radio_alc.py) requests 65 W with the ALC cable connected or open. The signal generator continues providing frequency, drive presence and fixed forward detector samples. The radio model updates AN4. The watts column is simulated exciter drive at an edge, not PA output or RF at a relay. No amplifier was connected. External analog inhibit, actual supply decay, contact motion and detector calibration remain unmeasured. Do not use these timings as a hardware switching specification.
+**RF limits.** The [radio fixture](../simulator/radio_alc.py) requests 65 W with the ALC cable connected or open. The signal generator continues providing frequency, drive presence and fixed forward detector samples. The radio model updates AN4. The watts column is simulated exciter drive at an edge, not PA output or RF at a relay. No amplifier was connected. External analog inhibit, actual supply decay, contact motion and detector calibration remain unmeasured. Do not use these timings as a hardware switching specification.
 
 ## 1. Counter-driven filter switching
 
@@ -94,7 +94,7 @@ The 12 reachable table entries checked contain ten single-bit words, 8080 and ze
 
 ## 5. CPU2 expander 0x21
 
-[Dual-input measurements](aux-outputs.csv) · [Updated expander table](expander-pins.csv) · [SPI2 type 0x23](../SPI2.md)
+[Dual-input measurements](aux-outputs.csv) · [Updated expander table](expander-pins.csv) · [SPI2 type 0x23](../docs/SPI2.md)
 
 The [2K schematic](https://speexpertamps.groups.io/g/main/attachment/18266/0/Expert+Exhibit+2K-FA_+Schematics.pdf), PDF sheets 21 and 24, shows MCP23017 U2 driving U1/U3 ULN2004 stages and Q1. CPU2 has its own I²C bus. The net names and NC designation below apply to the reference drawing. Logical correlations were checked across the other models independently.
 
@@ -124,14 +124,14 @@ All 37 builds selected the matching relay bit for PTT1 and PTT2. In June V3 CPU2
 
 Use a private local firmware directory and a separate working directory for JSONL traces. The report uses only the named trace files below. It writes the CSVs in this directory.
 
-    python route_probe.py LIBRARY WORK/routes.jsonl connected panel heat open
-    python route_probe.py LIBRARY WORK/aux.jsonl aux fine
-    python route_probe.py LIBRARY WORK/second.jsonl aux2 sensors
-    python route_probe.py LIBRARY WORK/ports.jsonl ports
-    python route_probe.py LIBRARY WORK/hotkey.jsonl hotkey
-    python route_probe.py LIBRARY WORK/ramp.jsonl ramp
-    python route_report.py LIBRARY WORK
-    python route_view.py
-    python test_routes.py
+    python experiments/route_probe.py LIBRARY WORK/routes.jsonl connected panel heat open
+    python experiments/route_probe.py LIBRARY WORK/aux.jsonl aux fine
+    python experiments/route_probe.py LIBRARY WORK/second.jsonl aux2 sensors
+    python experiments/route_probe.py LIBRARY WORK/ports.jsonl ports
+    python experiments/route_probe.py LIBRARY WORK/hotkey.jsonl hotkey
+    python experiments/route_probe.py LIBRARY WORK/ramp.jsonl ramp
+    python experiments/route_report.py LIBRARY WORK
+    python experiments/route_view.py
+    python tests/test_routes.py
 
 The aux trial leaves the default CAT setup. The aux2 trial copies the first input's CAT selection to the second in temporary virtual EEPROM so manual BAND+ works. The ports trial varies antenna assignments with band. The ramp uses 1.35 s per step and reports displayed temperature, not calibrated sensor accuracy. Raw trace files and original applications stay local. The viewer and regression test work without them.

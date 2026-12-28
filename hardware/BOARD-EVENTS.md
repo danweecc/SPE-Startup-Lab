@@ -35,4 +35,4 @@ The same checkpoint was restored for each 3.6 s branch. One analog input changed
 
 CPU2 RG13 stayed low here. It is distinct from CPU1 RG13. The PWM and status evidence supports thermal supervision. The specific fan groups, drivers and tach harness on smaller boards remain unresolved. Providing capture flags checks firmware logic without modeling the physical tach waveform.
 
-Run `python board_events.py FW byte37.csv temp37.csv` from the project root with the native runtime and private firmware library. [Source](../board_events.py) · [Regression tests](../test_overlap.py). This is an offline command study, with no real RF or hardware access.
+Run `python simulator/board_events.py FW byte37.csv temp37.csv` from the project root with the native runtime and private firmware library. [Source](../simulator/board_events.py) · [Regression tests](../tests/test_overlap.py). This is an offline command study, with no real RF or hardware access.

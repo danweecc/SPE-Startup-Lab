@@ -4,7 +4,7 @@ For the implemented simulator protocol, graphical panel and JSON backup includin
 
 ## What the current display request carries
 
-The [LCD protocol](../../../docs/expert-13k/README.md#character-generator) encodes 40 columns by 8 rows of character codes and 40 bytes of reverse-video bits. The 371-byte base reply includes indicators and checksum. A raw one-bit image would occupy 1,920 bytes. Term depends on the glyph definitions and layout. A changed physical display alone does not change what Term can draw.
+The [LCD protocol](https://github.com/danweecc/SPE-dash/blob/main/docs/expert-13k/README.md#character-generator) encodes 40 columns by 8 rows of character codes and 40 bytes of reverse-video bits. The 371-byte base reply includes indicators and checksum. A raw one-bit image would occupy 1,920 bytes. Term depends on the glyph definitions and layout. A changed physical display alone does not change what Term can draw.
 
 Across all 37 CPU1 images, [alc_report.py](alc_report.py) matches a 360-byte copy from a PIC32 RAM buffer to offset 9 of the serial response. On 09_11_21_B_V3.pk2 the copy starts at +0x552C with source 0xA0000BE0 and packet base 0xA0000924. There were 23 distinct source addresses across the images. This confirms a RAM source for the reply without establishing why the original developers chose it.
 

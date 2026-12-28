@@ -2,7 +2,7 @@
 
 [USB DTR/RTS, wake sources and PA supply control across 37 builds](SUPPLY.md)
 
-[Hardware index](README.md) · [Switching timeline](ROUTING.md) · [Pin matrix](PINS.md) · [Type 0x23](../SPI2.md) · [I/O comparison](io-gaps.csv)
+[Hardware index](README.md) · [Switching timeline](ROUTING.md) · [Pin matrix](PINS.md) · [Type 0x23](../docs/SPI2.md) · [I/O comparison](io-gaps.csv)
 
 **CPU2 RF0 tracks a request from CPU1. It is a poor indication of whether RF has actually stopped.** The strongest evidence comes from changing just two bits of the interprocessor message in the emulator, then comparing those results with unmodified switching and fault runs. RF0 here means port F bit zero on the second processor. RF1 and RA7 below are on CPU1.
 
@@ -12,7 +12,7 @@ All measurements used original application pairs, synthetic EEPROM and virtual p
 
 [Peer experiments and CPU2 write sites](rf0-peer.csv) · [Faults and power changes](rf0-faults.csv) · [Switching and thermal traces](rf0-thermal.csv)
 
-With the default fixture all 31 smaller applications went from RF0 high in standby to low in OPERATE. All six 2K peers did the reverse. Changing power and keying three times produced no further RF0 edges. RF0 changed back on return to standby. The isolated ADC tests leave the [PA model](../pa_supply.py) out of the feedback loop so its assumed enable polarity cannot decide the result.
+With the default fixture all 31 smaller applications went from RF0 high in standby to low in OPERATE. All six 2K peers did the reverse. Changing power and keying three times produced no further RF0 edges. RF0 changed back on return to standby. The isolated ADC tests leave the [PA model](../simulator/pa_supply.py) out of the feedback loop so its assumed enable polarity cannot decide the result.
 
 In the June 2026 V3 1.3K peer, +20D0 extracts bit 6 of type 0x23. +20E8 calls +47E8 and +480C writes the inverted level. A full LATF store can also be about a different pin. The writer column records changes in bit zero. The August 2020 2K uses +1EFC/+1F00 for bits 6/7, +4508 for ordinary RF0 control, and +23BC/+2428/+2494 on the keyed path. Offsets are hexadecimal relative to the respective application base.
 
@@ -30,7 +30,7 @@ On the older 2Ks, 11 produced a fall at 0.5 ms after release in 2011 and 250.5 m
 
 ### June 2026 2K release timer
 
-[14 boundary cases](rf0-hold.csv) · [Test](../rf0_hold.py)
+[14 boundary cases](rf0-hold.csv) · [Test](../experiments/rf0_hold.py)
 
 CPU2 +1F88/+1F8C receives the temperature field in bits 23–16. The release path +2544 through +25C4 loads RAM 0x1E8. The measured rate was 2,000 counts per simulated second.
 
@@ -48,7 +48,7 @@ CPU2 +1F88/+1F8C receives the temperature field in bits 23–16. The release pat
 
 ### RF0 and the supply level are separate
 
-In June 2026 V3 1.3K, keyed P1 codes were 95, 175 and 230 while RF0 stayed low. In June 2026 1.5K Taurus they were 95, 195 and 230. June 2026 2K left P1 unwritten and changed CPU2 RG1:RG0 from 01 to 00 and back with RF0 high. The [supply model](../PA.md) should keep a requested level separate from enable and from measured voltage. These codes do not establish volts per step.
+In June 2026 V3 1.3K, keyed P1 codes were 95, 175 and 230 while RF0 stayed low. In June 2026 1.5K Taurus they were 95, 195 and 230. June 2026 2K left P1 unwritten and changed CPU2 RG1:RG0 from 01 to 00 and back with RF0 high. The [supply model](../docs/PA.md) should keep a requested level separate from enable and from measured voltage. These codes do not establish volts per step.
 
 ### Interband operation
 
@@ -113,18 +113,18 @@ The collector logs peripheral offsets, named register groups, port reads, GPIO d
 Use the normal native Lab and C guest build prerequisites, your local firmware directory and an existing scratch directory. From the repository root, with FW and OUT set in the shell:
 
 ```sh
-python rf0_probe.py "$FW" "$OUT/rf0.jsonl"
-python rf0_probe.py "$FW" "$OUT/rfdrive.jsonl" --drive
-python interlock_probe.py "$FW" "$OUT/interlocks.jsonl"
-python rf0_hold.py "$FW" hardware/rf0-hold.csv
-python thermal_cases.py "$FW" "$OUT/tcases.jsonl"
-python thermal_cases.py "$FW" "$OUT/factor.jsonl" --factor
-python thermal_cases.py "$FW" "$OUT/taurus3.jsonl" --taurus
-python route_probe.py "$FW" "$OUT/routes.jsonl" panel
-python route_probe.py "$FW" "$OUT/reverse.jsonl" reverse
+python experiments/rf0_probe.py "$FW" "$OUT/rf0.jsonl"
+python experiments/rf0_probe.py "$FW" "$OUT/rfdrive.jsonl" --drive
+python experiments/interlock_probe.py "$FW" "$OUT/interlocks.jsonl"
+python experiments/rf0_hold.py "$FW" hardware/rf0-hold.csv
+python experiments/thermal_cases.py "$FW" "$OUT/tcases.jsonl"
+python experiments/thermal_cases.py "$FW" "$OUT/factor.jsonl" --factor
+python experiments/thermal_cases.py "$FW" "$OUT/taurus3.jsonl" --taurus
+python experiments/route_probe.py "$FW" "$OUT/routes.jsonl" panel
+python experiments/route_probe.py "$FW" "$OUT/reverse.jsonl" reverse
 (cd c-lab && python io_coverage.py "$FW" "$OUT/coverage37.json" "$OUT/coverage37.csv")
 python c-lab/io_coverage.py --replay "$OUT/coverage37.json" hardware/io-coverage.csv
-python interlock_report.py "$OUT"
+python simulator/interlock_report.py "$OUT"
 python -m unittest test_interlocks
 ```
 

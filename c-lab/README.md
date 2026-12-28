@@ -1,5 +1,7 @@
 # Dual PIC32 C lab
 
+[Development walkthrough and screenshots](../docs/DEVELOPMENT.md) · [Run the unified pair](UNIFIED.md) · [Two-radio interlock](SAFETY-LINK.md)
+
 [TX inhibit across 37 builds, CAT cables and the replacement SPI handshake](../hardware/TX-INHIBIT.md)
 
 [PA supervision, STANDBY discharge and voltage telemetry across 37 builds](../hardware/RAIL-SUPERVISION.md)
@@ -47,19 +49,19 @@ and the full image after boot. This does not test flashing or bootloader access.
 
 [Run the unified replacement firmware](UNIFIED.md) with CAT, SET, automatic ATU recall, tuning, interlocks and the SPE-dash LAB connection across 37 simulator profiles.
 
-[Run both replacement PIC32s without an SPE package](../REPLACEMENT-PAIR.md) and try CAT, live measurements and standby switching across all 31 profiles.
+[Run both replacement PIC32s without an SPE package](../docs/REPLACEMENT-PAIR.md) and try CAT, live measurements and standby switching across all 31 profiles.
 
-[SET dependencies, LAB2 connection and full EEPROM recovery](../SET-AND-RECOVERY.md) cover the 31 production builds in the development branch.
+[SET dependencies, LAB2 connection and full EEPROM recovery](../docs/SET-AND-RECOVERY.md) cover the 31 production builds in the development branch.
 
-[Development experiments with the C tuner, distributed RF tests and receive-only CPU1](../C-ATU.md) · [Dashboard speed comparison](../DASHBOARD-TIMING.md)
+[Development experiments with the C tuner, distributed RF tests and receive-only CPU1](../docs/C-ATU.md) · [Dashboard speed comparison](../docs/DASHBOARD-TIMING.md)
 
-[Dashboard connection check](../DASH-CHECK.md) · [Timing comparison](comparison.csv) · [Reference experiment](../TIMER-SWITCHING.md)
+[Dashboard connection check](../docs/DASH-CHECK.md) · [Timing comparison](comparison.csv) · [Reference experiment](../docs/TIMER-SWITCHING.md)
 
 This is an offline development target for Startup Lab. Both programs are original, freestanding little-endian MIPS32r2 code. No SPE image is needed. Only the software model supplies their startup contract, synthetic registers and interrupt context. These programs are incomplete and unsuitable for an amplifier. Do not program them onto a board. Nothing here opens a COM device, creates an SPE update package or tests a real bootloader.
 
 ## Persistent CPU1 settings
 
-[Open the CAT and SET editor](../PERSISTENT-SETTINGS.md) after installing the dependencies below. Run `python settings.py init station.sqlite 7` once and then `python settings.py gui station.sqlite`. The watcher now reads saved CAT words directly. The earlier 48-byte journal remains a separate test.
+[Open the CAT and SET editor](../docs/PERSISTENT-SETTINGS.md) after installing the dependencies below. Run `python settings.py init station.sqlite 7` once and then `python settings.py gui station.sqlite`. The watcher now reads saved CAT words directly. The earlier 48-byte journal remains a separate test.
 
 ## New experiments in 0.18.0
 
@@ -67,7 +69,7 @@ After the installs below, run these commands from this directory. Use a fresh ou
 
 - `python near.py near-local.csv` runs 216 paired tuning cases without SPE firmware. Compare the output with [the recorded trials](near.csv).
 - `python -m unittest test_virtual_config` exercises interrupted updates and checksum failures in the separate in-memory configuration store.
-- `python watch_pair.py "path/to/private-library" watch-local.csv` requires all 31 matching packages and the native helper built with `python fast_blocks.py` from the parent directory. A stock pair supplies CAT settings before a replacement CPU1 tests both inputs with an original CPU2. The PA stays inhibited. See [results and limitations](../EXPERIMENTS-31.md).
+- `python watch_pair.py "path/to/private-library" watch-local.csv` requires all 31 matching packages and the native helper built with `python fast_blocks.py` from the parent directory. A stock pair supplies CAT settings before a replacement CPU1 tests both inputs with an original CPU2. The PA stays inhibited. See [results and limitations](../docs/EXPERIMENTS-31.md).
 
 ## Run
 
@@ -112,9 +114,9 @@ The CLI rebuilds both images each time. It runs a fixed startup, TX, frequency, 
 
 The emulator supplies a shadow register context. Each guest arms its own core timer every 18,000 simulated counts. On alternating interrupts it transmits a role, sequence and flags, then checks the peer word. Three valid samples and five consecutive supply-good samples qualify startup. A missing supply at tick 50 faults CPU2. Failures latch until reset. The sequence checks are a lab design, independent of SPE's protocol.
 
-CPU1 validates three synthetic EEPROM bytes before routing. Retargeting restarts the inhibit interval. Both sides must withdraw permission before any route write. The small profile uses expander 22 hex. The 2K profile uses expander 21 bits 10–12 and reversed RF0 sense. The 1K Taurus fixture uses slots 80 and 81 for 40 m. This is separate from the legacy 1K-FA. The assumed timings, ADC thresholds, virtual power lines and 20 m Taurus slot are examples. For the routing demo the only accepted frequencies are 7140, 7160 and 14200 kHz. The keypad models ANT only. The routing demo has no general band plan or configuration writer. The separate [scalar tuner](../SCALAR.md) runs only under its own harness with synthetic ADC drive and no PA grant. It uses virtual scratch bytes 0x300–0x302.
+CPU1 validates three synthetic EEPROM bytes before routing. Retargeting restarts the inhibit interval. Both sides must withdraw permission before any route write. The small profile uses expander 22 hex. The 2K profile uses expander 21 bits 10–12 and reversed RF0 sense. The 1K Taurus fixture uses slots 80 and 81 for 40 m. This is separate from the legacy 1K-FA. The assumed timings, ADC thresholds, virtual power lines and 20 m Taurus slot are examples. For the routing demo the only accepted frequencies are 7140, 7160 and 14200 kHz. The keypad models ANT only. The routing demo has no general band plan or configuration writer. The separate [scalar tuner](../docs/SCALAR.md) runs only under its own harness with synthetic ADC drive and no PA grant. It uses virtual scratch bytes 0x300–0x302.
 
-Run **python run.py --serve** to expose CPU1 UART2 on localhost for the [SPE-dash LAB transport](../DASH-CHECK.md). [remote.c](remote.c) implements STATUS (90 hex), LCD (80), an acknowledgement for RCU off (81) and ANT (04). The model, band, operating state, TX, antenna and fault can vary. Meter readings are placeholders. The example has no settings reader or modem-line wake. Use **python run.py --serve --spi-loss** to simulate a broken internal link and check the dashboard alarm.
+Run **python run.py --serve** to expose CPU1 UART2 on localhost for the [SPE-dash LAB transport](../docs/DASH-CHECK.md). [remote.c](remote.c) implements STATUS (90 hex), LCD (80), an acknowledgement for RCU off (81) and ANT (04). The model, band, operating state, TX, antenna and fault can vary. Meter readings are placeholders. The example has no settings reader or modem-line wake. Use **python run.py --serve --spi-loss** to simulate a broken internal link and check the dashboard alarm.
 
 ## Reading the comparison
 

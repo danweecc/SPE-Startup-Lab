@@ -1,6 +1,6 @@
 # Power level, supply selection and V PA
 
-[Hardware reference](README.md) · [Supply protection](SUPPLY-FAULTS.md) · [Calibration](../CALIBRATION.md) · [37-build command traces](power-study/power-path.csv)
+[Hardware reference](README.md) · [Supply protection](SUPPLY-FAULTS.md) · [Calibration](../docs/CALIBRATION.md) · [37-build command traces](power-study/power-path.csv)
 
 ## Reproduce a measured 1.3K-FA
 
@@ -27,7 +27,7 @@ The POWER key changes the level field in CPU1 SPI type 0x23 bits 5:4. The simula
 | 1K Taurus pk5 | 1 | HALF/FULL use the first two P1 bytes. No third level reached |
 | 2K pk1 | 6 | CPU2 RG1:RG0 = 11, 01, 00 in LOW, MID, MAX order |
 
-All 31 smaller builds left CPU2 RG1:RG0 at 00 in these trials. On 2K, the 2011 relay circuit selects different supply programming resistances. The unused 10 combination was not generated. See the [selector model](../wiring.py). No 2K P1 command was observed. CPU1 RG0/RG1 are separate ALC lines.
+All 31 smaller builds left CPU2 RG1:RG0 at 00 in these trials. On 2K, the 2011 relay circuit selects different supply programming resistances. The unused 10 combination was not generated. See the [selector model](../simulator/wiring.py). No 2K P1 command was observed. CPU1 RG0/RG1 are separate ALC lines.
 
 On smaller units, CPU1 loads P1 from virtual EEPROM 0x80A3, 0x80A4 and 0x80A5. Codes 0–254 are accepted. Erased bytes select firmware fallbacks. Each package was tested at five POWER positions in each of five fixtures, for 925 samples. The fixtures were erased calibration fields, P1 = 87/159/219, voltage gain = 1100, both changes, and P1 = 160/160/160. Inapplicable fields were left untouched. Levels were sampled in OPERATE RX on 40 m. An equal-code test left P1 constant even as the LCD level changed. RA6 continued to follow MAX on all four pk4 builds. Its electrical function remains unconfirmed. P0 is logged separately and controls ALC.
 
@@ -53,7 +53,7 @@ V10    = (base10 * gain) // 1000
 
 The order of rounding matters. On 36 packages, the little-endian gain comes from 0x80DD–0x80DE with the accepted range 800–1200. Fallbacks observed were 995, 1000, 1006, 1010 and 1013. May 2011 pk1 uses the first line alone. The [executable check](power-study/voltage-check.csv) compared 147,456 outputs against the original MIPS routines, covering all 1024 ADC codes at each tested gain. Its RAM addresses are offsets. The [direct read survey](power-study/voltage-uses.csv) lists additional GP-relative uses. A direct read scan cannot rule out pointer-based uses.
 
-At fixed AN1 = 500, changing gain from 1010 to 1100 changed the reading from 39.4 to 43.0 V without changing the selected command. In the opposite experiment stepping AN1 through 500, 400, 600, 300 and 500 left the level, P1 and selector unchanged on all 37 builds. These tests support separate command and measurement paths in receive. They do not establish that voltage is used only for display. Some builds also test below 3.0 V during shutdown. See [earlier discharge tests](../RAILS.md).
+At fixed AN1 = 500, changing gain from 1010 to 1100 changed the reading from 39.4 to 43.0 V without changing the selected command. In the opposite experiment stepping AN1 through 500, 400, 600, 300 and 500 left the level, P1 and selector unchanged on all 37 builds. These tests support separate command and measurement paths in receive. They do not establish that voltage is used only for display. Some builds also test below 3.0 V during shutdown. See [earlier discharge tests](../docs/RAILS.md).
 
 ## Display timing
 
@@ -68,14 +68,14 @@ All 31 smaller builds contain a two-count change check. For example in 08_06_26_
 From the lab root with native support built, FW pointing to the private collection and an existing scratch directory in OUT, use the following commands. The final unit tests use the published data without needing product images.
 
 ~~~powershell
-python power_path.py "$env:FW" "$env:OUT/power-path.csv"
-python power_path.py "$env:FW" "$env:OUT/fitted.csv" fit
-python power_path.py "$env:FW" "$env:OUT/varied.csv" vary
-python power_path.py "$env:FW" "$env:OUT/settled.csv" settled
-python voltage_check.py "$env:FW" "$env:OUT/voltage-check.csv"
-python voltage_uses.py "$env:FW" "$env:OUT/voltage-uses.csv"
-python voltage_lag.py "$env:FW" "$env:OUT/lag.csv"
-python power_rx.py "$env:FW" "$env:OUT/rx-repeat.csv"
+python experiments/power_path.py "$env:FW" "$env:OUT/power-path.csv"
+python experiments/power_path.py "$env:FW" "$env:OUT/fitted.csv" fit
+python experiments/power_path.py "$env:FW" "$env:OUT/varied.csv" vary
+python experiments/power_path.py "$env:FW" "$env:OUT/settled.csv" settled
+python experiments/voltage_check.py "$env:FW" "$env:OUT/voltage-check.csv"
+python experiments/voltage_uses.py "$env:FW" "$env:OUT/voltage-uses.csv"
+python experiments/voltage_lag.py "$env:FW" "$env:OUT/lag.csv"
+python experiments/power_rx.py "$env:FW" "$env:OUT/rx-repeat.csv"
 python -m unittest test_power_path test_pa_supply
 ~~~
 

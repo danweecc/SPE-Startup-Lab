@@ -1,12 +1,12 @@
 # SPI2 scheduling and stale control decisions
 
-[Hardware index](README.md) · [Signal confidence](SIGNAL-CONFIDENCE.md) · [Protocol](../SPI2.md) · [Replacement pair](../c-lab/SAFETY-LINK.md)
+[Hardware index](README.md) · [Signal confidence](SIGNAL-CONFIDENCE.md) · [Protocol](../docs/SPI2.md) · [Replacement pair](../c-lab/SAFETY-LINK.md)
 
 **CPU2 can accept PTT2 and later release the input 1 inhibit.** An older operating report can change the selector between these decisions. Withholding the old selection in a controlled replay corrected all 124 previously observed mismatches. This is an offline result for the application images. There is no measurement of either radio, RF output or physical contact state here.
 
 ## From enqueue to use
 
-[All 489 direct caller records](rf-study/queue2.csv) · [Trace code](../spi_arbitration.py)
+[All 489 direct caller records](rf-study/queue2.csv) · [Trace code](../simulator/spi_arbitration.py)
 
 Across 37 pairs, all 74 applications share the same queue routine instructions after masking RAM offsets. Offsets are hexadecimal relative to each application base. Both CPUs have two independent outgoing rings of 64 words each. Each ring holds **63 pending words**. The writer increments its index modulo 64 and advances the reader too if they meet, discarding the oldest entry. The reader returns zero on empty. There is no per-entry age or cancellation when a new value for the same field arrives.
 
@@ -41,7 +41,7 @@ With PTT1 held, supplying one simulated release in an idle slot changed all four
 
 ## Which other controls can change?
 
-[Single-word trials](rf-study/replay.csv) · [Stimulus](../spi_replay.py)
+[Single-word trials](rf-study/replay.csv) · [Stimulus](../experiments/spi_replay.py)
 
 Each test starts from the same keyed checkpoint or the same subsequent standby checkpoint. We inserted one word in an idle receive slot, then watched for 80 ms. The unchanged control remained stable in every run. Except for the recorded prior report, flipped fields are synthetic sensitivity tests. They establish what a delayed field can influence. They do not establish that every such delay happens naturally.
 
@@ -57,7 +57,7 @@ In November 2021 B pk2 the prior status changed RF0 at 0.5 ms and inhibit at 1 m
 
 ## CPU2 AN8 and the module warning
 
-[Sensor sweep](rf-study/peer_heat.csv) · [Receive substitution](rf-study/relay.csv) · [Harness](../peer_thermal.py)
+[Sensor sweep](rf-study/peer_heat.csv) · [Receive substitution](rf-study/relay.csv) · [Harness](../simulator/peer_thermal.py)
 
 All six 2K builds send CPU2 AN0 in bits 9–0 and AN8 in bits 25–16 of type 01. The other 31 did not send this report here. The 2017, both August 2020 and June 2026 2K builds showed **IN1: POSSIBLE MODULE FAULT** at AN8 code 160, with RF1 high by the 1110 ms sample. Codes 155 through 159 did not trigger this in two seconds. Raising AN0 alone to 160 changed OC1 without this warning. The 2011 and 2016 builds did not show the same response even at AN8 code 220 in the tested window.
 
@@ -65,17 +65,17 @@ Replacing only the received type 01 value with AN0=75, AN8=160 while the simulat
 
 ## Reproduce offline
 
-Use the normal native Lab environment with the root on PYTHONPATH. FW is the private library directory. Outputs are new CSVs in the working directory. The final two commands need the replacement watch guests built.
+Use the normal native Lab environment with the [experiment paths](../experiments/README.md) on PYTHONPATH. FW is the private library directory. Outputs are new CSVs in the working directory. The final two commands need the replacement watch guests built.
 
 ~~~text
-python spi_arbitration.py FW queue2.csv
-python spi_replay.py FW replay.csv
-python peer_thermal.py FW peer_heat.csv
-python peer_thermal.py FW relay.csv --pk1 --relay
+python simulator/spi_arbitration.py FW queue2.csv
+python experiments/spi_replay.py FW replay.csv
+python simulator/peer_thermal.py FW peer_heat.csv
+python simulator/peer_thermal.py FW relay.csv --pk1 --relay
 python c-lab/ptt_modes.py FW stages.csv --stages
 python c-lab/ptt_modes.py FW drop.csv --stages --drop
 python c-lab/dual_trials.py dual.csv
 python c-lab/link_trials.py link-check.csv
 ~~~
 
-[Regression checks](../test_arbitration.py) use the recorded summaries without firmware.
+[Regression checks](../tests/test_arbitration.py) use the recorded summaries without firmware.

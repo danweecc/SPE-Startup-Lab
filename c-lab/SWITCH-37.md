@@ -34,7 +34,7 @@ A simulator radio should continue answering CAT requests and confirm the selecte
 
 ## What expander 0x21 bit 7 switches
 
-The low seven bits of port A encode L. Bit 7 tracks K_OUT separately. On the 2K-FA drawings pages 27-29, ISO8 drives K_OUT_B through Q1 to K15A. Contact K15B selects direct RF-4 from J5 or filtered RF-2 for the SWR meter. The assignment to smaller boards is inferred from matching behaviour. See [switching evidence](../SWITCH-CONTROL.md).
+The low seven bits of port A encode L. Bit 7 tracks K_OUT separately. On the 2K-FA drawings pages 27-29, ISO8 drives K_OUT_B through Q1 to K15A. Contact K15B selects direct RF-4 from J5 or filtered RF-2 for the SWR meter. The assignment to smaller boards is inferred from matching behaviour. See [switching evidence](../docs/SWITCH-CONTROL.md).
 
 In all 37 repeat runs K_OUT rose 1 to 2 ms after key-down. CPU1 RF1 went high at or before K_OUT fell, 2 to 30 ms after release, before subsequent route changes. CPU1 RF1 is a bias-control candidate and CPU2 RF0 a supply-control candidate. K_OUT alone cannot establish PA inhibition.
 
@@ -52,7 +52,7 @@ At 14.050 MHz approach direction matters. Use the held selector when saving manu
 
 ## Active-low hardware warnings
 
-The [2K board evidence](../MOTHERBOARD.md) identifies two CPU1 lines. U28 via D1 and U23A feeds /PW_IN_PROT on RA14. U27 via D4, RC and U23B feeds /SWR1_PROT on RA15. D7 and D6 also feed the analog bias path. CPU2 RA14 is a different supply signal. ADC overheating and supply checks are separate. Pin injection isolates the digital response from the comparator transfer function.
+The [2K board evidence](../docs/MOTHERBOARD.md) identifies two CPU1 lines. U28 via D1 and U23A feeds /PW_IN_PROT on RA14. U27 via D4, RC and U23B feeds /SWR1_PROT on RA15. D7 and D6 also feed the analog bias path. CPU2 RA14 is a different supply signal. ADC overheating and supply checks are separate. Pin injection isolates the digital response from the comparator transfer function.
 
 | Held low for 1.5 s | Standby RX | Operate RX | PTT without forward sample | PTT with AN0 and AN2 at 250 |
 |---|---:|---:|---:|---:|

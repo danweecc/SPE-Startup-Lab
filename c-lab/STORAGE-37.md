@@ -73,9 +73,9 @@ Forward normally uses AN2 and reverse uses AN3. The two AN0 substitutions clamp 
 From tools/startup-lab with the normal dependencies and the sibling menu-lab directory on PYTHONPATH, substitute a local private package directory for LIBRARY. Use an empty temporary directory for RAM. Keep the generated RAM and vendor files private.
 
 ```text
-python standby_probe.py LIBRARY standby.csv
-python detector_fixtures.py LIBRARY - - - - RAM
-python antenna_audit.py LIBRARY - - - - RAM detector.csv
+python experiments/standby_probe.py LIBRARY standby.csv
+python simulator/detector_fixtures.py LIBRARY - - - - RAM
+python experiments/antenna_audit.py LIBRARY - - - - RAM detector.csv
 cd c-lab
 python storage_audit.py LIBRARY map.csv
 python -c "from build import build; build(True)"

@@ -18,7 +18,7 @@ from plant import swr
 
 
 def tasks():
-    with open(Path(__file__).resolve().parents[1] / "tr0003-bands.csv") as f:
+    with open(Path(__file__).resolve().parents[1] / "evidence/tr0003-bands.csv") as f:
         loads = {
             int(r["kHz"]): complex(float(r["R"]), float(r["X"]))
             for r in csv.DictReader(f)

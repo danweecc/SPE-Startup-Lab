@@ -96,8 +96,8 @@ Firmware and the available 2K drawings cannot uniquely resolve those physical un
 Use the native environment described in the [switching audit](SWITCH-AUDIT.md#reproduce-offline). Only the first two captures require private original firmware. Run in a disposable checkout with the repository root on PYTHONPATH.
 
 ~~~sh
-python exposure_capture.py "$FW" hardware/rf-study/exposure-pins.csv
-python mode_trials.py "$FW" hardware/rf-study/timer-modes.csv
+python simulator/exposure_capture.py "$FW" hardware/rf-study/exposure-pins.csv
+python experiments/mode_trials.py "$FW" hardware/rf-study/timer-modes.csv
 cd c-lab
 python -c "from build import build; build(watch=True)"
 python contact_exposure.py ../hardware/rf-study/exposure.csv

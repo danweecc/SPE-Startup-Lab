@@ -16,7 +16,7 @@ These are offline observations of stock application pairs. Only the [2011 2K dra
 | 1.5K Taurus | 4 | 0x22 | OC1 and OC2 | CPU1 RA6 follows MAX in all four power sweeps |
 | 1K Taurus | 1 | 0x22 | OC1 and OC2 | June 2026 sample. No RA6 transition in this sweep |
 
-The original 1K-FA is outside this study. The [profiles](../board_profiles.py) match both application hashes, then use a matching release name to resolve duplicate pairs. Unlabelled identical pairs can report both models. Unknown pairs remain unclassified. A profile describes the package being emulated, not the hardware series or factory options of a particular amplifier.
+The original 1K-FA is outside this study. The [profiles](../simulator/board_profiles.py) match both application hashes, then use a matching release name to resolve duplicate pairs. Unlabelled identical pairs can report both models. Unknown pairs remain unclassified. A profile describes the package being emulated, not the hardware series or factory options of a particular amplifier.
 
 Open **I2C / filters** and step BAND+. Read the driven word and the decoded group together. The 2K model retains its opto fault controls. On the other boards the lab exposes 16 lines F0–F15 in the optional contact model, including upper-byte commands. The label requires both ports configured for output and an exact known word. The raw lines can show intermediate states. Contact delay, bounce and fan RPM remain illustrative. The board supply fixture synthesizes AN3–5 rails only for the 2K. CPU1 LCD PWM is separate from CPU2 fan PWM.
 
@@ -75,8 +75,8 @@ The [per-build file](gpio-activity.csv) separates startup direction settings fro
 
 Run from the lab directory with native execution available and the private package library supplied locally.
 
-    python board_survey.py PATH_TO_LIBRARY board.jsonl
-    python board_report.py board.jsonl
-    python test_board_profiles.py
+    python experiments/board_survey.py PATH_TO_LIBRARY board.jsonl
+    python experiments/board_report.py board.jsonl
+    python tests/test_board_profiles.py
 
 The first two commands run the stock pairs and generate the CSVs. The last command replays 481 measured band observations without firmware. The main sweep records 13 band steps per build, two antenna selections, both inputs, power, tune and cancel requests, transmit, receive, thermal stimuli and a drive fault. Each stage lists its final words and every changed 0x22 word in order. Blank change fields mean no observed change. The separate active tuning trial appears in atu_samples and atu22. The GPIO survey uses the output directions in [io.jsonl](io.jsonl). Results cover these fixtures and builds, not every possible service mode or board option.

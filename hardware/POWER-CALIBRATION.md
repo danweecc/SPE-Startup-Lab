@@ -1,6 +1,6 @@
 # Power meter calibration and protection
 
-[Hardware reference](README.md) · [Calibration editors and EEPROM](../CALIBRATION.md) · [RF measurement chain](RF-CHAIN.md) · [37-build thresholds and code offsets](rf-study/multiplier-limits.csv) · [Paired trials](rf-study/multiplier-trials.csv)
+[Hardware reference](README.md) · [Calibration editors and EEPROM](../docs/CALIBRATION.md) · [RF measurement chain](RF-CHAIN.md) · [37-build thresholds and code offsets](rf-study/multiplier-limits.csv) · [Paired trials](rf-study/multiplier-trials.csv)
 
 **The RF multiplier changes more than the meter.** Every tested application uses the corrected PA reading when deciding whether to reduce sustained high power. Eight also use it to decide whether to start the software timer for an asserted SWR protection input. A meter adjustment can therefore change the detector level at which protection responds. The numerical comparison constants stay fixed.
 
@@ -80,11 +80,11 @@ If the same measurement plane gives 95 W indicated and 100 W reference, the erro
 Run these commands from the project root with the private firmware library available for the first two. The tests use the saved tables alone.
 
 ```text
-python multiplier_trials.py FIRMWARE_DIRECTORY trials.csv
-python multiplier_limits.py FIRMWARE_DIRECTORY limits.csv
+python experiments/multiplier_trials.py FIRMWARE_DIRECTORY trials.csv
+python experiments/multiplier_limits.py FIRMWARE_DIRECTORY limits.csv
 python -m unittest test_multiplier
 ```
 
-[Paired replay](../multiplier_trials.py) changes one 40 m virtual EEPROM RF cell before boot, 80 versus 120 percent for discrimination only. Each pair starts from equivalent virtual boards with the same ADC stimulus. There are 446 paired scenarios, 892 runs, three observations per run. The case names near5 and near30 refer to approximate detector stimuli. The pin cases assert the SWR input, swr and near30 also raise reverse, ratio30 raises reverse alone, current and zero apply high current with small or zero forward. First inhibition is the first observed RF1 high in 0.5 ms slices. A blank means none yet. The preselected operating level is not MAX in every trial.
+[Paired replay](../experiments/multiplier_trials.py) changes one 40 m virtual EEPROM RF cell before boot, 80 versus 120 percent for discrimination only. Each pair starts from equivalent virtual boards with the same ADC stimulus. There are 446 paired scenarios, 892 runs, three observations per run. The case names near5 and near30 refer to approximate detector stimuli. The pin cases assert the SWR input, swr and near30 also raise reverse, ratio30 raises reverse alone, current and zero apply high current with small or zero forward. First inhibition is the first observed RF1 high in 0.5 ms slices. A blank means none yet. The preselected operating level is not MAX in every trial.
 
-[Limit replay](../multiplier_limits.py) executes the stock CPU1 comparison and clock routines with screen eligibility supplied and auxiliary calls stubbed. It checks one count below and at the limit with contrasting peak words, then searches for the first reducing tick across 165 build/selector combinations. This isolates the decision from other protections. The pin column comes from a separate instruction inspection. Reader columns list GP-relative halfword load offsets in hex, with an immediately following same-register comparison constant in decimal where detected. They do not cover every indirect read or downstream use. These tests do not measure a real PA, prove analog cutoffs or certify a calibration.
+[Limit replay](../experiments/multiplier_limits.py) executes the stock CPU1 comparison and clock routines with screen eligibility supplied and auxiliary calls stubbed. It checks one count below and at the limit with contrasting peak words, then searches for the first reducing tick across 165 build/selector combinations. This isolates the decision from other protections. The pin column comes from a separate instruction inspection. Reader columns list GP-relative halfword load offsets in hex, with an immediately following same-register comparison constant in decimal where detected. They do not cover every indirect read or downstream use. These tests do not measure a real PA, prove analog cutoffs or certify a calibration.

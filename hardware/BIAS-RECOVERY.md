@@ -94,7 +94,7 @@ Use the native lab setup, build both replacement processors and keep the reposit
 ~~~sh
 python recovery_study.py ../hardware/rf-study/rf-live.csv recovery.csv
 python shunt_study.py ../hardware/rf-study/rf-live.csv shunt.csv
-python guard_trials.py travel.csv travel
+python simulator/guard_trials.py travel.csv travel
 python pulse_trials.py pulse.csv
 python -m unittest test_recovery
 ~~~

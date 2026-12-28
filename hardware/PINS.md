@@ -105,7 +105,7 @@ The all-output 0x21 exception is 17_05_11_A.pk1. At CPU1 0x21, EC leaves B2 and 
 
 ## Peripheral counts
 
-Cells count builds with an observed enable or ADC conversion. CPU1 uses an external Timer 4 clock on RC3 in every build. The 32-bit timer uses Timer 5 as its upper half. There need not be a separate Timer 5 enable. See [frequency counter](../RF-COUNTER.md). CPU2 Timer 2 and OC2 are enabled on the 31 non-2K builds. Their shared occurrence does not prove a particular timer selection or load. All 31 write nonzero OC2RS in the extended heat test. The shorter pin survey captured one case with only zero. The register observations are in the raw file.
+Cells count builds with an observed enable or ADC conversion. CPU1 uses an external Timer 4 clock on RC3 in every build. The 32-bit timer uses Timer 5 as its upper half. There need not be a separate Timer 5 enable. See [frequency counter](../docs/RF-COUNTER.md). CPU2 Timer 2 and OC2 are enabled on the 31 non-2K builds. Their shared occurrence does not prove a particular timer selection or load. All 31 write nonzero OC2RS in the extended heat test. The shorter pin survey captured one case with only zero. The register observations are in the raw file.
 
 | Resource | 2K-FA (6) | 1.3K-FA (13) | 1.5K-FA (13) | 1.5K Taurus (4) | 1K Taurus (1) |
 | --- | --- | --- | --- | --- | --- |
@@ -152,13 +152,13 @@ Cells count builds with an observed enable or ADC conversion. CPU1 uses an exter
 
 ## Method
 
-[io_survey.py](../io_survey.py) hooks writes to PIC32 TRIS, PORT, LAT and their CLR/SET/INV aliases. It also records peripheral enables, ADC channels and expander directions. Each pair boots with synthetic tuner data, then receives LCD, antenna, band, OPERATE, both PTT and input stimuli. Requests may be ignored by the application. Whole-port reads are deliberately excluded as proof of individual input use. Earlier [pin inventory](../gpio.csv) supplies reference net names. See the [Microchip register map](https://ww1.microchip.com/downloads/en/devicedoc/pic32mx_datasheet_v2_61143b.pdf#page=113).
+[io_survey.py](../simulator/io_survey.py) hooks writes to PIC32 TRIS, PORT, LAT and their CLR/SET/INV aliases. It also records peripheral enables, ADC channels and expander directions. Each pair boots with synthetic tuner data, then receives LCD, antenna, band, OPERATE, both PTT and input stimuli. Requests may be ignored by the application. Whole-port reads are deliberately excluded as proof of individual input use. Earlier [pin inventory](../evidence/gpio.csv) supplies reference net names. See the [Microchip register map](https://ww1.microchip.com/downloads/en/devicedoc/pic32mx_datasheet_v2_61143b.pdf#page=113).
 
 Regenerate the tables with Python 3.12 and the root requirements installed. Only the first two commands require native execution and the private library. Run the last command alone to rebuild from the published observations.
 
     python fast_blocks.py
-    python io_survey.py PATH_TO_LIBRARY hardware/io.jsonl
-    python io_report.py
+    python simulator/io_survey.py PATH_TO_LIBRARY hardware/io.jsonl
+    python experiments/io_report.py
 
 ## CPU1
 

@@ -1,6 +1,6 @@
 # Comparing original and replacement firmware in Startup Lab
 
-[Run the unified pair](UNIFIED.md) | [Profile inventory](../FIRMWARE-REGISTER.md)
+[Run the unified pair](UNIFIED.md) | [Profile inventory](../docs/FIRMWARE-REGISTER.md)
 
 **Offline experiment only.** Run the supplied programs on private virtual EEPROMs. No flash procedure, physical serial port, RF source or amplifier is required. Never install the simulation binaries on an amplifier. The test reports describe behavior observed in these fixtures. They cannot establish safe limits, relay timings, calibration or recovery procedures for a physical amplifier.
 

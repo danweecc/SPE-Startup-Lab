@@ -37,7 +37,7 @@ def generate(args):
     for path in args[2:]:
         for x in map(json.loads, open(path)):
             data[x["id"]].append(x)
-    previous = {r["file"]: r for r in csv.DictReader(open("../service-reset.csv"))}
+    previous = {r["file"]: r for r in csv.DictReader(open("../evidence/service-reset.csv"))}
 
     def writer(name, fields):
         f = open(folder / (name + ".csv"), "w", newline="")

@@ -8,7 +8,7 @@ All timings below are simulated. The test uses the 2K reference wake circuit, sy
 
 ## Controlled comparison
 
-The [earlier wake test](SUPPLY.md) included a simulated 25 ms logic ramp. Here the applications start at t = 0 with REMOTE ON already asserted. We release at 6,525 or 14,525 ms to align with those earlier tests. The CAT fixture changes the synthetic configuration at 0x8029 using [configured()](../rx28.py). No radio traffic is needed. The display column is captured just before release. The final observation extends 5.6 s beyond release or ends when logic power drops.
+The [earlier wake test](SUPPLY.md) included a simulated 25 ms logic ramp. Here the applications start at t = 0 with REMOTE ON already asserted. We release at 6,525 or 14,525 ms to align with those earlier tests. The CAT fixture changes the synthetic configuration at 0x8029 using [configured()](../simulator/rx28.py). No radio traffic is needed. The display column is captured just before release. The final observation extends 5.6 s beyond release or ends when logic power drops.
 
 | Setup | Armed before release | Shut down |
 |---|---:|---:|
@@ -105,7 +105,7 @@ The ADC experiment includes idle, keyed, warm receive and warm receive with CPU2
 
 ## Virtual wiring inventory
 
-[Per-build CSV](wiring.csv) · [Read-only model](../wiring.py) · [Model comparison](PINS.md)
+[Per-build CSV](wiring.csv) · [Read-only model](../simulator/wiring.py) · [Model comparison](PINS.md)
 
 Each build has 200 processor pins and 64 expander positions. Use `inventory()[build]["CPU2", "RG15"]` or `inventory()[build]["CPU1 0x22", "B2"]`. The 2011 net column is always reference information. The evidence column separates 2K drawing references, observed firmware activity without a confirmed destination, inferred filter assignments, package pins and unknowns. Family activity is aggregated. Individual observations come from the I/O comparison, ADC survey, switching and thermal captures. A blank per-build observation is not proof of absence. Records never authorize output or change virtual pin directions.
 
@@ -114,11 +114,11 @@ Each build has 200 processor pins and 64 expander positions. Use `inventory()[bu
 Use the native simulator prerequisites and a local firmware directory. Use scratch outputs for the probes. The wiring and site generators rebuild the checked-in tables from the corresponding reference captures.
 
 ```sh
-python remote_arm.py "$FW" arm.csv
-python remote_arm.py "$FW" bounce.csv --bounce
-python adc_survey.py "$FW" survey.csv
-python adc_survey.py "$FW" control.csv --control
-python acquisition_sites.py "$FW"
-python wiring.py
+python experiments/remote_arm.py "$FW" arm.csv
+python experiments/remote_arm.py "$FW" bounce.csv --bounce
+python experiments/adc_survey.py "$FW" survey.csv
+python experiments/adc_survey.py "$FW" control.csv --control
+python experiments/acquisition_sites.py "$FW"
+python simulator/wiring.py
 python -m unittest test_remote_arm test_supply_logic test_interlocks
 ```

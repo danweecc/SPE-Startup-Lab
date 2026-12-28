@@ -8,7 +8,7 @@ This experiment runs two replacement MIPS programs continuously on the simulated
 
 ## Start the lab
 
-From tools/startup-lab in the development checkout, with Python 3.12 and the [local build dependencies](../PERSISTENT-SETTINGS.md), run the following once.
+From the Startup Lab repository root, with Python 3.12 and the [local build dependencies](../docs/PERSISTENT-SETTINGS.md), run the following once.
 
 ~~~powershell
 python -m pip install -r requirements.txt
@@ -60,7 +60,7 @@ with Client() as c:
         # c.call("atu_store", **route, generation=result["generation"], record=[15, 311, 1])
 ~~~
 
-Scope is 0 or 1. Antenna is 1 through 6. Slot is a profile selector. Direct access can address dormant memories, so use the active route for a live test. Record fields are L (0..127), C (0..1023) and capacitor side (0 or 1). An unused or invalid record reads as None. Writes require current generation and idle writable standby. The commands lab, stimulus, control, atu_read and atu_store are private simulator extensions. Existing show, preview, apply, backup, verify and restore remain available. See [settings and recovery](../SET-AND-RECOVERY.md).
+Scope is 0 or 1. Antenna is 1 through 6. Slot is a profile selector. Direct access can address dormant memories, so use the active route for a live test. Record fields are L (0..127), C (0..1023) and capacitor side (0 or 1). An unused or invalid record reads as None. Writes require current generation and idle writable standby. The commands lab, stimulus, control, atu_read and atu_store are private simulator extensions. Existing show, preview, apply, backup, verify and restore remain available. See [settings and recovery](../docs/SET-AND-RECOVERY.md).
 
 ## Reproduce the tests
 

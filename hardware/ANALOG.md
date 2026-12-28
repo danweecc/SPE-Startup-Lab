@@ -8,7 +8,7 @@ The 37 application pairs include six 2K, 31 smaller packages and no original non
 
 **On all six 2K builds CPU1 uses the analog peak detector to calculate PA gain on the first DISPLAY page.** The normal PA OUT row instead responds to the digital peak of AN0. The two channels can diverge on a changing envelope.
 
-[ADC and RAM dependencies](an8.csv) · [222 page comparisons](an8-lcd.csv) · [Replay](../an8_trace.py)
+[ADC and RAM dependencies](an8.csv) · [222 page comparisons](an8-lcd.csv) · [Replay](../experiments/an8_trace.py)
 
 CPU1 AN8 (RB8, pin 32) is PD1_PEP on sheet SCE-PE000083 M1, PDF pages 15 and 18. CPU2 AN8 is a different input, TMP3 on this drawing. At fixed AN0/1/2/3 of 180/8/180/8, six independent trials per package varied AN8 and AN4, starting from the same keyed 40 m snapshot. We sampled the normal screen, pressed DISPLAY, then read the page 850 simulated ms after the key operation.
 
@@ -39,11 +39,11 @@ On the other 31, changing only AN8 left both sampled screens unchanged. No direc
 2. Use **Memory → Motherboard inspector** to compare CPU1 RB0, RB4 and RB8. In a simulated transmission remove the virtual drive. The direct output envelope falls rapidly while the two peak capacitors discharge more slowly. Use the replay CSVs to see sub-second events that the inspector's host refresh may miss.
 3. In OPERATE use DISPLAY to inspect PA gain on a 2K. Compare the endpoint with the normal PA OUT reading. Test Connected, Open cable and Slow radio separately. Releasing the RF bench restores the original ADC controls.
 
-[Model source](../analog_rf.py) · [Radio response](../radio_alc.py) · [ALC input 1](analog-loop.csv) · [ALC input 2](analog-loop2.csv)
+[Model source](../simulator/analog_rf.py) · [Radio response](../simulator/radio_alc.py) · [ALC input 1](analog-loop.csv) · [ALC input 2](analog-loop2.csv)
 
 The two meter planes each have forward and reverse pickup models. The input is forward watts and the magnitude of the reflection coefficient at each plane. Reverse power is forward power times the squared magnitude of that coefficient. Both planes presently use the same forward power. Insertion loss, network circulating power, directivity and mismatch-dependent transformer behaviour remain unmeasured.
 
-* SCE-PE000085, page 33, supplies the 1N34 pair, 0.6/0.9 V at 90 W, 1.87 kΩ series resistors, unequal dividers, 5 kΩ trims, 220 pF and 10 nF stages. The code follows the [existing loaded pole model](../detector_audit.py) with a 100 kΩ load and effective 21/11 nF final capacitances. The second meter uses the same approximation. Backward Euler steps of at most 50 µs solve the coupled capacitor nodes with a one-way recharge clamp.
+* SCE-PE000085, page 33, supplies the 1N34 pair, 0.6/0.9 V at 90 W, 1.87 kΩ series resistors, unequal dividers, 5 kΩ trims, 220 pF and 10 nF stages. The code follows the [existing loaded pole model](../simulator/detector_audit.py) with a 100 kΩ load and effective 21/11 nF final capacitances. The second meter uses the same approximation. Backward Euler steps of at most 50 µs solve the coupled capacitor nodes with a one-way recharge clamp.
 * The default 35 mV soft knee, central trim, 3.3 V ADC reference and ideal recharge are assumptions. The soft knee interpolates between square-law and linear detection. It is not a fitted 1N34 curve. Steady reference outputs are 186 and 279 counts. Do not fit stock firmware calibration to this fixture.
 * On page 15, U25/Q1 and U29/Q4 charge separate capacitors. R5/C4 and R30/C13 are both 2.2 MΩ and 100 nF. Their nominal discharge constant is **220 ms**. The fixture uses the higher of the incoming voltage and the previous voltage times exp(−Δt/220 ms). The idealized input reference is 1.5 V at 50 W. A 220 ms interval without drive leaves roughly 36.8% of peak voltage. The LCD hold and the ADC averaging windows are separate.
 * The new detector generates the ADC inputs. The existing optional hardware comparator model remains separate and consumes its own drive/SWR stimuli. Protection timing is not an output of a transistor-level simulation.
@@ -62,7 +62,7 @@ There are three separate questions here. Which interrupt does the processor serv
 
 ### CPU2 RD12 / IC5
 
-[Duty sweep](duty.csv) · [Replay](../capture_duty.py) · [IC1–4 status bits and PWM responses](RF-CHAIN.md#cooling-and-capture-feedback)
+[Duty sweep](duty.csv) · [Replay](../experiments/capture_duty.py) · [IC1–4 status bits and PWM responses](RF-CHAIN.md#cooling-and-capture-feedback)
 
 The previous simulator latched IFS0 bit 21 without dispatching the IC5 vector. Both the Python and native loops now service CPU2 vector 21. The original 629-stage fan experiment was repeated with identical results. Its flag-only omission test cannot establish what IC5 does with valid edge timing.
 
@@ -78,7 +78,7 @@ In July 2018 pk2 the first edge must be high. CPU2 +41CC…+4248 uses 10000 × (
 
 ### FAN5 and power supply fans
 
-[Receive trials](rd9.csv) · [Keyed trials](rd9-tx.csv) · [Pin replay](../rd9_trace.py)
+[Receive trials](rd9.csv) · [Keyed trials](rd9-tx.csv) · [Pin replay](../experiments/rd9_trace.py)
 
 The 2K drawing on pages 8, 14 and 18 routes FAN5_SPIN to CPU1 RD9. That pin can serve as IC2. **None of the 37 enabled CPU1 IC2 in the tested states.** A 5.5 second replay tried idle, continuous virtual tach, a stall after 1.2 seconds and continuous low. No receive warning was observed. While keyed, only October 2015 and July 2018 pk2 gave ALARM AMPLIFIER with continuous pulses or low. Both have direct PORTD bit 9 tests. Neither gave that warning in the short run followed by a stall. The signal on those two boards behaves as an active-low fault input in this test. Its actual source is unknown.
 
@@ -98,12 +98,12 @@ Use the simulator repository and a local firmware directory. Rebuild the native 
 
 ```text
 python fast_blocks.py
-python an8_trace.py FIRMWARE an8.csv an8-lcd.csv
-python analog_matrix37.py FIRMWARE analog-loop.csv
-python analog_matrix37.py FIRMWARE analog-loop2.csv --input2
-python capture_duty.py FIRMWARE duty.csv
-python rd9_trace.py FIRMWARE rd9.csv
-python rd9_trace.py FIRMWARE rd9-tx.csv --tx
-python coverage_dashboard.py
+python experiments/an8_trace.py FIRMWARE an8.csv an8-lcd.csv
+python experiments/analog_matrix37.py FIRMWARE analog-loop.csv
+python experiments/analog_matrix37.py FIRMWARE analog-loop2.csv --input2
+python experiments/capture_duty.py FIRMWARE duty.csv
+python experiments/rd9_trace.py FIRMWARE rd9.csv
+python experiments/rd9_trace.py FIRMWARE rd9-tx.csv --tx
+python simulator/coverage_dashboard.py
 python -m unittest test_analog_rf test_core_loop test_rf_chain
 ```

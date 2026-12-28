@@ -3,7 +3,7 @@
 from pathlib import Path
 import sys
 
-FONT = Path(__file__).resolve().parent.parent.joinpath("spe-font.bin").read_bytes()
+FONT = Path(__file__).resolve().parent.parent.joinpath("evidence", "spe-font.bin").read_bytes()
 # Only two numeric sizes. Rasterize once, then reuse fixed-width glyphs.
 from functools import lru_cache
 from math import hypot

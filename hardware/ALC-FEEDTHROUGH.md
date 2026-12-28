@@ -57,7 +57,7 @@ At 7.140 MHz, 8 W requested, 6/12 Ω effective ports and 15 pF Crss, the capacit
 
 ## Finer timing of the original pair
 
-[Full-window traces](rf-study/fine.csv) · [Final-window traces](rf-study/zoom.csv) · [Harness](../fine_switch.py)
+[Full-window traces](rf-study/fine.csv) · [Final-window traces](rf-study/zoom.csv) · [Harness](../simulator/fine_switch.py)
 
 The native CPU loop previously discarded the remainder when a Unicorn basic block exceeded a slice. At 10 µs a 50-instruction allowance could repeatedly stop at the same address. The native pair now carries unused foreground budget into the next fine slice, excluding deliberate waits and ISR work. The 250 and 500 µs schedules retain their original budgets. Rebuild with python fast_blocks.py. The regression uses a block longer than one fine slice on both sequential and parallel cores.
 
@@ -75,7 +75,7 @@ All 37 stock pairs ran the interband window at 100 µs. All six 2K pairs also ra
 
 ## Pulsed matching with real sweep points
 
-[144 load trials](rf-study/loadmatrix.csv) · [Input samples](../tr0003-bands.csv) · [Harness](../c-lab/pulse_loads.py)
+[144 load trials](rf-study/loadmatrix.csv) · [Input samples](../evidence/tr0003-bands.csv) · [Harness](../c-lab/pulse_loads.py)
 
 The replacement pair used the tabulated TR0003 impedances, the seeded Network component model, simulated detectors and a 5 W source. Times run from the TUNE command to the end of search. Persistence was checked after a further 350 ms. The 37 profiles share the same replacement algorithm and load fixture. Agreement tests integration across layouts, not 37 independent physical tuners.
 
@@ -109,8 +109,8 @@ For the original pulse search results use revision afa6ad4. Current commands gen
 
 ~~~sh
 python fast_blocks.py
-python fine_switch.py "$FW" "$OUT/fine.csv"
-python fine_switch.py "$FW" "$OUT/zoom.csv" zoom
+python simulator/fine_switch.py "$FW" "$OUT/fine.csv"
+python simulator/fine_switch.py "$FW" "$OUT/zoom.csv" zoom
 cd c-lab
 python alc_micro.py "$OUT"
 python alc_routes.py ../hardware/rf-study/rf-live.csv "$OUT"

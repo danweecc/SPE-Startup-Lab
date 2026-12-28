@@ -1,6 +1,6 @@
 # CPU2 alarm input, supply failures and capture timing
 
-[Hardware index](README.md) · [PORT survey](PORTS.md) · [Supply selection](../RAILS.md) · [Stock and replacement timing](supply-study/comparison.csv)
+[Hardware index](README.md) · [PORT survey](PORTS.md) · [Supply selection](../docs/RAILS.md) · [Stock and replacement timing](supply-study/comparison.csv)
 
 The **most likely polarity on the 2011 2K-FA is low for power OK, high or open for alarm**. The stock application tests did not demonstrate any direct action by CPU2 on this input. These two findings concern different parts of the circuit. All trials used simulated inputs and the 37 labelled application pairs. No original non-Taurus 1K, bootloader, physical power module or amplifier was exercised.
 
@@ -115,18 +115,18 @@ $env:SPE_FAST = 'native'
 $env:PYTHONPATH = (Get-Location).Path
 $out = Join-Path $env:TEMP 'spe-supply-study'
 New-Item -ItemType Directory -Force $out
-python fault_chain.py "$env:FW" "$out/fault-chain.csv"
-python fault_chain.py "$env:FW" "$out/flags.csv" --flags
-python fault_chain.py "$env:FW" "$out/timing.csv" --timing
-python rail_loss.py "$env:FW" "$out/rail-loss.csv"
-python rail_loss.py "$env:FW" "$out/extended.csv" --extended
-python capture_sites.py "$env:FW" "$out/ic-sites.csv"
-python capture_loss.py "$env:FW" "$out/capture-loss.csv"
+python experiments/fault_chain.py "$env:FW" "$out/fault-chain.csv"
+python experiments/fault_chain.py "$env:FW" "$out/flags.csv" --flags
+python experiments/fault_chain.py "$env:FW" "$out/timing.csv" --timing
+python experiments/rail_loss.py "$env:FW" "$out/rail-loss.csv"
+python experiments/rail_loss.py "$env:FW" "$out/extended.csv" --extended
+python experiments/capture_sites.py "$env:FW" "$out/ic-sites.csv"
+python experiments/capture_loss.py "$env:FW" "$out/capture-loss.csv"
 Push-Location c-lab
 python -c "from build import build; build(watch=True,quiet=True)"
 python -m unittest test_supervisor
 python fault_parity.py "$out/candidate-fault.csv"
 Pop-Location
-python supply_compare.py "$out" "$out/candidate-fault.csv"
+python simulator/supply_compare.py "$out" "$out/candidate-fault.csv"
 python -m unittest test_port_study test_supply_study
 ~~~

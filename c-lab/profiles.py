@@ -3,7 +3,7 @@
 from pathlib import Path
 import csv, json
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parent.parent / "evidence"
 
 
 def generate(path):

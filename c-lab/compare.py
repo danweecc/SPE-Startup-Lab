@@ -4,7 +4,7 @@ import csv
 
 import sys
 from pathlib import Path
-sys.path.insert(1,str(Path(__file__).resolve().parent.parent))
+sys.path.insert(1,str(Path(__file__).resolve().parent.parent / "simulator"))
 
 from scope import NAMES
 from sequence_report import REFERENCE, load_rows, summarize

@@ -4,7 +4,7 @@ import csv, sys, struct, math, statistics
 from pathlib import Path
 from build import command, OUT, ROOT, ZIG, ELFFile
 
-sys.path.insert(0, str(ROOT.parent))
+sys.path.insert(0, str(ROOT.parent / "simulator"))
 from unicorn import Uc, UC_ARCH_MIPS, UC_MODE_MIPS32, UC_HOOK_CODE
 from unicorn.mips_const import (
     UC_MIPS_REG_A0,

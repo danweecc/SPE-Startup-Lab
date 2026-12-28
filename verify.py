@@ -4,13 +4,16 @@ import csv, json
 from pathlib import Path
 
 
+DATA = Path(__file__).resolve().parent / "evidence"
+
+
 def data(name):
-    return json.loads(Path(name + ".json").read_text())
+    return json.loads((DATA / (name + ".json")).read_text())
 
 
 total = 0
 for name in ("keys", "ptt", "cat", "adc", "panel", "thermal", "capture", "frequency"):
-    rows = list(csv.DictReader(open(name + ".csv")))
+    rows = list(csv.DictReader((DATA / (name + ".csv")).open()))
     total += len(rows)
     for j, r in enumerate(rows, 1):
         assert int(r["seq"]) == j

@@ -1,6 +1,6 @@
 # How SPE updates the LCD and answers a screen request
 
-[Hardware guide](README.md) · [Wiring and command table](LCD.md) · [Measurements for 37 builds](render-phases.csv) · [Probe](../render_trace.py) · [Checks and figure](../render_report.py)
+[Hardware guide](README.md) · [Wiring and command table](LCD.md) · [Measurements for 37 builds](render-phases.csv) · [Probe](../experiments/render_trace.py) · [Checks and figure](../experiments/render_report.py)
 
 **CPU1 writes characters and attributes to the display controller, then mirrors those changes in its own RAM.** The controller generates pixels from character patterns. When the computer requests a screen, CPU1 copies its compact RAM representation into the serial reply. This explains why serial polling can return a full screen while the LCD bus is quiet.
 
@@ -80,9 +80,9 @@ The standby and menu responses matched the entire packed record on all builds. A
 Use the standalone repository and a private local package directory. The first two commands need a native toolchain. The JSON lines file stays local.
 
     python fast_blocks.py
-    python render_trace.py PATH_TO_LIBRARY results.jsonl
-    python render_report.py results.jsonl
+    python experiments/render_trace.py PATH_TO_LIBRARY results.jsonl
+    python experiments/render_report.py results.jsonl
 
-The default PMP path supplies ready status. Time is sampled in half-millisecond simulation ticks. A text-write gap over 5 ms separates bursts. Each CSV row is a stimulus window, not necessarily one invocation. The text and attr columns count stores. Cells count distinct positions. Changed counts transitions. Old and by_next count successful ordering observations after locating the mirror. The artificial ram_only mismatch is expected. The synthetic single-antenna fixture may reject ANT. It does not establish antenna rendering behaviour with multiple routes. See the separate [timing model](../LCD-PMP-37.md) for oscillator assumptions.
+The default PMP path supplies ready status. Time is sampled in half-millisecond simulation ticks. A text-write gap over 5 ms separates bursts. Each CSV row is a stimulus window, not necessarily one invocation. The text and attr columns count stores. Cells count distinct positions. Changed counts transitions. Old and by_next count successful ordering observations after locating the mirror. The artificial ram_only mismatch is expected. The synthetic single-antenna fixture may reject ANT. It does not establish antenna rendering behaviour with multiple routes. See the separate [timing model](../docs/LCD-PMP-37.md) for oscillator assumptions.
 
 **Design consequence.** Keep the controller-assisted character path for stable patterns, skip unchanged data in both planes and batch contiguous changes when worthwhile. Preserve a separate legacy screen representation if remote software depends on the existing layout. A new graphical layout needs its own telemetry or rendering contract.

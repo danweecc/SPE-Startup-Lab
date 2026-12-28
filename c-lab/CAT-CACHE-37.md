@@ -113,7 +113,7 @@ Run `python check_tolerance.py results/tolerance.csv` after building the replace
 
 In the Unified panel, open **Replacement settings** and find **Frequency counter calibration**. Start with a known reference frequency. Compare the raw count to that reference and preview an integer trim from -20 through +20. Positive trim raises the reading. Each step is approximately 55.6 ppm. Choose **Save preferences** in idle standby to apply it to subsequent gates. **Reset to zero** and **Copy EEPROM value** both stage a value for saving. The workspace defaults to zero and remembers the saved setting across restarts.
 
-The [stock calibration study](../CALIBRATION.md) identifies a signed timer byte at 0x80D9. An erased byte (0xFF) also decodes as a legal -1, so the displayed value alone cannot establish factory calibration. Copy only if its provenance is known. The simulator never writes this preference to stock EEPROM.
+The [stock calibration study](../docs/CALIBRATION.md) identifies a signed timer byte at 0x80D9. An erased byte (0xFF) also decodes as a legal -1, so the displayed value alone cannot establish factory calibration. Copy only if its provenance is known. The simulator never writes this preference to stock EEPROM.
 
 Replacement CPU1 computes `round(raw_kHz * (18000 + trim) / 18000)` after the gate closes. At 14100 kHz, +1 gives 14101 kHz and -10 gives 14092 kHz. This digital correction leaves the simulated timebase, UART and original 1 or 2 kHz acquisition resolution unchanged. The corrected value feeds CAT comparison and, when the counter is selected, band and ATU selection. Check near boundaries. CAT itself stays unchanged. Keep the separate tolerance for residual error.
 

@@ -1,6 +1,6 @@
 # RA7 and interrupted RF switching
 
-> Archived offline study. The original workspace scripts and raw files mentioned below are only partly included here. See the [current experiments](../SWITCHING.md) and [safety guidance](../GUIDE.md).
+> Archived offline study. The original workspace scripts and raw files mentioned below are only partly included here. See the [current experiments](../docs/SWITCHING.md) and [safety guidance](../docs/GUIDE.md).
 
 SPE Startup Lab 0.13.0 • 25 packages, both application images • 51 virtual board runs
 

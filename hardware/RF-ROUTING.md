@@ -114,13 +114,13 @@ In 37 confirmed 14.060 → 7.140 MHz trials the route reached held completion in
 Use the lab's native environment and build the replacement pair first. From the repository root supply your own catalogue directory as FW. Keep the repository root on PYTHONPATH when running the c-lab scripts. Output paths below are local scratch files.
 
 ```sh
-python inhibit_events.py "$FW" rf-live.csv rf
+python experiments/inhibit_events.py "$FW" rf-live.csv rf
 python c-lab/contact_replay.py rf-live.csv contacts.csv
 python c-lab/contacts_2k.py rf-live.csv parts.csv
 python c-lab/two_radios.py "$FW" radios-on.csv
 python c-lab/two_radios.py "$FW" radios-off.csv off
 cd c-lab
-python guard_trials.py safe37.csv supervised
+python simulator/guard_trials.py safe37.csv supervised
 python bypass_trials.py bypass.csv
 ```
 

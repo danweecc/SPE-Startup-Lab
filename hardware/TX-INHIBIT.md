@@ -93,10 +93,10 @@ The 2K drawing labels DB15 pin 12 TX_INH and pin 2 /TX_INH. SPE describes comple
 ## Repeat offline
 
 ~~~sh
-python inhibit_events.py PATH_TO_COLLECTION routes.csv
-python inhibit_events.py PATH_TO_COLLECTION checks.csv checks
-python inhibit_events.py PATH_TO_COLLECTION extra.csv extra
-python test_inhibit_events.py
+python experiments/inhibit_events.py PATH_TO_COLLECTION routes.csv
+python experiments/inhibit_events.py PATH_TO_COLLECTION checks.csv checks
+python experiments/inhibit_events.py PATH_TO_COLLECTION extra.csv extra
+python tests/test_inhibit_events.py
 ~~~
 
 Use the native environment. The summary script reads the three committed raw tables under hardware/inhibit-study and the replacement link table. It collapses consecutive equal samples, so consult the raw data for timing. These tests cover the listed states, not all possible firmware paths, radio configurations, faults or hardware revisions. The original non-Taurus 1K-FA is excluded.

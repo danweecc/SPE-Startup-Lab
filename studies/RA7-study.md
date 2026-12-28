@@ -1,6 +1,6 @@
 # RA7, hardware identity and RF switching
 
-> Archived offline study. The original workspace scripts and raw files mentioned below are only partly included here. See the [current experiments](../SWITCHING.md) and [safety guidance](../GUIDE.md).
+> Archived offline study. The original workspace scripts and raw files mentioned below are only partly included here. See the [current experiments](../docs/SWITCHING.md) and [safety guidance](../docs/GUIDE.md).
 
 Offline analysis of the first 25 Menu Lab packages with both PIC32 applications running in Startup Lab 0.13.0. Relative times are virtual milliseconds on a 0.5 ms scheduler. RA7 and RF1 mean CPU1 output latch bits. The board model does not turn off the applied RF stimulus in response to RA7. This permits testing whether the firmware waits for feedback, but cannot reveal actual RF suppression or establish safe operating procedures.
 

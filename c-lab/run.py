@@ -5,7 +5,7 @@ from collections import Counter, deque
 
 from build import ROOT, build, readback
 
-sys.path.insert(0, str(ROOT.parent))
+sys.path.insert(0, str(ROOT.parent / "simulator"))
 from continuous import IO, Chip
 from unicorn import UC_MEM_READ
 from expander import Bus

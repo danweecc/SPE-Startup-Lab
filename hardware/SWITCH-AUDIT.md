@@ -95,12 +95,12 @@ Use the [native build setup](BIAS-DIFF.md#reproduction). Run from the repository
 
 ~~~sh
 OUT=hardware/rf-study
-python rf1_audit.py "$FW" "$OUT/rf1-sites.csv"
-python switch_audit.py "$FW" "$OUT/switch-raw.csv"
-python switch_audit.py "$FW" "$OUT/subband.csv" zoom
-python switch_audit.py "$FW" "$OUT/ant-sweep.csv" antenna
-python switch_summary.py "$OUT/order.csv"
-python switch_report.py "$OUT/command-gaps.csv"
+python experiments/rf1_audit.py "$FW" "$OUT/rf1-sites.csv"
+python simulator/switch_audit.py "$FW" "$OUT/switch-raw.csv"
+python simulator/switch_audit.py "$FW" "$OUT/subband.csv" zoom
+python simulator/switch_audit.py "$FW" "$OUT/ant-sweep.csv" antenna
+python simulator/switch_summary.py "$OUT/order.csv"
+python simulator/switch_report.py "$OUT/command-gaps.csv"
 python -m unittest test_switch_audit test_bias_diff
 cd c-lab
 python -c "from build import build; build(watch=True)"

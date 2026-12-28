@@ -72,11 +72,11 @@ For the June 2026 pk2 example RA7 fell at 1 ms, RF1 rose and KIN dropped in the 
 Run from the lab root with the private library available. All timings are simulator observations. The saved-data tests run without firmware or devices.
 
 ```text
-python rf_gate.py FIRMWARE_DIRECTORY gate.csv --all
-python rf_gate_reads.py FIRMWARE_DIRECTORY gate-loads.csv
+python simulator/rf_gate.py FIRMWARE_DIRECTORY gate.csv --all
+python experiments/rf_gate_reads.py FIRMWARE_DIRECTORY gate-loads.csv
 python -m unittest test_rf_gate
 ```
 
-The event file logs start, observed state changes and endpoint. Target 7140 denotes release. AN columns are applied ADC codes, n columns are conversion counts since trigger, Vset/Iset are CPU2 codes, Vspi/Ispi are the latest transmitted pair, age_ms is report age, Vraw/Iraw are CPU1 RAM and V/I are converted words. RF0 polarity varies by board. L, C, side, filter and ant describe expander outputs. The separate load file records RAM addresses, values and application-relative instruction offsets. See [replay](../rf_gate.py), [probe](../rf_gate_reads.py) and [checks](../test_rf_gate.py).
+The event file logs start, observed state changes and endpoint. Target 7140 denotes release. AN columns are applied ADC codes, n columns are conversion counts since trigger, Vset/Iset are CPU2 codes, Vspi/Ispi are the latest transmitted pair, age_ms is report age, Vraw/Iraw are CPU1 RAM and V/I are converted words. RF0 polarity varies by board. L, C, side, filter and ant describe expander outputs. The separate load file records RAM addresses, values and application-relative instruction offsets. See [replay](../simulator/rf_gate.py), [probe](../experiments/rf_gate_reads.py) and [checks](../tests/test_rf_gate.py).
 
 For replacement firmware, keep command timing separate from proof of RF cessation. Model stuck detectors, stale feedback, externally sustained drive and missing counter edges independently. A timeout should flag an unresolved condition in the simulator. These observations provide no validated RF-safe threshold or physical contact settling time.

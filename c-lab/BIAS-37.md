@@ -1,6 +1,6 @@
 # Bias, input switching and analog protection
 
-[Follow-up on CPU1 scheduling, RF monitoring and interrupt capability](RF-PATH.md) | [Previous 37-build study](SWITCH-37.md) | [Board model](../MOTHERBOARD.md) | [Bias and levels](../BIAS.md)
+[Follow-up on CPU1 scheduling, RF monitoring and interrupt capability](RF-PATH.md) | [Previous 37-build study](SWITCH-37.md) | [Board model](../docs/MOTHERBOARD.md) | [Bias and levels](../docs/BIAS.md)
 
 These are simulator results for 37 catalog entries. The 1K Taurus is included, the original 1K-FA is excluded. All timing is relative to the beginning of each stimulus. A firmware command is not a measurement of coil motion, RF power, transistor gate voltage or PA current. Do not use these timings to sequence hardware.
 

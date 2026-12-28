@@ -1,6 +1,6 @@
 # Replacement CPU1 display and transfer timing
 
-The graphical dashboard shows the active controller RAM. CPU1 keeps its packed reference image for pixel comparisons. Legacy text output remains separate. The [stock trace](../LCD-PMP-37.md) describes the interface observed across 37 SPE images.
+The graphical dashboard shows the active controller RAM. CPU1 keeps its packed reference image for pixel comparisons. Legacy text output remains separate. The [stock trace](../docs/LCD-PMP-37.md) describes the interface observed across 37 SPE images.
 
 ## Electrical and timing assumptions
 

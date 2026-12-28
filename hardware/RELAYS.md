@@ -51,6 +51,6 @@ Page 4 K1 and K2 switch the supply programming resistor network under SEL_VPA1/2
 
 ## Sequence and timing
 
-In the [37-build release study](../c-lab/SWITCH-37.md), K_OUT rose 1–2 simulated ms after key-down and fell 2–30 ms after release. CPU1 RF1 went high at or before that falling edge. Route changes could occur considerably later. The study separates controller delays from the [assumed contact travel](../RELAY-TIMING.md). Inspect [bias and KIN](../c-lab/BIAS-37.md) and [exciter suppression](../c-lab/ALC-37.md) independently.
+In the [37-build release study](../c-lab/SWITCH-37.md), K_OUT rose 1–2 simulated ms after key-down and fell 2–30 ms after release. CPU1 RF1 went high at or before that falling edge. Route changes could occur considerably later. The study separates controller delays from the [assumed contact travel](../docs/RELAY-TIMING.md). Inspect [bias and KIN](../c-lab/BIAS-37.md) and [exciter suppression](../c-lab/ALC-37.md) independently.
 
 A command, coil energization, contact travel and stable RF path are four distinct events. Model and revision differences, relay substitutions, contact bounce and RF decay prevent these numbers from serving as hardware switching delays.

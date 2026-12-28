@@ -108,7 +108,7 @@ Use the native simulator environment with the repository root on PYTHONPATH, the
 
 ~~~sh
 python fast_blocks.py
-python bias_diff.py "$FW" "$OUT/bias-diff.csv"
+python experiments/bias_diff.py "$FW" "$OUT/bias-diff.csv"
 python -m unittest test_bias_diff
 cd c-lab
 python -c "from build import build; build(watch=True)"

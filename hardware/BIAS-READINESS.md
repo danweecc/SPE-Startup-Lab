@@ -42,11 +42,11 @@ VPA/IPA sensing -> CPU2 AN1/AN2 -> SPI reports to CPU1
 | Yes | No | Rising | Positive possible | Operating point unknown |
 | Yes | No | Settled | Positive possible | Other routing and protection still apply |
 
-[Model](../bias_path.py) assumes intact auxiliary supplies and populated module settings. It predicts a command polarity only. No SPICE solution or transistor transfer curve is implied. The stock panel now shows the request and predicted gate command separately. The stock current model retains its existing conservative supply and protection conditions. The replacement dashboard also separates the simulated bias after its timing checks. Extending this 2K hypothesis to smaller profiles is for comparison only.
+[Model](../simulator/bias_path.py) assumes intact auxiliary supplies and populated module settings. It predicts a command polarity only. No SPICE solution or transistor transfer curve is implied. The stock panel now shows the request and predicted gate command separately. The stock current model retains its existing conservative supply and protection conditions. The replacement dashboard also separates the simulated bias after its timing checks. Extending this 2K hypothesis to smaller profiles is for comparison only.
 
 ## Why the SPI supply command can arrive late
 
-[296 paired runs](rail-study/supply-schedule.csv) · [Tracer](../supply_schedule.py)
+[296 paired runs](rail-study/supply-schedule.csv) · [Tracer](../experiments/supply_schedule.py)
 
 For each of 37 original application pairs, four key phases were repeated with and without PTT1 at ALC selection. AN1 remained zero. Times use 0.5 ms samples. The tracer locates the CPU1 type 0x23 construction and enqueue sites, observes execution and checks the argument against the message type. Addresses are CPU1 application offsets. The uninstrumented runs produced the same exchange timings.
 
@@ -58,11 +58,11 @@ For each of 37 original application pairs, four key phases were repeated with an
 
 ## ALC and CAT transmit inhibit are separate
 
-Pages 15 and 19 show the RF input detector D11/C12 and R26–R28 (50 W annotated 1.5 V) feeding U22A. U12 P0 provides ALC_LEVEL through U31 and the R81/R82 divider. R35/R37 set feedback. D14/R34 drive U22B with D12, R31, C14 and R33 shaping the negative response. U24B/C route the result through R32/R36 and clamps D13/D15 to ALC1/2. The selected CAT connector also exposes ALC on pin 5. No voltage-ready signal enters that error amplifier. Reducing excess drive depends on the radio and cable. See the [radio feedback fixture](../radio_alc.py).
+Pages 15 and 19 show the RF input detector D11/C12 and R26–R28 (50 W annotated 1.5 V) feeding U22A. U12 P0 provides ALC_LEVEL through U31 and the R81/R82 divider. R35/R37 set feedback. D14/R34 drive U22B with D12, R31, C14 and R33 shaping the negative response. U24B/C route the result through R32/R36 and clamps D13/D15 to ALC1/2. The selected CAT connector also exposes ALC on pin 5. No voltage-ready signal enters that error amplifier. Reducing excess drive depends on the radio and cable. See the [radio feedback fixture](../simulator/radio_alc.py).
 
 Pages 21, 25 and 26 show an additional **crossed inhibit path**. CPU2 RB14 pin 43 (INH_1) drives Q5/Q4 toward CAT2. RB15 pin 44 (INH_2) drives Q9/Q8 toward CAT1. The DB15s label pin 2 /TX_INH and pin 12 TX_INH. A high MCU output drives the corresponding NPN, pulling the active-low output down and turning on the positive-side PNP. These are schematic logic inferences. The cable, radio configuration and actual pin voltages were not measured.
 
-[Two-input trials](rail-study/inhibit-pair.csv) · [Harness](../inhibit_pair.py)
+[Two-input trials](rail-study/inhibit-pair.csv) · [Harness](../experiments/inhibit_pair.py)
 
 * Each input was selected separately. PTT arrived 550 ms after OPERATE. AN1 remained zero until 800 ms, then stepped to code 500. The table records RB15:RB14 as a decimal two-bit number. In receive both were high (3). CPU1 selected ALC with RG1:RG0 = 2 for input 1 or 1 for input 2.
 * On 33 builds CPU1 sent 0x30 on each input. In all 66 cases the selected radio's inhibit cleared one sample later, 3.5–12.5 ms after PTT, while AN1 was still zero. RF1 went low in the same sample as the message or 5 ms earlier. The other radio remained inhibited. Replacing only incoming 0x30 with an idle word in the simulator left both inhibit outputs high in all 66 repeats despite RF1 going low.
@@ -76,8 +76,8 @@ With **CPU2 supply supervision** enabled, CPU2 reports the qualified level over 
 [Replacement runs](rail-study/ready-check.csv) cover 37 profiles. For each, PTT during startup and level change gave no TX request or RF throughout the wait. Both re-key tests succeeded. A 5 ms synthetic dip to 10 V followed by an immediate voltage restoration suppressed output and required re-keying. A simulated 95 W input activated the comparator and suppressed output. Both physical permit fields stayed zero. The existing 99 rail trials reproduced their prior CSV values.
 
 ~~~sh
-python supply_schedule.py PATH_TO_COLLECTION schedule.csv
-python inhibit_pair.py PATH_TO_COLLECTION inhibit.csv
+python experiments/supply_schedule.py PATH_TO_COLLECTION schedule.csv
+python experiments/inhibit_pair.py PATH_TO_COLLECTION inhibit.csv
 python -m unittest test_bias_path
 cd c-lab
 python ready_trials.py ready.csv

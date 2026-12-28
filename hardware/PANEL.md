@@ -13,7 +13,7 @@ Pages 18 and 36 of the 2K-FA drawings show four active-low columns driven by RD1
 | 2 | OFF (10) | — | POWER (11) | DISPLAY (12) | OPERATE (13) |
 | 3 | CAT (14) | ◀ (15) | ▶ (16) | — | SET (17) |
 
-Use the [key study](../KEYS.md), [long presses](../LONG-PRESSES.md) and [startup keys](../POWER-UP-KEYS.md) for context. A virtual serial key and a physical hold can produce different results. OFF and SAVE can persist changes. Some service operations leave persistent flags. See [undocumented functions](../UNDOCUMENTED.md) before experimenting.
+Use the [key study](../docs/KEYS.md), [long presses](../docs/LONG-PRESSES.md) and [startup keys](../docs/POWER-UP-KEYS.md) for context. A virtual serial key and a physical hold can produce different results. OFF and SAVE can persist changes. Some service operations leave persistent flags. See [undocumented functions](../docs/UNDOCUMENTED.md) before experimenting.
 
 ## U9 output byte
 
@@ -48,14 +48,14 @@ The replacement follows the standby split. It indicates its own active search an
 
 ## Buzzer
 
-CPU1 RD3/OC4, pin 78, drives Q8 on page 18. The June V3 Timer 2 setup yields about 2 kHz at the assumed clock. [Trace and audio](../MOTHERBOARD.md) describe the original behaviour. The [replacement tone service](../c-lab/unified.c) uses timed foreground states for an optional 2.4 kHz, 25 ms key click and a separate alarm pattern, leaving interrupts free.
+CPU1 RD3/OC4, pin 78, drives Q8 on page 18. The June V3 Timer 2 setup yields about 2 kHz at the assumed clock. [Trace and audio](../docs/MOTHERBOARD.md) describe the original behaviour. The [replacement tone service](../c-lab/unified.c) uses timed foreground states for an optional 2.4 kHz, 25 ms key click and a separate alarm pattern, leaving interrupts free.
 
 ## Repeat offline
 
 From the repository root, with the stock package directory supplied locally and the C toolchain installed, run these commands in a shell. Use an empty working copy for generated output. The optional native accelerator is required for the stock trace.
 
     python fast_blocks.py
-    python latch_trace.py PATH_TO_LIBRARY panel.jsonl
-    python latch_trace.py PATH_TO_LIBRARY power.jsonl --power
+    python experiments/latch_trace.py PATH_TO_LIBRARY panel.jsonl
+    python experiments/latch_trace.py PATH_TO_LIBRARY power.jsonl --power
     cd c-lab
     python check_lamps.py ../panel.jsonl ../power.jsonl lamps.csv
