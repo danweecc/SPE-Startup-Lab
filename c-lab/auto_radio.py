@@ -1,0 +1,77 @@
+"""Exercise CPU2 CAT power via physical-model UART queues and SPI."""
+import re
+from autonomous import Pair, catalog
+from settings import layout, choices, edit_image
+from pin_supply import Supply
+
+
+def run(i,side=0,mode=1):
+    radio=['','FLEX-RADIO','KENWOOD','YAESU','ICOM'][mode]
+    row=next(x for x in choices(i) if x['radio']==radio and x['bit7']!='1'
+             and (mode!=3 or x['model_code']=='13'))
+    r=Pair(i,cat_power=True,radio_modes=(mode,mode))
+    cfg=dict(radio=radio,model=row['model'],baud=9600,option=row['option'])
+    if mode==4:
+        cfg['civ']=0x64
+    r.m.ee[:]=edit_image(i,bytes(r.m.ee),dict(cat1=cfg,cat2=cfg))[0]
+    supply=Supply(i)
+    def advance(n):
+        r.advance(n,stimulus=supply)
+    advance(380)
+    if side:
+        r.key(1)
+        advance(500)
+    port=1-side
+    civ=mode==4
+    prefix=bytes([254,254,100,224,20,10])
+    query=prefix+b'\xfd' if civ else b'PC;'
+    assert query in bytes(r.p.tx[port]),(i,side,mode,bytes(r.p.tx[port]))
+    # Missing reply cannot authorize an override. Wait for a retry.
+    if mode!=1:
+        r.key(13)
+        advance(1500)
+        tx=bytes(r.p.tx[port])
+        assert tx.count(query)>=2 and not re.search(rb'PC[0-9]{3};',tx)
+        if civ: assert tx.count(prefix)==tx.count(query)
+    r.p.rx[port].extend(bytes([254,254,224,100,20,10,1,0x73,253]) if civ else b'PC073;')
+    advance(80)
+    if mode==1:
+        r.key(13)
+    advance(360)
+    level=r.get(154)
+    r.key(13)
+    advance(240)
+    tx=bytes(r.p.tx[port])
+    changes=re.findall(rb'PC[0-9]{3};',tx)
+    if civ:
+        changes=[100*a+10*(b>>4)+(b&15) for a,b in re.findall(prefix+b'(..)' + bytes([253]),tx,re.S)]
+        expected=[(255*level+50)//100,173]
+    else:
+        expected=[b'PC%03d;'%level,b'PC073;']
+    if mode in (2,3) and level<5:
+        expected=[]
+    assert changes==expected,(i,side,mode,level,changes,r.m.report(),r.get(110),tx)
+    assert not r.m.changes
+    return [i,catalog()[i]['name'],side+1,radio,level,173 if civ else 73,len(changes)]
+
+
+def cases():
+    for i in range(37):
+        yield i,0,1
+        yield i,1,1
+        yield i,0,2
+        if any(x['radio']=='YAESU' and x['model_code']=='13' and x['bit7']!='1' for x in choices(i)):
+            yield i,0,3
+        if layout(i)&255>=100:
+            yield i,0,4
+
+
+if __name__=='__main__':
+    import sys,csv
+    from concurrent.futures import ProcessPoolExecutor
+    with ProcessPoolExecutor(7) as pool,open(sys.argv[1],"w",newline="") as f:
+        w=csv.writer(f,lineterminator="\n")
+        w.writerow("profile build input radio target original set_restore_frames".split())
+        for row in pool.map(run,*zip(*cases())):
+            w.writerow(row)
+            f.flush()

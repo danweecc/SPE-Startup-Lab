@@ -3,9 +3,16 @@
 const struct profile *profile;
 u32 lookup(u32 s) {
   u32 a = 0x8029 + 27 * s, t = ee_read(a);
+  u32 offset=0, model=0;
   for (u32 k = 0; k < profile->count; k++) {
     const struct radio *r = profile->radio + k;
-    if (r->tag == t && (!r->offset || ee_read(a + r->offset) == r->model))
+    if (r->tag != t) continue;
+    /* Models of the same make normally share a single EEPROM selector. */
+    if (r->offset && offset != r->offset) {
+      offset=r->offset;
+      model=ee_read(a+offset);
+    }
+    if (!r->offset || model==r->model)
       return k;
   }
   return 255;

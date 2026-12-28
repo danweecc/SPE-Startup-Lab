@@ -86,6 +86,10 @@ int memory_recall(int *l, int *c, int *side) {
 int memory_save(const int *bytes) {
   if (!address || !memory_valid() || cfg[5])
     return 0;
+#if AUTONOMOUS
+  extern int queue_match(u32,u32,u32,u32,const int *);
+  return queue_match(address,cfg[2],cfg[3],sim_read(37),bytes);
+#else
   for (int i = 0; i < 3; i++) {
     if (ee_read(address + i) != (u32)bytes[i])
       atu_write(address + i, bytes[i]);
@@ -93,4 +97,5 @@ int memory_save(const int *bytes) {
       return 0;
   }
   return 1;
+#endif
 }

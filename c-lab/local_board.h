@@ -12,13 +12,20 @@ static volatile u32 *field(u32 k) {
   return local.application;
 }
 u32 local_read(u32 k) { return *field(k); }
-void local_write(u32 k,u32 v) { *field(k)=v; }
+void local_write(u32 k,u32 v) {
+  *field(k)=v;
+  /* Bench-only latch tap. No output driver or physical pin assignment. */
+  if (k==1020) gpio(0,0x2000,v);
+}
 void local_init(void) {
   for (u32 i=0;i<277;i++) local.application[i]=0;
   for (u32 i=0;i<96;i++) local.supervision[i]=0;
   if (board_id[0]!=0x53504331 || board_id[1]>=37) status.fault|=INVALID;
   local_write(50,board_id[1]);
   local_write(61,1);
+  local_write(153,board_id[4]&1);
+  local_write(160,(board_id[4]>>1)&7);
+  local_write(161,(board_id[4]>>4)&7);
   local_write(63,1);
   local_write(151,1); /* Require a complete scan before declaring quiet. */
   local_write(133,2);
@@ -32,6 +39,8 @@ void local_init(void) {
   /* Only specially provisioned disposable test images may recover/write. */
   if (board_id[2]==0x4a4e4c31 && !status.fault) {
     local_write(57,1);
+    local_write(106,1);
+    local_write(1016,65536);
     local_write(139,1);
   }
 }
@@ -55,7 +64,8 @@ void adc_start(void) {
   REG(0x9000)=0x80e4;
 }
 #if ROLE == 1
-static volatile u32 drive_generation;
+static volatile u32 drive_generation, input_generation;
+static u32 input_seen;
 static u32 drive_seen;
 #endif
 void adc_irq(void) {
@@ -64,6 +74,7 @@ void adc_irq(void) {
   for (u32 i=0;i<sizeof channels;i++)
     acquired[channels[i]]=REG(base+16*i)&1023;
 #if ROLE == 1
+  if (acquired[4]) ++input_generation;
   if (acquired[0]|acquired[2]|acquired[4]) ++drive_generation;
 #endif
   ++generation;
@@ -94,6 +105,16 @@ void scan_tick(void) {
   if (!(status.fault&BUS))
     local_write(151,sample[4]|sample[0]|sample[2]|(pulses!=drive_seen));
   drive_seen=pulses;
+  if (local_read(106)) {
+    u32 inputs=input_generation;
+    local_write(106,1+!!(inputs!=input_seen));
+    input_seen=inputs;
+    local_write(104,sample[2]);
+    local_write(105,sample[3]);
+    /* Detector fixture scales forward amplitude as 50 counts/sqrt(W). */
+    u32 dw=(sample[0]*sample[0]+125)/250;
+    local_write(1016,65536 | (dw ? dw : !!(sample[0]|sample[1]|sample[2]|sample[3])));
+  }
 #endif
 }
 static u32 sensor(u32 ch) {

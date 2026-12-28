@@ -9,7 +9,7 @@ from lab import IO
 
 
 class Pair:
-    def __init__(self,i,page_test=False,*,journal=False,restart=None,seeds=None):
+    def __init__(self,i,page_test=False,*,journal=False,restart=None,seeds=None,cat_power=False,radio_modes=(0,0),cold=False):
         with TemporaryDirectory() as td:
             db=Path(td)/"lab"
             new_workspace(db,i)
@@ -32,20 +32,31 @@ class Pair:
         if len(seeds)!=2 or not all(0<x<=0xffffffff for x in seeds):
             raise ValueError("Expected two nonzero session identifiers")
         struct.pack_into("<I",a,0x1f0c,seeds[0])
+        if len(radio_modes)!=2 or any(v not in range(5) for v in radio_modes):
+            raise ValueError("invalid radio modes")
+        struct.pack_into("<I",a,0x1f10,int(bool(cat_power))|radio_modes[0]<<1|radio_modes[1]<<4)
         struct.pack_into("<5I",b,0x1f00,0x53504332,i,int(not(layout(i)&255)),self.family,seeds[1])
         self.images=(bytes(a),bytes(b))
-        m=self.m=Core(bytes(a),0,0)
-        p=self.p=Core(bytes(b),1,0,strict=True)
+        def primary(m):
+            m.port.update({0:0xC001,5:4096})
+            m.storage.write_protected=not (page_test or journal)
+            m.panel_contacts=()
+            m.pot_bus=True
+            m.ee[:]=self.base
+            m.adc[5]=75
+            m.adc[0]=m.adc[2]=m.adc[6]=0
+
+        def secondary(p):
+            p.port.update({0:1,3:0x4000,5:4096})
+            p.adc[0]=p.adc[5]=p.adc[8]=75
+            p.adc[1:3]=[0,0]
+
+        m=self.m=Core(bytes(a),0,0,attach=primary if cold else None)
+        p=self.p=Core(bytes(b),1,0,strict=True,attach=secondary if cold else None)
         assert m.autonomous and p.autonomous
-        m.storage.write_protected=not (page_test or journal)
-        m.panel_contacts=()
-        m.pot_bus=True
-        m.ee[:]=self.base
-        m.adc[0]=m.adc[2]=m.adc[6]=0
-        p.port[0]=1
-        p.port[3]=0x4000
-        p.adc[8]=75
-        p.adc[1:3]=[0,0]
+        if not cold:
+            primary(m)
+            secondary(p)
         self.wire=PairSPI()
         self.wire.bind(m,p)
         from meter import Divider

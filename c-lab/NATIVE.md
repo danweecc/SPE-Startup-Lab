@@ -1,5 +1,7 @@
 # Native interrupts on the replacement PIC32 pair
 
+[Autonomous ATU, exciter power and cold starts](AUTO-ATU.md)
+
 [Interrupts under load, watchdog recovery and original versus AUTO timing](COMBINED.md)
 
 **Simulator only.** These tests run two replacement AUTO applications with 37 catalog profiles. The original applications are used separately for the panel comparison. No EEPROM allocation or hardware protection path is certified by these tests.

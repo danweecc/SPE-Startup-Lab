@@ -62,7 +62,8 @@ def install(pair, images, cut=None):
 
 
 class Core(Guest):
-    def __init__(self, buf, side, model, *, strict=False, retained=None, wdt_reset=False):
+    def __init__(self, buf, side, model, *, strict=False, retained=None, wdt_reset=False, attach=None):
+        self.attach=attach
         self.wdt_reset = wdt_reset
         self.wdt_period = self.wdt_age = self.wdt_feeds = 0
         self.wdt_peak = 0
@@ -106,7 +107,8 @@ class Core(Guest):
         self.scan_log = Counter()
         self.watch_image = self.autonomous or buf[0x1120:0x1124] == b"WORK"
         super().__init__(buf, side, startup_budget=33000 if self.watch_image else 15000)
-        self.port.update({0: 0xC001, 5: 4096})
+        if attach is None:
+            self.port.update({0: 0xC001, 5: 4096})
         self.sample_external()
         self.has_work = self.watch_image
         if self.has_work:
@@ -115,7 +117,8 @@ class Core(Guest):
             self.dispatch = Dispatch(self)
             self.dispatch.prologues(buf)
             self.execute = self.dispatch.execute
-        self.adc[0] = self.adc[5] = 75
+        if attach is None:
+            self.adc[0] = self.adc[5] = 75
 
     def arm_watchdog(self, ms):
         self.wdt_period = ms * 36000
@@ -143,6 +146,9 @@ class Core(Guest):
 
     def execute(self, budget):
         if self.autonomous and not hasattr(self,"reset_entry"):
+            if self.attach is not None:
+                self.attach(self)
+                self.attach=None
             self.u.mem_write(0,bytes([0xa5])*32768)
         if self.autonomous:
             self.c.put(IO+0xf600,1)

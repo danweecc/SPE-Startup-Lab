@@ -8,7 +8,7 @@ from policy import FIXED, TWO, addresses
 from pin_supply import Supply
 
 
-def run(job):
+def run(job, dynamic=False):
     i,mode=job
     r=Pair(i)
     config=dict(radio='ICOM',baud=9600)
@@ -52,6 +52,36 @@ def run(job):
         r.key(1)
         advance(100)
         assert not r.get(41)
+    if dynamic:
+        assert mode=='so2r'
+        # Exercise the actual input selectors while both transmitters are muted.
+        for side in (1,0):
+            r.key(1)
+            selectors=[r.m.lines[6]&3]
+            for _ in range(280):
+                advance(1)
+                mask=r.m.lines[6]&3
+                assert mask and r.m.lines[5]&2 and not r.contacts()
+                if not selectors or selectors[-1]!=mask:
+                    selectors.append(mask)
+            assert selectors==[1+side,3,2-side],(i,side,selectors)
+            assert r.get(41)==side and bool(r.m.lines[3]&128)==bool(side)
+            assert r.m.report()['antenna']==side+1 and r.get(1015)&255==0x21
+        # Change only the inactive radio. Same antenna must invalidate the pair.
+        r.p.rx[0].extend(response('ICOM',14060))
+        advance(140)
+        assert r.get(1015)&255==1,(i,r.get(1015))
+        r.p.rx[0].extend(response('ICOM',7140))
+        advance(140)
+        assert r.get(1015)&255==0x21
+        # Refresh only the selected input for longer than the CAT expiry.
+        for _ in range(3):
+            r.p.rx[1].extend(response('ICOM',14060))
+            advance(900)
+        assert not r.get(36) and r.get(1015)&255==1,(i,r.get(36),r.get(1015))
+        r.p.rx[0].extend(response('ICOM',7140))
+        advance(140)
+        assert r.get(1015)&255==0x21
     r.key(13)
     advance(360)
     r.p.port[5]=0
@@ -61,6 +91,14 @@ def run(job):
     r.p.port[3]=0
     advance(20)
     assert r.p.lines[1]&49152==49152 and r.m.lines[5]&2
+    if dynamic:
+        r.p.port[3]=0x4000
+        advance(60)
+        assert r.p.lines[1]&49152==49152
+        r.p.port[5]=4096
+        advance(2700)
+        assert not r.get(35) and not r.get(36) and not r.get(1015)&255
+        assert r.p.lines[1]&49152==49152 and not r.contacts()
     assert initial==bytes(e)
     return [i,catalog()[i]['name'],mode,hex(route),mask,r.p.lines[1]>>14&3]
 
@@ -71,6 +109,9 @@ if __name__=='__main__':
         w.writerow("profile build mode routes ptt1 overlap".split())
         tasks=[(i,k) for i in range(37) for k in ('so2r','conflict','combiner','remote','bank','receive')
                if k=='receive' or (k=='bank' and i not in TWO) or (i not in FIXED and k!='bank')]
-        for row in pool.map(run,tasks):
+        dynamic='--dynamic' in sys.argv
+        if dynamic:
+            tasks=[t for t in tasks if t[1]=='so2r']
+        for row in pool.map(run,tasks,[dynamic]*len(tasks)):
             w.writerow(row)
             f.flush()

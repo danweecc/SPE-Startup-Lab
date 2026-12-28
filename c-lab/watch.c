@@ -190,7 +190,9 @@ static void service(void) {
       /* The legacy 0x23 slot stays standby-only. Supervised pairs use 0x3C. */
       spi_send(armed && slot == 2 ? safety_word()
                : slot == 5 ? pair_word()
-               : slot == 4 ? (59u<<26) | (1u<<24) | ((sim_read(50) & 63u)<<14) | (sim_read(1015) & 0x3fff)
+               : slot == 4 ? (59u<<26) | (1u<<24) | ((sim_read(50) & 63u)<<14) | (AUTONOMOUS ?
+                     (sim_read(1015)&255) | (sim_read(160)<<8) | (sim_read(161)<<11)
+                     : sim_read(1015)&0x3fff)
                : slot == 3   ? pc_frame()
                : slot == 2 ? 0x8c002202u | (sim_read(41) & 1)
                            : ((33u + slot) << 26) | config);

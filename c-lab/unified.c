@@ -406,6 +406,13 @@ void combined(u32 tick) {
              (sim_read(968) && sim_read(151));
   /* Synthetic ATU probes run only with both radios inhibited. */
   u32 muted = !sim_read(968) || (sim_read(1008) && sim_read(988) == 3);
+#if AUTONOMOUS
+  extern int probe_draining(void);
+  if (active && (sim_read(1020) || probe_draining()) && sim_read(106)==1) {
+    /* Only the two probe bridges may be active. Unexpected drive aborts. */
+    busy = input || adc(4) || (relay_feedback() & 2);
+  }
+#endif
   u32 viewer = sim_read(156);
   if (viewer) {
     if (busy || active || operate || mode != U_STANDBY || key == 12 ||

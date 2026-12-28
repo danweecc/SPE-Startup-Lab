@@ -86,6 +86,26 @@ static u32 local;
 #if AUTONOMOUS
 static u32 read_at, read_count, read_pos;
 #endif
+#if AUTONOMOUS
+int queue_match(u32 address,u32 bank,u32 ant,u32 slot,const int *data) {
+  const struct layout *m=map();
+  if (writing || active || read_count || sim_read(145) || sim_read(137) ||
+      bank>1 || !ant || ant>6 || !sim_read(57) || sim_read(138)) return 0;
+  for (u32 i=0;i<m->ns;i++) if (m->slots[i]==slot) {
+    u32 start=m->count+3*((bank*6+ant-1)*m->ns+i);
+    for (u32 k=0;k<3;k++) {
+      u32 j=start+k;
+      if (addr(j,field(j))!=address+k) return 0;
+      staged[j]=data[k];
+    }
+    sim_out(146,start+3);
+    sim_out(147,1);
+    sim_out(145,start+1);
+    return 1;
+  }
+  return 0;
+}
+#endif
 void config_tick(void) {
 #if AUTONOMOUS
   if (read_count) {

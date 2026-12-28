@@ -67,8 +67,17 @@ static u32 supervisor(void) {
       faults |= POWER;
 #if AUTONOMOUS && ROLE == 1
     /* AN4 measures input drive. PA reverse is AN1. */
-    if ((f >= 26 && 3 * adc(3) > f) ||
-        (adc(0) >= 26 && 3 * adc(1) > adc(0)))
+    /* Only a bounded, inhibited bench pulse may test mismatched networks.
+     * Keep the independent comparators, drive and both bridge limits live. */
+    extern int probe_draining(void);
+    u32 tail=sim_read(109) && probe_draining();
+    u32 probe = sim_read(109) && (sim_read(1020) || tail) && sim_read(1008) &&
+                sim_read(988)==3 && !sim_read(37) && !adc(4) &&
+                adc(0)<=122 && f<=122 && (tail || (adc(0)>=100 && f>=100));
+    if (probe ? ((f>=26 && 9*111*adc(3)>=500*f) ||
+                 (adc(0)>=26 && 10*adc(1)>=9*adc(0)))
+              : ((f >= 26 && 3 * adc(3) > f) ||
+                 (adc(0) >= 26 && 3 * adc(1) > adc(0))))
 #else
     if (f >= 26 && (3 * adc(3) > f || 3 * adc(4) > f))
 #endif

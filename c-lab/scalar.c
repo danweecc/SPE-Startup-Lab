@@ -204,6 +204,9 @@ static void advance_search(void) {
  * tuning mailbox offset. No transmit grant, serial or physical pin writes. */
 static int drain, warm, waiting, preflight;
 #endif
+#if AUTONOMOUS
+int probe_draining(void) { return pulse && drain; }
+#endif
 void reset_search(void) {
 #if WATCH
   pulse = !!(sim_read(952) & 65536);
@@ -316,6 +319,9 @@ void tune_tick(u32 flags) {
          * A lost carrier during acquisition must still abort immediately. */
         if (waiting && !dw && waiting++ < 50) return;
         waiting = 0;
+#if AUTONOMOUS
+        if (adc(2)<100 || adc(2)>122 || adc(3)>=adc(2)) { fail(PROTECT); return; }
+#endif
         if (dw < 40) { fail(PROTECT); return; }
         if (warm < 8) { ++warm; return; }
       }

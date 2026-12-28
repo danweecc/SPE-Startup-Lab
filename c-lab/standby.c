@@ -400,6 +400,9 @@ void instruments(void) {
     if (sim_read(63))
       sim_out(116, 0);
     held = 0;
+#if AUTONOMOUS
+    sim_out(1015,0x30000);
+#endif
     sim_out(60, 0);
     return;
   }
@@ -430,6 +433,9 @@ void instruments(void) {
     }
   }
   if (!held) {
+#if AUTONOMOUS
+    sim_out(1015,0x30000);
+#endif
     key = valid = 0;
     sim_out(60, 0);
     return;

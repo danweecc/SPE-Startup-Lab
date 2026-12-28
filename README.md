@@ -1,5 +1,7 @@
 # SPE Startup Lab
 
+[Autonomous ATU, exciter power, SO2R, relay timing and cold starts](c-lab/AUTO-ATU.md)
+
 [RA14 and RA15 protection timing, PTT scheduling and routing across 37 builds](hardware/PROTECTION-TIMING.md)
 
 [Interrupts under load, watchdog recovery and original versus AUTO timing](c-lab/COMBINED.md)
