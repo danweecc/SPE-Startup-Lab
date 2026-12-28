@@ -1,5 +1,7 @@
 # SPE Expert hardware reference
 
+[Interrupts under load, watchdog recovery and original versus AUTO timing](../c-lab/COMBINED.md)
+
 [Replacement processor interrupts, ADC and fault testing](../c-lab/NATIVE.md)
 
 [Autonomous replacement firmware and switching results](../c-lab/AUTONOMOUS.md)

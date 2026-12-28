@@ -158,10 +158,11 @@ static void show(u32 next) {
      * release an exciter while the supply or protection inputs are bad. */
     if (next==U_TX && !status.fault && !protection_pending() &&
         (pins(0)&0xc000)==0xc000 && sim_read(1004)==sim_read(118)+1 &&
-        (preparing || (sim_read(1008) && !sim_read(151)))) {
+        (preparing==2 || (sim_read(1008) && sim_read(988)==3 && !sim_read(151)))) {
       if (!preparing) { bias_at=status.ms; preparing=1; }
       biased=1;
       if (status.ms-bias_at<4) next=U_HOLD;
+      else preparing=2; /* drive is expected only after a release request */
     } else {
       preparing=0;
       if (next==U_TX) next=U_HOLD;

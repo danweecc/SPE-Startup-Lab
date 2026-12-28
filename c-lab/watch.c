@@ -172,6 +172,14 @@ static void service(void) {
   observe_ack(word);
   /* Configuration refresh can outlast the peer timeout. During that
    * interval continue only the inhibited safety report. */
+#if AUTONOMOUS
+  /* Continue exchanging IDs during lockout. Send the zero intent first.
+   * A diagnostic echo cannot clear a fault or commit a restart. */
+  static u32 fault_slot;
+  if (armed && status.fault && word && !previous && !(++fault_slot & 3)) {
+    spi_send(pair_word());
+  } else
+#endif
   if (armed && (previous != intent() || (word && status.fault) ||
                 (word && sim_read(42) && !sim_read(38) && !(intent() & 8)))) {
     spi_send(safety_word());

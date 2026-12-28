@@ -25,8 +25,9 @@ void local_init(void) {
   local_write(968,1);
   local_write(988,3);
   local_write(936,1);
-  local_write(1015,0x30021); /* timed transfers, fixed two-input test route */
-  local_write(131,0x13100001+board_id[1]);
+  local_write(1015,0x30000); /* No advertised routes until the table validates. */
+  if (!board_id[3]) status.fault|=INVALID;
+  local_write(131,board_id[3]);
   local_write(255,2);
   /* Only specially provisioned disposable test images may recover/write. */
   if (board_id[2]==0x4a4e4c31 && !status.fault) {
@@ -53,11 +54,18 @@ void adc_start(void) {
   REG(0x81078)=2;
   REG(0x9000)=0x80e4;
 }
+#if ROLE == 1
+static volatile u32 drive_generation;
+static u32 drive_seen;
+#endif
 void adc_irq(void) {
   REG(0x81044)=2;
   u32 base=(REG(0x9010)&128) ? 0x9070 : 0x90f0;
   for (u32 i=0;i<sizeof channels;i++)
     acquired[channels[i]]=REG(base+16*i)&1023;
+#if ROLE == 1
+  if (acquired[0]|acquired[2]|acquired[4]) ++drive_generation;
+#endif
   ++generation;
 }
 void scan_tick(void) {
@@ -82,7 +90,10 @@ void scan_tick(void) {
   seen=n;
   timeout=0;
 #if ROLE == 1
-  if (!(status.fault&BUS)) local_write(151,sample[4]|sample[0]|sample[2]);
+  u32 pulses=drive_generation;
+  if (!(status.fault&BUS))
+    local_write(151,sample[4]|sample[0]|sample[2]|(pulses!=drive_seen));
+  drive_seen=pulses;
 #endif
 }
 static u32 sensor(u32 ch) {

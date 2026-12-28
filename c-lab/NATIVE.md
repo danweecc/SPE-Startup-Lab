@@ -1,5 +1,7 @@
 # Native interrupts on the replacement PIC32 pair
 
+[Interrupts under load, watchdog recovery and original versus AUTO timing](COMBINED.md)
+
 **Simulator only.** These tests run two replacement AUTO applications with 37 catalog profiles. The original applications are used separately for the panel comparison. No EEPROM allocation or hardware protection path is certified by these tests.
 
 ## What runs on each processor
@@ -40,7 +42,7 @@ Only the explicit disposable journal fixture provisions 0xC000–0xE8FF and stam
 
 [Both inputs on all profiles](../hardware/reset-study/irqloop.csv) produced the following observations relative to PTT. Transfer commands changed at 1.5 and 15.5 ms, RF1 went low at 29.5 ms, then the selected exciter was released at 34.5 ms. The firmware requests a 4 ms guard. The observed separation was 5 ms including scheduling and peer communication. With drive held after unkeying, transfer stayed put. Once quiet, the two return commands appeared at 5.5 and 19.5 ms. Each CSV transition records elapsed milliseconds / transfer bits / RF1 / inhibit mask. Mask 3 inhibits both exciters.
 
-[296 stops](../hardware/reset-study/native_switch.csv) halted one processor 6, 21, 32 or 45 ms into keying. The other processor detected loss of the link within the 24 ms observation period in every case. A frozen CPU1 could leave RF1 low while CPU2 inhibited both exciters. A frozen CPU2 could leave an exciter released while CPU1 raised RF1. The column `both_released` means RF1 low and at least one exciter released at some point in the observation. The initial pre-bias check requires quiet drive and acknowledgement. Once preparation has begun, the guard does not continuously requalify those two inputs. Unexpected drive arriving within the guard and simultaneous processor failures still require testing. These are pin commands. They do not prove that RF ceased or that physical relays settled.
+[296 stops](../hardware/reset-study/native_switch.csv) halted one processor 6, 21, 32 or 45 ms into keying. The other processor detected loss of the link within the 24 ms observation period in every case. A frozen CPU1 could leave RF1 low while CPU2 inhibited both exciters. A frozen CPU2 could leave an exciter released while CPU1 raised RF1. The column `both_released` means RF1 low and at least one exciter released at some point in the observation. The subsequent combined tests added drive and acknowledgement checks throughout pre-bias. Simultaneous processor failures still require testing. These are pin commands. They do not prove that RF ceased or that physical relays settled.
 
 ## Reproduce the tests
 
@@ -66,6 +68,6 @@ $env:PYTHONPATH = "simulator;experiments;c-lab/.tools;c-lab"
 python panel.py --compare --profile 7
 ~~~
 
-Choose AUTO for autonomous replacement code, WATCH for the supervised replacement or Original for a locally supplied catalogued package. Select **Load / reset** to start a fresh temporary session. Original takes its profile from the file. The 40 × 8 text preview represents custom tiles with a tilde. PTT works in all three paths. Counter input applies to AUTO and WATCH, and AN4 drive applies to AUTO only. The AUTO comparison bridge accepts UART traffic and ignores DTR and RTS changes. The AUTO supply stimulus follows the requested level without modelling the physical rise time.
+Choose AUTO for autonomous replacement code, WATCH for the supervised replacement or Original for a locally supplied catalogued package. Select **Load / reset** to start a fresh temporary session. Original takes its profile from the file. The 40 × 8 text preview represents custom tiles with a tilde. PTT works in all three paths. Counter input applies to AUTO and WATCH, and AN4 drive applies to AUTO only. The AUTO comparison bridge accepts UART traffic and ignores DTR and RTS changes. The AUTO comparison panel now derives voltage feedback from simulated supply pins and selector outputs.
 
 Enable **Toggle SPE-dash LAB** and use [the isolated server setup](../docs/DASH-CHECK.md) with **LAB** on loopback port 17332. AUTO here names a firmware build. Never select automatic physical port discovery in SPE-dash. For a temporary AUTO-only service use `python panel.py --compare --headless --seconds 60`. The comparison test observed changing online status timestamps from the real SPE-dash server for all three modes using the June 2026 V3 PK2 profile. It covers communication only, without checking every dashboard control.

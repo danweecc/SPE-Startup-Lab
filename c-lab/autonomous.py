@@ -1,5 +1,5 @@
 """Offline, no Unified controller, no dashboard, no private memory."""
-import struct
+import struct, secrets
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from settings import Core, readback, catalog, layout, transaction
@@ -9,7 +9,7 @@ from lab import IO
 
 
 class Pair:
-    def __init__(self,i,page_test=False,*,journal=False,restart=None):
+    def __init__(self,i,page_test=False,*,journal=False,restart=None,seeds=None):
         with TemporaryDirectory() as td:
             db=Path(td)/"lab"
             new_workspace(db,i)
@@ -27,7 +27,13 @@ class Pair:
         struct.pack_into("<II",a,0x1f00,0x53504331,i)
         if journal:
             struct.pack_into("<I",a,0x1f08,0x4a4e4c31)
-        struct.pack_into("<5I",b,0x1f00,0x53504332,i,int(not(layout(i)&255)),self.family,0x22220001+i)
+        if seeds is None:
+            seeds=(secrets.randbelow(0xffffffff)+1,secrets.randbelow(0xffffffff)+1)
+        if len(seeds)!=2 or not all(0<x<=0xffffffff for x in seeds):
+            raise ValueError("Expected two nonzero session identifiers")
+        struct.pack_into("<I",a,0x1f0c,seeds[0])
+        struct.pack_into("<5I",b,0x1f00,0x53504332,i,int(not(layout(i)&255)),self.family,seeds[1])
+        self.images=(bytes(a),bytes(b))
         m=self.m=Core(bytes(a),0,0)
         p=self.p=Core(bytes(b),1,0,strict=True)
         assert m.autonomous and p.autonomous
@@ -53,18 +59,58 @@ class Pair:
     def get(self,k):
         return self.m.c.get(0x6040+4*(k if k<277 else k-928+277))
 
-    def advance(self,steps):
+    def reset_cpu(self,side):
+        """Replace only the expired core. The SPI bus and external devices survive."""
+        if side not in (1,2):
+            raise ValueError(side)
+        old=(self.m,self.p)[side-1]
+        if not old.dispatch.watchdog:
+            raise RuntimeError("watchdog has not expired")
+        retained=bytes(old.u.mem_read(0x80,44))
+        c=Core(self.images[side-1],side-1,0,strict=side==2,
+               retained=retained,wdt_reset=True)
+        c.port.update(old.port)
+        c.adc[:]=old.adc
+        if side==1:
+            c.panel_contacts=old.panel_contacts
+            c.pot_bus=True
+            c.i2c=old.i2c
+            c.pots=old.pots
+            c.ee=old.ee
+            c.storage.write_protected=old.storage.write_protected
+            c.storage.stuck=old.storage.stuck
+            c.ee_absent=old.ee_absent
+            if old.storage.pending:
+                due,a,data=old.storage.pending
+                c.storage.pending=(max(0,due-old.now),a,data)
+            self.m=c
+        else:
+            self.p=c
+        self.wire.bind(self.m,self.p)
+        c.arm_watchdog(32)
+
+    def advance(self,steps,*,quantum_us=500,stimulus=None,recover=False):
+        if not isinstance(quantum_us,int) or quantum_us<1 or 500%quantum_us:
+            raise ValueError("quantum must divide 500 microseconds")
+        self.delta=36*quantum_us
         for _ in range(steps):
-            self.time=self.n/2
-            self.divider.step(self,self.frequency_khz)
             self.n+=1
-            if self.n%20==1:
-                for j in range(4):
-                    self.p.tach_edge(j,self.n/2)
-            self.wire.advance(18000)
-            for c in self.m,self.p:
-                c.step(18000)
-                assert not c.c.get(0x118) and not c.dispatch.watchdog
+            for us in range(0,500,quantum_us):
+                self.time=(self.n-1)/2+us/1000
+                if stimulus:
+                    stimulus(self,(self.n-1)*500+us)
+                self.divider.step(self,self.frequency_khz)
+                if not us and self.n%20==1:
+                    for j in range(4):
+                        self.p.tach_edge(j,self.n/2)
+                self.wire.advance(self.delta)
+                for side,c in enumerate((self.m,self.p),1):
+                    c.step(self.delta)
+                    if c.dispatch.watchdog and recover:
+                        self.reset_cpu(side)
+                    else:
+                        assert not c.c.get(0x118) and not c.dispatch.watchdog
+
     def send(self,data):
         self.m.rx[1].extend(data)
 

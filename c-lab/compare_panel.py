@@ -23,8 +23,10 @@ class Session:
         if mode=="AUTO":
             if not all(image_file(str(j)+"auto").exists() for j in (1,2)):
                 build(watch=True,autonomous=True)
+            from pin_supply import Supply
+            self.supply=Supply(index)
             r=self.r=Pair(index)
-            r.advance(320)
+            r.advance(320,stimulus=self.supply)
             r.board=SimpleNamespace(live=True)
             r.io=SimpleNamespace(online=True,set=lambda *args:None)
         else:
@@ -45,11 +47,8 @@ class Session:
     def step(self):
         r=self.r
         if self.mode=="AUTO":
-            # Voltage is an external stimulus. Select a nominal fixture
-            # from the requested level. No guest memory is written.
-            level=r.get(960)
-            targets=((300,350,480),(360,441,503),(320,380,480))
-            r.p.adc[1]=round(targets[min(2,r.family-1)][level-1]/0.782) if level else 0
+            r.advance(1,stimulus=self.supply,recover=True)
+            return
         r.step()
 
     def key(self,k):

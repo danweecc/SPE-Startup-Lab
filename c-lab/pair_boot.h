@@ -42,7 +42,7 @@ static u32 pair_expected, pair_waiting, pair_started;
 static u32 pair_word(void) {
   /* Do not replace an outstanding COMMIT with another sequence. */
   if (commit_sent && pair_waiting) return 0;
-  u32 phase = power_phase;
+  u32 phase = AUTONOMOUS && status.fault ? 0 : power_phase;
   commit_sent = phase==4 && sim_read(947) && peer_ready();
   if (commit_sent) commit_at=status.ms;
   pair_expected = pair_seq++ & 63;
@@ -76,7 +76,12 @@ static u32 prepared_at, prepared, reset_due, committing;
 static u32 pair_off, pair_reply_word;
 static void peer_handshake(u32 w) {
   pair_reply_word=0;
-  if (pair_seen && status.ms-pair_last>PAIR_LIMIT) status.fault |= LINK;
+  if (pair_seen && status.ms-pair_last>PAIR_LIMIT) {
+    status.fault |= LINK;
+#if AUTONOMOUS
+    pair_seen=pair_good=partner_id=pair_ready=prepared=0;
+#endif
+  }
   if ((w>>26)==PAIR_TYPE) {
     u32 seq=(w>>20)&63;
     if (pair_seen && (((seq-pair_seq)&63)==0 || ((seq-pair_seq)&63)>=32)) return;

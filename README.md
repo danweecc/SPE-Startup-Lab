@@ -1,5 +1,7 @@
 # SPE Startup Lab
 
+[Interrupts under load, watchdog recovery and original versus AUTO timing](c-lab/COMBINED.md)
+
 [Native interrupts, continuous ADC, EEPROM recovery and the three-mode panel](c-lab/NATIVE.md)
 
 [Autonomous dual-PIC32 execution, RF switching and EEPROM tests](c-lab/AUTONOMOUS.md)

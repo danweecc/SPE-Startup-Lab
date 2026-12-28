@@ -264,6 +264,28 @@ static void route(u32 idx, u32 side) {
     valid = 0;
     return;
   }
+#if AUTONOMOUS
+  /* The pair protocol reserves a second distinct eligible connector.
+   * This is a local exclusion policy, not an SPE SO2R wiring claim. */
+  u32 other_bank = bands==12 ? bank : 1-side;
+  u32 alt = bands==12 ? word : 0;
+  if (bands!=12) {
+    u32 b=(bands==10 ? 0x8001 : 0x8100)+2*(other_bank*bands+idx);
+    alt=ee_read(b)+256*ee_read(b+1);
+  }
+  u32 other=0, first=(alt>>12)&3;
+  if (first<count) {
+    for (u32 j=0;j<count;j++) {
+      u32 n=(first+j)%count;
+      u32 candidate=(alt>>(4*n))&7;
+      if (candidate!=port && eligible_antenna(other_bank,candidate)) {
+        other=candidate;
+        break;
+      }
+    }
+  }
+  sim_out(1015,0x30000 | (side ? (port<<4)|other : (other<<4)|port));
+#endif
   u32 s = held->selector;
   u32 addr =
       65536 + bank * 32768 +
@@ -419,6 +441,9 @@ void instruments(void) {
     if (sim_read(63))
       sim_out(116, 0);
     key = next;
+#if AUTONOMOUS
+    sim_out(1015,0x30000);
+#endif
     route(ix, side);
     sim_out(60, valid ? key : 0);
     status.state = GUARD;
