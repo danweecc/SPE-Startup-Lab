@@ -151,7 +151,41 @@ u32 adc(u32 channel) {
 }
 u32 keypad(void) {
   static u32 previous;
-  u32 k = sim_read(V_KEY), edge = k != previous ? k : 0;
+  u32 k = 0;
+#if WATCH && ROLE == 1
+  if (board_id[0] == 0x53504331) {
+    /* One column per millisecond, with a full interval for settling.
+     * Require two matching sweeps. Reject chords until all keys release. */
+    static const u8 keys[4][5] = {{1,2,3,4,0},{5,6,7,8,9},
+                                  {10,0,11,12,13},{14,15,16,0,17}};
+    static u32 column, stamp, found, prior, started;
+    if (started && status.ms == stamp) return 0;
+    stamp = status.ms;
+    if (!started) {
+      gpio(3, 0x3c00, 1);
+      REG(0x860c4) = 0x3c00;
+      REG(0x86048) = 0x7c00;
+      gpio(3, 1024, 0);
+      started = 1;
+      return 0;
+    }
+    u32 rows = (~pins(1) >> 10) & 31;
+    for (u32 j=0; j<5; j++)
+      if (rows & (1u<<j))
+        found = found || !keys[column][j] ? 255 : keys[column][j];
+    gpio(3, 1024u << column, 1);
+    column = (column + 1) & 3;
+    gpio(3, 1024u << column, 0);
+    if (column) return 0;
+    k = found;
+    found = 0;
+    if (k == 255) previous = 255;
+    if (k != prior) { prior = k; return 0; }
+    if (previous && k) return 0;
+  } else
+#endif
+    k = sim_read(V_KEY);
+  u32 edge = k != previous ? k : 0;
   previous = k;
   return edge;
 }

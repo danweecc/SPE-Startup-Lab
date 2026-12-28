@@ -337,8 +337,9 @@ class Rig:
         import os
         if os.environ.get("SPE_LCD_HZ"):
             from t6963 import Link
-            Link(self.m, osc=int(os.environ["SPE_LCD_HZ"]),
-                 ram_kib=int(os.environ.get("SPE_LCD_KIB", "8")))
+            leader = os.environ.get("SPE_LCD_MODULE") == "LT-24064A1-603"
+            Link(self.m, osc=int(os.environ["SPE_LCD_HZ"]), leader_time=leader,
+                 ram_kib=int(os.environ.get("SPE_LCD_KIB", "32" if leader else "8")))
         self.keys = {
             a[keybase - 32 * j + i] & 31: (j, i)
             for j in range(4)

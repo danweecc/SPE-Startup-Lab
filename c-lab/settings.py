@@ -62,6 +62,8 @@ def guest(i, image, *, strict=False):
         struct.pack_into("<II", data, 0x1F00, 0x53504331, i)
         program = bytes(data)
     m = Core(program, 0, 0)
+    if strict:
+        m.panel_contacts = ()
     m.ee[:] = image
     m.adc[2:5] = [0, 0, 0]
     m.adc[6] = 480

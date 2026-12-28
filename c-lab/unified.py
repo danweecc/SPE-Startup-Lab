@@ -265,6 +265,21 @@ class Unified(Pair):
         # Legacy plant still senses aggregate keying.
         self.p.port[5] = (self.p.port[5] & ~4096) | (0 if mask else 4096)
 
+    def panel_press(self, key):
+        if not self.strict:
+            self.put(111, key)
+            self.advance(2)
+            return
+        matrix = ((1,2,3,4,0), (5,6,7,8,9), (10,0,11,12,13), (14,15,16,0,17))
+        if key not in range(1,18):
+            raise ValueError("Unknown panel key")
+        self.m.panel_contacts = [(j,row.index(key)) for j,row in enumerate(matrix) if key in row]
+        try:
+            self.advance(14)
+        finally:
+            self.m.panel_contacts = ()
+        self.advance(14)
+
     def frequency(self, khz):
         if type(khz) != int or not 0 <= khz <= 60000:
             raise ValueError("invalid counter kHz")
@@ -957,8 +972,7 @@ class CombinedServer(Server):
                 r.reset()
             elif cmd == "cancel":
                 if r.mode == "TUNING":
-                    r.put(111, 9)
-                    r.advance(2)
+                    r.panel_press(9)
             elif cmd == "ptt":
                 if type(q["on"]) != bool:
                     raise ValueError("Expected on/off")
@@ -1094,8 +1108,7 @@ class CombinedServer(Server):
                     )
                 if key == 9 and not self.write:
                     raise ValueError("tune requires --write")
-                r.put(111, key)
-                r.advance(2)
+                r.panel_press(key)
             return r.info()
         if action in ("apply", "restore") and not r.idle():
             raise ValueError("standby required")

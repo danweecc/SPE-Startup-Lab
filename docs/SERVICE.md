@@ -1,7 +1,7 @@
 # Hidden settings, resets and PA response
 
 > [!WARNING]
-> [Undocumented functions and hidden menus](UNDOCUMENTED.md) can leave persistent service flags or change calibration immediately. Accepting the warning alone can mark the unit. Use recorded screens or disposable virtual copies only.
+> [Undocumented functions and hidden menus](UNDOCUMENTED.md) can leave persistent service flags or change calibration immediately. Accepting the warning alone can mark the unit. Use recorded screens or disposable virtual copies only. The [37-build override study](../hardware/P0-OVERRIDES.md) found that 11_10_17_C_3s.pk1 wrote 01 at 0x00AD immediately on entry without a warranty prompt.
 
 Startup Lab 0.10.0 · 25 application pairs · offline experiment
 

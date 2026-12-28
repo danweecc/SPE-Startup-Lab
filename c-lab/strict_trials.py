@@ -12,6 +12,7 @@ from unicorn import UC_HOOK_MEM_READ, UC_HOOK_MEM_WRITE
 
 
 def trial(i):
+    panel = "--matrix" in sys.argv
     name = catalog()[i]["name"]
     large = name.endswith("pk1")
     with TemporaryDirectory() as td:
@@ -32,6 +33,18 @@ def trial(i):
         r.m.u.hook_add(
             UC_HOOK_MEM_READ | UC_HOOK_MEM_WRITE, guard, begin=SIM + 200, end=SIM + 203
         )
+        if panel:
+            r.m.u.hook_add(
+                UC_HOOK_MEM_READ | UC_HOOK_MEM_WRITE, guard, begin=SIM + 8, end=SIM + 11
+            )
+            r.frequency(7100)
+            r.advance(150)
+            assert r.mode == "STANDBY", (name, r.mode)
+            r.m.panel_contacts = [(1, 4), (2, 3)]
+            r.advance(14)
+            r.m.panel_contacts = ()
+            r.advance(14)
+            assert r.mode == "STANDBY"
         counts = []
         for khz in (1900, 7100, 14050, 14051, 28500, 50500, 0, 7100):
             r.frequency(khz)
@@ -45,7 +58,10 @@ def trial(i):
         r.pa.bridge = True
         r.peer_board()
         r.advance(60)
-        uart(r, 13)
+        if panel:
+            r.panel_press(13)
+        else:
+            uart(r, 13)
         src = (
             Path(__file__).resolve().parents[1] / "hardware/power-study/power-path.csv"
         )
@@ -58,7 +74,10 @@ def trial(i):
         rows = []
         for j in range(2 if name.endswith("pk5") else 3):
             if j:
-                uart(r, 11)
+                if panel:
+                    r.panel_press(11)
+                else:
+                    uart(r, 11)
             r.advance(370)
             for _ in range(17):
                 if r.p.c.get(SIM + 984 * 4) == r.get(118) + 1:

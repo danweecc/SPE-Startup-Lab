@@ -58,6 +58,14 @@ Word arguments travel low byte first. Eight builds uploaded 96 custom characters
 
 The [replacement driver](../c-lab/tiles.c) uses hidden pages, cached tiles and bounded Auto Write bursts. It checks STA3 in Auto Write and returns to STA0/1 after Auto Reset. A packed frame is 1,920 bytes, a six-dot graphics page 2,560 bytes and a text map 320 bytes. [Timing tests](../c-lab/TILE-PANEL-37.md) and [37 shared-bus runs](shared.csv) measure simulated frame completion. The replacement layout fits the conservative 8 KiB simulator default. For the reported module, use `LCD(ram_kib=32)` in [the timing model](../simulator/t6963.py) to test a 32 KiB address mask. Physical SRAM capacity alone does not establish how much RAM the controller decodes. Neither the oscillator nor the full-frame rate follows from the bus timing limits.
 
+### SAP1024B simulation
+
+Set `SPE_LCD_MODULE=LT-24064A1-603` together with `SPE_LCD_HZ=2457600` before creating the native stock pair to select the [module profile](../simulator/t6963.py). The profile defaults to a 32 KiB address mask. `SPE_LCD_KIB` overrides it. The original conservative profile remains the default.
+
+The [SAP1024B datasheet, sections 6 and 9](https://www.orientdisplay.com/wp-content/uploads/2022/08/SAP1024B_V6_Sep_29_2005.pdf#page=11) describes a shift clock at half the oscillator rate and an eight-dot timing budget per character. At 40 columns by eight text rows, 2.4576 MHz therefore models a nominal 60 Hz scan. The actual module oscillator remains unknown. The assumed 16 oscillator clocks of busy time per accepted operation can be varied independently using `busy_clocks` in the Python model.
+
+The emulator checks STA0/1 together in ordinary mode and returns STA2 for auto reads or STA3 for auto writes. The model implements C1/C3/C5 read addressing, B1 auto read, B2 reset, bit operations and address wrapping. The [37-build replay](p0-study/leader.csv) recorded 1,952,665 accepted writes and 3,905,330 polls with no early accesses. No busy reads occurred either, so the replay does not validate the chosen busy interval. The existing screen decoder and ROM font approximation remain in use. Screen Copy, Screen Peek and measured bus delays are outside this profile.
+
 ![Replacement standby, decoded from simulated LCD RAM](standby.png)
 
 ![Emergency page, decoded from simulated LCD RAM](warning.png)

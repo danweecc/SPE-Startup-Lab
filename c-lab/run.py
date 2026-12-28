@@ -174,6 +174,13 @@ class Core(Guest):
             ):
                 self.c.put(IO + 0x9000, 0x8000)
                 return
+        if hasattr(self, "panel_contacts") and op == UC_MEM_READ and a == IO + 0x86050:
+            columns = self.lines.get(3, 0xffff)
+            rows = 31
+            for col, row in self.panel_contacts:
+                if not columns & (1024 << col):
+                    rows &= ~(1 << row)
+            self.port[1] = (self.port.get(1, 0) & ~0x7c00) | (rows << 10)
         if self.pot_bus and SIM + 448 <= a < SIM + 456:
             raise RuntimeError("CPU1 attempted direct count injection")
         if a - IO == 0x5820 and op != UC_MEM_READ and not self.peer:

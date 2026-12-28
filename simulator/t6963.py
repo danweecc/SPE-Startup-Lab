@@ -26,7 +26,8 @@ class LCD:
         self.now = self.ready = self.polls = self.busy = self.early = self.accepted = (
             self.stores
         ) = 0
-        self.auto = self.stuck = False
+        self.auto = self.auto_read = self.stuck = False
+        self.read_latch = None
         self.ptr = 0
         self.args = []
         self.cmd = Counter()
@@ -38,7 +39,23 @@ class LCD:
         ready = not self.stuck and self.now >= self.ready
         self.now += self.rd
         self.busy += int(not ready)
-        return (8 if self.auto else 3) if ready else 0
+        return (8 if self.auto else 4 if self.auto_read else 3) if ready else 0
+
+    def read_data(self):
+        at = self.now
+        self.now += self.rd
+        if self.stuck or at < self.ready:
+            self.early += 1
+            return None
+        if self.auto_read:
+            value = self.ram[self.ptr & self.mask]
+            self.ptr = (self.ptr + 1) & 65535
+        elif self.read_latch is not None:
+            value, self.read_latch = self.read_latch, None
+        else:
+            raise ValueError("Data read without a read command")
+        self.ready = at + self.cycle
+        return value
 
     def store(self, v, inc):
         self.ram[self.ptr & self.mask] = v
@@ -53,6 +70,8 @@ class LCD:
             return False
         self.ready = at + self.cycle
         self.accepted += 1
+        if self.auto_read and (not command or v != 0xB2):
+            raise ValueError("Auto Reset required")
         if not command:
             if self.auto:
                 self.store(v, 1)
@@ -72,7 +91,12 @@ class LCD:
                 self.reg[v] = word
         elif v in (0xC0, 0xC2, 0xC4):
             self.store(self.args[-1], {0xC0: 1, 0xC2: -1, 0xC4: 0}[v])
-        elif v in (0xB0, 0xB2):
+        elif v in (0xC1, 0xC3, 0xC5):
+            self.read_latch = self.ram[self.ptr & self.mask]
+            self.ptr = (self.ptr + {0xC1: 1, 0xC3: -1, 0xC5: 0}[v]) & 65535
+        elif v in (0xB0, 0xB1, 0xB2):
+            self.read_latch = None
+            self.auto_read = v == 0xB1
             self.auto = v == 0xB0
         elif v in (0x80, 0x81, 0x83, 0x84):
             self.mode = v
@@ -127,6 +151,21 @@ class LCD:
         return bytes(out)
 
 
+class SAP1024B(LCD):
+    """Leader Time LT-24064A1-603 hypothesis. Oscillator and busy time are inputs."""
+
+    def __init__(self, *, osc=2457600, ram_kib=32, busy_clocks=16, **kwargs):
+        if type(busy_clocks) is not int or busy_clocks <= 0:
+            raise ValueError("Invalid busy interval")
+        super().__init__(osc=osc, ram_kib=ram_kib, **kwargs)
+        self.cycle = (busy_clocks * 1000000000 + osc - 1) // osc
+        self.shift_hz = osc / 2
+        if self.shift_hz > 2750000:
+            raise ValueError("Leader Time shift clock exceeds 2.75 MHz")
+        # Section 6.1 budgets eight dot clocks per character, even at FS=1.
+        self.nominal_frame_hz = self.shift_hz / (40 * 8 * 64)
+
+
 class Link:
     """Bind to a native stock CPU before starting its first slice."""
 
@@ -136,7 +175,8 @@ class Link:
         if c.backend != "native" or c.now or getattr(c, "timed_lcd", None):
             raise ValueError("Attach once to a fresh native CPU1")
         self.c = c
-        self.lcd = LCD(memory=c.lcd, **options)
+        model = SAP1024B if options.pop("leader_time", False) else LCD
+        self.lcd = model(memory=c.lcd, **options)
         c.native_lcd = False
         c.timed_lcd = self
         self.latched = 0
@@ -159,11 +199,16 @@ class Link:
         if a == 0x1F807010:
             now = self.timestamp()
             c.io_words[0x7010 // 4] = 0x2D3 | (32768 if now < self.bus_until else 0)
-        elif a == 0x1F807040 and c.recent.control & 7 == 5:
+        elif a == 0x1F807040 and c.recent.control & 7 in (4, 5):
             now = self.timestamp()
             self.lcd.now = max(self.lcd.now, now)
             c.io_words[0x7040 // 4] = self.latched
-            self.latched = self.lcd.status()
+            if c.recent.control & 1:
+                self.latched = self.lcd.status()
+            elif self.lcd.auto_read or self.lcd.read_latch is not None:
+                value = self.lcd.read_data()
+                if value is not None:
+                    self.latched = value
             self.bus_until = now + self.lcd.rd
 
     def write(self, port, v):
