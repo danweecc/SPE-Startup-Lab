@@ -131,6 +131,13 @@ _start:
     sw $t3,0x6168($t2)
     sw $t3,0x6144($t2)
 #endif
+#if AUTONOMOUS && ROLE == 2
+    # Assert both exciter inhibit latches before SRAM initialization.
+    lui $t2,0xbf88
+    ori $t3,$zero,0xc000
+    sw $t3,0x6068($t2)
+    sw $t3,0x6044($t2)
+#endif
     la $t0,__zero
     la $t1,__end
 1:  sw $zero,0($t0)

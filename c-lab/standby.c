@@ -265,24 +265,24 @@ static void route(u32 idx, u32 side) {
     return;
   }
 #if AUTONOMOUS
-  /* The pair protocol reserves a second distinct eligible connector.
-   * This is a local exclusion policy, not an SPE SO2R wiring claim. */
-  u32 other_bank = bands==12 ? bank : 1-side;
-  u32 alt = bands==12 ? word : 0;
-  if (bands!=12) {
-    u32 b=(bands==10 ? 0x8001 : 0x8100)+2*(other_bank*bands+idx);
-    alt=ee_read(b)+256*ee_read(b+1);
-  }
-  u32 other=0, first=(alt>>12)&3;
-  if (first<count) {
-    for (u32 j=0;j<count;j++) {
-      u32 n=(first+j)%count;
-      u32 candidate=(alt>>(4*n))&7;
-      if (candidate!=port && eligible_antenna(other_bank,candidate)) {
+  extern u32 antenna_mode(u32);
+  u32 mode=antenna_mode(bank), other=0;
+  if (mode==2) {
+    /* SO2R must use the other radio's actual band and selected slot. */
+    u32 other_bank=bands==12 ? bank : 1-side;
+    u32 f=sim_read(36-side);
+    for (u32 j=0;j<11 && j<bands;j++) {
+      if (f<low[j] || f>high[j]) continue;
+      u32 b=(bands==10 ? 0x8001 : 0x8100)+2*(other_bank*bands+j);
+      u32 alt=ee_read(b)+256*ee_read(b+1), first=(alt>>12)&3;
+      u32 candidate=(alt>>(4*first))&7;
+      if (first<count && candidate!=port && eligible_antenna(other_bank,candidate))
         other=candidate;
-        break;
-      }
+      break;
     }
+  } else if (mode!=3 || !side) {
+    /* 8 is an explicitly parked input, never an antenna number. */
+    other=8;
   }
   sim_out(1015,0x30000 | (side ? (port<<4)|other : (other<<4)|port));
 #endif
@@ -437,6 +437,16 @@ void instruments(void) {
   u32 next = 1 + held->selector + (side << 16) + (ix << 20);
   if ((next >> 16) != (key >> 16))
     override = pending = 0;
+#if AUTONOMOUS
+  static u32 other_khz;
+  extern u32 antenna_mode(u32);
+  u32 other_now=antenna_mode(route_scope())==2 ? sim_read(36-side) : 0;
+  if (other_now!=other_khz) {
+    other_khz=other_now;
+    sim_out(1015,0x30000);
+    key=0;
+  }
+#endif
   if (next != key || pending) {
     if (sim_read(63))
       sim_out(116, 0);

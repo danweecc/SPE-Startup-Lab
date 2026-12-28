@@ -1,5 +1,7 @@
 # Interrupts under load and recovery after a processor stops
 
+[RA14 and RA15 protection timing, PTT scheduling and routing across 37 builds](../hardware/PROTECTION-TIMING.md)
+
 [Earlier isolated probes](NATIVE.md) · [Run AUTO](NATIVE.md#compare-with-spe-dash)
 
 These are offline tests. The interrupt, watchdog, routing and supply results describe the replacement AUTO pair configured for each of 37 profiles. Only the comparison at the end executes both applications from each original package. No physical amplifier, vendor loader or permanent EEPROM was involved.
@@ -47,7 +49,7 @@ The watchdog period, reset vector and SRAM retention are fixtures. The checkpoin
 
 ## Fewer host assumptions
 
-* [Routing tests](../hardware/reset-study/route-pair.csv) swap the first two antenna slots and then leave only one eligible antenna. CPU1 uses the active band table and reserves another distinct eligible connector for exclusion. CPU2 released the selected exciter in the first case and kept both inhibited in the second on all profiles. This conservative policy is a limitation for single-antenna users. It does not implement every SPE SO2R, combiner or independent input arrangement.
+* [Updated routing tests](../hardware/reset-study/route-pair.csv) cover reversed slots and single-antenna operation. AUTO now parks the unused input explicitly. SO2R requires two distinct eligible assignments. See the [extended routing matrix](../hardware/PROTECTION-TIMING.md#routing).
 * Cold sessions use nonzero identifiers provisioned by the harness. Supply a pair of seeds for deterministic replay. An independent watchdog reset reuses the provisioned descriptor. Physical identity and a source of fresh cold session IDs on a board remain unresolved.
 * [Panel supply](pin_supply.py) observes CPU2 RF0 plus CPU1 P1 on smaller units or CPU2 RG0/RG1 on the 2K. It feeds AN1 without reading the requested level in CPU1 RAM. [All default levels qualified](../hardware/reset-study/pin-supply.csv) in 126.5–131.5 simulated ms and decayed after standby. The 1.3K targets use the reported 36.0, 44.1 and 50.3 V measurements. Other profiles use nominal values. First-order rise and fall constants of 35 and 700 ms are assumptions. The detector and switching experiments use separate controlled fixtures.
 
@@ -63,7 +65,7 @@ The driver checks each local package against its catalog hash. Both paths reques
 | CPU1 RF1 low | 3–7 ms | 29 ms |
 | CPU2 RB14/15 leaves mask 3 | 3.5–12.5 ms on 33 builds | 34 ms on 37 profiles |
 
-The two 30_09_20_D and two 02_12_20_C packages for the 1.3K and 1.5K kept mask 3 throughout PTT. Do not equate that observation with a physical transmitter being muted. The original RF1 latch stayed low throughout both 40 ms trip cases on all 37 builds. The test cannot distinguish a different qualifier, an analog inhibit, incomplete modelling or a response outside this window. It does not demonstrate absent protection.
+The two 30_09_20_D and two 02_12_20_C packages for the 1.3K and 1.5K kept mask 3 throughout PTT. Do not equate that observation with a physical transmitter being muted. The original RF1 latch stayed low throughout both 40 ms trip cases on all 37 builds. [Longer trials](../hardware/PROTECTION-TIMING.md) showed that the shortest observed drive timer was 80 ms. These original short traces and the table above predate PTT scheduling changes.
 
 AUTO raised RF1 by the first 0.5 ms sample and asserted both inhibit bits by 1 ms. In the detector case it held RD6 high until the readings cleared. Without detector drive it lowered RD6 during the trip. The longer AUTO key-up sequence warrants further analysis before changing the guard times.
 

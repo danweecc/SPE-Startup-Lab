@@ -144,6 +144,8 @@ class Core(Guest):
     def execute(self, budget):
         if self.autonomous and not hasattr(self,"reset_entry"):
             self.u.mem_write(0,bytes([0xa5])*32768)
+        if self.autonomous:
+            self.c.put(IO+0xf600,1)
         if self.wdt_reset:
             self.c.put(IO+0xf600,16)
         if self.retained is not None:
@@ -235,6 +237,10 @@ class Core(Guest):
             return
         if self.ack_frame and k==0x5a10 and op==UC_MEM_READ and self.ack_frame.busy:
             self.c.put(a,0x808 | int(bool(self.spi)))
+            return
+        if self.autonomous and k==8 and op!=UC_MEM_READ and value&0x8000:
+            # Software enable. The fuse-selected timeout is a lab assumption.
+            self.arm_watchdog(32)
             return
         if k==8 and op!=UC_MEM_READ and self.wdt_period and value&1:
             self.wdt_age = 0

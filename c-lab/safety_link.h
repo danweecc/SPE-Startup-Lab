@@ -86,7 +86,12 @@ static void sample_owner(void) {
     locked = owner = 0;
     return;
   }
-  if (!ant1 || !ant2 || ant1 == ant2 || ant1 > 6 || ant2 > 6 ||
+  u32 invalid=!ant1 || !ant2 || ant1 == ant2 || ant1 > 6 || ant2 > 6;
+#if AUTONOMOUS
+  if ((raw==1 && ant1 && ant1<=6 && ant2==8) ||
+      (raw==2 && ant2 && ant2<=6 && ant1==8)) invalid=0;
+#endif
+  if (invalid ||
       raw == 3 || (owner && owner != raw))
     locked = 1;
   owner = locked ? 3 : raw;

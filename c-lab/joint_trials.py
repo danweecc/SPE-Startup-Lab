@@ -22,7 +22,7 @@ def ready(i,word=None):
         base=0x8001 if bands==10 else 0x8100
         r.m.ee[base:base+4*bands]=bytes([word,0])*2*bands
     r.advance(320)
-    assert r.get(1015)&255==(word if word is not None else 0x21), (i,word,r.get(1015))
+    assert r.get(1015)&255==(0x80 | (word&7 if word is not None else 1)), (i,word,r.get(1015))
     r.key(13)
     r.advance(30)
     level=r.get(960)
@@ -40,7 +40,7 @@ def routing(i):
         r.p.port[5]=0
         states=r.trace(160)
         masks={x[3] for x in states}
-        assert masks==({3,1} if word==0x12 else {3}), (i,word,states)
+        assert masks=={3,1}, (i,word,states)
         assert not r.m.changes and not r.p.changes
         out.extend((hex(r.get(1015)&255),min(masks),r.m.report()['fault']))
     return out

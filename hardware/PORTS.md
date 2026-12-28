@@ -1,5 +1,7 @@
 # PORT reads, interrupt service and fault handling
 
+[RA14 and RA15 protection timing, PTT scheduling and routing across 37 builds](PROTECTION-TIMING.md)
+
 [Hardware reference](README.md) · [PORT sites](port-study/port-sites.csv) · [Interrupt vectors](port-study/vectors.csv) · [Stock vs replacement](port-study/parity.csv) · [Peripheral comparison](port-study/resources.csv)
 
 This study covers 37 labelled application pairs, including six 2K pk1, 13 pk2, 13 pk3, four Taurus pk4 and one Taurus pk5. Some packages share processor images. No original non-Taurus 1K was tested. Everything ran offline in Startup Lab. These results cannot establish safe operating limits, wiring on an unseen PCB or suitability for flashing a real amplifier.

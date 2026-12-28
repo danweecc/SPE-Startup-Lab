@@ -1,5 +1,7 @@
 # SPE Expert hardware reference
 
+[RA14 and RA15 protection timing, PTT scheduling and routing across 37 builds](PROTECTION-TIMING.md)
+
 [Interrupts under load, watchdog recovery and original versus AUTO timing](../c-lab/COMBINED.md)
 
 [Replacement processor interrupts, ADC and fault testing](../c-lab/NATIVE.md)

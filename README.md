@@ -1,5 +1,7 @@
 # SPE Startup Lab
 
+[RA14 and RA15 protection timing, PTT scheduling and routing across 37 builds](hardware/PROTECTION-TIMING.md)
+
 [Interrupts under load, watchdog recovery and original versus AUTO timing](c-lab/COMBINED.md)
 
 [Native interrupts, continuous ADC, EEPROM recovery and the three-mode panel](c-lab/NATIVE.md)

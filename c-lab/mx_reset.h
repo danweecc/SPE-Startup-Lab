@@ -18,6 +18,18 @@ static u32 next_id(u32 id) { return id==0xffffffffu ? 1 : id+1; }
 static void mx_resume(void) {
   u32 cause = MX_SFR(0xf600), tag = handoff.tag;
   handoff.tag = 0;
+#if AUTONOMOUS
+  /* Virtual entry contract. Capture the reset source before acknowledging it.
+   * The oscillator and watchdog postscale are board inputs, not fuse writes. */
+  MX_SFR(0xf604)=cause & 0xd3;
+  if ((cause & 0xd3)!=1 && (cause & 0xd3)!=16 && (cause & 0xd3)!=64)
+    status.fault |= INVALID;
+  MX_SFR(0xf004)=0x180000;
+  MX_SFR(0xf008)=0x80000;
+  if ((MX_SFR(0xf000)&0x180000)!=0x80000) status.fault |= INVALID;
+  MX_SFR(8)=0x8000;
+  if (!(MX_SFR(0)&0x8000)) status.fault |= INVALID;
+#endif
   /* A watchdog restart must not resume OPERATE or a pending restart. */
   if (!(cause & (16|64))) {
     wdt_log.count=0;

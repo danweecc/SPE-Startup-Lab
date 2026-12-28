@@ -10,13 +10,14 @@
   } while (0)
 int change(u32, u32, u32);
 struct route {
-  u32 ports, visible, tun, rx, touched, explicit_tun;
+  u32 ports, visible, tun, rx, touched, explicit_tun, mode;
 };
 static struct route rules[2];
 static struct edit {
   u32 addr, value;
 } pending[80];
 static u32 count, step, id, bands, two, shared, fixed, also, audit, problems;
+u32 antenna_mode(u32 bank) { return rules[shared ? 0 : bank].mode; }
 int eligible_antenna(u32 bank, u32 port) {
   if (bank > 1 || !port || port > 6)
     return 0;
@@ -66,6 +67,7 @@ static int group(u32 g) {
   }
   if (two && mode == 3 && ee_read(0) == 1)
     problems |= 4;
+  r->mode = mode;
   r->ports = two || mode ? 6 : 4;
   r->visible = two || !mode;
   for (u32 k = 0; k < 6; k++) {

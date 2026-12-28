@@ -53,8 +53,7 @@ class Pair:
         self.delta=18000
         self.frequency_khz=7100
         self.n=0
-        for c in m,p:
-            c.arm_watchdog(32)
+        assert all(c.wdt_period for c in (m,p))
 
     def get(self,k):
         return self.m.c.get(0x6040+4*(k if k<277 else k-928+277))
@@ -87,7 +86,7 @@ class Pair:
         else:
             self.p=c
         self.wire.bind(self.m,self.p)
-        c.arm_watchdog(32)
+        assert c.wdt_period
 
     def advance(self,steps,*,quantum_us=500,stimulus=None,recover=False):
         if not isinstance(quantum_us,int) or quantum_us<1 or 500%quantum_us:

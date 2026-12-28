@@ -34,11 +34,13 @@ void boot(void) {
   gpio(1, 0xc000, 1);
   REG(0x86044) = 0xc000;
   mx_resume();
+#if !AUTONOMOUS
   /* The virtual oscillator supplies 72 MHz. Select PBCLK /2. */
   REG(0xf008) = 0x180000;
   REG(0xf004) = 0x100000;
   if ((REG(0xf000) & 0x180000) != 0x80000)
     status.fault |= INVALID;
+#endif
   REG(0x81008) = 0x1000;
   REG(0x9010) = 0;
   REG(0x9020) = 0x0f05;
@@ -452,6 +454,20 @@ void foreground(void) {
     }
   } else
 #endif
+#if AUTONOMOUS
+  {
+    /* A fresh owner report can use a normal slot. Never displace a reset
+     * reply. Limit extra reports so contact chatter cannot monopolize SPI. */
+    static u32 last_owner, last_extra, owner_seq;
+    if (owner!=last_owner && phase-last_extra>=6 && slot!=3) {
+      last_extra=phase;
+      slot=3;
+    }
+    if (slot==3) {
+      generation=(++owner_seq)&63;
+      last_owner=owner;
+    }
+#endif
   if (slot < 2)
     spi_send(((5 + slot) << 26) | (generation << 20) | port[slot].khz | (port[slot].evidence << 17));
   else if (slot == 2)
@@ -468,5 +484,8 @@ void foreground(void) {
 #endif
     spi_send((2u << 26) | (generation << 10) | voltage | ((adc(first + 1) & 1023) << 16));
   }
+#if AUTONOMOUS
+  }
+#endif
   status.state = status.fault ? FAULT : READY;
 }
