@@ -109,10 +109,18 @@ static u32 rail_service(void) {
       gpio(6, 2, 1);
   }
   u32 result = adc(1);
+#if AUTONOMOUS
+  extern u32 voltage_generation(void);
+  if (voltage_generation()!=conversions) {
+    conversions=voltage_generation();
+    sample=result;
+  }
+#else
   if (*(volatile u32 *)0xbf809000u & 1u) {
     sample = result;
     ++conversions;
   }
+#endif
   u32 volts = (sample * 7820u + 5000u) / 10000u;
   u32 fault = rail_step(&g, status.ms, command, target, volts, conversions);
 #else

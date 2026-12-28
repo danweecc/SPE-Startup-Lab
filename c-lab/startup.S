@@ -53,7 +53,19 @@ rx_irq:
     nop
 #endif
 .section .work,"ax"
+#if AUTONOMOUS
+    .ascii "AUTO"
+loop:
+    lui $t0,0xa000
+    lw $t1,0xc0($t0)
+    beq $t1,$s0,idle
+    nop
+    move $s0,$t1
+    jal scan_tick
+    nop
+#else
     .ascii "WORK"
+#endif
     jal foreground
     nop
     jal tx_publish
@@ -100,6 +112,13 @@ _start:
     bne $t0,$t1,3b
     nop
 #endif
+#if AUTONOMOUS
+    lui $t0,0xa000
+    sw $zero,0xc0($t0)
+    move $s0,$zero
+    jal local_init
+    nop
+#endif
     jal boot
     nop
     lui $t0,0x9d00
@@ -117,7 +136,12 @@ _start:
     nop
 .section .idle,"ax"
 idle:
+#if AUTONOMOUS
+    nop
+    j loop
+#else
     j idle
+#endif
     nop
 .text
 # Startup Lab provides shadow registers on interrupt entry.
@@ -135,5 +159,11 @@ interrupt:
     open_irq
     jal on_timer
     nop
+#if AUTONOMOUS
+    lui $t0,0xa000
+    lw $t1,0xc0($t0)
+    addiu $t1,$t1,1
+    sw $t1,0xc0($t0)
+#endif
     eret
     nop

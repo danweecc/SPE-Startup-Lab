@@ -335,8 +335,13 @@ void instruments(void) {
     return;
   u32 f = adc(2);
   watts = (f * f + 256) / 512;
+#if AUTONOMOUS
+  swr1 = swr(adc(0), adc(1));
+  swr2 = swr(f, adc(3));
+#else
   swr1 = swr(f, adc(3));
   swr2 = swr(f, adc(4));
+#endif
   volts = adc(6);
   amps = adc(7);
   temp = adc(5) / 3;

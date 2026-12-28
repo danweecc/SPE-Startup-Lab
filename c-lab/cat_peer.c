@@ -43,7 +43,7 @@ void boot(void) {
   REG(0x9010) = 0;
   REG(0x9020) = 0x0f05;
   REG(0x9060) = 0xfef8;
-  REG(0x9000) = 0x8000;
+  REG(0x9000) = AUTONOMOUS ? 0x80e0 : 0x8000;
   for (u32 i = 0x6000; i <= 0x6200; i += 0x200) {
     REG(i + 0x40) = 233;
     REG(i + 0x10) = 0x1400;
@@ -460,7 +460,12 @@ void foreground(void) {
     spi_send((16u << 26) | (generation << 20) | (dual() ? (epoch << 8) | owner : ((pins(5) & 4096) ? 0 : 1 + active)));
   else {
     u32 first = board_fixture() ? 1 : 0;
+#if AUTONOMOUS
+    first=1;
+    u32 voltage=(adc(first)*7820u+5000u)/10000u;
+#else
     u32 voltage = adc(first) & 1023;
+#endif
     spi_send((2u << 26) | (generation << 10) | voltage | ((adc(first + 1) & 1023) << 16));
   }
   status.state = status.fault ? FAULT : READY;

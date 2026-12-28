@@ -1,0 +1,153 @@
+"""Offline, no Unified controller, no dashboard, no private memory."""
+import struct
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from settings import Core, readback, catalog, layout, transaction
+from unified import new_workspace
+from pair_spi import PairSPI
+from lab import IO
+
+
+class Pair:
+    def __init__(self,i,page_test=False):
+        with TemporaryDirectory() as td:
+            db=Path(td)/"lab"
+            new_workspace(db,i)
+            self.base=transaction(db)[2]
+        self.family=int(catalog()[i]["name"][-1])
+        a,b=[bytearray(readback(f"{cpu}auto")) for cpu in (1,2)]
+        if page_test:
+            a=bytearray(readback("1page"))
+        struct.pack_into("<II",a,0x1f00,0x53504331,i)
+        struct.pack_into("<5I",b,0x1f00,0x53504332,i,int(not(layout(i)&255)),self.family,0x22220001+i)
+        m=self.m=Core(bytes(a),0,0)
+        p=self.p=Core(bytes(b),1,0,strict=True)
+        assert m.autonomous and p.autonomous
+        m.storage.write_protected=not page_test
+        m.panel_contacts=()
+        m.pot_bus=True
+        m.ee[:]=self.base
+        m.adc[0]=m.adc[2]=m.adc[6]=0
+        p.port[0]=1
+        p.port[3]=0x4000
+        p.adc[8]=75
+        p.adc[1:3]=[0,0]
+        self.wire=PairSPI()
+        self.wire.bind(m,p)
+        from meter import Divider
+        self.divider=Divider()
+        self.delta=18000
+        self.n=0
+        for c in m,p:
+            c.arm_watchdog(32)
+
+    def get(self,k):
+        return self.m.c.get(0x6040+4*(k if k<277 else k-928+277))
+
+    def advance(self,steps):
+        for _ in range(steps):
+            self.time=self.n/2
+            self.divider.step(self,7100)
+            self.n+=1
+            if self.n%20==1:
+                for j in range(4):
+                    self.p.tach_edge(j,self.n/2)
+            self.wire.advance(18000)
+            for c in self.m,self.p:
+                c.step(18000)
+                assert not c.c.get(0x118) and not c.dispatch.watchdog
+    def key(self,k):
+        self.m.rx[1].extend([85,85,85,1,k,k])
+
+    def contacts(self):
+        return (self.m.i2c.word(33)>>7&1)|((self.m.lines[3]>>6&1)<<1)
+
+    def trace(self,steps):
+        last=None
+        changes=[]
+        for _ in range(steps):
+            self.advance(1)
+            state=(self.contacts(),self.m.lines[5]>>1&1,self.p.lines[1]>>14&3)
+            if state!=last:
+                changes.append((self.n,*state))
+                last=state
+        return changes
+
+
+def trial(i,side=1):
+    r=Pair(i)
+    m,p,g=r.m,r.p,r.get
+    r.advance(320)
+    assert g(943) and g(38) and g(110)==1 and g(1)==7100, (i,m.report(),p.report(),g(110))
+    assert set(m.scan_log)=={0,1,2,3,4,5,8} and set(p.scan_log)=={0,1,2,8}
+    assert m.eeops["r"] and m.lines[6]&3==2
+    if side==2:
+        r.key(1)
+        r.advance(320)
+        assert g(41)==1 and m.lines[6]&3==1 and m.lines[3]&128,(i,g(41),m.lines)
+    r.key(13)
+    r.advance(30)
+    level=g(960)
+    assert level in (1,2,3), (i,g(110),level)
+    targets=((300,350,480),(360,441,503),(320,380,480))
+    volts=targets[min(2,r.family-1)][level-1]
+    p.adc[1]=round(volts/0.782)
+    r.advance(200)
+    assert g(1004)==level and g(110)==2,(i,m.report(),p.report(),g(1004))
+    def sequence(tr,expected):
+        seq=[]
+        for t,coils,bias,mask in tr:
+            if not seq or coils!=seq[-1]:
+                seq.append(coils)
+                if len(seq)>1:
+                    assert bias and mask==3,(i,tr)
+            if len(seq)>1 and not bias:
+                assert seq==[0,1,3]
+            if not bias:
+                assert coils==3 and (mask==side or (expected[0]==3 and mask==3)),(i,tr)
+        assert seq==expected,(i,tr)
+        changed=[b[0] for a,b in zip(tr,tr[1:]) if a[1]!=b[1]]
+        assert changed[1]-changed[0]>=26,(i,tr)
+    def key():
+        p.port[5 if side==1 else 3]=0
+        tr=r.trace(140)
+        sequence(tr,[0,1,3])
+        assert tr[-1][2:]==(0,side) and g(110)==3,(i,tr,g(110),m.report(),p.report())
+        return tr
+    up=key()
+    # Keep input drive present for 50 ms after PTT drops. Never infer
+    # quiet from the bias command or CPU2 inhibit mask.
+    m.adc[4]=120
+    r.advance(20)
+    assert g(151) and r.contacts()==3
+    p.port[5]=4096
+    p.port[3]=0x4000
+    held=r.trace(100)
+    assert all(k==3 for _,k,_,_ in held) and held[-1][2:]==(1,3)
+    m.adc[4]=0
+    down=r.trace(130)
+    sequence(down,[3,1,0])
+    assert g(110)==2 and not m.report()["fault"] and not p.report()["fault"]
+    key()
+    m.port[0]&=~0x4000
+    trip=r.trace(65)
+    sequence(trip,[3,1,0])
+    assert m.report()["fault"]&8 and m.lines[6]&3==3
+    assert not m.changes and bytes(m.ee)==r.base and not p.changes
+    for c in m,p:
+        # The local state ends below 0x6640. Detect stack encroachment.
+        assert bytes(c.u.mem_read(0x6640,64))==bytes([0xa5])*64
+        assert c.wdt_feeds==r.n and c.dispatch.stats["work"]==0
+    return [i,catalog()[i]["name"],side,m.eeops["r"],m.wdt_feeds,p.wdt_feeds,r.wire.stats["frames"],volts,
+            *[" ".join(f"{(t-v[0][0])/2:g}/{k}/{b}/{mask}" for t,k,b,mask in v) for v in (up,held,down,trip)]]
+
+
+if __name__=="__main__":
+    import csv,sys
+    from concurrent.futures import ProcessPoolExecutor
+    with ProcessPoolExecutor(8) as pool, open(sys.argv[1],"w",newline="") as f:
+        out=csv.writer(f,lineterminator="\n")
+        out.writerow("profile build input reads cpu1_feeds cpu2_feeds frames target_dV key held_drive quiet trip".split())
+        for row in pool.map(trial,list(range(37))*2,[1]*37+[2]*37):
+            print(*row[:7],flush=True)
+            out.writerow(row)

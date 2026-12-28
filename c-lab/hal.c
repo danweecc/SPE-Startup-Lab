@@ -8,6 +8,9 @@
 /* Virtual board descriptor provisioned before reset, independent of EEPROM. */
 static const volatile u32 board_id[2] __attribute__((section(".identity"), used)) = {0,0};
 #endif
+#if AUTONOMOUS
+#include "local_board.h"
+#else
 /* No definition in strict CPU2. A live dependency fails at link time. */
 #if !STRICT_PEER
 u32 sim_read(u32 index) {
@@ -18,6 +21,7 @@ u32 sim_read(u32 index) {
 }
 #endif
 void sim_out(u32 index, u32 value) { REG(0x70000 + 4 * index) = value; }
+#endif
 u32 pins(u32 port) { return REG(0x86010 + 64 * port); }
 void gpio(u32 port, u32 mask, u32 high) {
   REG((high ? 0x86028 : 0x86024) + 64 * port) = mask;
@@ -159,9 +163,13 @@ u32 spi_read(void) {
   return (sr&1) ? REG(0x5a20) : 0;
 }
 u32 adc(u32 channel) {
+#if AUTONOMOUS
+  return sensor(channel);
+#else
   REG(0x9040) = channel << 16;
   REG(0x9008) = 2;
   return REG(0x9070);
+#endif
 }
 #if !STRICT_PEER
 u32 keypad(void) {
@@ -305,6 +313,46 @@ void led(u32 bits) {
 #endif
   REG(0x7020) = (bits & 31) << 3;
 }
+#if AUTONOMOUS && ROLE == 1
+/* The output latch contains both K_OUT and seven inductors. */
+static u32 coils, transfer;
+static void write_bank(void) {
+  REG(0x5008)=1;
+  REG(0x5050)=66;
+  REG(0x5050)=18;
+  REG(0x5050)=coils | ((transfer&1)<<7);
+  REG(0x5008)=4;
+}
+void transfer_command(u32 cmd) {
+  /* Withdraw KIN first on return. Only one transition per call. */
+  if ((cmd^transfer)==2) gpio(3,64,cmd&2);
+  else if ((cmd^transfer)!=1) { status.fault|=INVALID; return; }
+  transfer=cmd;
+  if (!(cmd&2)) write_bank();
+}
+void route_input(void) {
+  static u32 previous, changed;
+  u32 want=1+local_read(41);
+  if (status.fault || (pins(0)&0xc000)!=0xc000) {
+    gpio(6,3,1);
+    previous=changed=0;
+    return;
+  }
+  if (previous==want && !changed) return;
+  if (transfer || local_read(37) || local_read(151) || !local_read(1008)) return;
+  gpio(6,3,1);
+  if (!changed || previous!=want) {
+    previous=want;
+    gpio(3,128,want==2);
+    changed=status.ms+1;
+    return;
+  }
+  if ((int)(status.ms-changed)<12) return;
+  gpio(6,want,0);
+  previous=want;
+  changed=0;
+}
+#endif
 void expander(u32 dev, u32 reg, u8 value) {
 #if WATCH && ROLE == 1
   extern u32 protection_pending(void);
@@ -312,6 +360,12 @@ void expander(u32 dev, u32 reg, u8 value) {
     status.fault |= PROTECT;
     status.state = FAULT;
     return;
+  }
+#endif
+#if AUTONOMOUS && ROLE == 1
+  if (dev==33 && reg==18) {
+    coils=value&127;
+    value=coils|((transfer&1)<<7);
   }
 #endif
   REG(0x5008) = 1;
@@ -326,6 +380,9 @@ void expander(u32 dev, u32 reg, u8 value) {
     relay_command(dev, reg, value);
 #endif
 }
+#if AUTONOMOUS
+#include "mx_storage.h"
+#else
 u32 ee_read(u32 addr) {
   u32 dev = 0xa0 | ((addr >> 14) & 14);
   REG(0x5208) = 1;
@@ -338,6 +395,7 @@ u32 ee_read(u32 addr) {
   REG(0x5208) = 4;
   return result;
 }
+#endif
 #if WATCH
 /* Clear an already enabled MX watchdog after foreground work AND TX
  * publication. An interrupt-only loop cannot keep this watchdog alive. */
@@ -349,6 +407,12 @@ void hal_init(void) {
 #if WATCH && ROLE == 1
   /* CPU1 register bring-up for the virtual board. No relay, pot or
    * transmitter command here. Bus completion is still modelled. */
+#if AUTONOMOUS
+  gpio(3,192,0);
+  gpio(6,3,1);
+  REG(0x860c4)=192;
+  REG(0x86184)=3;
+#endif
   REG(0x5040) = 0x12;
   REG(0x5240) = 0x2e;
   REG(0x5000) = REG(0x5200) = 0x8000;

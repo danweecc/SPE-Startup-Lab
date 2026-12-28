@@ -65,7 +65,13 @@ static u32 supervisor(void) {
   if (sim_read(61)) {
     if ((!sim_read(968) && adc(6) < 280) || adc(6) > 550 || adc(7) >= 600)
       faults |= POWER;
+#if AUTONOMOUS && ROLE == 1
+    /* AN4 measures input drive. PA reverse is AN1. */
+    if ((f >= 26 && 3 * adc(3) > f) ||
+        (adc(0) >= 26 && 3 * adc(1) > adc(0)))
+#else
     if (f >= 26 && (3 * adc(3) > f || 3 * adc(4) > f))
+#endif
       faults |= PROTECT;
     if (sim_read(62) > 100)
       faults |= PROTECT;

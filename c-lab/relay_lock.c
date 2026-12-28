@@ -47,6 +47,10 @@ u32 relay_pending(void) {
 u32 transfer_step(u32 tx) {
   static u32 cmd, changed, last_rf, mismatch, returning, granted;
   u32 now = status.ms, sense = sim_read(938);
+#if AUTONOMOUS
+  /* No position sensor. This is only an elapsed-time estimate. */
+  if (now-changed>=14) { sense=cmd; sim_out(938,sense); }
+#endif
   u32 rf = adc(2) || sim_read(151) || (relay_feedback() & 2) ||
            (sim_read(1016) & 65535);
   if (rf) last_rf = now;
@@ -63,7 +67,7 @@ u32 transfer_step(u32 tx) {
     tx = 0;
   }
   sim_out(939, returning);
-  if (rf || now - last_rf < 6 || sense != cmd || now - changed < 13 ||
+  if (rf || now - last_rf < 6 || sense != cmd || now - changed < (AUTONOMOUS ? 14 : 13) ||
       !sim_read(1008) || sim_read(988) != 3 || relay_feedback()) return 0;
   if (tx && cmd == 3) {
     granted = 1;
@@ -72,6 +76,10 @@ u32 transfer_step(u32 tx) {
   if (!tx && !cmd) return 0;
   cmd = tx ? (cmd ? 3 : 1) : (cmd == 3 ? 1 : 0);
   changed = now;
+#if AUTONOMOUS
+  extern void transfer_command(u32);
+  transfer_command(cmd);
+#endif
   sim_out(937, cmd);
   return 0;
 }

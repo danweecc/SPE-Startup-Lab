@@ -33,6 +33,8 @@ SECTIONS {
   ASSERT(SIZEOF(.panel)<=4096 && __end<=0xa0004000, "RAM overlap")
   .staging 0xa0004400 (NOLOAD) : { KEEP(*(.staging)) }
   ASSERT(SIZEOF(.staging)<=6656, "Staging overlap")
+  .local 0xa0006040 (NOLOAD) : { KEEP(*(.local)) }
+  ASSERT(SIZEOF(.local)<=0x600, "Guest state overlaps stack")
   .tiles 0xa0007000 (NOLOAD) : { KEEP(*(.tiles)) }
   ASSERT(SIZEOF(.tiles)<=4096, "Tile cache exceeds upper 4 KiB")
   /DISCARD/ : { *(.MIPS.abiflags .reginfo .pdr .comment .note* .eh_frame* .got) }

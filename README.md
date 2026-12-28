@@ -1,5 +1,7 @@
 # SPE Startup Lab
 
+[Autonomous dual-PIC32 execution, RF switching and EEPROM tests](c-lab/AUTONOMOUS.md)
+
 [Cooperative shutdown and paired warm restart in the replacement firmware](c-lab/COOPERATIVE-POWER.md)
 
 [Supply sequencing, watchdog evidence, SPI2 restart and meter rendering](hardware/RESET-SEQUENCE.md)

@@ -1,5 +1,8 @@
 /* Startup Lab only. All registers below describe the emulator contract. */
 #pragma once
+#ifndef AUTONOMOUS
+#define AUTONOMOUS 0
+#endif
 #ifndef STRICT_PEER
 #define STRICT_PEER 0
 #endif
@@ -57,8 +60,13 @@ void hal_init(void);
 void board_probe(void);
 u32 board_fixture(void);
 u32 protection_pending(void);
+#if AUTONOMOUS
+u32 sim_read(u32 index) __asm__("local_read");
+void sim_out(u32 index, u32 value) __asm__("local_write");
+#else
 u32 sim_read(u32 index);
 void sim_out(u32 index, u32 value);
+#endif
 void uart(u8 byte);
 void spi_send(u32 value);
 u32 spi_read(void);

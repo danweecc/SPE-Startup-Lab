@@ -58,7 +58,11 @@ def readback(side):
         return bytes(image[: (end + 4095) & ~4095])
 
 
-def build(watch=False, quiet=False, strict=False):
+def build(watch=False, quiet=False, strict=False, autonomous=False, page_test=False):
+    if page_test and not autonomous:
+        raise ValueError('page_test requires autonomous')
+    if autonomous and not watch:
+        raise ValueError("autonomous requires WATCH")
     OUT.mkdir(exist_ok=True)
     from tune_tables import generate_tune
 
@@ -75,8 +79,12 @@ def build(watch=False, quiet=False, strict=False):
         transfer_maps(OUT / "transfer.inc")
     if strict and not watch:
         raise ValueError("strict peer needs WATCH")
-    for side in ([2] if strict else [1, 2]):
+    for side in ([2] if strict and not autonomous else [1, 2]):
+        if autonomous:
+            strict = side == 2
         target = "2strictwatch" if strict else f"{side}watch" if watch else side
+        if autonomous:
+            target = "1page" if page_test and side==1 else f"{side}auto"
         objects = []
         for src in (
             [
@@ -134,6 +142,8 @@ def build(watch=False, quiet=False, strict=False):
                 "-Wall",
                 "-Werror",
                 f"-DROLE={side}",
+                f"-DAUTONOMOUS={int(autonomous)}",
+                f"-DPAGE_TEST={int(page_test and side==1)}",
                 f"-DSTRICT_PEER={int(strict)}",
                 "-DINTEGER_ONLY",
                 f"-DWATCH={int(watch)}",

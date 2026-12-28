@@ -18,6 +18,13 @@ SOURCES = (
 class Dispatch:
     def __init__(self, m):
         self.m = m
+        if m.autonomous:
+            def idle(u,pc,size,data):
+                if self.running:
+                    u.emu_stop()
+                self.running=True
+            self.running=False
+            m.u.hook_add(UC_HOOK_CODE,idle,None,BASE+IDLE,BASE+IDLE)
         self.stack = []
         self.events = {}
         self.trace = deque(maxlen=128)
@@ -179,7 +186,7 @@ class Dispatch:
                 m.execute(25000)
                 if not m.returned:
                     raise RuntimeError(f"ISR {v} failed to return")
-                if v == 0:
+                if v == 0 and not m.autonomous:
                     self.work = True
             finally:
                 u.context_restore(ctx)
@@ -192,7 +199,7 @@ class Dispatch:
         m = self.m
         for _ in range(256):
             self.paused = False
-            m.u.emu_start(m.u.reg_read(PC), BASE + IDLE, count=budget)
+            m.u.emu_start(m.u.reg_read(PC), 0 if m.autonomous else BASE + IDLE, count=budget)
             if self.paused:
                 fn = self.paused
                 self.paused = False
@@ -260,13 +267,21 @@ class Dispatch:
         if 0 < ((m.cp[11, 0] - prev) & 0xFFFFFFFF) <= delta:
             m.flag(0x81030, 1)
         self.drain()
-        if not m.wdt_period and m.now - self.last_work >= self.timeout and not self.watchdog:
+        if not m.autonomous and not m.wdt_period and m.now - self.last_work >= self.timeout and not self.watchdog:
             self.watchdog = True
             self.stats["watchdog"] += 1
             m.c.put(0x118, 0)
             m.c.put(0x108, m.c.get(0x108) | 32)
             m.c.put(0x104, 12)
-        if self.work and self.remaining and not self.stalled:
+        if m.autonomous and self.remaining and not self.stalled:
+            # Resume at the saved PC. Yield when the guest returns to idle.
+            pc = m.u.reg_read(PC)
+            if pc != BASE + IDLE:
+                raise RuntimeError("invalid idle return")
+            self.running=False
+            m.execute(25000)
+            self.drain()
+        elif self.work and self.remaining and not self.stalled:
             self.work = False
             m.u.reg_write(PC, BASE + 0x1124)
             m.execute(25000)

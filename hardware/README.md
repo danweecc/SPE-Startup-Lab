@@ -1,5 +1,7 @@
 # SPE Expert hardware reference
 
+[Autonomous replacement firmware and switching results](../c-lab/AUTONOMOUS.md)
+
 [Cold reset, current simulator dependencies and readiness checklist](SELF-CONTAINED.md)
 
 [CPU2 hang tests, framed SPI2 and guest watchdog lockout](CPU2-HANG.md)

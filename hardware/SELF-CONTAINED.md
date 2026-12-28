@@ -1,5 +1,7 @@
 # What still requires Startup Lab?
 
+This baseline describes the original WATCH target at commit cd95214. See the [autonomous target](../c-lab/AUTONOMOUS.md) for the subsequent foreground, storage and signal tests.
+
 **The two WATCH applications run together in simulation. Neither is installable.** The strict pair can now reach its first idle loop without accessing private test memory. CPU1 immediately needs that memory when scheduled. The idle loop does no useful foreground work by itself. No test here authorizes RF or writing either processor.
 
 [By build](reset-study/summary.csv) · [Reset probes](reset-study/isolated.csv) · [Private words](reset-study/mailbox.csv) · [Source sites](reset-study/sources.csv) · [Resource comparisons](reset-study/resources.csv) · [Signal snapshots](reset-study/signals.csv)

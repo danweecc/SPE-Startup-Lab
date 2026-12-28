@@ -97,11 +97,17 @@ class Core(Guest):
         self.spec = {"sha": None}
         self.clock_writes = []
         self.samples = 0
-        self.watch_image = buf[0x1120:0x1124] == b"WORK"
+        self.autonomous = buf[0x1120:0x1124] == b"AUTO"
+        if self.autonomous:
+            from mx_eeprom import Storage
+            self.storage=Storage()
+        self.adc_due = None
+        self.scan_log = Counter()
+        self.watch_image = self.autonomous or buf[0x1120:0x1124] == b"WORK"
         super().__init__(buf, side, startup_budget=33000 if self.watch_image else 15000)
         self.port.update({0: 0xC001, 5: 4096})
         self.sample_external()
-        self.has_work = buf[0x1120:0x1124] == b"WORK"
+        self.has_work = self.watch_image
         if self.has_work:
             from dispatch import Dispatch
 
@@ -135,6 +141,8 @@ class Core(Guest):
         super().step(delta)
 
     def execute(self, budget):
+        if self.autonomous and not hasattr(self,"reset_entry"):
+            self.u.mem_write(0,bytes([0xa5])*32768)
         if self.wdt_reset:
             self.c.put(IO+0xf600,16)
         if self.retained is not None:
@@ -172,6 +180,25 @@ class Core(Guest):
 
     def io(self, u, op, a, size, value, data):
         k = a - IO
+        if self.autonomous and 0x5200<=k<=0x5260:
+            return self.storage.access(self,k,op==UC_MEM_READ,value)
+        if self.autonomous and k==0x9008 and op!=UC_MEM_READ and value&2:
+            ch=(self.c.get(IO+0x9040)>>16)&15
+            cfg=self.c.get(IO+0x9000)
+            if not cfg&0x8000 or self.pads.b.digital & (1<<ch) or self.adc_due:
+                raise RuntimeError(f"invalid conversion AN{ch}")
+            self.c.put(IO+0x9000,cfg&~1)
+            self.adc_due=(self.now+512,ch,self.adc[ch])
+            return
+        if self.autonomous and k==0x9000 and op==UC_MEM_READ and self.adc_due:
+            due,ch,result=self.adc_due
+            if self.now>=due and not self.adc_stalled:
+                self.adc_due=None
+                self.scan_log[ch]+=1
+                self.c.put(IO+0x9070,result)
+                self.c.put(a,self.c.get(a)|1)
+        if self.autonomous and 0x70000<=k<0x71000:
+            raise RuntimeError(f"private I/O at {u.reg_read(PC):08x}")
         if k==0x7040 and not self.peer:
             address = self.c.get(IO+0x7020)&255
             if self.first_panel_address is None:

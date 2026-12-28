@@ -320,6 +320,13 @@ void foreground(void) {
   extern u32 protection_pending(void);
   if (protection_pending())
     protection_service();
+#if AUTONOMOUS
+  extern void route_input(void);
+  if (status.fault) { inhibit_all(); status.state=FAULT; }
+  route_input();
+  extern void storage_tick(void);
+  storage_tick();
+#endif
   panel_update();
   if (!sim_read(63) || !(sim_read(133)&1))
     lcd_flush();
