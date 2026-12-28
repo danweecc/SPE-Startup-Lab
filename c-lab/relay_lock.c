@@ -70,6 +70,9 @@ u32 transfer_step(u32 tx) {
   if (rf || now - last_rf < 6 || sense != cmd || now - changed < (AUTONOMOUS ? 14 : 13) ||
       !sim_read(1008) || sim_read(988) != 3 || relay_feedback()) return 0;
 #if AUTONOMOUS
+  /* A reset can remove the peer's route while PTT remains asserted.
+   * Never mistake an invalid owner for release of both inputs. */
+  if (!tx && cmd==1 && ((status.fault & (LINK|PEER)) || (!status.fault && sim_read(37)==3))) return 0;
   /* K_OUT is settled. Require CPU2 to answer a newly issued inhibit
    * command before closing KIN. A pre-reset echo cannot qualify it. */
   static u32 requested;

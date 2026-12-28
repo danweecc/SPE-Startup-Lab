@@ -36,10 +36,16 @@ def stock(saved,band,f,z):
 def points(path):
     return list(samples(Sweep(path)))
 
-def replacement(i,f,z,stuck=(),noisy=False):
+def replacement(i,f,z,stuck=(),noisy=False,*,ppm=0,seed=None,replay=False):
     r=Pair(i,journal=True)
     r.frequency_khz=f
     q=Probe(i,z,noisy)
+    if ppm:
+        step=r.divider.step
+        r.divider.step=lambda rig,khz: step(rig,khz*(1+ppm/1000000))
+    if seed is not None:
+        from detector import Detector
+        q.detector=Detector(seed,sigma=float(noisy))
     q.relays.stuck.update(stuck)
     r.advance(240,stimulus=q)
     def bits():
@@ -64,6 +70,8 @@ def replacement(i,f,z,stuck=(),noisy=False):
             result='saved'
         elif r.get(72)==3:
             result='matched'
+        elif first and r.get(110)==7 and r.get(72)==1 and not q.on:
+            result='cancelled'
         elif k>=400 and not first:
             result='no-search'
         else: continue
@@ -71,6 +79,16 @@ def replacement(i,f,z,stuck=(),noisy=False):
     assert not q.overlap
     l,c,h=q.relays.network
     final=round(swr(q.model(f,z,l,c if h is not None else 0,h or 0)),4)
+    if isinstance(replay,list) and result=='saved':
+        saved=bytes(r.m.ee)
+        again=Pair(i,journal=True,restart=saved)
+        again.frequency_khz=f
+        plant=Probe(i,z,noisy)
+        again.advance(400,stimulus=plant)
+        actual=plant.relays.network
+        again.key(9)
+        again.advance(230,stimulus=plant)
+        replay.extend([int(actual==(l,c,h)),again.get(72),again.m.report()['fault'],len(again.m.changes)])
     return r.m.report()['fault'],result,(k+1)/2,final,transitions,contacts,len(r.m.changes),first,l,c,h
 
 

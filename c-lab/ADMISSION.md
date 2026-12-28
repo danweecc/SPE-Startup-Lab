@@ -1,5 +1,7 @@
 # When does the ATU start searching?
 
+[Follow-up on single-processor reset recovery, stored band indices and the full detector sweep](RECOVERY.md). The reset results below describe the earlier implementation.
+
 CPU1 applies a strict comparison to the corrected antenna SWR. The two thresholds are **below 3.50** and **below 5.00**. Hardware identity and firmware revision select the threshold. Detector coefficients separately determine which side of it an ADC sample falls on. This is the initial TUNE decision, distinct from the PA trip, a successful match or permission to transmit.
 
 These are isolated simulator experiments. No amplifier was flashed or keyed. The results establish firmware behaviour under the stated conditions. They cannot establish SPE's design rationale, component ratings, tolerances or the safe operating envelope of a physical unit. Leave factory identity and calibration untouched.

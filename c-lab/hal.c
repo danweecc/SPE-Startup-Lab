@@ -323,10 +323,44 @@ static void write_bank(void) {
   REG(0x5050)=coils | ((transfer&1)<<7);
   REG(0x5008)=4;
 }
+/* Read OLATA through the emulated MCP23017 register pointer. */
+int latch_a(void) {
+  REG(0x5008)=1;
+  REG(0x5050)=66;
+  REG(0x5050)=20;
+  REG(0x5008)=2;
+  REG(0x5050)=67;
+  REG(0x5008)=8;
+  int a=REG(0x5060)&255;
+  REG(0x5008)=4;
+  return a;
+}
+int park_output(void) {
+  static u32 settling;
+  if (!status.fault) return 0;
+  if (transfer&2) {
+    gpio(3,64,0);
+    transfer&=1;
+    settling=status.ms+14;
+    return 0;
+  }
+  if (settling && (int)(status.ms-settling)<0) return 0;
+  int a=latch_a();
+  if (a!=latch_a()) return 0;
+  coils=a&127;
+  transfer=0;
+  if (a&128) {
+    write_bank();
+    settling=status.ms+14;
+    return 0;
+  }
+  return 1;
+}
 void transfer_command(u32 cmd) {
   /* Withdraw KIN first on return. Only one transition per call. */
   if ((cmd^transfer)==2) gpio(3,64,cmd&2);
   else if ((cmd^transfer)!=1) { status.fault|=INVALID; return; }
+  if (!(cmd&2)) coils=latch_a()&127;
   transfer=cmd;
   if (!(cmd&2)) write_bank();
 }

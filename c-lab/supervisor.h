@@ -1,6 +1,7 @@
 /* Fixture units only. Not physical protection limits. */
 #pragma once
 #include "lab.h"
+#include "atu_detector.h"
 /* Only CPU1 owns the two active-low RF comparator inputs. */
 #if ROLE == 2
 #include "peer_profile.h"
@@ -74,7 +75,7 @@ static u32 supervisor(void) {
     u32 probe = sim_read(109) && (sim_read(1020) || tail) && sim_read(1008) &&
                 sim_read(988)==3 && !sim_read(37) && !adc(4) &&
                 adc(0)<=122 && f<=122 && (tail || (adc(0)>=100 && f>=100));
-    if (probe ? ((f>=26 && 9*111*adc(3)>=500*f) ||
+    if (probe ? ((f>=26 && antenna_code(id,sim_read(91),0,f,adc(3),adc(0))>=350) ||
                  (adc(0)>=26 && 10*adc(1)>=9*adc(0)))
               : ((f >= 26 && 3 * adc(3) > f) ||
                  (adc(0) >= 26 && 3 * adc(1) > adc(0))))

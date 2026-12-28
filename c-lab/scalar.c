@@ -1,6 +1,7 @@
 /* Standalone virtual instrument. Never grants PA drive. Inputs are the
  * simulated ADC pair and test frequency, not a host-supplied impedance. */
 #include "lab.h"
+#include "atu_detector.h"
 #if WATCH
 /* Private tuning mailbox is disjoint from the CAT and settings words. */
 #define sim_read(n) sim_read(64+(n))
@@ -368,7 +369,7 @@ void tune_tick(u32 flags) {
         if (waiting && !dw && waiting++ < 50) return;
         waiting = 0;
 #if AUTONOMOUS
-        if (adc(2)<100 || adc(2)>122 || adc(3)>=adc(2)) { fail(PROTECT); return; }
+        if (adc(2)<100 || adc(2)>122 || antenna_code(sim_read(26),sim_read(27),0,adc(2),adc(3),adc(0))>=350) { fail(PROTECT); return; }
 #endif
         if (dw < 40) { fail(PROTECT); return; }
         if (warm < 8) { ++warm; return; }
@@ -442,10 +443,16 @@ evaluate:
   }
   if (phase == PROBE) {
     if (!idx) {
-      /* Virtual standby antenna path uses a 1.11 reverse correction.
+#if AUTONOMOUS
+      /* Sixty active samples. Keep the conservative 350 ceiling. */
+      if (af < 26*60 || antenna_code(sim_read(26),sim_read(27),0,
+                                     (af+30)/60,(ar+30)/60,0)>=350) {
+#else
+      /* Legacy virtual standby antenna path uses a 1.11 reverse correction.
        * Reject SWR >=3.5 (rho >=5/9) independently of the input bridge. */
       if (af < 26 * 60 || (cutoff == 500 ? ar * 111 * 3 >= af * 200
                                          : ar * 111 * 9 >= af * 500)) {
+#endif
         fail(PROTECT);
         return;
       }

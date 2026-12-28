@@ -37,8 +37,14 @@ static void latch(u32 cause) {
 void fail(u32 cause) { latch(cause); }
 void state(u32 next) { status.state = next; }
 #include "mx_reset.h"
+#if AUTONOMOUS
+static void park_init(void);
+#endif
 void boot(void) {
   inhibit_all();
+#if AUTONOMOUS
+  park_init();
+#endif
   // RF1 must be latched high before enabling its driver.
   *(volatile u32 *)0xbf886144u = 2;
   mx_resume();
@@ -101,6 +107,7 @@ void on_timer(void) {
 }
 #include "pair_boot.h"
 #include "safety_link.h"
+#include "park.h"
 static u32 pc_frame(void);
 /* Replacement pair only. Traffic in one slot cannot refresh another.
  * LINK is latched until restart, even if all reports resume. */
@@ -143,6 +150,9 @@ static u32 check_reports(u32 word) {
 }
 
 static void service(void) {
+#if AUTONOMOUS
+  startup_transfer();
+#endif
   protection_service();
   u32 sample = (int)(status.ms - sample_at) >= 0;
   if (sample)
@@ -170,13 +180,23 @@ static void service(void) {
   }
   if (sim_read(1015) & 0x10000 && sim_read(131)) pair_reply(word);
   observe_ack(word);
+#if AUTONOMOUS
+  park_receive(word);
+#endif
   /* Configuration refresh can outlast the peer timeout. During that
    * interval continue only the inhibited safety report. */
 #if AUTONOMOUS
   /* Continue exchanging IDs during lockout. Send the zero intent first.
    * A diagnostic echo cannot clear a fault or commit a restart. */
   static u32 fault_slot;
-  if (armed && status.fault && word && !previous && !(++fault_slot & 3)) {
+  u32 recovery=0;
+  if (armed && status.fault && word && !previous && (++fault_slot & 3)==2 &&
+      !park.since && (status.fault & (LINK|PEER))) {
+    spi_send((54u<<26)|SAFE_TAG|sim_read(50));
+  } else if (armed && status.fault && word && !previous && (fault_slot & 3)==2 &&
+             (recovery=park_reply())) {
+    spi_send(recovery);
+  } else if (armed && status.fault && word && !previous && !(fault_slot & 3)) {
     spi_send(pair_word());
   } else
 #endif
@@ -185,20 +205,29 @@ static void service(void) {
     spi_send(safety_word());
   } else if (word && !status.fault && !sim_read(56) && sim_read(38) == 1) {
     u32 slot = status.sent % ((sim_read(1015)&0x10000) && sim_read(131) ? 6 : sim_read(1015) ? 5 : sim_read(63) ? 4 : 3);
-    u32 config = sim_read(39 + (slot == 1));
-    if (config <= 0x7ffff && ((config >> 8) & 127) <= (sim_read(61) ? 7 : 6)) {
-      /* The legacy 0x23 slot stays standby-only. Supervised pairs use 0x3C. */
-      spi_send(armed && slot == 2 ? safety_word()
-               : slot == 5 ? pair_word()
-               : slot == 4 ? (59u<<26) | (1u<<24) | ((sim_read(50) & 63u)<<14) | (AUTONOMOUS ?
-                     (sim_read(1015)&255) | (sim_read(160)<<8) | (sim_read(161)<<11)
-                     : sim_read(1015)&0x3fff)
-               : slot == 3   ? pc_frame()
-               : slot == 2 ? 0x8c002202u | (sim_read(41) & 1)
-                           : ((33u + slot) << 26) | config);
+#if AUTONOMOUS
+    if (slot==3 && park.pending) {
+      spi_send(park.pending);
+      park.pending=0;
       ++status.sent;
     } else
-      latch(INVALID);
+#endif
+    {
+      u32 config = sim_read(39 + (slot == 1));
+      if (config <= 0x7ffff && ((config >> 8) & 127) <= (sim_read(61) ? 7 : 6)) {
+        /* The legacy 0x23 slot stays standby-only. Supervised pairs use 0x3C. */
+        spi_send(armed && slot == 2 ? safety_word()
+                 : slot == 5 ? pair_word()
+                 : slot == 4 ? (59u<<26) | (1u<<24) | ((sim_read(50) & 63u)<<14) | (AUTONOMOUS ?
+                       (sim_read(1015)&255) | (sim_read(160)<<8) | (sim_read(161)<<11)
+                       : sim_read(1015)&0x3fff)
+                 : slot == 3   ? pc_frame()
+                 : slot == 2 ? 0x8c002202u | (sim_read(41) & 1)
+                             : ((33u + slot) << 26) | config);
+        ++status.sent;
+      } else
+        latch(INVALID);
+    }
   }
   if (word)
     status.received = word;

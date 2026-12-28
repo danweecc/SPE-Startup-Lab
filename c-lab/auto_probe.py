@@ -3,6 +3,7 @@ from types import SimpleNamespace
 from relay_bank import Contacts, Timing
 from plant import counts, gamma, network, swr
 from detector import Detector
+from antenna_detector import family,stimulus
 from rf_network import Network
 from pin_supply import Supply
 from autonomous import Pair, catalog
@@ -10,6 +11,7 @@ from autonomous import Pair, catalog
 
 class Probe:
     def __init__(self,i,load,noisy=False):
+        self.family=family(catalog()[i]['images'][0]['sha'])
         self.detector=Detector(701) if noisy else None
         self.model=Network() if noisy else network
         self.tail=0
@@ -33,12 +35,14 @@ class Probe:
         l,c,h=self.relays.network
         w=self.watts if request else 0
         seen=self.model(r.frequency_khz,self.load,l,c if h is not None else 0,h or 0)
-        f,b=counts(self.load,w)
+        f,_=counts(self.load,w)
         pair=counts(seen,w)
         if self.detector and (w or self.tail):
             self.tail=10 if w else self.tail-1
             pair=self.detector.sample(w,gamma(seen),0.5)
-        r.m.adc[:4]=[*pair,f,round(b/1.11)]
+        series=1 if r.m.ee[156]==61 else 2
+        bridge=stimulus(self.family,series,False,f,gamma(self.load),pair[0]) if w else (0,0)
+        r.m.adc[:4]=[*pair,*bridge]
 
 
 def trial(i,noisy=False):

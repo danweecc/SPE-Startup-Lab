@@ -58,10 +58,26 @@ def run(i,side=0,mode=1,scenario="normal"):
         assert state()==1,(mode,state(),bytes(r.p.tx[port]))
         answer(target)
         assert state()==2
-    if scenario in ("reset1", "reset2"):
+    if scenario.startswith("peer-loss"):
+        assert permitted
+        cpu=int(scenario[-1])
+        r.reset_cpu(cpu,independent=True)
+        mark=len(r.p.tx[port])
+        advance(900)
+        def recovery_frames():
+            return bytes(r.p.tx[port][mark:])
+        expected=prefix+b'\x01\x73\xfd' if civ else b'PC073;'
+        assert query in recovery_frames() and expected not in recovery_frames(),(i,cpu,mode,recovery_frames())
+        answer(target)
+        advance(180)
+        assert expected in recovery_frames() and query in recovery_frames().split(expected)[-1],recovery_frames()
+        answer(original)
+        assert state()==4 and not r.contacts() and not r.m.changes
+        return [i,cpu,side+1,radio,target,original,state(),r.m.report()['fault'],r.p.report()['fault']]
+    if scenario.startswith("reset"):
         from reset_session import exercise
         assert mode==1 and not side
-        return exercise(i,r,supply,target,original,int(scenario[-1]))
+        return exercise(i,r,supply,target,original,int(scenario[5]),scenario[6:])
     before=bytes(r.p.tx[port]).count(query)
     r.key(13)
     advance(160)

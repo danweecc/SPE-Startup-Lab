@@ -19,6 +19,8 @@ SECTIONS {
   ASSERT(SIZEOF(.retained)<=20, "Reset record overflow")
   .wdtlog 0xa00000a0 (NOLOAD) : { KEEP(*(.wdtlog)) }
   ASSERT(SIZEOF(.wdtlog)<=16, "Watchdog record overflow")
+  .park 0xa0003f00 (NOLOAD) : { KEEP(*(.park)) }
+  ASSERT(SIZEOF(.park)<=80, "Park overflow")
   .bss 0xa0000100 (NOLOAD) : {
     __zero = .;
     KEEP(*(.report))
@@ -31,7 +33,7 @@ SECTIONS {
   }
   ASSERT(__end <= 0xa0003000 || SIZEOF(.panel)==0, "Panel overlap")
   .panel 0xa0003000 (NOLOAD) : { KEEP(*(.panel)) }
-  ASSERT(SIZEOF(.panel)<=4096 && __end<=0xa0004000, "RAM overlap")
+  ASSERT(SIZEOF(.panel)<=4096 && (SIZEOF(.panel)<=3840 || !SIZEOF(.park)) && __end<=0xa0004000, "RAM overlap")
   .staging 0xa0004400 (NOLOAD) : { KEEP(*(.staging)) }
   ASSERT(SIZEOF(.staging)<=6656, "Staging overlap")
   .local 0xa0006040 (NOLOAD) : { KEEP(*(.local)) }

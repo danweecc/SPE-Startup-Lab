@@ -14,6 +14,7 @@ struct power_session {
       sent;
 #if AUTONOMOUS
   u32 enabled, verify, expected, changed, observed;
+  u32 offer, ack, permission, recovery;
 #endif
 };
 static struct power_session power[2];
@@ -214,7 +215,9 @@ static void pc_response(u32 side, struct parser *p, u32 mode) {
     } else {
       /* An independent edit or a different radio. Never overwrite it. */
       x->verify=PC_CONFLICT;
+      x->offer=(48u+side)<<26;
     }
+    if (x->verify==PC_RETURNED) x->offer=(48u+side)<<26;
     return;
   }
 #endif
@@ -255,12 +258,25 @@ static void service_pc(u32 side, u32 base, u32 mode) {
   if (!x->overridden && status.ms - x->sent > 750)
     x->known = 0;
 #if AUTONOMOUS
+  if (x->offer && x->ack==x->offer && !(x->offer&0xffffff)) {
+    x->offer=x->ack=0;
+  }
   power_audit[side]=(x->verify<<24)|(x->original<<16)|(x->observed<<8)|x->expected;
   if ((!x->enabled && !x->overridden) || x->verify==PC_CONFLICT) return;
   if (x->verify==PC_RETURNED && !want) return;
 #endif
-  if (radio_keyed())
-    return; /* Do not raise drive under PTT. */
+#if AUTONOMOUS
+  if (status.fault && (!x->recovery || status.ms-x->permission>25 || radio_keyed())) {
+    x->changed=x->queried=x->recovery=0;
+    return;
+  }
+#endif
+  if (radio_keyed()) {
+#if AUTONOMOUS
+    x->changed=x->queried=0;
+#endif
+    return;
+  }
 #if AUTONOMOUS
   if (x->overridden) {
     if (x->verify!=PC_RETURN_PENDING && !want) {
@@ -291,6 +307,15 @@ static void service_pc(u32 side, u32 base, u32 mode) {
     set_pc(side, base, mode, x->original);
     x->overridden = x->known = x->queried = 0;
   } else if (want && x->known && (!x->overridden || x->last != x->desired)) {
+#if AUTONOMOUS
+    u32 expected=mode==4 ? (255*x->desired+50)/100 : x->desired;
+    u32 offer=((48u+side)<<26)|(mode<<16)|(x->original<<8)|expected;
+    if (x->ack!=offer) {
+      x->offer=offer;
+      return;
+    }
+    x->ack=x->offer=0;
+#endif
     set_pc(side, base, mode,
            mode == 4 ? (255 * x->desired + 50) / 100 : x->desired);
     x->overridden = 1;
@@ -451,12 +476,39 @@ void foreground(void) {
     sim_out(960,0);
   }
 #endif
+#if AUTONOMOUS
+  if (w==((54u<<26)|SAFE_TAG|PEER_ID)) status.fault|=LINK;
+  if (type==48 || type==49) {
+    struct power_session *x=power+(type&1);
+    if (w==x->offer) x->ack=w;
+  }
+  if ((type==52 || type==53) && status.fault && !radio_keyed() &&
+      inhibit_mask==3 && !command_bits && !rail_request) {
+    u32 side=type&1, mode=power_mode(side,port+side);
+    struct power_session *x=power+side;
+    if (mode && x->verify!=PC_CONFLICT && x->verify!=PC_RETURNED) {
+      if (!x->overridden && ((w>>16)&255)==mode) {
+        x->original=(w>>8)&255;
+        x->expected=w&255;
+        x->overridden=1;
+        x->verify=PC_RETURN_PENDING;
+        x->sent=status.ms-100;
+        x->queried=x->changed=0;
+      }
+      if (x->overridden) {
+        x->recovery=1;
+        x->permission=status.ms;
+      }
+    }
+  }
+#endif
   if (type == 33 || type == 34) {
     struct parser *p = port + type - 33;
     if (!p->configured || p->config != (w & 0xffffff)) {
       struct power_session *x = power + type - 33;
 #if AUTONOMOUS
       if (x->overridden) x->verify=PC_CONFLICT;
+      x->offer=x->ack=x->recovery=0;
 #endif
       x->queried = x->known = x->overridden = x->valid = 0;
       sim_out(153 + type - 33, 0);
@@ -540,6 +592,21 @@ void foreground(void) {
       generation=(++owner_seq)&63;
       last_owner=owner;
     }
+#endif
+#if AUTONOMOUS
+  static u32 next_notice, serial;
+  u32 notice=0;
+  if (phase>=next_notice && slot!=2 && slot!=3) {
+    if (status.fault && !radio_keyed() && inhibit_mask==3 && !command_bits &&
+        !rail_request && status.ms-last_command<=SAFE_MS)
+      notice=(51u<<26)|0x1770000|(++serial&255);
+    else if (!status.fault)
+      notice=power[0].offer ? power[0].offer : power[1].offer;
+  }
+  if (notice) {
+    next_notice=phase+11;
+    spi_send(notice);
+  } else
 #endif
   if (slot < 2)
     spi_send(((5 + slot) << 26) | (generation << 20) | port[slot].khz | (port[slot].evidence << 17));
