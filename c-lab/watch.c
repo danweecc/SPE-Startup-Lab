@@ -314,6 +314,8 @@ void foreground(void) {
     }
     return;
   }
+  extern u32 dashboard_reply;
+  dashboard_reply=0;
   service();
   extern u32 protection_pending(void);
   if (protection_pending())
@@ -329,7 +331,8 @@ void foreground(void) {
     telemetry_tick();
     // Avoid combining a DMA page submission and scan-line composition.
     // The idle PMP pump continues to drain the pinned frame.
-    if ((sim_read(133) & 1) && (status.fault || sim_read(137) != 1 ||
+    // Keep large dashboard replies and LCD composition in separate slices.
+    if (!dashboard_reply && (sim_read(133) & 1) && (status.fault || sim_read(137) != 1 ||
                                sim_read(141) != 2))
       draw_step();
   }

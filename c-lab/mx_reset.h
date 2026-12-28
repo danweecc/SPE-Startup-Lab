@@ -7,14 +7,35 @@
 static volatile struct {
   u32 mine, other, inv_mine, inv_other, tag;
 } handoff __attribute__((section(".retained"),used));
+/* Separate from the one-shot warm handoff. Neither peer may clear a
+ * repeated watchdog lockout with a software reset. */
+#define WDT_TAG (0x57445430u + ROLE)
+static volatile struct {
+  u32 tag, count, inverse;
+} wdt_log __attribute__((section(".wdtlog"),used));
 static u32 software_boot, expected_id, warm_id;
 static u32 next_id(u32 id) { return id==0xffffffffu ? 1 : id+1; }
 static void mx_resume(void) {
   u32 cause = MX_SFR(0xf600), tag = handoff.tag;
   handoff.tag = 0;
   /* A watchdog restart must not resume OPERATE or a pending restart. */
+  if (!(cause & (16|64))) {
+    wdt_log.count=0;
+    wdt_log.inverse=~0u;
+    wdt_log.tag=WDT_TAG;
+  }
   if (cause & 16) {
-    status.fault |= 128u;
+    u32 valid=wdt_log.tag==WDT_TAG && wdt_log.count==~wdt_log.inverse;
+    /* Fail closed if reset interrupted the counter update. */
+    u32 count=valid && !wdt_log.count ? 1 : 2;
+    wdt_log.count=count;
+    wdt_log.inverse=~count;
+    wdt_log.tag=WDT_TAG;
+    status.fault |= count==1 ? 128u : 384u;
+    return;
+  }
+  if (wdt_log.tag==WDT_TAG && wdt_log.count>=2) {
+    status.fault |= 384u;
     return;
   }
   software_boot = !!(cause & 64);

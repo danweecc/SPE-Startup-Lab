@@ -143,7 +143,18 @@ void remote_tx(u8 byte) { REG(0x6220) = byte; }
 void uart(u8 byte) { REG(0x6020) = byte; }
 #endif
 void spi_send(u32 value) { REG(0x5a20) = value; }
-u32 spi_read(void) { return (REG(0x5a10) & 1) ? REG(0x5a20) : 0; }
+u32 spi_read(void) {
+  u32 sr=REG(0x5a10);
+#if WATCH
+  if (sr&64) {
+    if (sr&1) (void)REG(0x5a20);
+    REG(0x5a14)=64;
+    status.fault |= LINK;
+    return 0;
+  }
+#endif
+  return (sr&1) ? REG(0x5a20) : 0;
+}
 u32 adc(u32 channel) {
   REG(0x9040) = channel << 16;
   REG(0x9008) = 2;

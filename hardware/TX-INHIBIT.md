@@ -1,5 +1,7 @@
 # Transmitter inhibit during switching and protection
 
+[CPU2 hang tests, framed SPI2 and guest watchdog lockout](CPU2-HANG.md)
+
 [PTT overlap and SO2R](PTT-OVERLAP.md) · [Input selection and inhibit timing](PTT-SELECTOR.md) · [Filter writes, RA7 and cooling](BOARD-EVENTS.md)
 
 [Rapid PTT re-keying, CPU2 countdown and transfer commands across 37 builds](PTT-REKEY.md)

@@ -1,5 +1,7 @@
 # Cooperative OFF and a coordinated warm restart
 
+[CPU2 hang tests, framed SPI2 and guest watchdog lockout](../hardware/CPU2-HANG.md)
+
 [Watchdog recovery, retained RAM, power latch and final SPI timing](../hardware/WATCHDOG-RECOVERY.md)
 
 [Reset wiring and the independent PIC32 software-reset experiment](../hardware/PIC32-WARM-RESET.md)

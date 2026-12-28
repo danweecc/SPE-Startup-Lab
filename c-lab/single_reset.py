@@ -30,7 +30,7 @@ def restart(r, cpu, *, interrupt=False, watchdog=False):
         if cpu == 1:
             recover_main(r)
     source = r.p if cpu==2 else r.m
-    retained = bytes(source.u.mem_read(0x80,20)) if source.reset_sfr.triggered else None
+    retained = bytes(source.u.mem_read(0x80,44)) if source.reset_sfr.triggered or watchdog else None
     if cpu == 2:
         old = r.p
         fresh = create_peer(i, retained=retained, wdt_reset=watchdog, seed=old.boot_seed if retained is not None else None)
@@ -47,7 +47,7 @@ def restart(r, cpu, *, interrupt=False, watchdog=False):
         r.put(57, r.write)
         r.put(63, 1)
         r.put(1015, old.c.get(SIM + 4 * 1015))
-        if retained is None:
+        if retained is None or watchdog:
             import secrets
             r.put(131, secrets.randbits(32) or 1)
         r.put(133, getattr(r, "features", 0))

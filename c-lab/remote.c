@@ -183,6 +183,9 @@ static void short_report(u32 cmd) {
   }
 }
 #endif
+#if WATCH
+u32 dashboard_reply;
+#endif
 u32 remote_key(void) {
 #if WATCH
   if (sim_read(63) && sim_read(110) == 3 && status.band && status.band <= 12 &&
@@ -273,6 +276,9 @@ u32 remote_key(void) {
       n = 0;
       if (b != cmd)
         continue;
+#if WATCH
+      if (cmd==0x80 || cmd==0x90) dashboard_reply=1;
+#endif
       if (cmd == 0x90)
         report_status();
       else if (cmd == 0x80)

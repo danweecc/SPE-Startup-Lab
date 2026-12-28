@@ -1,5 +1,7 @@
 # SPE Expert hardware reference
 
+[CPU2 hang tests, framed SPI2 and guest watchdog lockout](CPU2-HANG.md)
+
 [Watchdog recovery, retained RAM, power latch and final SPI timing](WATCHDOG-RECOVERY.md)
 
 [Reset wiring and the independent PIC32 software-reset experiment](PIC32-WARM-RESET.md)

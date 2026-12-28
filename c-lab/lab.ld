@@ -16,6 +16,8 @@ SECTIONS {
   ASSERT(SIZEOF(.data) == 0, "Use explicit initialization")
   .retained 0xa0000080 (NOLOAD) : { KEEP(*(.retained)) }
   ASSERT(SIZEOF(.retained)<=20, "Reset record overflow")
+  .wdtlog 0xa00000a0 (NOLOAD) : { KEEP(*(.wdtlog)) }
+  ASSERT(SIZEOF(.wdtlog)<=16, "Watchdog record overflow")
   .bss 0xa0000100 (NOLOAD) : {
     __zero = .;
     KEEP(*(.report))

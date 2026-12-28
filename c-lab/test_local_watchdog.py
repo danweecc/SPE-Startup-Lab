@@ -34,7 +34,10 @@ class Watchdog(unittest.TestCase):
         self.assertEqual(r.mode,"FAULT")
         r.p.halted=True
         r.advance(55)
-        self.assertTrue(r.recovery_failed)
+        self.assertFalse(r.recovery_failed)
+        self.assertEqual(r.p.report()["fault"]&384,384)
+        self.assertEqual(r.p.c.get(0xa4),2)
+        self.assertGreater(r.p.wdt_feeds,0)
         self.assertEqual(r.wdt_trips,[0,2])
         r.reset("manual")
         r.frequency(7100)

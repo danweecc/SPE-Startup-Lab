@@ -112,6 +112,10 @@ class Pair:
                 p.adc[2:8] = m.adc[2:8]
             if not p.strict:
                 p.c.put(SIM + 248, m.c.get(SIM + 248))
+        wire=getattr(self,"wire",None)
+        if wire:
+            wire.bind(m,p)
+            wire.advance(18000,self.ack_stuck)
         m.step(18000)
         p.step(18000)
         if self.job is not None and p.pending is not None:

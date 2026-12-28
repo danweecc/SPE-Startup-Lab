@@ -31,7 +31,7 @@ def create_peer(i, *, retained=None, wdt_reset=False, seed=None):
     )
     p = Core(bytes(image), 1, 0, strict=True, retained=retained, wdt_reset=wdt_reset)
     p.boot_seed = struct.unpack_from('<I',image,0x1F10)[0]
-    p.session = p.c.get(0x80) if retained is not None else p.boot_seed
+    p.session = p.c.get(0x80) if retained is not None and not wdt_reset else p.boot_seed
     from lab import IO
 
     required = {

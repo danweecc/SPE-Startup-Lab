@@ -1,5 +1,7 @@
 # Independent PIC32 watchdog recovery
 
+[CPU2 hang tests, framed SPI2 and guest watchdog lockout](CPU2-HANG.md)
+
 **No application-level watchdog service was observed in the 74 original applications.** The configuration words and resident bootloaders are absent from the recovered application images. We cannot determine the installed watchdog enable state or timeout from the packages alone.
 
 The replacement pair has an optional independent watchdog experiment. It restarts a stalled processor into an inhibited fault state while its peer keeps executing. It never automatically resumes transmission. All results here are offline. They are unsuitable as physical protection timings.
@@ -94,7 +96,7 @@ CPU2 checks SPIBUSY clear and SPITBE set after the 1 ms hold. Continued busy for
 
 The replacement lab can arm a separate deadline on each virtual CPU. The [foreground epilogue](../c-lab/startup.S) calls [watchdog_progress](../c-lab/hal.c) after foreground and transmit publication return. It writes WDTCONSET bit 0 only when the timer is enabled. The timer ISR does not clear it. A dead foreground can therefore expire even when interrupts continue. The default remains the existing 5 ms dispatcher diagnostic. The optional awake-mode watchdog uses simulated wall time and bypasses that diagnostic. It assumes an enabled timer after initial guest bootstrap, not actual oscillator tolerance, protected fuse programming or a loader watchdog.
 
-A timeout restarts only the expired core, presents WDTO at application entry and leaves the other core executing. The [C reset handler](../c-lab/mx_reset.h) sets fault bit 0x80. A functioning fault loop continues servicing the timer. The lab stops on a second timeout of the same processor before manual reset or on an unsupported recovery condition. This last limit belongs to the simulator. A persistent boot failure still requires an independently validated physical lockout. A watchdog measures progress through the foreground, not correctness of every task.
+A timeout restarts only the expired core, presents WDTO at application entry and leaves the other core executing. The [C reset handler](../c-lab/mx_reset.h) sets fault bit 0x80. A functioning fault loop continues servicing the timer. The earlier lab stopped on a second timeout. The [current firmware lockout](CPU2-HANG.md#repeated-watchdog-lockout) now records repeated failures in retained RAM. The simulator still stops on unsupported recovery conditions. A persistent boot failure still requires an independently validated physical lockout. A watchdog measures progress through the foreground, not correctness of every task.
 
 [148 TX hang trials](p0-study/independent-watchdogs.csv) began with a modeled transmitting PA. Each of the 37 profiles ran a foreground stall and a complete execution halt on each processor. CPU1 and CPU2 timed out independently at 32 ms. The 63 timer interrupts in the stalled-foreground case and zero in the halted case distinguish the two injections.
 

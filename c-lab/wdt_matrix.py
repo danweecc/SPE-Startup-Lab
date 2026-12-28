@@ -9,10 +9,11 @@ from lab import IO
 
 
 def trial(task):
-    i,cpu,halt = task
+    i,cpu,halt,*opts = task
+    wire=bool(opts and opts[0])
     with TemporaryDirectory() as td:
         path=Path(td)/"lab"
-        r=fixture(i,path,True,32)
+        r=fixture(i,path,True,32,wire)
         uart(r,13)
         r.advance(360)
         r.dual_ptt(1,1,2)
@@ -53,16 +54,29 @@ def trial(task):
         assert r.mode=="FAULT" and r.board_status()["mask"]==3
         assert not r.pa.output["watts"] and not r.get(960) and not r.get(992)
         assert transaction(path)[2]==bytes(r.m.ee)==before
+        extra=[]
+        if wire:
+            assert new.c.get(0xa4)==1 and not new.report()["fault"]&256
+            new.halted=True
+            r.advance(80)
+            locked,_=chips()
+            assert locked is not new and locked.report()["fault"]&384==384
+            assert locked.c.get(0xa4)==2 and locked.wdt_feeds>0
+            assert not r.recovery_failed and r.wdt_trips[cpu-1]==2
+            assert r.mode=="FAULT" and r.board_status()["mask"]==3
+            assert transaction(path)[2]==bytes(r.m.ee)==before
+            extra=[locked.c.get(0xa4),r.wire.stats["frames"]]
         return [catalog()[i]["name"],cpu,"stopped" if halt else "foreground",irq,32,
-                first_off,both,r.mode,r.board_status()["mask"],"unchanged"]
+                first_off,both,r.mode,r.board_status()["mask"],"unchanged"]+extra
 
 
 if __name__=="__main__":
     ids=[7] if "--one" in sys.argv else range(len(catalog()))
-    cases=[(i,c,h) for i in ids for c in (1,2) for h in (False,True)]
+    wire='--framed' in sys.argv
+    cases=[(i,c,h,wire) for i in ids for c in (1,2) for h in (False,True)]
     with ProcessPoolExecutor(6) as pool, open(sys.argv[1],"w",newline="") as f:
         w=csv.writer(f,lineterminator="\n")
-        w.writerow("build cpu hang irq_after_stop timeout_ms zero_rf_ms inhibit_ms mode mask eeprom".split())
+        w.writerow("build cpu hang irq_after_stop timeout_ms zero_rf_ms inhibit_ms mode mask eeprom".split()+(["guest_trips","frames"] if wire else []))
         for row in pool.map(trial,cases):
             w.writerow(row)
             f.flush()

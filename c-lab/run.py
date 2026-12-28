@@ -65,7 +65,9 @@ class Core(Guest):
     def __init__(self, buf, side, model, *, strict=False, retained=None, wdt_reset=False):
         self.wdt_reset = wdt_reset
         self.wdt_period = self.wdt_age = self.wdt_feeds = 0
+        self.wdt_peak = 0
         self.halted = False
+        self.pair_spi = None
         self.ack_frame = None
         self.first_panel_address = None
         self.panel_low_cycles = 0
@@ -116,6 +118,7 @@ class Core(Guest):
         if self.wdt_period:
             # Independent wall clock, including a fully stopped CPU.
             self.wdt_age += delta
+            self.wdt_peak=max(self.wdt_peak,self.wdt_age)
             if self.wdt_age >= self.wdt_period:
                 self.dispatch.watchdog = True
                 return
@@ -135,7 +138,8 @@ class Core(Guest):
             self.c.put(IO+0xf600,16)
         if self.retained is not None:
             self.u.mem_write(0x80, self.retained)
-            self.c.put(IO+0xf600,64)
+            if not self.wdt_reset:
+                self.c.put(IO+0xf600,64)
             self.retained=None
         if self.strict and not hasattr(self, "reset_entry"):
             # Synthetic in-memory reset vector. No SPE boot ROM or loader.
@@ -172,6 +176,8 @@ class Core(Guest):
             if self.first_panel_address is None:
                 self.first_panel_address = address
             self.panel_low_cycles += int(not (address&4))
+        if self.pair_spi and 0x5a10<=k<=0x5a20 and self.pair_spi.io(self,k,op==UC_MEM_READ,value):
+            return
         if self.ack_frame and k==0x5a10 and op==UC_MEM_READ and self.ack_frame.busy:
             self.c.put(a,0x808 | int(bool(self.spi)))
             return

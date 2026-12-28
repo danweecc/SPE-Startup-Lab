@@ -20,7 +20,12 @@ def queue(m, ch):
 def traffic(r):
     r.m.dispatch.baud[1] = 115200
     r.p.dispatch.baud = [19200, 19200]
-    kind = (r.p.c.get(SIM + 48 * 4) + 1) << 8
+    if r.strict:
+        from settings import layout
+        offset = int(not (layout(r.snapshot[0]) & 255))
+    else:
+        offset = r.p.c.get(SIM + 48 * 4)
+    kind = (offset + 1) << 8
     for k in (39, 40):
         r.put(k, 0x30000 | kind)
     r.advance(10)

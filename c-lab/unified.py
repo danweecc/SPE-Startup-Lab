@@ -58,7 +58,11 @@ class Unified(Pair):
 
         return boot(path, snapshot, stimulus=getattr(self, "recovery_input", None))
 
-    def __init__(self, path, write=False, *, strict=False, timed_relays=False, software_reset=False, watchdog_ms=0):
+    def __init__(self, path, write=False, *, strict=False, timed_relays=False, software_reset=False, watchdog_ms=0, framed_spi=False):
+        if framed_spi and not strict:
+            raise ValueError("Framed SPI requires strict pair")
+        from pair_spi import PairSPI
+        self.wire = PairSPI() if framed_spi else None
         if watchdog_ms and (not strict or timed_relays or watchdog_ms not in (16,32,64,128)):
             raise ValueError("Use a strict untimed pair and 16/32/64/128 ms")
         self.recovery_failed = False
@@ -767,7 +771,7 @@ class Unified(Pair):
             or (not self.p.port[5] & 4096 and not self.keyed_save)
             or bool(self.forced),
         )
-        if self.software_reset:
+        if self.software_reset and not self.wire:
             if self.p.ack_frame is None:
                 from mx_reset import FinalFrame
                 self.p.ack_frame=FinalFrame()
@@ -806,11 +810,9 @@ class Unified(Pair):
         from single_reset import restart
         self.wdt_trips[cpu-1] += 1
         self.reset_events.append((self.time,cpu,("WDTO",)))
-        # A second hang or unsupported bus state stops the experiment.
-        # No injected boot-loop retries, paired reset or automatic OPERATE.
+        # The guest keeps its own watchdog history. Stop only when the
+        # virtual storage fixture cannot perform this reset.
         try:
-            if self.wdt_trips[cpu-1]>1:
-                raise ValueError("Repeated watchdog trip")
             restart(self,cpu,interrupt=True,watchdog=True)
         except ValueError as exc:
             self.recovery_failed=True
@@ -820,7 +822,9 @@ class Unified(Pair):
         if cpu==1:
             self.put(947,self.software_reset)
         self.reset_reason="watchdog"
-        self.notice=f"CPU{cpu} watchdog reset. Inspect before manual reset."
+        locked=(self.m if cpu==1 else self.p).report()["fault"]&256
+        self.notice=(f"CPU{cpu} repeated watchdog lockout" if locked else
+                     f"CPU{cpu} watchdog reset. Inspect before manual reset.")
 
     def finish_transfer(self):
         # CPU1 has already masked, written and read back the I2C changes.
@@ -1269,6 +1273,7 @@ if __name__ == "__main__":
     parser.add_argument("--port", type=int, default=17332)
     parser.add_argument("--graphics", action="store_true")
     parser.add_argument("--strict-peer", action="store_true")
+    parser.add_argument("--framed-spi", action="store_true")
     parser.add_argument("--watchdog-ms",type=int,default=0,choices=(16,32,64,128))
     parser.add_argument("--software-reset", action="store_true",help="Use independent PIC32 software resets with --strict-peer")
     parser.add_argument(
@@ -1283,7 +1288,7 @@ if __name__ == "__main__":
         parser.error("--emergency requires --new")
     if a.strict_peer:
         build(watch=True,strict=True)
-    r = Unified(a.workspace, a.write,strict=a.strict_peer,software_reset=a.software_reset,watchdog_ms=a.watchdog_ms)
+    r = Unified(a.workspace, a.write,strict=a.strict_peer,software_reset=a.software_reset,watchdog_ms=a.watchdog_ms,framed_spi=a.framed_spi)
     if a.graphics or a.dark:
         r.features_on(1)
         if a.dark:
