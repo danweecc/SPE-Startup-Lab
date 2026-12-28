@@ -325,6 +325,9 @@ static void route(u32 idx, u32 side) {
     valid = 0;
     return;
   }
+#if AUTONOMOUS
+  if (!ee_ready(addr,3)) { key=valid=0; return; }
+#endif
   u32 l = ee_read(addr), c = ee_read(addr + 1), h = ee_read(addr + 2);
 #if AUTONOMOUS
   /* A prior match is a read-only hint. Do not redirect a future save. */
@@ -336,6 +339,7 @@ static void route(u32 idx, u32 side) {
     for (u32 j=0;j<profile->windows;j++) {
       const struct window *w=profile->window+j;
       if (w->selector==prev && khz>=w->hold_lo && khz<=w->hold_hi) {
+        if (!ee_ready(old,3)) { key=valid=0; return; }
         l=ee_read(old); c=ee_read(old+1); h=ee_read(old+2);
         borrowed=1;
         break;

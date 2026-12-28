@@ -76,6 +76,11 @@ u32 pins(u32 port);
 void gpio(u32 port, u32 mask, u32 high);
 u32 keypad(void);
 u32 ee_read(u32 addr);
+#if AUTONOMOUS && ROLE == 1
+int ee_ready(u32 address,u32 length);
+int storage_ready(void);
+void storage_idle(void);
+#endif
 void expander(u32 dev, u32 reg, u8 value);
 void led(u32 bits);
 u32 panel_lamps(void);

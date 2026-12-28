@@ -1,5 +1,7 @@
 # CPU1 timing and fault behaviour across 37 board profiles
 
+Follow-up results cover [asynchronous EEPROM, paced bus timing and RF hold experiments](ASYNC-STORAGE.md).
+
 These experiments run replacement AUTO Full on 37 firmware-derived profiles. The original applications supply the hardware comparison. No amplifier was attached.
 
 ## A settings save crossed the deadline

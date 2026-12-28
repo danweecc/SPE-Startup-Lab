@@ -75,6 +75,9 @@ int memory_valid(void) {
   return sim_read(V_TUNE) == 4;
 }
 int memory_recall(int *l, int *c, int *side) {
+#if AUTONOMOUS
+  if (!ee_ready(address,3)) return -1;
+#endif
   u32 a = ee_read(address), b = ee_read(address + 1), d = ee_read(address + 2);
   if (a > 127 || b > 255 || (d & ~0x43u))
     return 0;

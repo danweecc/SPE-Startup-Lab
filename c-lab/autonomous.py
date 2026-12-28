@@ -143,6 +143,7 @@ class Pair:
             c.pots=old.pots
             c.ee=old.ee
             c.storage.write_protected=old.storage.write_protected
+            c.storage.ticks_per_bit=old.storage.ticks_per_bit
             c.storage.stuck=old.storage.stuck
             c.ee_absent=old.ee_absent
             if old.storage.pending:

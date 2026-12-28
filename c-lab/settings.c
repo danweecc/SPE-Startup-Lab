@@ -3,6 +3,7 @@
 #define REG(x) (*(volatile u32 *)(0xbf800000u + (x)))
 
 u32 dependencies(u32 op);
+#if !AUTONOMOUS
 int change(u32 addr, u32 mask, u32 bits) {
   u32 old = ee_read(addr);
   u32 value = (old & ~mask) | (bits & mask);
@@ -17,6 +18,7 @@ int change(u32 addr, u32 mask, u32 bits) {
   return ee_read(addr) == value;
 }
 
+#endif
 static int serial(u32 side) {
   u32 idx = lookup(side);
   if (idx >= profile->count)

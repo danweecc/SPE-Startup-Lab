@@ -4,6 +4,13 @@ from lab import IO
 
 class Storage:
     def __init__(self):
+        # Optional wire time in CP0 ticks per SCL. A slice may spend
+        # at most 500 us of bus credit. A pending action stretches until
+        # later simulator time even when the guest polls repeatedly.
+        self.ticks_per_bit=0
+        self.due=0
+        self.bits=0
+        self.waits=0
         self.pending=None
         self.frame=[]
         self.ptr=0
@@ -24,6 +31,18 @@ class Storage:
 
     def access(self,c,k,rd,v):
         self.service(c)
+        if self.ticks_per_bit:
+            if self.due>c.now:
+                if rd and k==0x5210:
+                    c.c.put(IO+k,0x4000)
+                    self.waits+=1
+                    return
+                if not rd and k in (0x5208,0x5250):
+                    raise RuntimeError("I2C2 command before previous action completed")
+            if not rd and k in (0x5208,0x5250):
+                bits=9 if k==0x5250 else 8 if v&8 else 1
+                self.due=max(self.due,c.now-18000)+bits*self.ticks_per_bit
+                self.bits+=bits
         if rd:
             if k==0x5210:
                 c.c.put(IO+k,self.status | (0x4000 if self.stuck else 0))

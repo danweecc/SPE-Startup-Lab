@@ -8,7 +8,7 @@ from radio_alc import RadioALC
 from relay_bank import Contacts, Timing
 
 
-def trial(task):
+def trial(task,observer=None):
     i,case,obeys=task
     r=keyed(i)
     radio=RadioALC('Connected' if obeys else 'Open cable')
@@ -44,6 +44,7 @@ def trial(task):
         pa=drive*10*gain if relay.actual[1] and relay.actual[2] else 0
         samples,amps=envelope.step(.5,pa,0,0,drive,48,on,1 if r.profile.identity==61 else 2)
         r.m.adc[:5]=samples
+        if observer:observer(t,r.contacts(),drive,samples[0],samples[4])
         if n==-1:assert pa>0 and samples[0]>0,task
         if n>=0:
             if drive==0 and not samples[0] and quiet is None:quiet=t

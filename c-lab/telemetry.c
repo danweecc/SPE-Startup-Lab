@@ -32,9 +32,8 @@ static void emit(u32 v, u32 n) {
     u8 b = v;
     v >>= 8;
     remote_tx(b);
-    crc ^= (u32)b << 8;
-    for (u32 j = 0; j < 8; j++)
-      crc = ((crc << 1) ^ ((crc & 32768) ? 0x1021 : 0)) & 65535;
+    extern u32 telemetry_crc(u32,u8);
+    crc = telemetry_crc(crc,b);
   }
 }
 void telemetry(u32 op) {

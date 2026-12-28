@@ -1,5 +1,7 @@
 # SPE Expert hardware reference
 
+[Asynchronous EEPROM, telemetry under load and independent reset experiments](ASYNC-STORAGE.md)
+
 [RA14 and RA15 protection timing, PTT scheduling and routing across 37 builds](PROTECTION-TIMING.md)
 
 [Interrupts under load, watchdog recovery and original versus AUTO timing](../c-lab/COMBINED.md)

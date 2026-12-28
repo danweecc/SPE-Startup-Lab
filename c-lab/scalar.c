@@ -157,6 +157,13 @@ static void finish(void) {
       return;
     }
   } else
+#if AUTONOMOUS
+  {
+    /* Scratch writes are only available in the disconnected test target. */
+    fail(BUS);
+    return;
+  }
+#else
     for (int i = 0; i < 3; i++) {
       if (ee_read(0x300 + i) != (u32)data[i])
         bench_write(0x300 + i, data[i]);
@@ -165,6 +172,7 @@ static void finish(void) {
         return;
       }
     }
+#endif
   phase = DONE;
   sim_out(8, 2);
   lcd(1, "ATU TEST COMPLETE");
@@ -302,7 +310,9 @@ void tune_tick(u32 flags) {
       route_bits = ant == 1 ? 0 : 4 * (1 + (1 << (ant - 1)));
       if (recall) {
         int l, c, h;
-        if (!memory_recall(&l, &c, &h)) {
+        int fetched=memory_recall(&l, &c, &h);
+        if (fetched<0) { f=0; return; }
+        if (!fetched) {
           fail(BUS);
           return;
         }

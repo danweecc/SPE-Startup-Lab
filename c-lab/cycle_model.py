@@ -52,11 +52,12 @@ class Cycles:
                 instructions+extra+self.fetch*k.flash_wait,self.misses,self.sfr,self.redirects)
 
 
-def workload(i):
+def workload(i,ticks_per_bit=0):
     from autonomous import Pair
     from radio_frames import frame
     from oscillator import PLL
     r=Pair(i,graphics=True,journal=True,events=True,clocks=(PLL(ppm=-30),PLL(ppm=30)))
+    r.m.storage.ticks_per_bit=ticks_per_bit
     r.advance(350)
     for key in (17,17,16,17):
         r.key(key)

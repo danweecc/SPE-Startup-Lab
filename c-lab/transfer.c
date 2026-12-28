@@ -16,6 +16,7 @@ enum { OK, CRC, STALE, DENIED, ORDER, BAD_RECORD, IO_ERROR };
 static u32 crc(u32 c, u8 v) {
   return ((c << 8) ^ checks[(c >> 8) ^ v]) & 65535;
 }
+u32 telemetry_crc(u32 c,u8 v) { return crc(c,v); }
 static u32 sum(const u8 *p, u32 n) {
   u32 c = 65535;
   while (n--)
@@ -141,6 +142,10 @@ void config_tick(void) {
   if (read_count) {
     for (u32 k=0;k<12 && read_pos<read_count;k++,read_pos++) {
       u32 j=read_at+read_pos, f=field(j);
+      if (!ee_ready(addr(j,f),1)) {
+        if (status.fault&BUS) { answer(IO_ERROR,0); read_count=0; }
+        return;
+      }
       reply[16+read_pos]=ee_read(addr(j,f)) & mask(j,f);
     }
     if (read_pos==read_count) {

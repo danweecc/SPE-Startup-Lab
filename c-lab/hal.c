@@ -522,7 +522,7 @@ void hal_init(void) {
 #endif
 }
 
-#if !STRICT_PEER
+#if !STRICT_PEER && !AUTONOMOUS
 /* Only the synthetic CPU1 experiment uses this three-byte scratch area. */
 void bench_write(u32 addr, u8 value) {
   if (addr < 0x300 || addr > 0x302)

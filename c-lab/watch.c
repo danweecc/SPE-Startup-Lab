@@ -183,7 +183,9 @@ static void link_step(void) {
    * A diagnostic echo cannot clear a fault or commit a restart. */
   static u32 fault_slot;
   u32 recovery=0;
-  if (armed && !status.fault && word && previous==intent() && !(previous & 11) &&
+  if (!storage_ready() && !status.fault && armed) {
+    spi_send(safety_word());
+  } else if (armed && !status.fault && word && previous==intent() && !(previous & 11) &&
       sim_read(42)==15 && !(++fault_slot & 3)) {
     spi_send(pair_word());
   } else if (armed && status.fault && word && !previous && (++fault_slot & 3)==2 &&
@@ -266,6 +268,7 @@ static void link_step(void) {
 
 #if AUTONOMOUS
 void link_idle(void) {
+  storage_idle();
   if (!spi_waiting()) return;
   if (sim_read(139)==1 || sim_read(139)==3) {
     (void)spi_read();
@@ -394,6 +397,14 @@ void foreground(void) {
     return;
   }
   if (sim_read(139)==3) { inhibit_all(); return; }
+  if (!storage_ready()) {
+    inhibit_all();
+    protection_service();
+    link_step();
+    if (!(status.fault&BUS)) storage_tick();
+    if (status.fault) { fail(status.fault); status.state=FAULT; }
+    return;
+  }
   sim_out(138,!!(sim_read(151)||sim_read(37)));
 #else
   if (sim_read(139)) {
