@@ -41,6 +41,8 @@ def trial(i):
             r.pa = VirtualPA(name, 8, 0.5, 25, supervised=True)
             r.pa.bridge = True
             r.dual_ptt(0, 1, 2)
+            if "--board" in sys.argv:
+                r.peer_board()
             r.advance(60)
             if side == 2:
                 uart(r, 1)
@@ -69,6 +71,8 @@ def trial(i):
                 for tick in range(1300 if case == "fresh" else 100):
                     r.step()
                     mask = r.p.c.get(SIM + 988 * 4)
+                    if "--board" in sys.argv:
+                        assert r.board_status()["mask"] == mask
                     masks.add(mask)
                     if case == "fresh" and tick >= 100:
                         assert r.mode == "TX" and mask == side and r.get(988) == side, (

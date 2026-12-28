@@ -15,6 +15,9 @@ struct power_session {
 };
 static struct power_session power[2];
 static u32 phase, active;
+static int radio_keyed(void) {
+  return peer_board() ? ptt_levels() != 0 : (pins(5) & 4096) == 0;
+}
 void boot(void) {
   hal_init();
   status.state = SYNC;
@@ -180,7 +183,7 @@ static void service_pc(u32 side, u32 base, u32 mode) {
     x->queried = 0;
   if (!x->overridden && status.ms - x->sent > 750)
     x->known = 0;
-  if (!(pins(5) & 4096))
+  if (radio_keyed())
     return; /* Do not raise drive under PTT. */
   if (!want && x->overridden) {
     set_pc(side, base, mode, x->original);
@@ -252,7 +255,7 @@ static void receive(u32 side) {
     } else if (c == (kind ? ';' : 253)) {
       /* Mode evidence is local to one keyed interval. Unknown modes
        * fail closed. CI-V CW/CW-R, FM, RTTY/RTTY-R and Kenwood MD. */
-      if (sim_read(148) && !(pins(5) & 4096) && !p->bad) {
+      if (sim_read(148) && radio_keyed() && !p->bad) {
         if (!kind && (p->n == 6 || p->n == 7) && b[0] == 254 &&
             b[1] == 254 && (!b[2] || b[2] == 0xe0) &&
             (b[4] == 4 || b[4] == 1) &&
@@ -291,7 +294,7 @@ static void receive(u32 side) {
     if (v && v < 100000) {
       p->khz = v;
       p->last_valid = status.ms;
-      if (sim_read(148) && !(pins(5) & 4096))
+      if (sim_read(148) && radio_keyed())
         p->evidence |= 1;
     }
     p->n = p->bad = 0;
@@ -347,7 +350,7 @@ void foreground(void) {
     }
   } else if (type == 35 && !enabled)
     active = w & 1;
-  if (pins(5) & 4096)
+  if (!radio_keyed())
     port[0].evidence = port[1].evidence = 0;
   receive(0);
   receive(1);

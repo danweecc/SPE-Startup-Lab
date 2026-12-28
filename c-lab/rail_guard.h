@@ -62,9 +62,12 @@ static u32 rail_step(struct rail_guard *g, u32 now, u32 command,
   }
   return 0;
 }
+/* Keep decisions inside the guest. Mailbox outputs are observations. */
+static u32 rail_request, rail_qualified, rail_phase;
 static u32 rail_service(void) {
   static struct rail_guard g;
   if (!sim_read(968)) {
+    rail_request = rail_qualified = rail_phase = 0;
     if (g.seq || g.cause || g.command) {
       g.seq = g.cause = g.command = g.state = 0;
       g.good = g.bad = 0;
@@ -74,14 +77,16 @@ static u32 rail_service(void) {
     }
     return 0;
   }
-  u32 command = sim_read(960);
+  u32 command = rail_request;
   u32 target = command && command <= 3 ? sim_read(960 + command) : 0;
   u32 volts = (adc(1) * 7820u + 5000u) / 10000u;
   u32 fault = rail_step(&g, status.ms, command, target, volts, sim_read(964));
-  sim_out(972, fault ? R_TRIP : g.state);
+  rail_phase = fault ? R_TRIP : g.state;
+  sim_out(972, rail_phase);
   sim_out(976, fault);
   sim_out(980, volts);
   /* Withdraw qualification immediately, even during the fault debounce. */
-  sim_out(984, !fault && !g.bad && g.state == R_STABLE ? command : 0);
+  rail_qualified = !fault && !g.bad && g.state == R_STABLE ? command : 0;
+  sim_out(984, rail_qualified);
   return fault ? POWER : 0;
 }

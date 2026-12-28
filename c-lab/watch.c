@@ -84,7 +84,7 @@ static void service(void) {
   observe_ack(word);
   /* Configuration refresh can outlast the peer timeout. During that
    * interval continue only the inhibited safety report. */
-  if (armed && (previous != intent() ||
+  if (armed && (previous != intent() || (word && status.fault) ||
                 (word && sim_read(42) && !sim_read(38) && !(intent() & 8)))) {
     spi_send(safety_word());
   } else if (word && !status.fault && !sim_read(56) && sim_read(38) == 1) {

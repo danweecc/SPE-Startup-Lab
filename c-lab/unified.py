@@ -88,6 +88,7 @@ class Unified(Pair):
         self.silent_ticks = 0
         self.forced = 0
         self.auto_pins = 0
+        self.capture_mask = 0
         self.pa = None
         self.thermal = None
         self.transfer = None
@@ -193,11 +194,61 @@ class Unified(Pair):
             self.get(37) or self.m.adc[2] or self.get(42) or self.get(109)
         )
 
+    def board_status(self):
+        from lab import IO
+
+        if self.p.c.get(SIM + 1014 * 4) != 0x50425244:
+            return None
+        return dict(
+            an0=self.p.adc[0],
+            an8=self.p.adc[8],
+            tach=self.capture_mask,
+            alarm=bool(self.p.port[0] & 0x4000),
+            period=self.p.c.get(IO + 0xA20),
+            oc1=self.p.c.get(IO + 0x3020),
+            oc2=self.p.c.get(IO + 0x3220),
+            mask=(self.p.lines.get(1, 0) >> 14) & 3,
+            owner=self.get(37),
+            cause=(
+                "none",
+                "tach loss",
+                "thermal",
+                "module",
+                "supply alarm",
+                "rail",
+                "link",
+                "other",
+            )[(self.get(32) >> 1) & 7],
+        )
+
+    def peer_board(self, *, temperature=75, module=75, tach=15, supply_alarm=False):
+        """Opt-in isolated CPU2 ADC, capture flags and two active-low PTTs."""
+        if not self.pa or not self.pa.supervised:
+            raise ValueError("Requires supervised virtual PA")
+        if any(
+            type(n) != int or not 0 <= n <= 1023 for n in (temperature, module)
+        ) or tach not in range(16):
+            raise ValueError("Expected 10-bit ADC samples and a four-bit tach mask")
+        p = self.p
+        if p.c.get(SIM + 1014 * 4) != 0x50425244:
+            if self.mode not in ("STANDBY", "HOLD") or not p.port[5] & 4096:
+                raise ValueError("Enable board in idle standby")
+            self.dual_ptt(0, 1, 2)
+            p.c.put(SIM + 1014 * 4, 0x50425244)
+        p.adc[0], p.adc[8] = temperature, module
+        p.port[0] = (p.port[0] & ~0x4000) | (0x4000 if supply_alarm else 0)
+        self.capture_mask = tach
+
     def dual_ptt(self, mask, antenna1, antenna2):
         """Select two virtual SO2R routes and independent PTT levels for CPU2."""
         if mask not in range(4) or any(a not in range(7) for a in (antenna1, antenna2)):
             raise ValueError("PTT mask 0..3 and two antenna ports 0..6 required")
         self.p.c.put(SIM + 1013 * 4, 4 | mask | antenna1 << 4 | antenna2 << 8)
+        self.p.port[3] = (self.p.port.get(3, 0) & ~0x4000) | (0 if mask & 2 else 0x4000)
+        if self.p.c.get(SIM + 1014 * 4) == 0x50425244:
+            # The RF plant consumes aggregate keying. The guest reads the
+            # two pin levels independently through the virtual PORT registers.
+            self.p.overrides[5] = (4096, 0 if mask & 1 else 4096)
         # Legacy plant still senses aggregate keying.
         self.p.port[5] = (self.p.port[5] & ~4096) | (0 if mask else 4096)
 
@@ -579,6 +630,10 @@ class Unified(Pair):
             self.inspect_tick()
         if self.loop_radio:
             self.radio_tick()
+        if getattr(self, "capture_mask", 0) and self.time % 10 == 0:
+            for i in range(4):
+                if self.capture_mask & (1 << i):
+                    self.p.flag(0x81030,1<<(5+4*i))
         self.plant_tick()
         if self.get(137) == 1:
             if not self.pages.persisted:
@@ -626,6 +681,7 @@ class Unified(Pair):
     def info(self):
         return dict(
             mode=self.mode,
+            cpu2_board=self.board_status(),
             pc_level=self.get(154),
             pc_status=[self.p.c.get(SIM + 4 * (153 + j)) for j in range(2)],
             radio_power=self.radio_power if self.loop_radio else None,
@@ -879,9 +935,24 @@ class CombinedServer(Server):
             elif cmd == "ptt":
                 if type(q["on"]) != bool:
                     raise ValueError("Expected on/off")
-                r.p.port[5] = 0 if q["on"] else 4096
+                if r.board_status():
+                    r.dual_ptt(1 + r.get(41) if q["on"] else 0, 1, 2)
+                else:
+                    r.p.port[5] = 0 if q["on"] else 4096
+                r.advance(10)
+            elif cmd == "cpu2":
+                if type(q["alarm"]) is not bool or type(q["tach"]) is not int:
+                    raise ValueError("Invalid alarm or tach mask")
+                r.peer_board(
+                    temperature=q["an0"],
+                    module=q["an8"],
+                    tach=q["tach"],
+                    supply_alarm=q["alarm"],
+                )
                 r.advance(10)
             elif cmd == "pa":
+                if r.board_status():
+                    raise ValueError("Restart the virtual pair before changing the board fixture")
                 from virtual_pa import VirtualPA
 
                 if (

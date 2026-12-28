@@ -13,14 +13,13 @@ from unittest.mock import patch
 
 from build import build
 from cat_compare import response
-from unicorn import UC_HOOK_MEM_READ, UC_HOOK_MEM_WRITE, UC_MEM_READ
-from unified import Unified, new_workspace, transaction
-
 from core_matrix import jobs
 from guest import Guest
 from io_survey import apply
 from lab import IO
 from rx28 import configured
+from unicorn import UC_HOOK_MEM_READ, UC_HOOK_MEM_WRITE, UC_MEM_READ
+from unified import Unified, new_workspace, transaction
 
 BANKS = {
     0x5000: "I2C1",
@@ -56,6 +55,7 @@ class Coverage:
             k = a - IO
             rd = op == UC_MEM_READ
             if 0x70000 <= k < 0x71000:
+                log("mailbox", f"{(k - 0x70000) // 4} {'read' if rd else 'write'}")
                 return
             old = self.last.get((cpu, k, rd))
             if old == (self.stage, value) and not (
@@ -104,7 +104,20 @@ class Coverage:
         h = c.u.hook_add(
             UC_HOOK_MEM_WRITE | UC_HOOK_MEM_READ, record, begin=IO, end=IO + 0xFFFFF
         )
-        self.handles.append((c, h, c.i2c.write))
+        put = c.c.put
+        self.handles.append((c, h, c.i2c.write, put))
+        if isinstance(c, Guest):
+
+            def assigned(a, v, n=4):
+                if (
+                    IO + 0x70000 <= a < IO + 0x71000
+                    and Path(sys._getframe(1).f_code.co_filename).name
+                    != "continuous.py"
+                ):
+                    log("host", str((a - IO - 0x70000) // 4))
+                return put(a, v, n)
+
+            c.c.put = assigned
         send = c.i2c.write
 
         def bus(t, x):
@@ -122,9 +135,10 @@ class Coverage:
         c.i2c.write = bus
 
     def close(self):
-        for c, h, send in self.handles:
+        for c, h, send, put in self.handles:
             c.u.hook_del(h)
             c.i2c.write = send
+            c.c.put = put
         self.handles.clear()
 
     def rows(self):
@@ -138,7 +152,7 @@ def run(job):
         new_workspace(path, i)
         image = transaction(path)[2]
         result = {}
-        for stock in (True, False):
+        for stock in (False,) if os.getenv("AUDIT_REUSE") else (True, False):
             tracker = Coverage()
             if stock:
                 r = configured(job, True, True)
@@ -154,6 +168,17 @@ def run(job):
 
                 with patch.object(Guest, "execute", startup):
                     r = Unified(path, True)
+                assert {c.peer for c, *_ in tracker.handles} == {0, 1}
+                if os.getenv("AUDIT_FULL"):
+                    from virtual_pa import VirtualPA
+
+                    r.features_on(1)
+                    r.pa = VirtualPA(name, 8, 0.5, 25, supervised=True)
+                    r.pa.bridge = True
+                    r.dual_ptt(0, 1, 2)
+                    if os.getenv("AUDIT_BOARD"):
+                        r.peer_board()
+                        r.frequency(14050)
             with r.cores(False) if stock else nullcontext():
 
                 def advance(ms, r=r, stock=stock):
@@ -175,12 +200,18 @@ def run(job):
                         if stock:
                             r.setptt(int(event))
                         else:
-                            r.p.port[5] = 0 if event else 4096
+                            if os.getenv("AUDIT_FULL"):
+                                r.dual_ptt(int(event), 1, 2)
+                            else:
+                                r.p.port[5] = 0 if event else 4096
                     elif event == "trip":
                         if stock:
                             r.board.faults.add("Drive trip")
                         else:
-                            r.m.port[0] &= ~0x4000
+                            if os.getenv("AUDIT_BOARD"):
+                                r.forced = 1
+                            else:
+                                r.m.port[0] &= ~0x4000
                     elif event > 100:
                         packet = response("ICOM", event)
                         if stock:
@@ -190,6 +221,9 @@ def run(job):
                     else:
                         r.send(bytes([85, 85, 85, 1, event, event]))
                     advance(ms)
+                    if not stock:
+                        assert not r.m.report()["permit"] and not r.p.report()["permit"]
+                        tracker.data["M", "mode", str(r.mode)].add(stage)
             result["stock" if stock else "candidate"] = tracker.rows()
             tracker.close()
         return name, result
@@ -226,13 +260,18 @@ if __name__ == "__main__":
     if sys.argv[1] == "--replay":
         data = json.loads(Path(sys.argv[2]).read_text())
     else:
-        build(watch=True)
+        if not os.getenv("AUDIT_BUILT"):
+            build(watch=True)
         tasks = list(jobs(Path(sys.argv[1])))
         if len(sys.argv) > 4:
             tasks = [tasks[int(sys.argv[4])]]
         data = {}
+        if os.getenv("AUDIT_REUSE"):
+            reuse = json.loads(Path(os.environ["AUDIT_REUSE"]).read_text())
         with ProcessPoolExecutor(5) as pool:
             for name, result in pool.map(run, tasks):
+                if os.getenv("AUDIT_REUSE"):
+                    result["stock"] = reuse[name]["stock"]
                 data[name] = result
                 print(name, len(result["stock"]), len(result["candidate"]), flush=True)
         Path(sys.argv[2]).write_text(json.dumps(data, separators=(",", ":")))

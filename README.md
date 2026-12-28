@@ -77,6 +77,8 @@ The [hardware guide](hardware/README.md) follows signals from the connector to t
 
 ## Replacement firmware in development
 
+The [37-build peripheral audit](hardware/PERIPHERAL-AUDIT.md) shows where the replacement still needs simulator inputs. Try the independent CPU2 fan and alarm controls and see how the LCD reports a missing tach signal.
+
 We are writing two cooperating C programs to test how an alternative controller could behave. The virtual PA stays locked out. The display below comes directly from the replacement pair at 14.050 MHz.
 
 | Light display | Dark display |

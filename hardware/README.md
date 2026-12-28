@@ -21,6 +21,8 @@ Use this guide to follow a signal from an operating event to a processor pin, IC
 
 **Offline only.** Use disposable virtual boards. No RF, amplifier or programmer is needed. A software request does not prove the contact moved, bias disappeared or RF stopped. Neither the simulated delays nor inferred control levels establish safe timing for a physical amplifier. Keep original firmware, calibration and EEPROM backups private. [Recovery limitations](../docs/RECOVERY.md) and [persistent service flags](../docs/UNDOCUMENTED.md) apply.
 
+Compare [original and replacement peripheral access](PERIPHERAL-AUDIT.md) for both processors across all 37 builds, including register traces, simulator dependencies and fault tests.
+
 ## 1. Power, standby and thermal control
 
 Follow the wake sources through CPU2 supply control. Distinguish a requested supply level from voltage feedback during settling and discharge.

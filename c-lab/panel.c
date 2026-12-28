@@ -6,7 +6,7 @@ static Operating view;
 static char menu_lines[6][25];
 static u8 panel[2][1920] __attribute__((section(".panel")));
 static u32 y, back, frame, drive, committing, manual, inverted;
-static u32 explorer, fields[8], editing;
+static u32 explorer, fields[8], editing, peer_reason;
 static char edit_line[85];
 static u8 *line;
 static void pixel(u32 x) {
@@ -195,6 +195,15 @@ static void render(const u32 *v) {
          v[TRIP_BITS] == 3   ? "DRIVE AND SWR"
          : v[TRIP_BITS] == 2 ? "HIGH SWR"
          : v[TRIP_BITS] == 1 ? "OVERDRIVE"
+         : (v[FAULTS] & PEER) && peer_reason == 1 ? "CPU2 FAN FEEDBACK LOST"
+         : (v[FAULTS] & PEER) && peer_reason == 2 ? "CPU2 TEMPERATURE HIGH"
+         : (v[FAULTS] & PEER) && peer_reason == 3 ? "CPU2 MODULE SENSOR"
+         : (v[FAULTS] & PEER) && peer_reason == 4 ? "CPU2 SUPPLY ALARM"
+         : (v[FAULTS] & PEER) && peer_reason == 5 ? "CPU2 RAIL FAULT"
+         : (v[FAULTS] & LINK) || peer_reason == 6 ? "SPI LINK LOST"
+         : v[FAULTS] & HOT ? "TEMPERATURE HIGH"
+         : v[FAULTS] & POWER ? "SUPPLY FAULT"
+         : v[FAULTS] & PEER ? "CPU2 FAULT"
                              : "CHECK SYSTEM");
     text(6, 44, "RELEASE PTT / CHECK FAULT");
   } else if (committing) {
@@ -325,6 +334,7 @@ void draw_step(void) {
     for (u32 j = 0; j < FIELD_COUNT; j++)
       view.value[j] = state_now.value[j];
     view.valid = state_now.valid;
+    peer_reason = (sim_read(32) >> 1) & 7;
     inverted = sim_read(152);
     explorer = sim_read(156);
     editing = sim_read(169);

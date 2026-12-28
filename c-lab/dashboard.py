@@ -191,6 +191,8 @@ def request(pair, server, q):
     if q["generation"] != state["generation"]:
         raise ValueError("Revision changed. Reload first.")
     if action == "stimulus":
+        if combined and pair.board_status():
+            raise ValueError("Restart the virtual pair before returning to manual detectors")
         if pair.job is not None:
             raise ValueError("Requires replacement CPU2")
         from math import sqrt

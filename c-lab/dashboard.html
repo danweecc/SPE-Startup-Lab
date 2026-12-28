@@ -76,6 +76,13 @@ nav{position:sticky;top:0;background:#10161df5;padding:8px 0;z-index:1}
 <label>Standby decay constant (ms) <input id="drainMs" type="number" min="50" max="2000" value="500"></label>
 <label><input type="checkbox" id="comparators">2K comparator assumptions (simulator only)</label>
 <div id="signals"></div>
+<details id="peerBoard"><summary>Independent CPU2 sensors and fan monitoring</summary>
+<p>Apply CPU2 supply supervision above with PTT released in standby. This test takes over the sensor inputs until restart. ADC values are raw codes. The module and supply inputs are model dependent.</p>
+<label>AN0 heat<input id="peerHeat" type="number" min="0" max="1023" value="75"></label>
+<label>AN8 module<input id="peerModule" type="number" min="0" max="1023" value="75"></label>
+<label>Tach signals<select id="peerTach"><option value="15">All present</option><option value="14">IC1 missing</option><option value="13">IC2 missing</option><option value="11">IC3 missing</option><option value="7">IC4 missing</option><option value="0">All missing</option></select></label>
+<label><input type="checkbox" id="peerAlarm">2K supply alarm</label>
+<button id="applyPeer">Apply CPU2 inputs</button><pre id="peerReadout"></pre></details>
 <button id="modelOn">Use PA model</button><button id="modelOff">Manual detectors</button>
 <button id="keyPTT">Hold PTT</button><button id="unkeyPTT">Release PTT</button><pre id="paMonitor"></pre>
 <select id="faultKind"><option value="link">SPI loss</option><option value="drive">/PW_IN_PROT low (RA14)</option><option value="swr">/SWR1_PROT low (RA15)</option><option value="protect">Both protection inputs low</option><option value="release">Release forced inputs</option><option value="drive_pulse">Brief drive pulse</option><option value="swr_pulse">Brief SWR pulse</option><option value="both_pulse">Both pulses between samples</option><option value="hot">Overheat</option><option value="supply">Low supply</option><option value="contact">Freeze L/C contacts</option></select>
@@ -223,6 +230,7 @@ async function load(){
 bind(el('refresh'),load);
 bind(el('drive'),()=>call('stimulus',{source:el('src').value,cat_mode:el('catMode').value,counter_khz:+el('measured').value,khz:+el('freq').value,watts:+el('watts').value,swr:+el('swr').value,temp:+el('temp').value,volts:+el('volts').value,amps:+el('amps').value,dynamic:el('dynamic').checked,heat:+el('heat').value,cooling:+el('cooling').value,ptt:el('ptt').checked}));
 const control=(command,args={})=>call('control',{command,...args});
+bind(el('applyPeer'),()=>control('cpu2',{an0:+el('peerHeat').value,an8:+el('peerModule').value,tach:+el('peerTach').value,alarm:el('peerAlarm').checked}));
 document.querySelectorAll('[data-op]').forEach(b=>bind(b,()=>control(b.dataset.op)));
 bind(el('search'),async()=>{
  await control('load',{r:+el('resistance').value,x:+el('reactance').value});
@@ -240,6 +248,10 @@ async function monitor(){
      const m=await call('monitor');
      if(m.lab){
        const t=m.lab;
+       const board=t.cpu2_board;
+       el('peerReadout').textContent=board?
+         'AN0 '+board.an0+'    AN8 '+board.an8+'    Tach mask '+board.tach+'    Alarm '+(board.alarm?'on':'off')+'\n'+
+         'PR3 '+board.period+'    OC1 '+board.oc1+'    OC2 '+board.oc2+'    Inhibit mask '+board.mask+'    CPU2 cause '+board.cause:'Independent sensors off';
        const lamps=el('lamps');
        lamps.hidden=t.lamp_bits==null;
        if(!lamps.hidden && lamps.dataset.value!==String(t.lamp_bits)){

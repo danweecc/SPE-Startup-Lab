@@ -4,6 +4,7 @@
 /* Only CPU1 owns the two active-low RF comparator inputs. */
 #if ROLE == 2
 #include "rail_guard.h"
+#include "peer_board.h"
 static u32 peer_protection(void) {
   u32 a = pins(0);
   /* Bit zero is the independent legacy lab interlock, not a PCB net. */
@@ -37,6 +38,7 @@ static u32 supervisor(void) {
   faults |= peer_protection() | rail_service();
   /* In the board probe AN5 is an auxiliary voltage on 2K. The legacy
      shared fixture below uses synthetic thermal and power channels. */
+  if (peer_board()) return faults | board_supervise(id);
   if (board_fixture())
     return faults;
 #else

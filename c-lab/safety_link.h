@@ -1,7 +1,7 @@
 /* Private simulator SPI extension. No access to PA enable pins.
  * 3C: marker, PTT generation[23:16], sequence[15:8], release[3], input[2], supply[1:0].
  * 07: fault[25], marker[24], echo[23:16], mask[13:12], command[11:10],
- *     qualified[9:8], state[6:4], alive[0]. Mask 3 inhibits both. */
+ *     qualified[9:8], state[6:4], reason[3:1], alive[0]. Mask 3 inhibits both. */
 #pragma once
 #define SAFE_TAG (1u << 24)
 #define SAFE_MS 10u
@@ -74,6 +74,7 @@ static u32 owner, epoch, echo_epoch, locked, last_sample;
 static u32 dual(void) { return sim_read(1013) & 4; }
 static void sample_owner(void) {
   u32 sample = sim_read(1013) & 4095;
+  if (peer_board()) sample = (sample & ~3u) | ptt_levels();
   u32 ant1 = (sample >> 4) & 15, ant2 = sample >> 8;
   if (sample != last_sample) {
     epoch = (epoch + 1) & 255;
@@ -108,18 +109,20 @@ static void receive_command(u32 w) {
       echo_epoch = (w >> 16) & 255;
       command_bits = w & 15;
       active = (command_bits >> 2) & 1;
-      sim_out(960, command_bits & 3);
+      rail_request = status.fault ? 0 : command_bits & 3;
+      sim_out(960, rail_request);
     }
   }
   if (status.ms - last_command > SAFE_MS)
     status.fault |= LINK;
 }
 static u32 link_report(u32 active) {
-  if (!enabled) return 0;
+  if (!enabled) { board_finish(3); return 0; }
   u32 cmd = command_bits & 3;
-  u32 ok = sim_read(984);
+  u32 ok = rail_qualified;
   inhibit_mask = 3;
   if (status.fault) {
+    rail_request = 0;
     sim_out(960, 0);
     ok = 0;
   } else if (cmd && cmd == ok && (command_bits & 8) &&
@@ -127,8 +130,9 @@ static u32 link_report(u32 active) {
              (dual() ? owner == active + 1 && echo_epoch == epoch
                      : !(pins(5) & 4096)))
     inhibit_mask = active + 1;
+  board_finish(inhibit_mask);
   sim_out(988, inhibit_mask);
-  return SAFE_TAG | (seen_seq << 16) | (inhibit_mask << 12) |
-         (cmd << 10) | (ok << 8) | (sim_read(972) << 4);
+  return SAFE_TAG | (board_reason << 1) | (seen_seq << 16) | (inhibit_mask << 12) |
+         (cmd << 10) | (ok << 8) | (rail_phase << 4);
 }
 #endif

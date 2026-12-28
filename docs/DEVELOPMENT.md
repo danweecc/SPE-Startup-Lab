@@ -4,6 +4,8 @@
 
 The two experimental C applications run inside the virtual boards. Their purpose is to test a complete control decision, from a change at a simulated input to the resulting controller state. Both physical PA permission fields stay clear. These programs are unsuitable for installation on an amplifier.
 
+See the [peripheral implementation audit](../hardware/PERIPHERAL-AUDIT.md) for the host dependencies, register comparisons and instructions for injecting a CPU2 fan fault.
+
 ## Follow a request through the pair
 
 1. CPU2 handles radio input and CAT responses in [cat_peer.c](../c-lab/cat_peer.c). Compare the [original radio behavior](../c-lab/EXCITER-37.md) with the [serial implementation](../c-lab/SERIAL.md).

@@ -24,17 +24,25 @@ def trial(i):
             r.advance(150)
             r.pa = pa = VirtualPA(name, 8, 0.5, 25, supervised=True)
             pa.bridge = True
+            if "--board" in sys.argv:
+                r.peer_board()
             r.advance(60)
             if side == 2:
                 uart(r, 1)
                 r.advance(160)
             uart(r, 13)
             r.advance(350)
-            r.p.port[5] = 0
+            if "--board" in sys.argv:
+                r.dual_ptt(side, 1, 2)
+            else:
+                r.p.port[5] = 0
             r.advance(80)
             target = r.m if side == 1 else r.p
 
             def take(label):
+                if "--board" in sys.argv:
+                    assert r.board_status()["mask"] == (side if label == "tx" else 3)
+                    assert r.p.report()["fault"] == (0 if label == "tx" else 1)
                 rows.append(
                     [
                         name,

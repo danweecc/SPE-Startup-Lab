@@ -125,7 +125,7 @@ class Core(Guest):
         if a == SIM + 12:
             self.c.put(a, self.model)
         # The lab mailbox is plain RAM, not a PIC32 CLR/SET/INV register bank.
-        if SIM <= a < SIM + 0x480:
+        if SIM <= a < SIM + 0x1000:
             return
         if a == IO + 0x5A20:
             return Board.io(self, u, op, a, size, value, data)
