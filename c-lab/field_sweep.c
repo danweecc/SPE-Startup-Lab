@@ -20,7 +20,7 @@ void lcd(u32 i,const char *s) {}
 u32 ee_read(u32 a) { CHECK(a<sizeof memory); return memory[a]; }
 int queue_settings(const struct edit *changes,u32 n) {
   for (u32 i=0;i<n;i++) {
-    CHECK(changes[i].addr<sizeof memory);
+    _Static_assert(sizeof(changes[i].addr)==2, "SET addresses occupy 16 bits");
     memory[changes[i].addr]=changes[i].value;
   }
   return 1;

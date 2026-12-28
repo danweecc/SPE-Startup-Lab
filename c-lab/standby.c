@@ -130,6 +130,13 @@ u32 route_scope(void) {
   return ((profile->layout >> 8) & 255) == 12 ? sim_read(52) : sim_read(41) & 1;
 }
 u32 active_slot(void) { return held ? held->selector + 1 : 0; }
+#if AUTONOMOUS
+int probe_window(u32 slot, u32 start, u32 measured) {
+  return held && slot && slot==active_slot() && same_counter_band(start, measured)
+      && start>=held->hold_lo && start<=held->hold_hi
+      && measured>=held->hold_lo && measured<=held->hold_hi;
+}
+#endif
 static u32 swr(u32 f, u32 r) {
   if (!f)
     return 0;

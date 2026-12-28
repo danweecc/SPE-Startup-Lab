@@ -1,5 +1,7 @@
 # Dual PIC32 C lab
 
+[RAM layout, cycle estimates, tuning stability and keyed fault tests](RAM-TIMING.md)
+
 [Clock drift, SPI reply scheduling, pin comparison and reset tests](PHASE-STUDY.md)
 
 [Independent 8 MHz clocks, PLL startup, timed UART and SPI experiments](CLOCKS.md)

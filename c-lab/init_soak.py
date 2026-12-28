@@ -8,13 +8,13 @@ from autonomous import Pair
 from radio_frames import frame
 
 
-def run(i,cycles=2,clocked=False,events=False):
+def run(i,cycles=2,clocked=False,events=False,load=82.8145+27.4115j):
     from oscillator import PLL
     clocks=(PLL(ppm=-30,ppm_per_c=.2),PLL(ppm=30,start_us=2500)) if clocked else None
     rng=Random(700+i)
     r=Pair(i,graphics=True,journal=True,cold=True,dark=bool(i%2),clocks=clocks,events=events)
     q=PanelProbe(i,dynamic=True)
-    q.assign(1,82.8145+27.4115j)
+    q.assign(1,load)
     plant=Cooling()
     def drive(r,us):
         q(r,us)
@@ -70,16 +70,18 @@ def run(i,cycles=2,clocked=False,events=False):
     b=Pair(i,cold=True,graphics=True,journal=True,restart=saved,clocks=clocks,events=events)
     b.advance(400,stimulus=Cooling())
     assert bytes(b.m.ee)==saved and not b.m.changes and not b.m.report()['fault'] and not b.p.report()['fault']
+    if events:
+        assert not any(r.wire.stats[k] for k in ('overflow1','overflow2','tx_full1','tx_full2'))
     return [i,cycles,r.n/2,temp,min(plant.edges),r.get(135),r.m.panel_bus.flips,q.pulses,r.get(132),r.p.report()['fault']]
 
 
 if __name__=='__main__':
-    with ProcessPoolExecutor(7) as pool,open(sys.argv[1],'w',newline='') as f:
+    with ProcessPoolExecutor(11 if '--all' in sys.argv else 7) as pool,open(sys.argv[1],'w',newline='') as f:
         w=csv.writer(f,lineterminator='\n')
         w.writerow('id cycles ms hot_counts min_edges telemetry flips pulses commits cpu2_fault'.split())
         events='--events' in sys.argv
         clocked=events or '--clocks' in sys.argv
-        ids=[4,7,8,6,25] if clocked else [31,1,9,*[n for n in range(37) if n not in (31,1,9)]]
+        ids=[4,7,8,6,25] if clocked and '--all' not in sys.argv else [31,1,9,*[n for n in range(37) if n not in (31,1,9)]]
         futures={i:pool.submit(run,i,4 if clocked else 2,clocked,events) for i in ids}
         failed=[]
         for i,task in futures.items():

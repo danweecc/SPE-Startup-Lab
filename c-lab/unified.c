@@ -433,6 +433,16 @@ void combined(u32 tick) {
       corrected = (raw * interval + 9000u) / 18000u;
 #if AUTONOMOUS
     corrected=qualify_gate(corrected,mult);
+    /* Compare to the start of this inhibited virtual probe, never the last
+     * sample. Keep the raw observation available. Do not move the slot. */
+    extern int probe_window(u32,u32,u32);
+    if (active && !sim_read(143) && sim_read(109) && sim_read(106)==1 &&
+        sim_read(1008) && sim_read(988)==3 && !sim_read(37) && !adc(4)) {
+      u32 start=sim_read(65);
+      if (corrected && start && corrected+1>=start && corrected<=start+1 &&
+          probe_window(sim_read(94),start,corrected))
+        corrected=start;
+    }
 #endif
     sim_out(V_KHZ,corrected);
     if (!gated) sim_out(113, 0);

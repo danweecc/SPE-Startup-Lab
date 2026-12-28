@@ -53,6 +53,12 @@ static u32 addr(u32 j, u32 f) {
   return f & (j < map()->count ? 65535 : 262143);
 }
 static void answer(u32 err, u32 n) {
+#if WATCH && !AUTONOMOUS
+  /* The WATCH host can deliver a full block in one foreground pass.
+   * Leave LCD composition for the next pass, as for dashboard replies. */
+  extern u32 dashboard_reply;
+  dashboard_reply=1;
+#endif
   reply[0] = rx[0];
   reply[1] = err;
   reply[2] = sim_read(50);

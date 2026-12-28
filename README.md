@@ -2,7 +2,7 @@
 
 Run both PIC32 processors of an SPE Expert amplifier on your computer. Change the radio frequency, press a front-panel key or interrupt the link between the processors. Watch the LCD, relay commands and SPI traffic respond together.
 
-**[Download v0.19.0 ZIP](https://github.com/danweecc/SPE-Startup-Lab/releases/download/v0.19.0/SPE-Startup-Lab-v0.19.0.zip)** · [Changelog](docs/REFERENCE.md#change-history) · [Quick start](#quick-start) · [Hardware discoveries](#what-we-have-learned-about-the-hardware) · [Replacement firmware](#replacement-firmware-in-development) · [Test SPE-dash](docs/DASH-CHECK.md) · [Research library](docs/README.md)
+**[Download v0.19.0 ZIP](https://github.com/danweecc/SPE-Startup-Lab/releases/download/v0.19.0/SPE-Startup-Lab-v0.19.0.zip)** · [Changelog](docs/REFERENCE.md#change-history) · [Quick start](#quick-start) · [CPU block diagrams](#how-the-two-processors-work-together) · [Hardware discoveries](#what-we-have-learned-about-the-hardware) · [Replacement firmware](#replacement-firmware-in-development) · [Test SPE-dash](docs/DASH-CHECK.md) · [Research library](docs/README.md)
 
 ![Simulated 1.3K-FA showing the 40 m power meter, front-panel buttons and both directions of SPI2 traffic](docs/images/live.png)
 
@@ -79,6 +79,94 @@ Open [the local control panel](http://127.0.0.1:17333/). Profile 7 models the Ju
 
 **Connecting SPE-dash** — Choose **LAB** on the same computer. The replacement server uses LAB2 on loopback port 17332. The browser control panel uses 17333. Run one target at a time. The original panel’s **Enable TCP 17332** button supports the LAB2 handshake and raw UART clients. The [connection guide](docs/DASH-CHECK.md) covers the matching bridge and dashboard versions. Keep physical COM, USB and AUTO selections disabled.
 
+## How the two processors work together
+
+Start with the signal you want to follow. If the radio changes frequency, start at **CPU2**. If the frequency changes only when RF is present, start at **CPU1**. Both paths meet at CPU1's band and tuning-memory selection.
+
+[Original SPE application](#original-spe-application) · [Replacement AUTO firmware](#replacement-auto-firmware) · [Hardware by function](#hardware-by-function)
+
+### Original SPE application
+
+This is a functional reconstruction from the two application images, runtime traces and 2K-FA drawings. Boxes group responsibilities and arrows show information flow. The names inside the processors are descriptive. The [pin comparison](hardware/PINS.md) shows where models differ.
+
+```mermaid
+flowchart TB
+    PC["PC · USB serial / PORT"] <--> HOST
+    RADIO["Transceivers · CAT1 / CAT2"] <--> CAT
+    PTT["PTT1 / PTT2"] --> KEY
+    RF["RF sample · external divider"] --> COUNT
+    subgraph M["CPU1 · host and RF control"]
+        HOST["Commands and LCD readback"] <--> STATE["Operating state and menus"]
+        COUNT["Gated frequency counter"] --> BAND["Band and sub-band selection"]
+        STATE <--> BAND
+        BAND --> MATCH["Filters, antennas and ATU"]
+        ADC["RF detectors and protection"] --> MATCH
+        ADC --> BIAS["Bias request and ALC"]
+        LINK1["SPI2 slave"] <--> STATE
+    end
+    subgraph P["CPU2 · radio and supply control"]
+        CAT["Radio protocols and frequency"] <--> LINK2["SPI2 master"]
+        KEY["PTT and exciter inhibits"] <--> LINK2
+        LINK2 <--> PSU["Supply, temperatures and fans"]
+    end
+    LINK1 <-->|"32-bit words · CPU2 supplies clocks"| LINK2
+    STATE <--> PANEL["Keys, LCD, LEDs and buzzer"]
+    STATE <--> EE["EEPROM · settings and calibration"]
+    MATCH <--> EE
+    MATCH --> RELAYS["Relay outputs and I/O expanders"]
+    DET["Couplers and analog warning lines"] --> ADC
+```
+
+**Example — following a radio retune.** The CAT receiver on CPU2 decodes a radio message. CPU2 reports the frequency over SPI2. CPU1 considers the selected input, the cached CAT frequency and RF counter evidence. It selects a tuning memory and commands the relays. The [CAT cache study](c-lab/CAT-CACHE-37.md) explains how the indicated band can remain unchanged after PTT release.
+
+### Replacement AUTO firmware
+
+The simulator runs two compiled MIPS applications. The host supplies models of the board and external devices. The C firmware makes the operating decisions. The diagram shows the development AUTO Full pair. The earlier WATCH experiments and the downloadable release have different capabilities.
+
+```mermaid
+flowchart TB
+    DASH["SPE-dash · LAB loopback"] <--> UART["Simulated host UART"]
+    UART <--> API
+    subgraph C1["CPU1 · watch.c"]
+        API["Commands and telemetry"] <--> WORK["Foreground state machine"]
+        KEYS["Keys and LCD rendering"] <--> WORK
+        STORE["Settings and ATU journal"] <--> WORK
+        FREQ["RF counter and calibration"] --> WORK
+        WORK --> TUNE["ATU search and relay sequencing"]
+        TRIP["INT3 / INT4 and ADC"] --> GUARD["Protection and bias inhibit"]
+        GUARD --> WORK
+        WORK <--> RX["SPI2 RX interrupt queue and foreground replies"]
+    end
+    subgraph C2["CPU2 · cat_peer.c"]
+        MASTER["SPI2 master and report schedule"] <--> PORTS["CAT parsers and exciter power"]
+        MASTER <--> PTT["PTT and transmitter inhibition"]
+        MASTER <--> RAIL["Supply supervision, fan PWM and tachometers"]
+    end
+    RX <-->|"Reports, requests and acknowledgements"| MASTER
+    PORTS <--> RADIOS["Simulated radios"]
+    TUNE --> PLANT["Relay contacts, antenna and RF model"]
+    PLANT --> TRIP
+    STORE <--> MEM["Virtual EEPROM"]
+    RAIL <--> HEAT["Supply and thermal models"]
+```
+
+**Example — following a protection trip.** CPU1's interrupt handler withdraws the bias request and records the edge. Foreground code evaluates the event and updates the panel. CPU2 controls the two exciter inhibit outputs. A bias command, a transmitter inhibit and actual cessation of RF are three separate observations. See [what happens when CPU2 stops](hardware/CPU2-HANG.md).
+
+### Hardware by function
+
+| Function | What to follow | Evidence and replacement code |
+|---|---|---|
+| Frequency counter | CPU1 gates the divided RF signal and reads Timer4. The 2K drawing suggests ÷4 while the effective simulator model uses ÷8. | [Counter study](docs/RF-COUNTER.md) · [Gate](c-lab/watch.c) · [Calibration](c-lab/counter_fit.c) |
+| CAT and PTT | CPU2 receives both radios, tracks PTT and controls exciter inhibits. CPU1 selects the active input and operating band. | [Frequency priority](c-lab/CAT-PRIORITY-37.md) · [Overlapping PTT](hardware/PTT-OVERLAP.md) · [CPU2](c-lab/cat_peer.c) |
+| Processor link | CPU2 clocks SPI2. A valid frame can still carry an old decision. Check the age and type of each report. | [Original protocol](docs/SPI2.md) · [Stale messages](hardware/SPI-ARBITRATION.md) · [Replacement scheduling](c-lab/PHASE-STUDY.md) |
+| Front panel | CPU1 scans the keys and drives the LCD, indicators and buzzer. AUTO can render graphical pages and cache reusable tiles. | [Panel](hardware/PANEL.md) · [LCD interface](hardware/LCD.md) · [Rendering](hardware/RENDERING.md) · [Tiles](c-lab/tiles.c) |
+| Filters, antennas and tuner | Follow the command from CPU1 to the expanders, then distinguish the electrical command from contact movement. | [Relay map](hardware/RELAYS.md) · [Switching](hardware/SWITCH-AUDIT.md) · [ATU](c-lab/AUTO-ATU.md) |
+| Power measurement and protection | Trace forward and reflected power to the ADC, independent warning inputs and the bias request. | [RF chain](hardware/RF-CHAIN.md) · [Calibration](hardware/POWER-CALIBRATION.md) · [Interrupts](c-lab/protection.c) |
+| Supply and cooling | CPU2 supervises voltage, temperature and fan feedback. CPU1 coordinates permission to operate. | [Supply](hardware/SUPPLY-PINS.md) · [Alarms](hardware/SUPPLY-FAULTS.md) · [CPU2 board code](c-lab/peer_board.h) |
+| ALC and I/O expanders | Trace digital potentiometer commands, expander bits and inhibit signals separately. | [Control lines](hardware/CONTROL.md) · [P0](hardware/P0.md) · [ALC path](hardware/ALC-FEEDTHROUGH.md) |
+| Configuration and tuning memories | CPU1 validates edits, stages transfer records and journals changes to virtual EEPROM. | [Dependencies](c-lab/dependencies.c) · [Transfer protocol](c-lab/transfer.c) · [Journal](c-lab/journal.h) |
+| Power and reset | Follow wake sources, the two clock domains, loss of the peer and restart behaviour. | [Remote power](hardware/SUPPLY.md) · [Clocks](c-lab/CLOCKS.md) · [Watchdog](hardware/WATCHDOG-RECOVERY.md) |
+
 ## What we have learned about the hardware
 
 The [hardware guide](hardware/README.md) follows signals from the connector to the processor and back to the simulated hardware. The [pin table](hardware/PINS.md) compares the models side by side. The [evidence guide](hardware/SIGNAL-CONFIDENCE.md) separates the 2K reference drawing, observed firmware actions and inferred wiring.
@@ -93,6 +181,12 @@ The [hardware guide](hardware/README.md) follows signals from the connector to t
 | What causes a warning? | Raw detector, calibrated and hardware protection paths differ. [RF measurement chain](hardware/RF-CHAIN.md) · [Meter calibration](hardware/POWER-CALIBRATION.md) |
 
 ## Replacement firmware in development
+
+[RAM and timing study](c-lab/RAM-TIMING.md) · [Linked memory layout](hardware/ram-study/layout.csv) · [Keyed fault tests](hardware/ram-study/keyed.csv)
+
+AUTO Full reclaimed 3,614 bytes on CPU1. The largest contiguous space before the panel buffer grew from 12 to 2,828 bytes. The timing model still predicts a busy interval above the 500 µs budget during a settings transaction. The [clock and SPI study](c-lab/PHASE-STUDY.md) explains how the processors exchange replies as their clocks drift.
+
+**Why the simulator shows separate inhibit and relay signals.** With simulated PTT held and both warning inputs asserted, both transfer commands released after 18.5 ms. With SPI traffic interrupted, both exciter inhibits asserted within 9 ms but the transfer commands remained active at 80 ms. These are command observations with no applied RF. They do not establish when physical contacts move or RF disappears.
 
 [RF1 at reset](hardware/RF1-RESET.md) traces the 2K bias buffer, compares startup register writes on 37 builds and documents independent resets during SPI and EEPROM operations.
 
