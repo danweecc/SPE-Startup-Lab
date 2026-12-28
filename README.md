@@ -1,24 +1,8 @@
 # SPE Startup Lab
 
-[TR0003 sweep across 37 builds, graphical tuner, CAT readback and reset tests](c-lab/TR0003.md)
-
-[Autonomous ATU, exciter power, SO2R, relay timing and cold starts](c-lab/AUTO-ATU.md)
-
-[RA14 and RA15 protection timing, PTT scheduling and routing across 37 builds](hardware/PROTECTION-TIMING.md)
-
-[Interrupts under load, watchdog recovery and original versus AUTO timing](c-lab/COMBINED.md)
-
-[Native interrupts, continuous ADC, EEPROM recovery and the three-mode panel](c-lab/NATIVE.md)
-
-[Autonomous dual-PIC32 execution, RF switching and EEPROM tests](c-lab/AUTONOMOUS.md)
-
-[Cooperative shutdown and paired warm restart in the replacement firmware](c-lab/COOPERATIVE-POWER.md)
-
-[Supply sequencing, watchdog evidence, SPI2 restart and meter rendering](hardware/RESET-SEQUENCE.md)
-
 Run both PIC32 processors of an SPE Expert amplifier on your computer. Change the radio frequency, press a front-panel key or interrupt the link between the processors. Watch the LCD, relay commands and SPI traffic respond together.
 
-[Quick start](#quick-start) · [Hardware discoveries](#what-we-have-learned-about-the-hardware) · [Replacement firmware](#replacement-firmware-in-development) · [Test SPE-dash](docs/DASH-CHECK.md) · [Research library](docs/README.md)
+**[Download v0.19.0 ZIP](https://github.com/danweecc/SPE-Startup-Lab/releases/download/v0.19.0/SPE-Startup-Lab-v0.19.0.zip)** · [Changelog](docs/REFERENCE.md#change-history) · [Quick start](#quick-start) · [Hardware discoveries](#what-we-have-learned-about-the-hardware) · [Replacement firmware](#replacement-firmware-in-development) · [Test SPE-dash](docs/DASH-CHECK.md) · [Research library](docs/README.md)
 
 ![Simulated 1.3K-FA showing the 40 m power meter, front-panel buttons and both directions of SPI2 traffic](docs/images/live.png)
 
@@ -26,9 +10,20 @@ Run both PIC32 processors of an SPE Expert amplifier on your computer. Change th
 
 > **For offline experiments only.** Keep the amplifier disconnected. Vendor firmware, bootloaders and private EEPROM images are excluded. The simulator cannot certify RF protection, relay timing or recovery after a failed update. Never flash the experimental programs to a board.
 
+## What changed in v0.19.0
+
+This first standalone release includes 37 profiles, an interactive tuner and the replacement CPU1 and CPU2 C sources. The ZIP includes recorded experiments so you can check the results without owning an amplifier.
+
+| Question | What the simulator showed |
+|---|---|
+| Why did tuning stop on a steady carrier? | One counter step could cancel a search. After the [frequency stability fix](c-lab/STABILITY.md), all 106 affected cases at −50 ppm matched their zero-offset controls. |
+| What happens at an ATU memory boundary? | In [111 restart trials](hardware/stability-study/edge.csv), the optional checkpoint recovered the match without writing either slot. A borrowed match blocks tuning and manual saves. |
+| Can the radio recover its original power? | Across 37 profiles, the [CAT recovery tests](c-lab/STABILITY.md#cat-power) verified 74 returns and respected 37 independent edits. Recovery uses a private host file and keeps transmission inhibited. |
+| How does the original firmware decide to tune? | The [initial SWR test](c-lab/ADMISSION.md) varies with hardware identity and firmware. The original applications require a reading below 3.50 or below 5.00. The replacement retains its 3.50 limit. |
+
 ## Quick start
 
-Start in the repository root with 64-bit Python 3.12 in a virtual environment.
+Extract the ZIP first. Run commands from the folder containing this README with 64-bit Python 3.12 in a virtual environment.
 
 ~~~sh
 python -m pip install -r requirements.txt
@@ -37,6 +32,8 @@ python module_lab.py
 ~~~
 
 The verification command checks **42,976 recorded SPI transfers** across eight scenarios. The second runs a small MIPS program and checks 160 frequency-window comparisons. Neither needs a firmware file.
+
+Run `python c-lab/check_stability.py` to verify the recorded results from the latest study. This checks the tables without rerunning the processors.
 
 ### Run an original amplifier application
 
@@ -75,6 +72,8 @@ python unified.py demo.sqlite --new 7 --graphics
 ~~~
 
 Open [the local control panel](http://127.0.0.1:17333/). Profile 7 models the June 2026 1.3K-FA. To reopen it, use `python unified.py demo.sqlite --graphics`. Add `--dark` for an inverted LCD. Persistent settings edits require `--write`. Use a disposable workspace.
+
+**Try the graphical tuner.** Stop the browser bench first. From `c-lab`, run `python compare_panel.py`. In the [comparison panel](c-lab/TR0003.md), choose **AUTO ATU**, select a profile and click **Load / reset**. Assign a preset or a local antenna sweep to ANT1. The [autonomous tuner](c-lab/AUTO-ATU.md) samples the simulated detectors as the relays change. The original firmware comparison requires your own matching package.
 
 **Connecting SPE-dash** — Choose **LAB** on the same computer. The replacement server uses LAB2 on loopback port 17332. The browser control panel uses 17333. Run one target at a time. The original panel’s **Enable TCP 17332** button supports the LAB2 handshake and raw UART clients. The [connection guide](docs/DASH-CHECK.md) covers the matching bridge and dashboard versions. Keep physical COM, USB and AUTO selections disabled.
 
@@ -127,6 +126,10 @@ Select an antenna and read its stored ranges. A dash marks an empty memory. The 
 </details>
 
 [Development guide](docs/DEVELOPMENT.md) · [Graphics driver](c-lab/TILE-PANEL-37.md) · [Interrupt handling](c-lab/INTERRUPTS.md) · [Telemetry](c-lab/LAB3.md)
+
+### How the processors recover
+
+The [autonomous pair](c-lab/AUTONOMOUS.md) runs its own foreground loops. The [interrupt study](c-lab/NATIVE.md) and [simultaneous workload tests](c-lab/COMBINED.md) cover interrupts during serial, ADC, display and EEPROM activity. [Cooperative shutdown](c-lab/COOPERATIVE-POWER.md) and [single-processor recovery](c-lab/RECOVERY.md) explain what each side can do if its peer disappears. The [latest reset tests](c-lab/STABILITY.md#reset-timing) caught a CPU2 restart that reused the same identifier during tuning.
 
 ## Repository map
 

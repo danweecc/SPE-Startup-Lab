@@ -102,13 +102,13 @@ The initial standalone snapshot comes from the SPE-dash Startup Lab development 
 
 [37-build calibration and hardware history](HISTORY-37.md) · [Release-by-release tables](history-timeline.md) · [Field changes](../evidence/history-changes.csv)
 
-**Development checkout** · [Six new profiles and April 2020 A versus E](APRIL-2020.md) · [37-build execution results](../evidence/core-37.csv). The published 0.18.0 ZIP supports the previous 31 labels.
+**Included in 0.19.0** · [Six new profiles and April 2020 A versus E](APRIL-2020.md) · [37-build execution results](../evidence/core-37.csv). The published 0.18.0 ZIP supports the previous 31 labels.
 
 [Run both replacement PIC32s without an SPE package](REPLACEMENT-PAIR.md) and try CAT, live measurements and standby switching across all 37 profiles.
 
-[SET dependencies, LAB2 connection and full EEPROM recovery](SET-AND-RECOVERY.md) cover the 37 catalogue entries in the development branch.
+[SET dependencies, LAB2 connection and full EEPROM recovery](SET-AND-RECOVERY.md) cover the 37 catalogue entries in v0.19.0.
 
-**Development branch** [Open the replacement CPU1 dashboard and LCD menus](SET-AND-RECOVERY.md#direct-dashboard-editor). CPU1 now resolves SET dependencies and checks the saved configuration on startup.
+**Included in 0.19.0** [Open the replacement CPU1 dashboard and LCD menus](SET-AND-RECOVERY.md#direct-dashboard-editor). CPU1 now resolves SET dependencies and checks the saved configuration on startup.
 
 [Persistent virtual EEPROM and CAT/SET editor](PERSISTENT-SETTINGS.md). Use a private workspace across panel restarts, edit both CAT inputs and antenna grids with the replacement C guest, and preview the byte changes. These additions postdate the 0.18.0 ZIP.
 
@@ -165,6 +165,24 @@ Run both PIC32 applications on a virtual board, watch SPI2 and LCD activity and 
 [Real-time execution and deterministic replay](REALTIME.md) covers the new C peripheral callbacks, panel 1Ã— mode, headless recording, virtual RF and ATU stress test and reference comparisons. Rebuild the optional helper before using this checkout. The v0.16.0 release uses the earlier tracker.
 
 ## Change history
+
+### 0.19.0 · First standalone release
+
+[Download the firmware-free ZIP](https://github.com/danweecc/SPE-Startup-Lab/releases/download/v0.19.0/SPE-Startup-Lab-v0.19.0.zip) · [Getting started](../README.md#quick-start) · [Hardware index](../hardware/README.md)
+
+- **Simulator and tools.** Expanded the [catalogue](../evidence/firmware-index-37.csv) to 37 entries backed by 34 package hashes. Added [persistent virtual EEPROM](PERSISTENT-SETTINGS.md), CAT and SET editing, illustrated guides and separate folders for the simulator, experiments, tests and evidence. Earlier ZIPs use a different layout.
+- **Hardware mapping.** The [peripheral audit](../hardware/PERIPHERAL-AUDIT.md) compares the processor pairs. [Supply sequencing](../hardware/SUPPLY-PINS.md), [RF1 during reset](../hardware/RF1-RESET.md), [relay feedback](../hardware/CONTACT-FEEDBACK.md) and [LCD transfers](../hardware/LCD.md) distinguish measured firmware commands from inferred wiring. The [P0 model](../hardware/P0.md) matched 110 normal 40 m drive codes with fallback calibration. [Service overrides](../hardware/P0-OVERRIDES.md) can change that calculation.
+- **Protection and power.** In all 37 original applications a 40 ms RA14 pulse ended before fault qualification. A sustained low raised RF1. See [RA14 and RA15 timing](../hardware/PROTECTION-TIMING.md). [Shutdown trials](../hardware/SHUTDOWN.md) showed that an independent wake source can keep CPU1 in its final loop. A silent USB port alone cannot confirm a reset.
+- **Replacement firmware.** Added [autonomous execution](../c-lab/AUTONOMOUS.md), [native interrupt context handling](../c-lab/NATIVE.md), [combined workload tests](../c-lab/COMBINED.md), [coordinated warm restart](../c-lab/COOPERATIVE-POWER.md) and [watchdog studies](../hardware/WATCHDOG-RECOVERY.md). CPU2 now announces a fresh pairing even when its ID repeats. A lost announcement remains a limitation.
+- **Tuner.** Added a [graphical comparison panel and TR0003 study](../c-lab/TR0003.md), [original admission thresholds](../c-lab/ADMISSION.md) and [counter qualification](../c-lab/STABILITY.md). The final −50 ppm matrix recorded 370 saves and 74 SWR protection stops in 444 trials. The 3.552 MHz scalar search remains offline only.
+- **Recovery.** Tested [single-processor resets](../c-lab/RECOVERY.md), torn virtual EEPROM pages, simultaneous resets and [CAT readback](../c-lab/STABILITY.md#cat-power). The optional host checkpoint preserves the original EEPROM layout. The full blackout test covers FLEX. Other radio protocols have narrower coverage.
+
+The ZIP contains source, display assets and recorded evidence. Supply original SPE packages separately. The replacement programs are simulator experiments. Never flash them to an amplifier.
+
+### Earlier releases on SPE-dash
+
+- [0.18.0](https://github.com/danweecc/SPE-dash/releases/tag/startup-lab-v0.18.0) added 31 profiles, dual CAT and experimental C tuning.
+- [0.17.0](https://github.com/danweecc/SPE-dash/releases/tag/startup-lab-v0.17.0) added native LCD processing, distributed testing and 29-build studies.
 
 **0.16.0** connects the graphical dashboard through [LAB2](DASH-CHECK.md), including simulated timing and power lines. Adds [optional native acceleration](PERFORMANCE.md), the 28-build comparison, simulated [update and recovery tests](RECOVERY.md), switching and relay experiments, instruments and the [independent C development bench](../c-lab/README.md). Build spe-server from the matching SPE-dash source to use LAB. No firmware, compiled accelerator or amplifier programming utility is supplied.
 
