@@ -321,7 +321,8 @@ static void render(const u32 *v) {
 }
 void draw_step(void) {
   extern int tile_pending(void);
-  extern void tile_submit(const u8 *, u32);
+  extern void tile_submit(const u8 *, u32, u32, u32, u32);
+  static u32 rows[2];
   static u32 changed, alarm, restarted;
   static u32 saved[FIELD_COUNT], simple, reusable, polarity, dirty;
   static u32 saved_valid, saved_drive, split1, split2, split3;
@@ -432,8 +433,11 @@ void draw_step(void) {
   if (inverted)
     for (u32 i = 0; i < 30; i++)
       line[i] ^= 255;
+  u32 diff = 0;
   for (u32 i=0; i<30; ++i)
-    changed |= line[i] ^ panel[back^1][30*y+i];
+    diff |= line[i] ^ panel[back^1][30*y+i];
+  if (diff) rows[y >> 5] |= 1u << (y & 31);
+  changed |= diff;
   if (++y == 64) {
   complete:
     restarted = 0;
@@ -445,9 +449,9 @@ void draw_step(void) {
       polarity = inverted;
       for (u32 j = 0; j < FIELD_COUNT; ++j) saved[j] = view.value[j];
       sim_out(134, (++frame << 1) | back);
-      tile_submit(panel[back], (frame << 1) | back);
+      tile_submit(panel[back], (frame << 1) | back, rows[0], rows[1], simple >= 2 ? simple : 0);
       back ^= 1;
     }
-    changed = 0;
+    rows[0] = rows[1] = changed = 0;
   }
 }

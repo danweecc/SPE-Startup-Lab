@@ -29,6 +29,8 @@ static u32 phase, pos, visible, page, dest, valid_pages, victim, urgent, alarm;
 static u32 until, submitted, rxphase, head, tail, auto_mode, full;
 static const u8 *source;
 static u32 op[40];
+// Each graphics page can be several frames behind, including across text mode.
+static u32 stale[2][2], mirror, meters;
 
 static void command(u32 v) { op[tail++] = 256 | v; }
 static void arg(u32 n, u32 code) {
@@ -106,6 +108,7 @@ static void wake(void) {
 static void finish(u32 kind) {
   visible = kind;
   page = dest;
+  if (kind == GRAPH) stale[page][0] = stale[page][1] = 0;
   for (u32 i = 0; i < 128; i++)
     cache.live[i] = kind == TEXT ? cache.used[i] : 0;
   if (kind == TEXT)
@@ -120,6 +123,7 @@ static void finish(u32 kind) {
 /* Each transaction is indivisible only for display ordering. It is still
  * interruptible between any two MIPS instructions. */
 static void schedule(void) {
+  if (urgent) mirror = 0;
   if (urgent && phase >= PLAN && phase <= BITMAP) {
     // An abandoned map may have a partially updated shadow.
     valid_pages &= ~(1u << dest);
@@ -200,7 +204,22 @@ static void schedule(void) {
     return;
   }
   case BITMAP: {
+    // 32-byte blocks overlap at most two 40-byte rows.
+    for (u32 n = 0; n < 8 && pos < 2560; ++n) {
+      u32 a = pos / 40, b = (pos + 31) / 40;
+      if ((stale[dest][a >> 5] & (1u << (a & 31))) ||
+          (stale[dest][b >> 5] & (1u << (b & 31)))) break;
+      pos += 32;
+      if (n == 7) return;
+    }
     if (pos == 2560) {
+      if (mirror) {
+        stale[dest][0] = stale[dest][1] = 0;
+        mirror = 0;
+        phase = IDLE_LCD;
+        sim_out(252, 0);
+        return;
+      }
       arg(dest * 2560, 0x42);
       if (visible != GRAPH)
         command(0x98);
@@ -216,6 +235,15 @@ static void schedule(void) {
   }
   case FLIP:
     finish(full ? GRAPH : TEXT);
+    // Warm the hidden page between meter samples. New work takes
+    // priority after any queued bytes finish, with stale masks intact.
+    if (full && meters && !urgent) {
+      mirror = 1;
+      dest ^= 1;
+      pos = 0;
+      phase = BITMAP;
+      wake();
+    }
     return;
   }
 }
@@ -231,6 +259,7 @@ int tile_pending(void) {
       cache.index[j] = 0;
     for (u32 j = 0; j < 128; j++)
       cache.valid[j] = cache.live[j] = 0;
+    stale[0][0] = stale[0][1] = stale[1][0] = stale[1][1] = ~0u;
     phase = INIT;
     wake();
   }
@@ -258,19 +287,26 @@ int tile_pending(void) {
     }
     wake();
   }
-  return phase != IDLE_LCD || urgent;
+  return (phase != IDLE_LCD && !mirror) || urgent;
 }
 
-void tile_submit(const u8 *buf, u32 frame) {
-  if (phase != IDLE_LCD || urgent)
+void tile_submit(const u8 *buf, u32 frame, u32 lo, u32 hi, u32 layout) {
+  if ((phase != IDLE_LCD && !mirror) || urgent)
     return;
+  mirror = 0;
   source = buf;
   submitted = frame;
   dest = page ^ 1;
   for (u32 i = 0; i < 128; i++)
     cache.used[i] = 0;
   pos = full = 0;
-  phase = PLAN;
+  for (u32 i = 0; i < 2; ++i) {
+    stale[i][0] |= lo;
+    stale[i][1] |= hi;
+  }
+  full = visible == GRAPH && meters && layout == meters;
+  meters = layout;
+  phase = full ? BITMAP : PLAN;
   wake();
 }
 

@@ -99,6 +99,34 @@ void on_timer(void) {
 }
 #include "safety_link.h"
 static u32 pc_frame(void);
+/* Replacement pair only. Traffic in one slot cannot refresh another.
+ * LINK is latched until restart, even if all reports resume. */
+static u32 reports_complete;
+static void check_reports(u32 type) {
+  static u32 seen, when[5], began;
+  u32 now = status.ms;
+  if (!seen) began = now;
+  u32 i = type == 2 ? 0 : type == 5 ? 1 : type == 6 ? 2 :
+          type == 7 ? 3 : type == 16 ? 4 : 5;
+  if (i < 5) {
+    seen |= 1u << i;
+    when[i] = now;
+  }
+  reports_complete = seen == 31;
+  if (!seen) return;
+  for (i = 0; i < 5; ++i)
+    if (now - ((seen & (1u << i)) ? when[i] : began) > SAFE_MS) {
+      latch(LINK);
+      break;
+    }
+  if (status.fault & LINK) {
+    sim_out(992, 0);
+    sim_out(988, 3);
+    sim_out(1004, 0);
+    sim_out(1008, 0);
+  }
+}
+
 static void service(void) {
   protection_service();
   u32 sample = (int)(status.ms - sample_at) >= 0;
@@ -122,6 +150,7 @@ static void service(void) {
   settings_tick();
   u32 word = spi_read(), type = word >> 26;
   observe_ack(word);
+  if (sim_read(63)) check_reports(type);
   /* Configuration refresh can outlast the peer timeout. During that
    * interval continue only the inhibited safety report. */
   if (armed && (previous != intent() || (word && status.fault) ||
@@ -148,7 +177,8 @@ static void service(void) {
     if (sim_read(61) && (word & 0x2000000))
       latch(PEER);
     sim_out(32, word & 0x3ffffff);
-    if (++status.good == 2 && !status.fault) {
+    if (++status.good >= 2 && status.state == SYNC && !status.fault &&
+        (!sim_read(63) || reports_complete)) {
       status.state = READY;
       lcd(1, sim_read(56) ? "CHECK SETTINGS" : "CPU2 REPORTS PRESENT");
       led(READY);

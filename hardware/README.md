@@ -1,5 +1,7 @@
 # SPE Expert hardware reference
 
+[CPU2 restart, missed PTT release and the update reset path](CPU2-RESTART.md)
+
 [Supply sequencing, watchdog evidence, SPI2 restart and meter rendering](RESET-SEQUENCE.md)
 
 [RF1 electrical path and application startup](RF1-RESET.md) | [Relay feedback and reset assumptions](CONTACT-FEEDBACK.md) | [ATU timeouts and recovery](ATU-TIMEOUT.md) · [TUNE and service overrides](P0-OVERRIDES.md) · [P0 drive compensation and RF1 switching](P0.md) · [Signal confidence](SIGNAL-CONFIDENCE.md) · [One row per build](signals.csv) · [Pin comparison](PINS.md)

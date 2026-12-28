@@ -82,3 +82,19 @@ def reference_cases():
         "logic1_missing": replace(tx, logic1=False),
         "logic2_missing": replace(tx, logic2=False),
     }
+
+
+def bias_balance(rails, *, buffer_v, trip_v, diode_v=0.65, five_v=5.0):
+    """2K sheet 15. Net current into the minus node in mA at TP11=0,
+    Vminus=TP16, settled capacitors. Positive tends toward inhibition.
+    buffer_v is U13 before D9, trip_v is U22C pin 10 after D6/D7.
+    Neither Vout nor device conduction is predicted.
+    """
+    if not (rails.plus and rails.minus and rails.five):
+        return None
+    if buffer_v is None or trip_v is None:
+        return None
+    ref = five_v / (1 + 2.2/1.27 + 2.2/3.3)
+    # R19 and R24 are 1 k each. R25 is 100 k. D8 is reverse biased
+    # here. R23 and C10 cannot be omitted at arbitrary TP11 voltages.
+    return trip_v - ref + max(0, buffer_v - diode_v - ref) - ref/100

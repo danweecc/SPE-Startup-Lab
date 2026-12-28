@@ -1,5 +1,7 @@
 # Cold start, charged PA reset and SPI2 recovery
 
+[CPU2 restart, missed PTT release and the update reset path](CPU2-RESTART.md)
+
 [Hardware index](README.md) · [RF1 pad and schematic](RF1-RESET.md) · [Power logic](SUPPLY.md) · [Interprocessor scheduling](SPI-ARBITRATION.md)
 
 **Resetting a processor does not discharge the PA supply.** Treat cold start, return to standby and a reset under load as separate states. A processor reporting STANDBY, a high RF1 latch and a discharged rail are three different observations.
@@ -91,7 +93,7 @@ TX and standby-through now track separate header, meter, bar and footer regions.
 
 Each of the 111 changes was checked against a forced full redraw after reversing polarity twice. The comparison points below use the same harness on the previous commit ccde17f for June 2026 1.3K V3, May 2011 2K and June 2026 pk5. The new measurements cover all 37 profiles.
 
-| Stimulus | Previous three-profile check | Current |
+| Stimulus | Previous three-profile check | Before bitmap optimization |
 |---|---:|---:|
 | Manual C step | 157.5 ms, 127.5 on 2011 | 140.5 ms, 110.5 on 2011 |
 | Standby-through SWR | 144.5 ms | 113 ms |

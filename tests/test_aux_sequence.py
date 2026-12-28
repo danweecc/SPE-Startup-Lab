@@ -83,3 +83,58 @@ class Sequencing(unittest.TestCase):
         self.assertEqual(len({(r["build"],r["change"]) for r in rows}),111)
         for r in rows:
             self.assertLess(float(r["latency_ms"]), 150)
+
+    def test_bias_balance(self):
+        from aux_sequence import bias_balance
+        cases = reference_cases()
+        for key in ("plus_missing", "minus_missing", "u13_unpowered"):
+            self.assertIsNone(bias_balance(cases[key], buffer_v=5, trip_v=0))
+        tx = cases["tx"]
+        self.assertIsNone(bias_balance(tx, buffer_v=None, trip_v=0))
+        self.assertLess(bias_balance(tx, buffer_v=0, trip_v=0), 0)
+        self.assertLess(bias_balance(tx, buffer_v=3.3, trip_v=0), 0)
+        self.assertGreater(bias_balance(tx, buffer_v=5, trip_v=0), 0)
+        self.assertGreater(bias_balance(tx, buffer_v=0, trip_v=4), 0)
+
+    def test_reset_handoff(self):
+        rows = data("reset-callers")
+        self.assertEqual(len({r["build"] for r in rows}), 37)
+        self.assertEqual(sum(r["wait2"] == "1000" for r in rows), 5)
+        for r in rows:
+            self.assertIn(r["screen"], ("24", "26", "27"))
+            self.assertEqual((r["wait1"], r["reset_after_error"], r["corrupt_rejected"]),
+                             ("500", "pass", "pass"))
+
+    def test_missing_release(self):
+        rows = data("outage37")
+        self.assertEqual(len({(r["build"], r["event"]) for r in rows}), 37*15)
+        for r in rows:
+            if r["event"] == "release":
+                self.assertEqual((r["ptt"], r["remote_low"], r["inhibit"]), ("", "1003.5", ""))
+            if r["event"] == "control":
+                self.assertEqual(r["ptt"], "10.5")
+                self.assertTrue(r["inhibit"])
+            if r["event"].startswith("CAT-RX"):
+                self.assertTrue(r["cat14250"])
+        rows = data("rekey37")
+        self.assertEqual(len(rows), 37)
+        for r in rows:
+            self.assertFalse(r["first_ptt_before_5s"])
+            self.assertGreater(float(r["first_inhibit"]), 5300)
+
+    def test_independent_timeouts(self):
+        rows = data("freshness")
+        self.assertEqual(len({(r["build"],r["tag"]) for r in rows}), 185)
+        for r in rows:
+            self.assertLessEqual(float(r["fault_ms"]), 12)
+            self.assertEqual(r["after_resume"], "FAULT")
+
+    def test_bitmap_updates(self):
+        rows = data("refresh-delta")
+        self.assertEqual(len({(r["build"],r["change"]) for r in rows}), 111)
+        for r in rows:
+            self.assertLess(float(r["latency_ms"]), 80)
+        rows = data("lcd-delta")
+        self.assertEqual(sum(int(r["screens"]) for r in rows), 518)
+        for r in rows:
+            self.assertEqual((r["result"],r["over_budget"]), ("PASS","0"))
