@@ -1,12 +1,12 @@
 /* Private simulator SPI extension. No access to PA enable pins.
- * 3C: marker, sequence[15:8], release[3], input[2], supply[1:0].
+ * 3C: marker, PTT generation[23:16], sequence[15:8], release[3], input[2], supply[1:0].
  * 07: fault[25], marker[24], echo[23:16], mask[13:12], command[11:10],
  *     qualified[9:8], state[6:4], alive[0]. Mask 3 inhibits both. */
 #pragma once
 #define SAFE_TAG (1u << 24)
 #define SAFE_MS 10u
 #if ROLE == 1
-static u32 changed_at_seq;
+static u32 intent_sends, owner_epoch;
 static u32 serial_no, previous, armed, last_ack, echoed;
 static u32 intent(void) {
   return status.fault ? 0 : (sim_read(960) & 3) |
@@ -37,9 +37,14 @@ static void observe_ack(u32 w) {
     /* A default mask of 3 is not an acknowledgement. Require a reply
      * from the current inhibit epoch, including after sequence rollover. */
     if (match && !(intent() & 8) && previous == intent() &&
-        ((serial_no - seq) & 255) < ((serial_no - changed_at_seq) & 255))
+        ((serial_no - seq) & 255) < intent_sends)
       sim_out(1008, ((w >> 12) & 3) == 3);
-    sim_out(988, match ? (w >> 12) & 3 : 3);
+    u32 release = (w >> 12) & 3;
+    u32 target = 1 + ((intent() >> 2) & 1);
+    sim_out(988, match && previous == intent() && (intent() & 8) &&
+                     sim_read(37) == target && release == target &&
+                     ((serial_no - seq) & 255) < intent_sends
+                 ? release : 3);
   }
   if (status.ms - last_ack > SAFE_MS) {
     sim_out(988, 3);
@@ -52,15 +57,40 @@ static u32 safety_word(void) {
   if (previous != intent()) {
     sim_out(988, 3);
     sim_out(1008, 0);
-    changed_at_seq = serial_no;
+    intent_sends = 0;
   }
+  /* The ack window is five words. Saturate so sequence wrap cannot
+   * withdraw a valid release on a long, unchanged request. */
+  if (intent_sends < 5) ++intent_sends;
   previous = intent();
   serial_no = (serial_no + 1) & 255;
-  return (60u << 26) | SAFE_TAG | (serial_no << 8) | previous;
+  return (60u << 26) | SAFE_TAG | (serial_no << 8) | (owner_epoch << 16) | previous;
 }
 #else
 static u32 command_bits, seen_seq, last_command, enabled, inhibit_mask;
+/* SIM 1013 is opt-in. Bits 0/1 are independent PTTs, bit 2 enables
+ * this fixture. Bits 7:4 and 11:8 are the two virtual antenna ports. */
+static u32 owner, epoch, echo_epoch, locked, last_sample;
+static u32 dual(void) { return sim_read(1013) & 4; }
+static void sample_owner(void) {
+  u32 sample = sim_read(1013) & 4095;
+  u32 ant1 = (sample >> 4) & 15, ant2 = sample >> 8;
+  if (sample != last_sample) {
+    epoch = (epoch + 1) & 255;
+    last_sample = sample;
+  }
+  u32 raw = sample & 3;
+  if (!dual() || !raw) {
+    locked = owner = 0;
+    return;
+  }
+  if (!ant1 || !ant2 || ant1 == ant2 || ant1 > 6 || ant2 > 6 ||
+      raw == 3 || (owner && owner != raw))
+    locked = 1;
+  owner = locked ? 3 : raw;
+}
 static void receive_command(u32 w) {
+  sample_owner();
   if (!sim_read(968)) {
     if (enabled) sim_out(960, 0);
     enabled = command_bits = seen_seq = 0;
@@ -70,11 +100,12 @@ static void receive_command(u32 w) {
     enabled = 1;
     last_command = status.ms;
   }
-  if ((w >> 26) == 60 && (w & SAFE_TAG) && !(w & 0x2ff00f0u)) {
+  if ((w >> 26) == 60 && (w & SAFE_TAG) && !(w & (dual() ? 0x20000f0u : 0x2ff00f0u))) {
     u32 seq = (w >> 8) & 255;
     if (seq != seen_seq && (((seq - seen_seq) & 255) < 128)) {
       last_command = status.ms;
       seen_seq = seq;
+      echo_epoch = (w >> 16) & 255;
       command_bits = w & 15;
       active = (command_bits >> 2) & 1;
       sim_out(960, command_bits & 3);
@@ -92,7 +123,9 @@ static u32 link_report(u32 active) {
     sim_out(960, 0);
     ok = 0;
   } else if (cmd && cmd == ok && (command_bits & 8) &&
-             ((command_bits >> 2) & 1) == active && !(pins(5) & 4096))
+             ((command_bits >> 2) & 1) == active &&
+             (dual() ? owner == active + 1 && echo_epoch == epoch
+                     : !(pins(5) & 4096)))
     inhibit_mask = active + 1;
   sim_out(988, inhibit_mask);
   return SAFE_TAG | (seen_seq << 16) | (inhibit_mask << 12) |

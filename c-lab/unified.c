@@ -313,6 +313,7 @@ void combined(u32 tick) {
    * CPU2 echoes the qualified command, so an old STABLE cannot qualify a new level. */
   u32 qualified = !sim_read(968) ||
                   (sim_read(1000) == 3 && sim_read(1004) == sim_read(118) + 1);
+  if (input == 3) blocked = 1;
   if (input && sim_read(181) && sim_read(184)) blocked = 1;
   if (input && (!ready || (operate && !qualified)))
     blocked = 1;
@@ -385,7 +386,8 @@ void combined(u32 tick) {
     show(operate ? U_OPERATE : U_STANDBY);
   if (redraw || key || (tick && paint_due())) {
     live_display();
-    lcd(3, input == 1   ? "PTT IN1 / SIM ONLY"
+    lcd(3, input == 3   ? "PTT CONFLICT / HOLD"
+           : input == 1   ? "PTT IN1 / SIM ONLY"
            : input == 2 ? "PTT IN2 / SIM ONLY"
                         : "PTT IDLE");
     if (mode == U_THROUGH)

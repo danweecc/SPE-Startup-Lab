@@ -121,6 +121,11 @@ static void service(void) {
       sim_out(178, (word >> 17) & 7);
   } else if (type == 16) {
     u32 ptt = word & 3;
+    owner_epoch = (word >> 8) & 255;
+    if (ptt == 3 || (ptt && ptt != 1 + sim_read(41))) {
+      sim_out(992, 0);
+      sim_out(988, 3);
+    }
     sim_out(37, ptt);
     if (!sim_read(63))
       lcd(3, ptt == 1   ? "PTT IN1 / INHIBIT"

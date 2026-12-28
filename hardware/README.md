@@ -1,5 +1,7 @@
 # SPE Expert hardware reference
 
+[SPI scheduling, stale commands and module warning](SPI-ARBITRATION.md) · [Hardware confidence by function](SIGNAL-CONFIDENCE.md)
+
 [PTT overlap and SO2R](PTT-OVERLAP.md) · [Input selection and inhibit timing](PTT-SELECTOR.md) · [Filter writes, RA7 and cooling](BOARD-EVENTS.md)
 
 [Rapid PTT re-keying, CPU2 countdown and transfer commands across 37 builds](PTT-REKEY.md)

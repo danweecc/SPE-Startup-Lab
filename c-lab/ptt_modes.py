@@ -13,7 +13,7 @@ from checkpoint import Checkpoint
 from core_matrix import jobs
 
 
-def run(job, delay=0, sweep=False, zoom=False):
+def run(job, delay=0, sweep=False, zoom=False, stages=False, drop=False):
     i, n, *_ = job
     from unicorn.mips_const import UC_MIPS_REG_GP
 
@@ -48,6 +48,11 @@ def run(job, delay=0, sweep=False, zoom=False):
             cfg["baud"] = 9600
         r = rig(job)
         m, p = r.m, r.p
+        if stages:
+            from spi_arbitration import Monitor
+
+            mon = Monitor()
+            mon.setup(job, r)
         m.ee[:] = edit_image(i, bytes(m.ee), dict(cat1=cfg, cat2=cfg))[0]
         m.adc[5] = p.adc[0] = p.adc[8] = 75
         p.adc[1:3] = [500, 512 if n.endswith(("pk4", "pk5")) else 0]
@@ -63,7 +68,27 @@ def run(job, delay=0, sweep=False, zoom=False):
             loc = (p.u.reg_read(UC_MIPS_REG_GP) + off) & 65535
         if sweep:
             snap = Checkpoint(r)
-            for shift in [0, 2, 4, 32] if zoom else range(0, 101, 2):
+            shifts = [0, 2, 4, 32] if zoom else range(0, 101, 2)
+            if stages:
+                with (
+                    Path(__file__).resolve().parents[1]
+                    / "hardware/rf-study/peersweep.csv"
+                ).open() as f:
+                    shifts = sorted(
+                        {0}
+                        | {
+                            int(x["shift"])
+                            for x in csv.DictReader(f)
+                            if x["build"] == n
+                            and x["radio"] == radio
+                            and x["inhibit"] == "1"
+                        }
+                    )
+                ne, np = len(mon.events), len(mon.pops)
+            for shift in shifts:
+                if stages:
+                    del mon.events[ne:]
+                    del mon.pops[np:]
                 snap.restore()
                 with r.cores(False):
                     if shift:
@@ -75,6 +100,13 @@ def run(job, delay=0, sweep=False, zoom=False):
                     msg = []
                     release = peer = first = None
                     while r.time - start < 80:
+                        if (
+                            drop
+                            and p.spi
+                            and p.spi[0] >> 26 == 35
+                            and not (p.spi[0] & 1)
+                        ):
+                            p.spi[0] = 0
                         r.step()
                         now = r.time - start
                         if r.trace and r.trace[-1][1] == r.time:
@@ -87,6 +119,38 @@ def run(job, delay=0, sweep=False, zoom=False):
                         mask = p.lines.get(1, 0) >> 14 & 3
                         if first is None and mask != 3:
                             first = mask
+                    if stages:
+
+                        def last(events, side, tag):
+                            return max(
+                                (
+                                    us / 1000 - start
+                                    for us, s, w in events
+                                    if s == side
+                                    and w >> 26 == tag
+                                    and (tag != 35 or not w & 1)
+                                    and us / 1000 - start <= (release or 80)
+                                ),
+                                default=None,
+                            )
+
+                        pushes = [(us, s, w) for us, s, h, k, w in mon.events]
+                        pops = [(us, s, w) for _, us, s, h, w in mon.pops]
+                        out.append(
+                            [
+                                n,
+                                radio,
+                                shift,
+                                last(pushes, 1, 16),
+                                last(pushes, 0, 35),
+                                last(pops, 0, 35),
+                                " ".join(msg),
+                                release,
+                                peer,
+                                mask,
+                            ]
+                        )
+                        continue
                     out.append(
                         [
                             n,
@@ -148,9 +212,12 @@ if __name__ == "__main__":
     with ProcessPoolExecutor(6) as pool, open(sys.argv[2], "w", newline="") as f:
         w = csv.writer(f, lineterminator="\n")
         zoom = "--zoom" in sys.argv
-        sweep = "--sweep" in sys.argv or zoom
+        stages = "--stages" in sys.argv
+        sweep = "--sweep" in sys.argv or zoom or stages
         w.writerow(
-            "build radio shift updates release peer first inhibit input".split()
+            "build radio shift request_ms old_enqueue_ms old_pop_ms updates release peer inhibit".split()
+            if stages
+            else "build radio shift updates release peer first inhibit input".split()
             if sweep
             else "build radio option ptt ms tag16 tag30hex tag23hex loc inhibit input RF1 peer".split()
         )
@@ -161,6 +228,8 @@ if __name__ == "__main__":
                 run,
                 sweep=sweep,
                 zoom=zoom,
+                stages=stages,
+                drop="--drop" in sys.argv,
                 delay=int(sys.argv[3]) if len(sys.argv) > 3 and not sweep else 0,
             ),
             jobs(Path(sys.argv[1])),

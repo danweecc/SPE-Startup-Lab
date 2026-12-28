@@ -1,5 +1,7 @@
 # SPE Startup Lab
 
+[SPI scheduling and stale commands](hardware/SPI-ARBITRATION.md) · [Hardware confidence](hardware/SIGNAL-CONFIDENCE.md) · [37-build signal matrix](hardware/signals.csv)
+
 [PTT overlap and SO2R](hardware/PTT-OVERLAP.md) · [Input selection and inhibit timing](hardware/PTT-SELECTOR.md) · [Filter writes, RA7 and cooling](hardware/BOARD-EVENTS.md)
 
 [Power meter calibration, verification procedure and protection thresholds across 37 builds](hardware/POWER-CALIBRATION.md)

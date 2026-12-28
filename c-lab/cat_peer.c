@@ -345,7 +345,7 @@ void foreground(void) {
       power[j].valid = (w & 0x10000) && ((w >> 17) & 1) == j && value <= 100;
       power[j].desired = value;
     }
-  } else if (type == 35)
+  } else if (type == 35 && !enabled)
     active = w & 1;
   if (pins(5) & 4096)
     port[0].evidence = port[1].evidence = 0;
@@ -364,7 +364,7 @@ void foreground(void) {
   else if (slot == 2)
     spi_send((7u << 26) | (status.fault ? 0x2000000 : 0) | report | 1);
   else if (slot == 3)
-    spi_send((16u << 26) | ((pins(5) & 4096) ? 0 : 1 + active));
+    spi_send((16u << 26) | (dual() ? (epoch << 8) | owner : ((pins(5) & 4096) ? 0 : 1 + active)));
   else {
     u32 first = board_fixture() ? 1 : 0;
     u32 voltage = adc(first) & 1023;

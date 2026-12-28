@@ -193,6 +193,14 @@ class Unified(Pair):
             self.get(37) or self.m.adc[2] or self.get(42) or self.get(109)
         )
 
+    def dual_ptt(self, mask, antenna1, antenna2):
+        """Select two virtual SO2R routes and independent PTT levels for CPU2."""
+        if mask not in range(4) or any(a not in range(7) for a in (antenna1, antenna2)):
+            raise ValueError("PTT mask 0..3 and two antenna ports 0..6 required")
+        self.p.c.put(SIM + 1013 * 4, 4 | mask | antenna1 << 4 | antenna2 << 8)
+        # Legacy plant still senses aggregate keying.
+        self.p.port[5] = (self.p.port[5] & ~4096) | (0 if mask else 4096)
+
     def frequency(self, khz):
         if type(khz) != int or not 0 <= khz <= 60000:
             raise ValueError("invalid counter kHz")
