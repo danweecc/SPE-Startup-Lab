@@ -9,7 +9,7 @@ struct layout {
   u32 pages;
 };
 #include "build/transfer.inc"
-static u8 staged[6656] __attribute__((section(".staging")));
+static u8 staged[STAGE_BYTES] __attribute__((section(".staging")));
 static u8 rx[78], reply[78];
 static u32 first, end, active, used, generation, rolling, last, writing;
 enum { OK, CRC, STALE, DENIED, ORDER, BAD_RECORD, IO_ERROR };

@@ -23,8 +23,12 @@ int eligible_antenna(u32 bank, u32 port) {
   return port <= r->ports && !(r->rx & (1u << (port - 1)));
 }
 static void stage(u32 a, u32 old, u32 v) {
-  if (v != old)
-    pending[count++] = (struct edit){a, v};
+  if (v == old) return;
+  if (count >= 80 || a > 65535 || v > 255) {
+    count = 81; /* reject the entire transaction before any write */
+    return;
+  }
+  pending[count++] = (struct edit){a, v};
 }
 static void set(u32 a, u32 v) { stage(a, ee_read(a), v); }
 static int group(u32 g) {
@@ -261,6 +265,7 @@ u32 dependencies(u32 op) {
         return 2;
     return 3;
   }
+  if (count > 80) return 2;
   sim_out(54, problems);
   if (audit) {
     sim_out(56, problems);

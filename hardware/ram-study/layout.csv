@@ -1,0 +1,9 @@
+section,address,before,after,saved
+.retained,0x80,20,20,0
+.wdtlog,0xa0,12,12,0
+.bss,0x100,12020,9204,2816
+.panel,0x3000,3840,3840,0
+.park,0x3f00,45,45,0
+.staging,0x4400,6656,6242,414
+.local,0x6040,1492,1492,0
+.tiles,0x7000,3008,2624,384

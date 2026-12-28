@@ -22,7 +22,8 @@ enum {
 };
 enum { TEXT = 1, GRAPH = 2, WARNING = 3 };
 static struct {
-  u8 glyph[128][8], valid[128], dirty[128], live[128], used[128];
+  u8 glyph[128][8];
+  struct { u8 valid:1, dirty:1, live:1, used:1; } flags[128];
   u8 target[320], shadow[2][320], index[256], next[128], hash[128];
 } cache __attribute__((section(".tiles")));
 static u32 phase, pos, visible, page, dest, valid_pages, victim, urgent, alarm;
@@ -90,16 +91,16 @@ static int tile(u32 i) {
     while (j < 8 && cache.glyph[k - 1][j] == g[j])
       ++j;
     if (j == 8) {
-      cache.used[k - 1] = 1;
+      cache.flags[k - 1].used = 1;
       return 127 + k;
     }
   }
   for (u32 n = 0; n < 128; n++) {
     u32 k = victim;
     victim = (victim + 1) & 127;
-    if (cache.live[k] || cache.used[k])
+    if (cache.flags[k].live || cache.flags[k].used)
       continue;
-    if (cache.valid[k]) {
+    if (cache.flags[k].valid) {
       u8 *link = &cache.index[cache.hash[k]];
       while (*link && *link != k + 1)
         link = &cache.next[*link - 1];
@@ -110,7 +111,7 @@ static int tile(u32 i) {
     cache.hash[k] = h;
     cache.next[k] = cache.index[h];
     cache.index[h] = k + 1;
-    cache.valid[k] = cache.dirty[k] = cache.used[k] = 1;
+    cache.flags[k].valid = cache.flags[k].dirty = cache.flags[k].used = 1;
     return 128 + k;
   }
   return -1;
@@ -128,7 +129,7 @@ static void finish(u32 kind) {
     for (u32 j = 0; j < 64; ++j) columns[page][j] = 0;
   }
   for (u32 i = 0; i < 128; i++)
-    cache.live[i] = kind == TEXT ? cache.used[i] : 0;
+    cache.flags[i].live = kind == TEXT ? cache.flags[i].used : 0;
   if (kind == TEXT)
     valid_pages |= 1u << page;
   phase = IDLE_LCD;
@@ -185,11 +186,12 @@ static void schedule(void) {
     finish(WARNING);
     return;
   case UPLOAD:
-    while (pos < 128 && !(cache.used[pos] && cache.dirty[pos]))
+    while (pos < 128 && !(cache.flags[pos].used && cache.flags[pos].dirty))
       pos++;
     if (pos < 128) {
       block(7168 + pos * 8, cache.glyph[pos], 8);
-      cache.dirty[pos++] = 0;
+      cache.flags[pos].dirty = 0;
+      ++pos;
       return;
     }
     pos = 0;
@@ -285,7 +287,7 @@ int tile_pending(void) {
     for (u32 j = 0; j < 256; j++)
       cache.index[j] = 0;
     for (u32 j = 0; j < 128; j++)
-      cache.valid[j] = cache.live[j] = 0;
+      cache.flags[j].valid = cache.flags[j].live = 0;
     for (u32 j = 0; j < 64; ++j)
       columns[0][j] = columns[1][j] = 1023;
     stale[0][0] = stale[0][1] = stale[1][0] = stale[1][1] = ~0u;
@@ -327,7 +329,7 @@ void tile_submit(const u8 *buf, u32 frame, u32 lo, u32 hi, u32 layout) {
   submitted = frame;
   dest = page ^ 1;
   for (u32 i = 0; i < 128; i++)
-    cache.used[i] = 0;
+    cache.flags[i].used = 0;
   pos = full = 0;
   merge_due = 1;
   for (u32 i = 0; i < 2; ++i) {

@@ -43,17 +43,29 @@ static volatile struct ring {
 #endif
 static volatile struct transmitter {
   u32 head, tail, rejected, peak;
+#if !(AUTONOMOUS && ROLE == 1)
   u8 data[TX_SIZE];
+#endif
 } outgoing[2];
+#if AUTONOMOUS && ROLE == 1
+/* UART1 is disabled in AUTO CPU1. Keep an independent diagnostic queue.
+ * The LAB and table-export path on U2 retains the full 2048-byte ring. */
+static volatile u8 diagnostic_tx[128], dashboard_tx[TX_SIZE];
+#define TX_CAP(ch) ((ch) ? TX_SIZE : 128u)
+#define TX_DATA(ch,t) ((ch) ? dashboard_tx : diagnostic_tx)
+#else
+#define TX_CAP(ch) TX_SIZE
+#define TX_DATA(ch,t) ((t)->data)
+#endif
 static u32 staged[2], rejected[2];
 void queue_byte(u32 ch, u8 b) {
   volatile struct transmitter *t = outgoing + ch;
   u32 at = t->head + staged[ch];
-  if (at - t->tail >= TX_SIZE) {
+  if (at - t->tail >= TX_CAP(ch)) {
     rejected[ch] = 1;
     return;
   }
-  t->data[at % TX_SIZE] = b;
+  TX_DATA(ch,t)[at % TX_CAP(ch)] = b;
   staged[ch]++;
 }
 /* CPU1 table export spans four passes. Publish it as one unit. */
@@ -87,7 +99,7 @@ __attribute__((noinline)) void tx_handler(u32 ch) {
     if (REG(base + 16) & 512)
       break;
     u32 pos = t->tail;
-    REG(base + 32) = t->data[pos % TX_SIZE];
+    REG(base + 32) = TX_DATA(ch,t)[pos % TX_CAP(ch)];
     t->tail = pos + 1;
   }
   if (t->tail == t->head) {

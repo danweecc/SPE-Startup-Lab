@@ -7,7 +7,8 @@ struct radio {
 struct window {
   u32 lo, hi, hold_lo, hold_hi, selector;
 };
-struct edit { u32 addr,value; };
+/* SET fields only. ATU physical addresses remain 32-bit. */
+struct edit { unsigned short addr; u8 value; };
 struct profile {
   u32 layout, model, count;
   const struct radio *radio;

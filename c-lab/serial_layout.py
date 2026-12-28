@@ -25,10 +25,13 @@ def generate(path):
             return maps[values]
 
         rows = []
+        capacity = 0
         for i, ranges in enumerate(spans):
             m = masks(i)
             slots = sorted({row[4] for row in ranges})
-            assert len(m) + 36 * len(slots) <= 6656
+            capacity = max(capacity, len(m) + 36 * len(slots), 2 * len(m))
+            if capacity > 6656:
+                raise ValueError("Transfer exceeds CPU1 staging region")
             addresses = [a for a, _ in m] + [
                 k for a in routes(slots) for k in range(a, a + 3)
             ]
@@ -53,6 +56,8 @@ def generate(path):
         print(
             "static const struct layout layouts[]={" + ",".join(rows) + "};", file=out
         )
+
+        print(f"#define STAGE_BYTES {capacity}", file=out)
 
         def crc(n):
             x = n << 8

@@ -18,8 +18,8 @@ struct field {
   u8 kind, side, port;
 };
 static struct field list[144];
-static u32 count, bands, two, also, shared, field, choice, depth, limit,
-    values[192];
+static u32 count, bands, two, also, shared, field, choice, depth, limit;
+static u8 values[192];
 static char title[25], value[25];
 static u32 mode[2], ports[2], tunable[2];
 static void add(u32 kind, u32 side, u32 port) {
@@ -175,6 +175,7 @@ static u32 describe(u32 index) {
       }
     }
   }
+  if (limit > sizeof(values)) return 255;
   for (u32 n = 0; n < limit; n++) {
     if (f.kind != SLOT)
       values[n] = n + (f.kind == CONTROL && k == 3);
