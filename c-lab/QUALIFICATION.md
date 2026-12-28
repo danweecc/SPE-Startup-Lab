@@ -1,5 +1,7 @@
 # WATCH and AUTO qualification
 
+This page records the earlier baseline. See [AUTO Full](INTEGRATION.md) for current LCD timing, persistent EEPROM, CPU2 inputs and the expanded tests.
+
 This is a simulator study of two replacement PIC32 applications. The 37 labels select hardware and EEPROM fixtures. They do not represent 37 different replacement binaries. We used the archived original firmware measurements as references. No vendor package, physical port, programmer or amplifier is needed.
 
 **Current status.** AUTO can create a disposable starting image, run both foreground loops, change a setting from the panel, journal it, recover after a simulated interruption and drive a graphical LCD without asking WATCH to do that work. The simulator still supplies the boot descriptor, reset environment and external devices. Keep these programs off physical boards.

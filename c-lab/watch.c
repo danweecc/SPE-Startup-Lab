@@ -410,9 +410,8 @@ void foreground(void) {
       draw_step();
 #if AUTO_GRAPHICS
     /* A bounded foreground slice. No host jump into the idle pump. */
-    extern void lcd_pump(void);
-    for (u32 i=0;i<3 && sim_read(252) && sim_read(252)!=10;i++)
-      lcd_pump();
+    extern void lcd_slice(void);
+    lcd_slice();
 #endif
   }
 }

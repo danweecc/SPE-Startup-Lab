@@ -17,6 +17,8 @@ private/
 *.sperig
 *.prof
 *.sqlite
+*.sqlite3
+*.sqlite3-*
 *.sqlite-*
 *.db
 *.db-*

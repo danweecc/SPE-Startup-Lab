@@ -10,19 +10,21 @@ from bridge import Bridge
 from build import build,image_file
 
 class Session:
-    def __init__(self,mode="AUTO",index=7,path=None):
+    def __init__(self,mode="AUTO",index=7,path=None,*,workspace=None,dark=False):
+        full=mode=="AUTO Full"
+        self.workspace=None
         self.probe=None
-        self.graphics=mode in ("AUTO LCD","AUTO dark")
-        dark=mode=="AUTO dark"
+        self.graphics=full or mode in ("AUTO LCD","AUTO dark")
+        dark=mode=="AUTO dark" or (full and dark)
         if self.graphics:
             mode="AUTO"
-        self.label=mode
+        self.label="AUTO Full" if full else mode
         self.save_menu=mode=="AUTO SET"
         if self.save_menu:
             mode="AUTO"
-        if mode in ("AUTO ATU","AUTO RF"):
+        if full or mode in ("AUTO ATU","AUTO RF"):
             from probe_panel import PanelProbe
-            self.probe=PanelProbe(index,dynamic=mode=="AUTO RF")
+            self.probe=PanelProbe(index,dynamic=full or mode=="AUTO RF")
             mode="AUTO"
         self.mode=mode
         self.temp=None
@@ -40,8 +42,13 @@ class Session:
                 build(watch=True,autonomous=True,graphics=True)
             from pin_supply import Supply
             self.supply=self.probe or Supply(index)
-            r=self.r=Pair(index,journal=self.save_menu or bool(self.probe),graphics=self.graphics,dark=dark)
+            if full and workspace:
+                from auto_workspace import Workspace
+                self.workspace=Workspace(workspace,index,self.name)
+            r=self.r=Pair(index,cold=full,restart=self.workspace.image if self.workspace else None,
+                          journal=self.save_menu or bool(self.probe),graphics=self.graphics,dark=dark)
             r.advance(320,stimulus=self.supply)
+            if self.workspace: self.workspace.checkpoint(r.m)
             r.board=SimpleNamespace(live=True)
             r.io=SimpleNamespace(online=True,set=lambda *args:None)
         else:
@@ -63,6 +70,7 @@ class Session:
         r=self.r
         if self.mode=="AUTO":
             r.advance(1,stimulus=self.supply,recover=True)
+            if self.workspace: self.workspace.checkpoint(r.m)
             return
         r.step()
 
@@ -101,8 +109,13 @@ def main():
     parser.add_argument("--port",type=int,default=17332)
     parser.add_argument("--headless",action="store_true")
     parser.add_argument("--seconds",type=float,default=0)
+    parser.add_argument("--full",action="store_true")
+    parser.add_argument("--workspace",type=Path,help="Persistent AUTO Full EEPROM directory")
+    parser.add_argument("--dark",action="store_true",help="Invert AUTO Full LCD")
     args=parser.parse_args()
-    session=Session(index=args.profile)
+    options=dict(workspace=args.workspace,dark=args.dark)
+    full=args.full or args.workspace or args.dark
+    session=Session("AUTO Full" if full else "AUTO",args.profile,**options)
     if args.headless:
         bridge=Bridge(args.port)
         start=time.monotonic()
@@ -123,12 +136,16 @@ def main():
     root.configure(bg=BG,padx=18,pady=14)
     bar=row(root)
     label(bar,"STARTUP LAB",TEAL,14)
-    label(bar,"OFFLINE    /    Temporary EEPROM",GOLD)
+    medium=label(bar,"",GOLD)
+    def show_storage():
+        medium.config(text="OFFLINE    /    "+(f"Persistent EEPROM   {session.workspace.path.name}"
+                                               if session.workspace else "Temporary EEPROM"))
+    show_storage()
     bar=row(root)
-    mode=pick(bar,["AUTO","AUTO ATU","AUTO RF","AUTO SET","AUTO LCD","AUTO dark","WATCH","Original"],12)
+    mode=pick(bar,["AUTO","AUTO Full","AUTO ATU","AUTO RF","AUTO SET","AUTO LCD","AUTO dark","WATCH","Original"],12)
     profile=pick(bar,[x["name"] for x in catalog()],27)
     profile.current(args.profile)
-    mode.current(0)
+    mode.current(1 if full else 0)
     bridge=None
     paused=False
 
@@ -139,13 +156,14 @@ def main():
             path=filedialog.askopenfilename(title="Select your original SPE firmware")
             if not path:return
         try:
-            new=Session(mode.get(),profile.current(),path)
+            new=Session(mode.get(),profile.current(),path,**options)
         except Exception as e:
             messagebox.showerror("Load failed",str(e))
             return
         if bridge:bridge.drop()
         session.close()
         session=new
+        show_storage()
         paused=False
         ptt.current(0)
         freq.set("7100")
@@ -221,6 +239,7 @@ def main():
             except OSError as e:messagebox.showerror("LAB",str(e))
     bar=row(root)
     actions=bar
+    if session.probe: probe_box.pack(fill="x",before=actions)
     btn(bar,"Pause / resume",toggle)
     btn(bar,"Toggle SPE-dash LAB",lab)
     def tick():

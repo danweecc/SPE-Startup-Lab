@@ -10,7 +10,7 @@ Run both PIC32 processors of an SPE Expert amplifier on your computer. Change th
 
 > **For offline experiments only.** Keep the amplifier disconnected. Vendor firmware, bootloaders and private EEPROM images are excluded. The simulator cannot certify RF protection, relay timing or recovery after a failed update. Never flash the experimental programs to a board.
 
-**Development branch after v0.19.0.** See [WATCH and AUTO qualification](c-lab/QUALIFICATION.md) for standalone AUTO startup, SET and CAT save recovery, the graphical LCD and the new timing tests. These changes require this source checkout.
+**Development branch after v0.19.0.** [Run AUTO Full](c-lab/INTEGRATION.md) for a combined replacement pair, persistent virtual settings, ATU, CAT and graphical LCD. The guide covers model-specific CPU2 cooling and the measured fault sequence. See [WATCH and AUTO qualification](c-lab/QUALIFICATION.md) for standalone AUTO startup, SET and CAT save recovery, the graphical LCD and the new timing tests. These changes require this source checkout.
 
 ## What changed in v0.19.0
 

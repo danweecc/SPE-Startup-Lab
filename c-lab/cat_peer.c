@@ -32,6 +32,9 @@ static int radio_keyed(void) {
 #include "mx_reset.h"
 #define LOCAL_ID (software_boot ? warm_id : identity.session)
 #endif
+#if AUTONOMOUS
+u32 peer_aux(void) { return big_board(PEER_ID); }
+#endif
 void boot(void) {
 #if STRICT_PEER
   /* Reset contract for the simulated board. Preload inactive latches. */
@@ -54,7 +57,7 @@ void boot(void) {
   REG(0x81008) = 0x1000;
   REG(0x9010) = 0;
   REG(0x9020) = 0x0f05;
-  REG(0x9060) = 0xfef8;
+  REG(0x9060) = AUTONOMOUS && big_board(PEER_ID) ? 0xfec0 : 0xfef8;
   REG(0x9000) = AUTONOMOUS ? 0x80e0 : 0x8000;
   for (u32 i = 0x6000; i <= 0x6200; i += 0x200) {
     REG(i + 0x40) = 233;

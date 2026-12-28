@@ -8,6 +8,11 @@ from build import build,readback
 from pair_audit import audit
 
 HEADERS={
+    'full_tune':'id commit_ms pulses L C side overlap overruns',
+    'keyed_alarm':'id source inhibit_ms rf1_ms kin_open_ms held_contacts kout_after_release_ms',
+    'entry':'id fill vector1 vector2 feeds1 feeds2 scan1 scan2',
+    'full':'id dark persisted_bytes cat_khz next_flip_upper_ms fault_upper_ms flips overruns telemetry_frames',
+    'cpu2':'id build scan PR3 OC1 OC2 stopped_tach RA14 RA15 aux_trips module_trip',
     'cat':'id cat1_khz cat2_khz band1 band2',
     'menu':'id radio changed_bytes commits contacts_open recovered',
     'analog':'id detector rise steady changed_reverse tail current current_tail pulses overlap ms saves fault',
@@ -20,11 +25,26 @@ HEADERS={
     'radio':'id build input radio target original set_restore_frames scenario audit',
     'event':'id case cpu offset_half_ms_or_torn_bytes last_active_ms contacts fault1 fault2 initial_contacts',
 }
-CASES={'loss':['notice','ack','all'],'key':[1,2],'radio':[0,1],'event':['shutdown','write']}
+CASES={'entry':[85,170,255],'loss':['notice','ack','all'],'key':[1,2],'radio':[0,1],'event':['shutdown','write']}
 
 
 def check(task):
     name,i,k=task
+    if name=='keyed_alarm':
+        from keyed_alarm import trial
+        return trial(i)
+    if name=='entry':
+        from entry_audit import trial
+        return trial(i,k)
+    if name=='full_tune':
+        from full_trial import tune
+        return tune(i)
+    if name=='full':
+        from full_trial import trial
+        return trial(i)
+    if name=='cpu2':
+        from cpu2_matrix import trial
+        return trial(i)
     if name=='cat':
         from pair_audit import cat
         return cat(i)
@@ -78,7 +98,8 @@ def main():
         build(watch=True)
         build(watch=True,strict=True)
         build(watch=True,autonomous=True)
-    if 'lcd' in args.groups and not args.built:
+    need_display=bool({"lcd","full","entry","full_tune"}.intersection(args.groups))
+    if need_display and not args.built:
         build(watch=True,autonomous=True,graphics=True)
     signature=''.join(f'{hashlib.sha256(readback(n)).hexdigest()}  {n}\n'
                       for n in ['1watch','2watch','2strictwatch','1auto','2auto'])
@@ -86,8 +107,12 @@ def main():
     if manifest.exists() and manifest.read_text()!=signature:
         raise ValueError('Use a fresh output directory for changed binaries')
     manifest.write_text(signature,encoding='ascii',newline='\n')
-    if 'lcd' in args.groups:
-        (out/'display.sha256').write_text(hashlib.sha256(readback('1graphic')).hexdigest()+'  1graphic\n',encoding='ascii',newline='\n')
+    if need_display:
+        display=out/'display.sha256'
+        digest=hashlib.sha256(readback('1graphic')).hexdigest()+'  1graphic\n'
+        if display.exists() and display.read_text()!=digest:
+            raise ValueError('Use a fresh output directory for a changed display guest')
+        display.write_text(digest,encoding='ascii',newline='\n')
     with ProcessPoolExecutor(args.workers) as pool:
         for name in args.groups:
             print('Running',name,flush=True)

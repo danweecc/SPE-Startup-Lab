@@ -14,6 +14,23 @@ enum {
   PB_OTHER = 7
 };
 static u32 board_reason, fan_period, last_edge[4], fan_duty;
+#if AUTONOMOUS
+static u32 remote_heat,aux_since;
+volatile u32 aux_audit[4]; /* AN3/4/5 and reason bitmap, debugger only */
+static u32 aux_fault(void) {
+  u32 bad=0;
+  for (u32 j=0;j<3;j++) {
+    u32 n=adc(3+j);
+    aux_audit[j]=n;
+    /* Fixture dropout / saturation only. No inferred rail voltage trips. */
+    if (!n || n==1023) bad|=1u<<j;
+  }
+  aux_audit[3]=bad;
+  if (!bad) aux_since=0;
+  else if (!aux_since) aux_since=status.ms;
+  return bad && status.ms-aux_since>=20;
+}
+#endif
 static int peer_board(void) {
   return STRICT_PEER || sim_read(1014) == PEER_BOARD;
 }
@@ -37,7 +54,8 @@ static void cooling(u32 duty, int big) {
     return;
   fan_duty = duty;
   u32 compare = (fan_period * duty + 50) / 100;
-  PBREG(0x3020) = compare;
+  if (!AUTONOMOUS || PEER_ID!=11)
+    PBREG(0x3020) = compare;
   if (!big)
     PBREG(0x3220) = compare;
 }
@@ -50,7 +68,8 @@ static u32 board_supervise(u32 id) {
     PBREG(0x86148) = 1u << 12;
     fan_period = big ? 1439 : (id == 9 || id == 11 || id == 20) ? 899 : 449;
     PBREG(0xa20) = fan_period;
-    PBREG(0x3000) = 0x800e;
+    if (!AUTONOMOUS || id!=11)
+      PBREG(0x3000) = 0x800e;
     if (!big)
       PBREG(0x3200) = 0x800e;
     PBREG(0xa08) = 0x8000;
@@ -91,16 +110,23 @@ static u32 board_supervise(u32 id) {
   }
   u32 lost = STRICT_PEER && have_heat && status.ms - last_heat >= 20;
   u32 module = big ? adc(8) : 0;
-  u32 reason = big && (pins(0) & 0x4000)                      ? PB_SUPPLY
-               : big && id != 24 && id != 26 && module >= 160 ? PB_MODULE
+#if AUTONOMOUS
+  u32 rail_loss=big && aux_fault();
+  /* Use the hotter demand. Local and remote sensor faults remain separate. */
+  u32 demand=heat>remote_heat ? heat : remote_heat;
+#else
+  u32 rail_loss=0,demand=heat;
+#endif
+  u32 reason = rail_loss ? PB_SUPPLY : big && (pins(0) & 0x4000)                      ? PB_SUPPLY
+               : big && ((id!=24 && id!=26 && module>=160) || (AUTONOMOUS && module==1023)) ? PB_MODULE
                : lost || heat >= 225                          ? PB_HEAT
                : missing                                      ? PB_FAN
                                                               : 0;
   if (!board_reason && reason)
     board_reason = reason;
-  cooling(board_reason || status.fault || heat >= 180 ? 100
-          : heat >= 135                               ? 70
-          : heat >= 100                               ? 45
+  cooling(board_reason || status.fault || demand >= 180 ? 100
+          : demand >= 135                               ? 70
+          : demand >= 100                               ? 45
                                                       : 25,
           big);
   /* board_finish also records link and rail failures for the panel.

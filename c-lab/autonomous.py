@@ -11,6 +11,7 @@ class Pair:
         if (graphics and page_test) or (dark and not graphics):
             raise ValueError("Invalid graphical profile")
         self.graphics=graphics
+        self.tach_mask=15
         self.store=store
         if store and store.identity[1]!=i: raise ValueError("Wrong profile")
         self.profile=board(i)
@@ -53,7 +54,10 @@ class Pair:
 
         def secondary(p):
             p.port.update({0:1,3:0x4000,5:4096})
-            p.adc[0]=p.adc[5]=p.adc[8]=75
+            p.adc[0]=p.adc[8]=75
+            if self.family==1:
+                from analog_rf import adc
+                p.adc[3:6]=[adc(12*4.99/19.99)]*2+[adc(5*4.99/8.31)]
             p.adc[1:3]=[0,0]
 
         m=self.m=Core(store.boot(a) if store else bytes(a),0,0,attach=primary if cold else None)
@@ -126,7 +130,7 @@ class Pair:
                 self.divider.step(self,self.frequency_khz)
                 if not us and self.n%20==1:
                     for j in range(4):
-                        self.p.tach_edge(j,self.n/2)
+                        if self.tach_mask&(1<<j): self.p.tach_edge(j,self.n/2)
                 self.wire.advance(self.delta)
                 for side,c in enumerate((self.m,self.p),1):
                     c.step(self.delta)
@@ -164,7 +168,7 @@ def trial(i,side=1):
     m,p,g=r.m,r.p,r.get
     r.advance(320)
     assert g(943) and g(38) and g(110)==1 and g(1)==7100, (i,m.report(),p.report(),g(110))
-    assert set(m.scan_log)=={0,1,2,3,4,5,8} and set(p.scan_log)=={0,1,2,8}
+    assert set(m.scan_log)=={0,1,2,3,4,5,8} and set(p.scan_log)==({0,1,2,3,4,5,8} if r.family==1 else {0,1,2,8})
     assert m.eeops["r"] and m.lines[6]&3==2
     if side==2:
         r.key(1)

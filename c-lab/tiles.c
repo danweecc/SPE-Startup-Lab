@@ -387,3 +387,19 @@ void lcd_pump(void) {
   rxphase = 0;
   until = status.ms + 10;
 }
+
+#if AUTO_GRAPHICS
+/* Schedule once. Only drain queued transfers while the bus is ready.
+ * Yield on a busy PMP, a deferred merge or the end of a run. */
+void lcd_slice(void) {
+  if (!sim_read(252) || phase==LOST) return;
+  u32 quota=status.ms<32 ? 3 : 8;
+  for (u32 i=0;i<quota;i++) {
+    /* Always service the timeout even if BUSY never clears. */
+    if (i && (MODE & 0x8000)) return;
+    u32 planning=head==tail || merge_due;
+    lcd_pump();
+    if (planning || head==tail || phase==LOST) break;
+  }
+}
+#endif

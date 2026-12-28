@@ -1,7 +1,7 @@
 /* Replacement CPU1 SET transaction. Only logical values cross the mailbox.
  * 0xff means omitted. Validate all rows before flushing the write list. */
 #include "profile.h"
-#define Q ((volatile u8 *)0xa0004000u)
+#define Q TARGET
 #define NONE 255
 #define REQUIRE(c)                                                             \
   do {                                                                         \

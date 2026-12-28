@@ -64,6 +64,7 @@ static void restart(void) {
   journal_start(1);
 }
 int main(void) {
+  puts("id,writes,cuts,repeats");
   for (u32 id = 0; id < 37; id++) {
     sim_out(50, id);
     length = 0;
@@ -92,13 +93,12 @@ int main(void) {
     int cuts = 0, repeats = 0;
     for (int n = 0; n < length; n++) {
       u32 a = logbook[n].a;
-      const int prefixes[] = {0, 1, 31, 63, 64};
-      for (int t = 0; t < 5; t++) {
+      for (int t = 0; t <= 64; t++) {
         memcpy(media, before, sizeof media);
-        memcpy(media + a, logbook[n].bytes, prefixes[t]);
-        int committed = n == length - 1 && prefixes[t] == 64;
+        memcpy(media + a, logbook[n].bytes, t);
+        int committed = n == length - 1 && t == 64;
         restart();
-        if (a < SCRATCH && t == 2) {
+        if (a < SCRATCH && t == 31) {
           execute(0, 1);
           restart();
           repeats++;

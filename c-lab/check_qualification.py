@@ -45,6 +45,35 @@ def check(root):
     assert all(r['overlap']==r['fault']=='0' and r['saves']=='1' for r in matrix('analog'))
     assert all(float(r['target_dV'])>float(r['standby_50ms_dV'])>0 for r in matrix('supply'))
     assert all(int(r['cold_frames'])>0 for r in matrix('cold'))
+    if (root/'cpu2.csv').exists():
+        for row in matrix('cpu2'):
+            i=int(row['id'])
+            board=boards[i]
+            big=board['fan']=='shared'
+            assert row['build']==board['name']
+            assert row['scan']==('0x13f' if big else '0x107')
+            assert row['OC1']==str(int(board['fan']!='OC2'))
+            assert row['OC2']==str(int(not big))
+            assert row['RA14']==('trip' if big else 'ignored') and row['RA15']=='ignored'
+            assert int(row['aux_trips'])==3*big and int(row['module_trip'])==big
+        assert all(r['overlap']==r['overruns']=='0' and int(r['pulses'])>0
+                   for r in matrix('full_tune'))
+        for r in matrix('keyed_alarm'):
+            assert r['source']==('RA14' if boards[int(r['id'])]['fan']=='shared' else 'tach')
+            assert float(r['inhibit_ms'])<=float(r['rf1_ms'])<=float(r['kin_open_ms'])
+            assert r['held_contacts']=='1' and float(r['kout_after_release_ms'])>0
+        assert all(r['vector1']==r['vector2']=='0xbfc00000' and
+                   int(r['feeds1']) and int(r['feeds2'])
+                   for r in matrix('entry',key='fill',variants=('0x55','0xaa','0xff')))
+        assert all(r['cat_khz']=='14050' and int(r['telemetry_frames'])>=1
+                   and float(r['fault_upper_ms'])<=1 and r['overruns']=='0'
+                   and int(r['persisted_bytes'])==262144 for r in matrix('full'))
+        if (root/'fields.csv').exists():
+            assert all(int(r['bad_rate_rejected'])==2*int(r['radios_per_input']) and
+                       int(r['cat_cases']) and int(r['set_cases']) for r in matrix('fields'))
+        if (root/'prefix.csv').exists():
+            assert all(int(r['cuts'])==65*int(r['writes']) and int(r['repeats'])
+                       for r in matrix('prefix'))
     print('PASS: 37 profiles, 99 identity fixtures, WATCH/AUTO parity, menus, RF, LCD and recovery')
 
 

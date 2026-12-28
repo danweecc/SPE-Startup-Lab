@@ -53,15 +53,21 @@ static const u8 channels[]={0,1,2,3,4,5,8};
 #else
 void local_init(void) {}
 void local_write(u32 k,u32 v) { (void)k; (void)v; }
-static const u8 channels[]={0,1,2,8};
+extern u32 peer_aux(void);
+static const u8 channels[]={0,1,2,3,4,5,8};
 #endif
 static volatile u32 acquired[9], generation;
 static u32 sample[9], seen, timeout;
 u32 voltage_generation(void) { return seen; }
 void adc_start(void) {
   REG(0x9000)=0;
-  REG(0x9050)=ROLE==1 ? 0x13f : 0x107;
-  REG(0x9010)=0x402 | ((sizeof channels-1)<<2);
+#if ROLE==1
+  REG(0x9050)=0x13f;
+  REG(0x9010)=0x402 | (6<<2);
+#else
+  REG(0x9050)=peer_aux() ? 0x13f : 0x107;
+  REG(0x9010)=0x402 | ((peer_aux()?6:3)<<2);
+#endif
   REG(0x9020)=0x1f0e;
   REG(0x810f8)=8u<<24;
   REG(0x81044)=2;
@@ -76,6 +82,12 @@ static u32 drive_seen;
 void adc_irq(void) {
   REG(0x81044)=2;
   u32 base=(REG(0x9010)&128) ? 0x9070 : 0x90f0;
+#if ROLE==2
+  if (!peer_aux()) {
+    for (u32 i=0;i<3;i++) acquired[i]=REG(base+16*i)&1023;
+    acquired[8]=REG(base+48)&1023;
+  } else
+#endif
   for (u32 i=0;i<sizeof channels;i++)
     acquired[channels[i]]=REG(base+16*i)&1023;
 #if ROLE == 1

@@ -87,7 +87,12 @@ static u32 safety_word(void) {
   if (intent_sends < 5) ++intent_sends;
   previous = intent();
   serial_no = (serial_no + 1) & 255;
-  return (60u << 26) | SAFE_TAG | (serial_no << 8) | (owner_epoch << 16) | previous;
+  u32 cooling=0;
+#if AUTONOMOUS
+  u32 heat=adc(5);
+  cooling=(heat>=180 ? 3u : heat>=135 ? 2u : heat>=100 ? 1u : 0u)<<4;
+#endif
+  return (60u << 26) | SAFE_TAG | (serial_no << 8) | (owner_epoch << 16) | cooling | previous;
 }
 #else
 static u32 command_bits, seen_seq, last_command, enabled, inhibit_mask;
@@ -148,12 +153,16 @@ static void receive_command(u32 w) {
     enabled = 1;
     last_command = status.ms;
   }
-  if ((w >> 26) == 60 && (w & SAFE_TAG) && !(w & (dual() ? 0x20000f0u : 0x2ff00f0u))) {
+  if ((w >> 26) == 60 && (w & SAFE_TAG) && !(w & (dual() ? 0x20000f0u : 0x2ff00f0u) & ~(AUTONOMOUS ? 0x30u : 0u))) {
     u32 seq = (w >> 8) & 255;
     if (seq != seen_seq && (((seq - seen_seq) & 255) < 128)) {
       last_command = status.ms;
       seen_seq = seq;
       echo_epoch = (w >> 16) & 255;
+#if AUTONOMOUS
+      static const u8 demand[]={0,100,135,180};
+      remote_heat=demand[(w>>4)&3];
+#endif
       command_bits = w & 15;
       active = (command_bits >> 2) & 1;
       rail_request = status.fault || (STRICT_PEER && !have_routes) ? 0 : command_bits & 3;
