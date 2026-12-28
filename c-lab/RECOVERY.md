@@ -1,5 +1,7 @@
 # Independent resets, ATU memory and frequency selection
 
+See [the follow-up tests](STABILITY.md) for the counter fix and optional simulator checkpoint.
+
 These tests run entirely inside Startup Lab. The reset results cover the replacement CPU1 and CPU2 applications on 37 virtual board profiles. The band and 3.552 MHz investigations execute SPE applications. No firmware, EEPROM image or antenna sweep is distributed here.
 
 ## What a single reset now does

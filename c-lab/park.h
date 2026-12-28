@@ -3,7 +3,7 @@
 #if AUTONOMOUS && ROLE == 1
 static struct {
   u32 ticket[2], config[2], pending, since, last;
-  u8 seq, slot, sampled;
+  u8 seq, slot, sampled, loaded;
 } park __attribute__((section(".park")));
 static void park_init(void) {
   volatile u8 *p=(volatile u8 *)&park;
@@ -17,7 +17,21 @@ static void startup_transfer(void) {
     if (latch_a()&128) fail(LINK);
   }
 }
+extern u32 resume_word(u32);
 static void park_receive(u32 w) {
+  if (!park.loaded && sim_read(38)==1 && !sim_read(56)) {
+    park.loaded=1;
+    for (u32 i=0;i<2;i++) {
+      u32 ticket=resume_word(2*i);
+      if (!ticket) continue;
+      fail(LINK);
+      if (sim_read(153) && (ticket>>16)==sim_read(160+i) &&
+          sim_read(39+i)==resume_word(2*i+1)) {
+        park.ticket[i]=ticket;
+        park.config[i]=sim_read(39+i);
+      }
+    }
+  }
   u32 t=w>>26, s=t&1;
   if ((t==48 || t==49) && !status.fault && sim_read(153)) {
     park.ticket[s]=w&0xffffff;

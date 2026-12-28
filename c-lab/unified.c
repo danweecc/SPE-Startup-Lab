@@ -189,6 +189,37 @@ static void show(u32 next) {
   sim_out(110, next);
   sim_out(960, operate && next != U_FAULT && next != U_OFF ? sim_read(118) + 1 : 0);
 }
+#if AUTONOMOUS
+/* Qualify only completed gates. Never let a run of adjacent values walk
+ * the reference across the band. Preserve raw readings for calibration. */
+extern int same_counter_band(u32,u32);
+static struct {
+  u32 candidate, consecutive, gates;
+} counter __attribute__((section(".park")));
+extern int borrowed_match(void);
+void counter_init(void) {
+  counter.candidate=counter.consecutive=counter.gates=0;
+}
+static u32 qualify_gate(u32 value,u32 step) {
+  u32 anchor=sim_read(V_KHZ);
+  u32 distance=value>anchor ? value-anchor : anchor-value;
+  if (!value || !anchor || distance>step || !same_counter_band(anchor,value)) {
+    counter_init();
+    counter.gates=!!value;
+    return value;
+  }
+  if (counter.gates<2) ++counter.gates;
+  if (value==anchor) {
+    counter.consecutive=0;
+    return anchor;
+  }
+  if (counter.candidate!=value) counter.consecutive=0;
+  counter.candidate=value;
+  if (++counter.consecutive<3) return anchor;
+  counter.consecutive=0;
+  return value;
+}
+#endif
 static u32 frequency(void) {
   if (sim_read(143))
     return sim_read(143);
@@ -394,11 +425,16 @@ void combined(u32 tick) {
       return;
     }
     sim_out(176, mult);
+    u32 corrected;
     if (fine) {
       int delta = (int)raw * ((int)fine - 2048);
-      sim_out(V_KHZ, raw + (delta + (delta < 0 ? -500000 : 500000)) / 1000000);
+      corrected = raw + (delta + (delta < 0 ? -500000 : 500000)) / 1000000;
     } else
-      sim_out(V_KHZ, (raw * interval + 9000u) / 18000u);
+      corrected = (raw * interval + 9000u) / 18000u;
+#if AUTONOMOUS
+    corrected=qualify_gate(corrected,mult);
+#endif
+    sim_out(V_KHZ,corrected);
     if (!gated) sim_out(113, 0);
   }
   u32 input = sim_read(37), rf = adc(2);
@@ -539,6 +575,10 @@ void combined(u32 tick) {
   if (key == 13 && !busy && ready &&
       (operate || !sim_read(968) || sim_read(1000) != 4))
     operate ^= 1;
+#if AUTONOMOUS
+  if (key==9 && borrowed_match()) return;
+  if (key==9 && !sim_read(143) && sim_read(V_KHZ) && counter.gates<2) return;
+#endif
   if (key == 9 && muted && !operate && !busy && ready && sim_read(57) && sim_read(106)) {
     start();
     return;

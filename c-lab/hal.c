@@ -6,10 +6,13 @@
 /* Private virtual test ports. No board pin or physical address is inferred. */
 #if WATCH && ROLE == 1
 /* Virtual board descriptor provisioned before reset, independent of EEPROM. */
-static const volatile u32 board_id[2+3*AUTONOMOUS] __attribute__((section(".identity"), used)) = {0,0};
+static const volatile u32 board_id[2+11*AUTONOMOUS] __attribute__((section(".identity"), used)) = {0,0};
 #endif
 #if AUTONOMOUS
 #include "local_board.h"
+#if ROLE == 1
+u32 resume_word(u32 i) { return i<8 ? board_id[5+i] : 0; }
+#endif
 #else
 /* No definition in strict CPU2. A live dependency fails at link time. */
 #if !STRICT_PEER

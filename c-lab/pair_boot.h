@@ -52,6 +52,9 @@ static u32 pair_word(void) {
          (commit_sent ? PAIR_COMMIT : 0) | (phase ? PAIR_OFF : 0) | (phase>=3 ? PAIR_WAKE : 0);
 }
 static void pair_reply(u32 w) {
+#if AUTONOMOUS
+  if (pair_good && w==((57u<<26)|0x524553u)) fail(LINK);
+#endif
   if (commit_sent && pair_waiting && status.ms-commit_at>8) fail(LINK);
   if ((w>>26)==PAIR_TYPE && pair_waiting && ((w>>20)&63)==pair_expected) {
     pair_waiting=0;
@@ -85,12 +88,19 @@ static void peer_handshake(u32 w) {
   if ((w>>26)==PAIR_TYPE) {
     u32 seq=(w>>20)&63;
     if (pair_seen && (((seq-pair_seq)&63)==0 || ((seq-pair_seq)&63)>=32)) return;
+    u32 first=!pair_seen;
     pair_seq=seq;
     pair_last=status.ms;
     status.fault |= observe_part(w,LOCAL_ID);
     pair_off=!!(w&PAIR_OFF);
     pair_ready=pair_off && (w&PAIR_WAKE);
     pair_reply_word=pair_payload(LOCAL_ID,seq);
+#if AUTONOMOUS
+    /* Announce a fresh processor even if its provisioned ID is unchanged. */
+    if (first) pair_reply_word=(57u<<26)|0x524553u;
+#else
+    (void)first;
+#endif
   }
 }
 #endif

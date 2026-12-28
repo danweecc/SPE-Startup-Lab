@@ -9,7 +9,9 @@ from lab import IO
 
 
 class Pair:
-    def __init__(self,i,page_test=False,*,journal=False,restart=None,seeds=None,cat_power=False,radio_modes=(0,0),cold=False):
+    def __init__(self,i,page_test=False,*,journal=False,restart=None,seeds=None,cat_power=False,radio_modes=(0,0),cold=False,store=None):
+        self.store=store
+        if store and store.identity[1]!=i: raise ValueError("Wrong profile")
         with TemporaryDirectory() as td:
             db=Path(td)/"lab"
             new_workspace(db,i)
@@ -51,13 +53,17 @@ class Pair:
             p.adc[0]=p.adc[5]=p.adc[8]=75
             p.adc[1:3]=[0,0]
 
-        m=self.m=Core(bytes(a),0,0,attach=primary if cold else None)
+        m=self.m=Core(store.boot(a) if store else bytes(a),0,0,attach=primary if cold else None)
         p=self.p=Core(bytes(b),1,0,strict=True,attach=secondary if cold else None)
         assert m.autonomous and p.autonomous
         if not cold:
             primary(m)
             secondary(p)
-        self.wire=PairSPI()
+        if store:
+            from restart_store import RecordingSPI
+            self.wire=RecordingSPI(store)
+        else:
+            self.wire=PairSPI()
         self.wire.bind(m,p)
         from meter import Divider
         self.divider=Divider()
@@ -77,7 +83,9 @@ class Pair:
         if not independent and not old.dispatch.watchdog:
             raise RuntimeError("watchdog has not expired")
         retained=None if independent else bytes(old.u.mem_read(0x80,44))
-        c=Core(self.images[side-1],side-1,0,strict=side==2,
+        image=self.images[side-1]
+        if side==1 and self.store: image=self.store.boot(image)
+        c=Core(image,side-1,0,strict=side==2,
                retained=retained,wdt_reset=not independent)
         c.port.update(old.port)
         c.adc[:]=old.adc

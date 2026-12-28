@@ -599,7 +599,16 @@ void foreground(void) {
   if (phase>=next_notice && slot!=2 && slot!=3) {
     if (status.fault && !radio_keyed() && inhibit_mask==3 && !command_bits &&
         !rail_request && status.ms-last_command<=SAFE_MS)
+    {
       notice=(51u<<26)|0x1770000|(++serial&255);
+      /* Publish a verified retirement once during lockout. */
+      for (u32 i=0;i<2;i++)
+        if (power[i].offer==((48u+i)<<26)) {
+          notice=power[i].offer;
+          power[i].offer=0;
+          break;
+        }
+    }
     else if (!status.fault)
       notice=power[0].offer ? power[0].offer : power[1].offer;
   }

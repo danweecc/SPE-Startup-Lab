@@ -1,5 +1,7 @@
 # Dual PIC32 C lab
 
+[Counter stability, ATU boundary recall and CAT restart recovery](STABILITY.md)
+
 [Development walkthrough and screenshots](../docs/DEVELOPMENT.md) · [Run the unified pair](UNIFIED.md) · [Two-radio interlock](SAFETY-LINK.md)
 
 [TX inhibit across 37 builds, CAT cables and the replacement SPI handshake](../hardware/TX-INHIBIT.md)

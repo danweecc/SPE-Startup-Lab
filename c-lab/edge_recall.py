@@ -2,8 +2,8 @@
 from sweep_pair import csv, sys, Sweep, Pair, Probe, ProcessPoolExecutor
 
 
-def setup(i,load,ppm,image=None):
-    pair=Pair(i,journal=True,restart=image)
+def setup(i,load,ppm,image=None,store=None):
+    pair=Pair(i,journal=True,restart=image,store=store)
     pair.frequency_khz=14050
     step=pair.divider.step
     pair.divider.step=lambda rig,khz:step(rig,khz*(1+ppm/1000000))

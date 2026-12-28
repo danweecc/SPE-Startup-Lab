@@ -36,9 +36,16 @@ if __name__=='__main__':
            for i,v in pairs if v==f and (i,f) not in done]
     if len(sys.argv)>3:
         with open(sys.argv[3]) as src:
-            affected={(int(x['id']),int(x['khz'])) for x in csv.DictReader(src)
+            original=list(csv.DictReader(src))
+            affected={(int(x['id']),int(x['khz'])) for x in original
                       if x['outcome'] in ('cancelled','no-search')}
-        tasks=[(*t,0) for t in tasks if t[:2] in affected]
+        if '--cross' in sys.argv:
+            affected_before_cross=affected
+            frequencies={f for _,f in affected}
+            affected={t[:2] for t in tasks if t[1] in frequencies}
+            prior_failures=affected_before_cross
+            tasks.sort(key=lambda t:t[:2] not in prior_failures)
+        tasks=[(*t,int(sys.argv[4]) if len(sys.argv)>4 else 0) for t in tasks if t[:2] in affected]
     with ProcessPoolExecutor(6 if len(sys.argv)>3 else 10) as pool,open(out,'a',newline='') as dst:
         w=csv.writer(dst,lineterminator='\n')
         if not dst.tell():

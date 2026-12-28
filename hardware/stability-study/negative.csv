@@ -1,0 +1,13 @@
+profile,cpu,case,contacts,queries
+0,1,edited,0,1
+0,1,returned,0,1
+0,1,silence,0,2
+0,1,rekey,0,1
+0,1,lost,1,0
+0,1,rf,1,0
+0,2,edited,0,1
+0,2,returned,0,1
+0,2,silence,0,2
+0,2,rekey,0,1
+0,2,lost,1,0
+0,2,rf,1,0

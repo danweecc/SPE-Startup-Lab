@@ -5,7 +5,7 @@ from settings import layout, choices, edit_image
 from pin_supply import Supply
 
 
-def run(i,side=0,mode=1,scenario="normal"):
+def run(i,side=0,mode=1,scenario="normal",store=None):
     from build import ELFFile,image_file
     with image_file("2auto").open("rb") as f:
         sym=ELFFile(f).get_section_by_name(".symtab").get_symbol_by_name("power_audit")[0]
@@ -13,7 +13,7 @@ def run(i,side=0,mode=1,scenario="normal"):
     radio=['','FLEX-RADIO','KENWOOD','YAESU','ICOM'][mode]
     row=next(x for x in choices(i) if x['radio']==radio and x['bit7']!='1'
              and (mode!=3 or x['model_code']=='13'))
-    r=Pair(i,cat_power=True,radio_modes=(mode,mode))
+    r=Pair(i,cat_power=True,radio_modes=(mode,mode),store=store,journal=bool(store))
     cfg=dict(radio=radio,model=row['model'],baud=9600,option=row['option'])
     if mode==4:
         cfg['civ']=0x64
@@ -58,6 +58,32 @@ def run(i,side=0,mode=1,scenario="normal"):
         assert state()==1,(mode,state(),bytes(r.p.tx[port]))
         answer(target)
         assert state()==2
+    if scenario.startswith("blackout"):
+        from restart_store import RestartStore
+        assert store.words[2*side]
+        image=bytes(r.m.ee)
+        store=RestartStore(store.path,i,store.identity[2])
+        if scenario=="blackout-both":
+            r.reset_cpu(1,independent=True)
+            r.reset_cpu(2,independent=True)
+        else:
+            r=Pair(i,journal=True,cold=True,cat_power=True,radio_modes=(mode,mode),restart=image,store=store)
+            supply=Supply(i)
+        mark=len(r.p.tx[port])
+        advance(950)
+        def frames(): return bytes(r.p.tx[port][mark:])
+        assert query in frames() and not re.search(rb'PC[0-9]{3};',frames()),(i,frames(),r.m.report(),r.p.report(),r.get(39+side),store.words)
+        conflict=scenario=="blackout-edit"
+        answer(59 if conflict else target)
+        advance(180)
+        if not conflict:
+            assert b'PC073;' in frames() and query in frames().split(b'PC073;')[-1],(frames(),state(),r.m.report(),r.p.report())
+            answer(original)
+        advance(100)
+        assert state()==(5 if conflict else 4) and not r.contacts() and bytes(r.m.ee)==image
+        assert re.findall(rb'PC[0-9]{3};',frames())==([] if conflict else [b'PC073;'])
+        assert not RestartStore(store.path,i,store.identity[2]).words[2*side]
+        return [i,scenario,side,target,original,state(),r.contacts(),r.m.report()['fault'],r.p.report()['fault']]
     if scenario.startswith("peer-loss"):
         assert permitted
         cpu=int(scenario[-1])

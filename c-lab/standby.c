@@ -15,8 +15,22 @@ static u32 lower_limit(u32 j) {
   /* Only the AUTO 1K Taurus profile has measured selectors down to 26.3 MHz. */
   return AUTONOMOUS && j==8 && sim_read(50)==25 ? 26300 : low[j];
 }
+#if AUTONOMOUS
+int same_counter_band(u32 a, u32 b) {
+  for (u32 j=0; j<11; ++j)
+    if (a>=lower_limit(j) && a<=high[j])
+      return b>=lower_limit(j) && b<=high[j];
+  return 0;
+}
+#endif
 static const u8 code[] = {0, 1, 3, 4, 5, 6, 7, 8, 9, 10, 2};
 static const struct window *held;
+#if AUTONOMOUS
+extern u32 resume_word(u32);
+static u32 borrowed __attribute__((section(".park")));
+int borrowed_match(void) { return borrowed!=0; }
+void clear_borrowed(void) { borrowed=0; }
+#endif
 static u32 held_route, last_cat;
 static u32 selected_bypass;
 static u32 filter, override, pending, port, valid;
@@ -52,6 +66,9 @@ void invalidate_route(void) {
 int memory_open(u32 f);
 int memory_save(const int *data);
 int manual_save(u32 f) {
+#if AUTONOMOUS
+  if (borrowed) return 0;
+#endif
   if (!valid || !held || !sim_read(57) || relay_feedback() || selected_bypass ||
       status.state != READY || !sim_read(116) || status.fault || !f ||
       status.antenna != port || !(ind | cap))
@@ -231,6 +248,9 @@ void live_display(void) {
   lcd(4, c);
 }
 static void route(u32 idx, u32 side) {
+#if AUTONOMOUS
+  borrowed=0;
+#endif
   u32 bands = profile->layout >> 8 & 255;
   u32 bank = bands == 12 ? sim_read(52) : side;
   u32 a = (bands == 10 ? 0x8001 : 0x8100) + 2 * (bank * bands + idx);
@@ -299,6 +319,23 @@ static void route(u32 idx, u32 side) {
     return;
   }
   u32 l = ee_read(addr), c = ee_read(addr + 1), h = ee_read(addr + 2);
+#if AUTONOMOUS
+  /* A prior match is a read-only hint. Do not redirect a future save. */
+  u32 old=resume_word(4), f=resume_word(5), prev=resume_word(6);
+  if (!bypass && old && !sim_read(143) && sim_read(V_KHZ) &&
+      l==255 && c==255 && h==255 && resume_word(7)==side &&
+      (prev+1==s || s+1==prev) && old+3*s==addr+3*prev &&
+      same_counter_band(khz,f) && khz+2>=f && f+2>=khz) {
+    for (u32 j=0;j<profile->windows;j++) {
+      const struct window *w=profile->window+j;
+      if (w->selector==prev && khz>=w->hold_lo && khz<=w->hold_hi) {
+        l=ee_read(old); c=ee_read(old+1); h=ee_read(old+2);
+        borrowed=1;
+        break;
+      }
+    }
+  }
+#endif
   if (l > 127 || (h & 188) || !(l | c | h))
     bypass = 1;
   if (!bypass) {

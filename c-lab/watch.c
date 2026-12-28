@@ -44,6 +44,10 @@ void boot(void) {
   inhibit_all();
 #if AUTONOMOUS
   park_init();
+  extern void clear_borrowed(void);
+  clear_borrowed();
+  extern void counter_init(void);
+  counter_init();
 #endif
   // RF1 must be latched high before enabling its driver.
   *(volatile u32 *)0xbf886144u = 2;
