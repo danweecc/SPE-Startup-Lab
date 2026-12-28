@@ -20,7 +20,7 @@ static int fast, count, ratios[6];
 struct setting {
   int l, c, side, rho;
 };
-enum { PROBE, SEED, RECHECK, LOCAL, VERIFY, RETURN, DONE };
+enum { PROBE, SEED, RECHECK, LOCAL, VERIFY, RETURN, DONE, TRIM };
 static struct setting current, shortlist[3], best, center, initial, seeds[4];
 static int af, ar;
 static int phase, idx, age, f, pl, pc, probes, sf, sr, first[3], roundno;
@@ -55,6 +55,24 @@ static struct setting candidate(int l, int c, int side) {
 static int same(struct setting a, struct setting b) {
   return a.l == b.l && a.c == b.c && a.side == b.side;
 }
+#if AUTONOMOUS
+/* Repeated commands test repeatability, never absolute contact position.
+ * Keep the largest change in |gamma| x 10000 for this search. */
+volatile u32 repeat_delta, repeat_count;
+static void compare_reading(void) {
+  static u32 history[40];
+  u32 code = current.l | (current.c << 7) | (current.side << 17);
+  for (int j = 0; j < probes; ++j) {
+    if ((history[j] & 0x3ffff) != code) continue;
+    int diff = current.rho - (int)(history[j] >> 18);
+    u32 delta = diff < 0 ? -diff : diff;
+    if (delta > repeat_delta) repeat_delta = delta;
+    ++repeat_count;
+    break;
+  }
+  history[probes] = code | ((u32)current.rho << 18);
+}
+#endif
 static void command_setting(struct setting p) {
   expander(33, 18, p.l);
   expander(32, 18, p.c);
@@ -150,13 +168,40 @@ static void finish(void) {
   sim_out(8, 2);
   lcd(1, "ATU TEST COMPLETE");
 }
+/* AUTO only. Reserve verification and return slots within the 40 readings. */
+#if AUTONOMOUS
+static void trim_capacitance(void) {
+  static const int delta[] = {1, 2, -1};
+  while (best.rho > 90 && idx < 3 && probes < 38) {
+    int c = center.c + delta[idx++];
+    if (c >= 0 && c <= 1023) {
+      apply(candidate(center.l, c, center.side));
+      return;
+    }
+  }
+  phase = VERIFY;
+  apply(best);
+}
+#endif
+static void verify_match(struct setting chosen) {
+#if AUTONOMOUS
+  if (pulse && chosen.rho > 230 && chosen.rho <= 476 && probes < 36) {
+    best = center = chosen;
+    idx = 0;
+    phase = TRIM;
+    trim_capacitance();
+    return;
+  }
+#endif
+  phase = VERIFY;
+  apply(chosen);
+}
 static void advance_search(void) {
   static const int dl[] = {1, -1, 0, 0, 1, -1, 1, -1};
   static const int dc[] = {0, 0, 1, -1, 1, -1, -1, 1};
   while (phase == LOCAL) {
     if (best.rho <= (fast ? 476 : 90) || roundno == 3) {
-      phase = VERIFY;
-      apply(best);
+      verify_match(best);
       return;
     }
     /* If the winning branch uses almost no shunt capacitance, also
@@ -212,6 +257,9 @@ void reset_search(void) {
   pulse = !!(sim_read(952) & 65536);
   preflight = drain = warm = waiting = 0;
   sim_out(956,0);
+#endif
+#if AUTONOMOUS
+  repeat_count = repeat_delta = 0;
 #endif
   phase=PROBE;
   idx=age=f=probes=sf=sr=af=ar=roundno=0;
@@ -378,6 +426,15 @@ void tune_tick(u32 flags) {
 evaluate:
 #endif
   current.rho = (10000 * sr + sf / 2) / sf;
+#if AUTONOMOUS
+  if (pulse && probes < 40) {
+    compare_reading();
+    if (repeat_delta > 500) {
+      fail(INVALID);
+      return;
+    }
+  }
+#endif
   sim_out(20, ++probes);
   if (probes > 40 || current.rho > 9000) {
     fail(INVALID);
@@ -426,8 +483,7 @@ evaluate:
   } else if (phase == SEED) {
     rank_candidate();
     if (fast && current.rho <= 476 && current.rho <= initial.rho) {
-      phase = VERIFY;
-      apply(current);
+      verify_match(current);
       return;
     }
     if (++idx < (fast ? count : 4)) {
@@ -457,6 +513,12 @@ evaluate:
     center = best;
     idx = 0;
     advance_search();
+#if AUTONOMOUS
+  } else if (phase == TRIM) {
+    if (current.rho + 40 < best.rho)
+      best = current;
+    trim_capacitance();
+#endif
   } else if (phase == LOCAL) {
     if (current.rho + 6 < best.rho)
       best = current;

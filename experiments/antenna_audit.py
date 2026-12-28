@@ -10,7 +10,7 @@ from rf_layout import layout
 from calibration import profiles
 
 
-def audit(job, root):
+def audit(job, root, *, trace_gate=False):
     i, n, a, b = job
     d = dis(a)
     g = next(k for k, s in d.items() if s.endswith(", 0x15e"))
@@ -69,19 +69,29 @@ def audit(job, root):
             c.run(h, stop)
             return c.get(off) & 65535
 
-        thresholds = []
-        for v in (349, 350, 499, 500):
+        def accepted(v, override=None):
             c.u.mem_write(0, boot)
             c.put(cfg["state"], 0, 1)
             c.put(cfg["enable"], 1, 1)
             c.put(off, v, 2)
             c.u.reg_write(UC_MIPS_REG_SP, 0xA0007000)
+            if override is not None:
+                c.put(addr(entry), override, 1)
             c.run(entry, g + 8)
             reg = (
                 int.from_bytes(a[g + 4 : g + 8], "little")
                 >> (16 if d[g + 4].startswith("sltiu") else 11)
             ) & 31
-            thresholds.append(c.u.reg_read(UC_MIPS_REG_0 + reg))
+            return c.u.reg_read(UC_MIPS_REG_0 + reg)
+
+        thresholds = [accepted(v) for v in (349, 350, 499, 500)]
+        extra = {}
+        if trace_gate and not d[g + 4].startswith("sltiu"):
+            assert d[entry].startswith("lbu") and "($gp)" in d[entry]
+            enabled = [v for v in range(256) if accepted(350, v)]
+            assert bool(thresholds[1]) == (boot[addr(entry)] in enabled)
+            extra = dict(gate_ram=hex(addr(entry)), gate_byte=boot[addr(entry)],
+                         gate_500="/".join(map(str, enabled)))
         assert thresholds in ([1, 0, 0, 0], [1, 1, 1, 0]), thresholds
         limit = 350 if not thresholds[1] else 500
         p1 = [
@@ -136,7 +146,23 @@ def audit(job, root):
                 sample(op, floor - 1, 0, floor - 1) == 0
                 and sample(op, floor, 0, floor) == 100
             )
+            if trace_gate:
+                # Fixed AN2 and AN0. Locate the first raw AN3 code refused.
+                lo, hi = 0, 1024
+                while lo < hi:
+                    mid = (lo + hi) // 2
+                    if sample(op, 155, mid, 155) < limit:
+                        lo = mid + 1
+                    else:
+                        hi = mid
+                assert 0 < lo < 1024
+                before, after = (sample(op, 155, r, 155) for r in (lo-1, lo))
+                assert accepted(before) and not accepted(after)
+                extra.update(reject_an3=lo, below=before, above=after)
+                for field in ("gate_ram", "gate_byte", "gate_500"):
+                    extra.setdefault(field, "")
             yield dict(
+                **extra,
                 minimum_counts=floor,
                 series=series,
                 id=i,

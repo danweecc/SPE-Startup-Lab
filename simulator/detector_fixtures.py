@@ -31,7 +31,10 @@ def capture(task):
     i, n = job[:2]
     r = fixture(job, True, True, identity=identity)
     m = r.m
-    base = out / f"{i}-{m.ee[156]}"
+    actual = m.ee[0xB3 if n.endswith(".pk1") else 0x9C]
+    if identity is not None:
+        assert actual == identity
+    base = out / f"{i}-{actual}"
     assert "Standby" in "".join(m.screen()), (n, m.screen())
     base.with_suffix(".boot").write_bytes(bytes(m.u.mem_read(0, 8192)))
     m.adc[:6] = [111, 22, 155, 43, 84, 75]

@@ -36,11 +36,16 @@ def probe(task):
     ) & 31
     c = CPU(a, d)
     rows = []
+    address = 0xB3 if j["name"].endswith(".pk1") else 0x9C
+    seen = set()
     for identity in [None, *sorted(ids)]:
+        if identity in seen:
+            continue
         r = fixture(job, True, True, identity=identity)
         m = r.m
-        if rows and rows[0]["identity"] == m.ee[156]:
+        if m.ee[address] in seen:
             continue
+        seen.add(m.ee[address])
         if identity is not None and "Standby" not in "".join(m.screen()):
             raise ValueError((j["name"], identity, m.screen()))
         boot = bytes(m.u.mem_read(0, 8192))
@@ -58,7 +63,7 @@ def probe(task):
         rows.append(
             dict(
                 build=j["name"],
-                identity=m.ee[156],
+                identity=m.ee[address],
                 default=int(identity is None),
                 entry=hex(entry),
                 compare=hex(g),
@@ -89,7 +94,7 @@ if __name__ == "__main__":
             pool.map(probe, [(j, paths[j["name"]], ids[j["name"]]) for j in catalog()])
         ):
             if not i:
-                w = csv.DictWriter(stream, fieldnames=rows[0])
+                w = csv.DictWriter(stream, fieldnames=rows[0], lineterminator="\n")
                 w.writeheader()
             w.writerows(rows)
             stream.flush()

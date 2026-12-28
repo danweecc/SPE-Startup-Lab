@@ -35,7 +35,7 @@ def configured(job, cat=False, tuner=False, *, identity=None):
         else 255
     )
     if identity is not None:
-        m.ee[156] = identity
+        m.ee[0xB3 if n.endswith(".pk1") else 0x9C] = identity
     two = n.endswith("pk1")
     base = 0x8001 if i == 24 else 0x8100
     size = 40 if i == 24 else 44 if two else 48

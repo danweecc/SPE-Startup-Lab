@@ -58,6 +58,10 @@ def run(i,side=0,mode=1,scenario="normal"):
         assert state()==1,(mode,state(),bytes(r.p.tx[port]))
         answer(target)
         assert state()==2
+    if scenario in ("reset1", "reset2"):
+        from reset_session import exercise
+        assert mode==1 and not side
+        return exercise(i,r,supply,target,original,int(scenario[-1]))
     before=bytes(r.p.tx[port]).count(query)
     r.key(13)
     advance(160)

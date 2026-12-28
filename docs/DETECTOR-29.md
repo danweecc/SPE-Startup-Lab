@@ -1,5 +1,7 @@
 # Antenna SWR, calibration and CAT across 29 application packages
 
+[Updated 37-build admission and detector audit](../c-lab/ADMISSION.md) including the corrected 2K-FA series address.
+
 [Detector and guard matrix](../evidence/detector-29.csv) · [High mismatch experiments](../evidence/detector-loads.csv) · [TR0003 search](../evidence/search-29.csv) · [Calibration](../evidence/selector-29.csv) · [CAT](../evidence/cat-cable-29.csv) · [Startup compatibility](DOWNGRADE.md)
 
 All tests ran offline. The evidence covers 29 filenames, 28 distinct packages and 59 paired startup fixtures. Some fixtures are representative IDs and others use the default or erased identity. This is not an inventory of every board revision. The software formulas are verified against application code. The analog transfer curves are still synthetic.
