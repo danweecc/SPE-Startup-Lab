@@ -1,5 +1,8 @@
 /* Startup Lab only. All registers below describe the emulator contract. */
 #pragma once
+#ifndef STRICT_PEER
+#define STRICT_PEER 0
+#endif
 typedef unsigned int u32;
 typedef unsigned char u8;
 _Static_assert(sizeof(u32) == 4, "MIPS32 required");

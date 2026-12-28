@@ -30,6 +30,7 @@ MODES = [
 ]
 SPANS, GUARDS = tables()
 CLOCK = {r["file"]: int(r["mult"]) for r in read("rf-clocks.csv")}
+CLOCK["17_04_20_A.pk3"] = 1
 IDENT = {
     r["build"]: int(r["identity"])
     for r in read("admission-37.csv")
@@ -57,7 +58,8 @@ class Unified(Pair):
 
         return boot(path, snapshot, stimulus=getattr(self, "recovery_input", None))
 
-    def __init__(self, path, write=False):
+    def __init__(self, path, write=False, *, strict=False):
+        self.strict = strict
         self.enabled = False
         self.load = complex(82.81448, 27.41153)
         self.counter = 0
@@ -81,6 +83,10 @@ class Unified(Pair):
         if getattr(self,"features",0)&1:
             self.attach_panel()
         self.mult = CLOCK.get(catalog()[self.snapshot[0]]["name"], 2)
+        if self.strict:
+            from meter import Divider
+            self.divider = Divider()
+            self.delta = 18000
         self.suppression = None
         if not hasattr(self, "reset_reason"):
             self.reset_reason = "power-on"
@@ -88,7 +94,8 @@ class Unified(Pair):
         self.silent_ticks = 0
         self.forced = 0
         self.auto_pins = 0
-        self.capture_mask = 0
+        self.capture_mask = 15 if self.strict else 0
+        self.board_active = False
         self.pa = None
         self.thermal = None
         self.transfer = None
@@ -119,7 +126,8 @@ class Unified(Pair):
 
         self.saving = None
         self.keyed_save = False
-        self.p.c.put(SIM + 4 * 148, 1)
+        if not self.strict:
+            self.p.c.put(SIM + 4 * 148, 1)
         self.pages = Bus(self.path, *self.snapshot[:2])
         self.pages.attach(self.m)
         self.advance(10)
@@ -197,7 +205,7 @@ class Unified(Pair):
     def board_status(self):
         from lab import IO
 
-        if self.p.c.get(SIM + 1014 * 4) != 0x50425244:
+        if not self.board_active:
             return None
         return dict(
             an0=self.p.adc[0],
@@ -230,11 +238,13 @@ class Unified(Pair):
         ) or tach not in range(16):
             raise ValueError("Expected 10-bit ADC samples and a four-bit tach mask")
         p = self.p
-        if p.c.get(SIM + 1014 * 4) != 0x50425244:
+        if not self.board_active:
             if self.mode not in ("STANDBY", "HOLD") or not p.port[5] & 4096:
                 raise ValueError("Enable board in idle standby")
             self.dual_ptt(0, 1, 2)
-            p.c.put(SIM + 1014 * 4, 0x50425244)
+            self.board_active=True
+            if not self.strict:
+                p.c.put(SIM + 1014 * 4, 0x50425244)
         p.adc[0], p.adc[8] = temperature, module
         p.port[0] = (p.port[0] & ~0x4000) | (0x4000 if supply_alarm else 0)
         self.capture_mask = tach
@@ -243,9 +253,12 @@ class Unified(Pair):
         """Select two virtual SO2R routes and independent PTT levels for CPU2."""
         if mask not in range(4) or any(a not in range(7) for a in (antenna1, antenna2)):
             raise ValueError("PTT mask 0..3 and two antenna ports 0..6 required")
-        self.p.c.put(SIM + 1013 * 4, 4 | mask | antenna1 << 4 | antenna2 << 8)
+        if self.strict:
+            self.put(1015, (self.get(1015) & ~255) | antenna1 | (antenna2 << 4))
+        else:
+            self.p.c.put(SIM + 1013 * 4, 4 | mask | antenna1 << 4 | antenna2 << 8)
         self.p.port[3] = (self.p.port.get(3, 0) & ~0x4000) | (0 if mask & 2 else 0x4000)
-        if self.p.c.get(SIM + 1014 * 4) == 0x50425244:
+        if self.strict or self.board_active:
             # The RF plant consumes aggregate keying. The guest reads the
             # two pin levels independently through the virtual PORT registers.
             self.p.overrides[5] = (4096, 0 if mask & 1 else 4096)
@@ -256,6 +269,8 @@ class Unified(Pair):
         if type(khz) != int or not 0 <= khz <= 60000:
             raise ValueError("invalid counter kHz")
         self.counter = khz
+        if self.strict:
+            return
         self.put(113, 0)
         if not khz:
             self.put(102, 0)
@@ -366,7 +381,9 @@ class Unified(Pair):
                 x.set(self.time, line, (cmd >> i) & 1)
             actual = int(x.k_out) | (int(x.actual.get("KIN", False)) << 1)
             self.put(183, actual | (4 if x.pending or actual != cmd else 0))
-        if self.counter and self.time % (8 // self.mult) == 0:
+        if self.strict:
+            self.divider.step(self,self.counter)
+        elif self.counter and self.time % (8 // self.mult) == 0:
             edges = self.counter // self.mult
             if self.clock:
                 edges = self.clock.edges(
@@ -410,7 +427,8 @@ class Unified(Pair):
         armed = int(bool(self.pa and getattr(self.pa, "supervised", False)))
         if armed or self.get(968):
             self.put(968, armed)
-            self.p.c.put(SIM + 968 * 4, armed)
+            if not self.strict:
+                self.p.c.put(SIM + 968 * 4, armed)
         if self.pa:
             self.pa.tick(self)
             if self.prefs["alc"]:
@@ -633,8 +651,13 @@ class Unified(Pair):
         if getattr(self, "capture_mask", 0) and self.time % 10 == 0:
             for i in range(4):
                 if self.capture_mask & (1 << i):
-                    self.p.flag(0x81030,1<<(5+4*i))
+                    if self.strict:
+                        self.p.tach_edge(i,self.time)
+                    else:
+                        self.p.flag(0x81030,1<<(5+4*i))
         self.plant_tick()
+        if self.strict:
+            self.p.adc_stalled=bool(self.pa and self.pa.freeze_samples)
         if self.get(137) == 1:
             if not self.pages.persisted:
                 self.pages.revision = self.snapshot[1]
@@ -763,7 +786,11 @@ class Unified(Pair):
         self.put(168, self.prefs["tune_ms"])
         self.put(153, self.prefs["pc"])
         for side, mode in enumerate(self.prefs["radios"]):
-            self.p.c.put(SIM + 4 * (160 + side), mode)
+            if not self.strict:
+                self.p.c.put(SIM + 4 * (160 + side), mode)
+        if self.strict:
+            a,b=self.prefs["radios"]
+            self.put(1015,(self.get(1015)&255)|0x10000|(a<<8)|(b<<11))
         for j in range(72):
             self.put(180 + j, self.prefs["levels"].get(str(j), -1) + 1)
         self.put(155, 1)
@@ -935,7 +962,7 @@ class CombinedServer(Server):
             elif cmd == "ptt":
                 if type(q["on"]) != bool:
                     raise ValueError("Expected on/off")
-                if r.board_status():
+                if r.strict or r.board_status():
                     r.dual_ptt(1 + r.get(41) if q["on"] else 0, 1, 2)
                 else:
                     r.p.port[5] = 0 if q["on"] else 4096
@@ -964,6 +991,8 @@ class CombinedServer(Server):
                     raise ValueError("Release PTT first")
                 if type(q["on"]) != bool:
                     raise ValueError("Expected on/off")
+                if r.strict and q["on"] and q.get("supervised") is not True:
+                    raise ValueError("Enable CPU2 supply supervision for the strict peer")
                 r.pa = (
                     VirtualPA(
                         catalog()[r.snapshot[0]]["name"],
@@ -1080,6 +1109,7 @@ if __name__ == "__main__":
     parser.add_argument("--write", action="store_true")
     parser.add_argument("--port", type=int, default=17332)
     parser.add_argument("--graphics", action="store_true")
+    parser.add_argument("--strict-peer", action="store_true")
     parser.add_argument(
         "--dark", action="store_true", help="Enable inverted graphical LCD"
     )
@@ -1090,7 +1120,9 @@ if __name__ == "__main__":
         new_workspace(a.workspace, a.new, a.emergency)
     elif a.emergency:
         parser.error("--emergency requires --new")
-    r = Unified(a.workspace, a.write)
+    if a.strict_peer:
+        build(watch=True,strict=True)
+    r = Unified(a.workspace, a.write,strict=a.strict_peer)
     if a.graphics or a.dark:
         r.features_on(1)
         if a.dark:

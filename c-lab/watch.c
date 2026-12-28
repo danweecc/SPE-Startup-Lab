@@ -50,7 +50,42 @@ void boot(void) {
   lcd(1, "WAIT FOR CPU2");
   lcd(2, "PA LOCKED OUT");
 }
+/* RD0 holds the external divider reset when high. The interrupt only
+ * closes/opens the gate and publishes a completed count. */
+static volatile u32 gate_sample;
+u32 counter_sample(void) {
+  u32 value = gate_sample;
+  gate_sample = 0;
+  return value;
+}
+static void gate_tick(void) {
+  static u32 remaining, mult, open;
+  if (!mult) {
+    if (!sim_read(1015)) return;
+    u32 id = sim_read(50);
+    mult = id < 32 && ((0x80e08009u >> id) & 1) ? 1 : 2;
+    gpio(3, 1, 1);
+    *(volatile u32 *)0xbf8860c4u = 1;
+    *(volatile u32 *)0xbf800c00u = 0x800a;
+    *(volatile u32 *)0xbf800c20u = 0xffffffff;
+    remaining = 2 / mult;
+    return;
+  }
+  if (--remaining) return;
+  if (open) {
+    gpio(3, 1, 1);
+    u32 n = *(volatile u32 *)0xbf800c10u;
+    gate_sample = (mult << 24) | (n > 65535 ? 65536 : n);
+    remaining = 2 / mult;
+  } else {
+    *(volatile u32 *)0xbf800c10u = 0;
+    gpio(3, 1, 0);
+    remaining = 16 / mult;
+  }
+  open ^= 1;
+}
 void on_timer(void) {
+  gate_tick();
   inhibit_all();
   if (++half == 2) {
     ++status.ms;
@@ -88,11 +123,12 @@ static void service(void) {
                 (word && sim_read(42) && !sim_read(38) && !(intent() & 8)))) {
     spi_send(safety_word());
   } else if (word && !status.fault && !sim_read(56) && sim_read(38) == 1) {
-    u32 slot = status.sent % (sim_read(63) ? 4 : 3);
+    u32 slot = status.sent % (sim_read(1015) ? 5 : sim_read(63) ? 4 : 3);
     u32 config = sim_read(39 + (slot == 1));
     if (config <= 0x7ffff && ((config >> 8) & 127) <= (sim_read(61) ? 7 : 6)) {
       /* The legacy 0x23 slot stays standby-only. Supervised pairs use 0x3C. */
       spi_send(armed && slot == 2 ? safety_word()
+               : slot == 4 ? (59u<<26) | (1u<<24) | (sim_read(1015) & 0x3fff)
                : slot == 3   ? pc_frame()
                : slot == 2 ? 0x8c002202u | (sim_read(41) & 1)
                            : ((33u + slot) << 26) | config);

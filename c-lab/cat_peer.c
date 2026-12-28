@@ -20,6 +20,13 @@ static int radio_keyed(void) {
 }
 void boot(void) {
   hal_init();
+#if STRICT_PEER
+  gpio(1, 0xc000, 1);
+  REG(0x86044) = 0xc000;
+  REG(0x9000) = 0x8000;
+  if (identity.magic != 0x53504332 || identity.id >= 37 ||
+      identity.cat_offset > 1) status.fault |= INVALID;
+#endif
   status.state = SYNC;
 }
 static int number(u8 b) { return b >= '0' && b <= '9'; }
@@ -48,7 +55,7 @@ static u32 civ(struct parser *p) {
     return 0;
   /* April A retains explicit-address polling without source filtering.
    * The E decoder only recognized the standard FF form in this replay. */
-  u32 id = sim_read(50);
+  u32 id = PEER_ID;
   if ((p->config & 255) != 255 && id != 31 &&
       (id == 29 || b[3] != (p->config & 255)))
     return 0;
@@ -100,7 +107,7 @@ static u32 band_data(u32 side) {
   static const u32 bands[] = {5250,  1845,  3710,  7063,  10125, 14175,
                               18125, 21275, 24950, 28550, 50375};
   u32 n = (pins(4) >> (side ? 0 : 4)) & 15;
-  return n < 11 && (n || sim_read(50) != 24) ? bands[n] : 1501;
+  return n < 11 && (n || PEER_ID != 24) ? bands[n] : 1501;
 }
 static void request(u32 base, const u8 *s, u32 n) {
   for (u32 j = 0; j < n; j++)
@@ -108,8 +115,8 @@ static void request(u32 base, const u8 *s, u32 n) {
 }
 /* Explicit per-port simulator profiles. Never infer power support from IF. */
 static u32 power_mode(u32 side, struct parser *p) {
-  u32 arg = p->config & 255, kind = ((p->config >> 8) & 127) - sim_read(48);
-  u32 mode = sim_read(160 + side);
+  u32 arg = p->config & 255, kind = ((p->config >> 8) & 127) - CAT_OFFSET;
+  u32 mode = STRICT_PEER ? radio_modes[side] : sim_read(160 + side);
   if (!p->configured || (p->config & 0x8000))
     return 0;
   if (kind == 4 && arg == 255)
@@ -218,14 +225,14 @@ static void receive(u32 side) {
   u32 base = side ? 0x6000 : 0x6200;
   u32 mode = power_mode(side, p);
   u32 arg = p->config & 255;
-  u32 kind = ((p->config >> 8) & 127) - sim_read(48);
+  u32 kind = ((p->config >> 8) & 127) - CAT_OFFSET;
   u32 size = kind == 2 && arg < 12 ? (arg == 2 || arg == 4 ? 5 : 16)
              : kind == 3           ? 7
                                    : 0;
   /* One-shot CI-V expiry observed in idle-results.csv, 10 ms bins.
    * Apply the same guard to the other serial decoders on those profiles. */
-  u32 id = sim_read(50);
-  if ((sim_read(148) || (id < 31 && ((0x12cf81c7u >> id) & 1)) ||
+  u32 id = PEER_ID;
+  if (((STRICT_PEER || sim_read(148)) || (id < 31 && ((0x12cf81c7u >> id) & 1)) ||
        (id >= 34 && id <= 36)) &&
       status.ms - p->last_valid >= 1245)
     p->khz = 0;
@@ -255,7 +262,7 @@ static void receive(u32 side) {
     } else if (c == (kind ? ';' : 253)) {
       /* Mode evidence is local to one keyed interval. Unknown modes
        * fail closed. CI-V CW/CW-R, FM, RTTY/RTTY-R and Kenwood MD. */
-      if (sim_read(148) && radio_keyed() && !p->bad) {
+      if ((STRICT_PEER || sim_read(148)) && radio_keyed() && !p->bad) {
         if (!kind && (p->n == 6 || p->n == 7) && b[0] == 254 &&
             b[1] == 254 && (!b[2] || b[2] == 0xe0) &&
             (b[4] == 4 || b[4] == 1) &&
@@ -274,7 +281,7 @@ static void receive(u32 side) {
       else if (kind == 1 || kind == 4 || kind == 5)
         v = ascii(p, 11);
       else if (kind == 2 && (arg == 12 || arg == 13)) {
-        u32 n = arg == 13 && sim_read(50) != 24 ? 9 : 8;
+        u32 n = arg == 13 && PEER_ID != 24 ? 9 : 8;
         if (p->n >= 5 + n && b[0] == 'I' && b[1] == 'F') {
           for (u32 k = 0; k < n; k++)
             b[2 + k] = b[5 + k];
@@ -294,7 +301,7 @@ static void receive(u32 side) {
     if (v && v < 100000) {
       p->khz = v;
       p->last_valid = status.ms;
-      if (sim_read(148) && radio_keyed())
+      if ((STRICT_PEER || sim_read(148)) && radio_keyed())
         p->evidence |= 1;
     }
     p->n = p->bad = 0;
@@ -321,12 +328,12 @@ static void receive(u32 side) {
 void on_timer(void) {
   status.permit = 0;
   u32 model = board_fixture();
-  gpio(5, 1, model ? model == 1 : sim_read(51) == 0);
+  gpio(5, 1, model ? model == 1 : (STRICT_PEER ? big_board(PEER_ID) : sim_read(51)) == 0);
   status.ms = ++phase / 2;
 }
 #include "safety_link.h"
 void foreground(void) {
-  if (sim_read(950)) board_probe();
+  if (!STRICT_PEER && sim_read(950)) board_probe();
   u32 w = spi_read(), type = w >> 26;
   receive_command(w);
   if (type == 33 || type == 34) {
@@ -358,7 +365,7 @@ void foreground(void) {
   if ((type >= 33 && type <= 35) || type == 60)
     last_config = status.ms;
   status.fault |= supervisor();
-  if (sim_read(61) && status.ms - last_config > 400)
+  if ((STRICT_PEER || sim_read(61)) && status.ms - last_config > 400)
     status.fault |= LINK;
   u32 report = link_report(active);
   u32 slot = phase % 5;

@@ -35,13 +35,13 @@ def trial(i):
         with TemporaryDirectory() as td:
             path = Path(td) / "dual.db"
             new_workspace(path, i)
-            r = Unified(path, True)
+            r = Unified(path, True, strict="--strict" in sys.argv)
             r.frequency(7100)
             r.advance(150)
             r.pa = VirtualPA(name, 8, 0.5, 25, supervised=True)
             r.pa.bridge = True
             r.dual_ptt(0, 1, 2)
-            if "--board" in sys.argv:
+            if "--board" in sys.argv or "--strict" in sys.argv:
                 r.peer_board()
             r.advance(60)
             if side == 2:
@@ -71,7 +71,7 @@ def trial(i):
                 for tick in range(1300 if case == "fresh" else 100):
                     r.step()
                     mask = r.p.c.get(SIM + 988 * 4)
-                    if "--board" in sys.argv:
+                    if "--board" in sys.argv or "--strict" in sys.argv:
                         assert r.board_status()["mask"] == mask
                     masks.add(mask)
                     if case == "fresh" and tick >= 100:

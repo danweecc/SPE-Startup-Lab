@@ -39,6 +39,7 @@ class VirtualPA:
             self.rails = RX_13
         self.override_v = None
         self.freeze_samples = False
+        self.fixed_an1 = None
         self.sample_count = 0
         self.drive, self.cooling = drive, cooling
         self.sink = Plant(ambient=23)
@@ -73,7 +74,8 @@ class VirtualPA:
             qualified = r.p.c.get(SIM + 984 * 4)
 
             for i, x in enumerate(self.rails):
-                r.p.c.put(SIM + (961 + i) * 4, round(10 * x))
+                if not getattr(r.p,"strict",False):
+                    r.p.c.put(SIM + (961 + i) * 4, round(10 * x))
         tau = 60 if target > self.rail else 300
         if self.supervised and not target:
             tau = self.discharge_ms
@@ -150,8 +152,9 @@ class VirtualPA:
         heat = 4 + v * current - watts + (actual if self.supervised and watts else 0)
         if self.supervised and not self.freeze_samples:
             self.sample_count = self.sample_count % 0xFFFFFF + 1
-            r.p.adc[1] = min(1023, round(v / 0.0782))
-            r.p.c.put(SIM + 964 * 4, self.sample_count)
+            r.p.adc[1] = min(1023, round(v / 0.0782)) if self.fixed_an1 is None else self.fixed_an1
+            if not getattr(r.p,"strict",False):
+                r.p.c.put(SIM + 964 * 4, self.sample_count)
         self.sink.heat(0.0005, heat, self.cooling)
         if self.supervised:
             self.modules.heat(0.0005, self.sink.temp, max(0, heat - 4))

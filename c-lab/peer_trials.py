@@ -16,7 +16,7 @@ def trial(args):
     with TemporaryDirectory() as td:
         path = Path(td) / "isolated.db"
         new_workspace(path, i)
-        r = Unified(path, True)
+        r = Unified(path, True, strict="--strict" in sys.argv)
         r.frequency(7100)
         r.advance(150)
         r.pa = VirtualPA(name, 8, 0.5, 25, supervised=True)
@@ -54,6 +54,9 @@ def trial(args):
             r.peer_board(supply_alarm=True)
         elif case == "overlap":
             r.dual_ptt(3, 1, 2)
+        elif case == "constant":
+            r.pa.fixed_an1 = r.p.adc[1]
+            held = r.p.adc[1]
         elif case == "stale":
             r.pa.freeze_samples = True
         elif case == "swr":
@@ -72,6 +75,8 @@ def trial(args):
                 remote = (j + 1) / 2
             assert not r.p.report()["permit"] and not r.m.report()["permit"]
         b = r.board_status()
+        if case == "constant":
+            assert held == r.p.adc[1] and first is None
         if case == "swr":
             assert not r.p.report()["fault"] and r.get(115) & 2, (name, b, r.p.report())
         trip = (
@@ -109,7 +114,9 @@ def trial(args):
 
 
 if __name__ == "__main__":
-    cases = sys.argv[2:] or "fan heat module supply stale overlap swr".split()
+    cases = [
+        c for c in sys.argv[2:] if c != "--strict"
+    ] or "fan heat module supply stale overlap swr".split()
     with ProcessPoolExecutor(6) as pool, open(sys.argv[1], "w", newline="") as f:
         w = csv.writer(f, lineterminator="\n")
         w.writerow(

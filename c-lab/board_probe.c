@@ -4,7 +4,7 @@
 #define PORT(x) (*(volatile u32 *)(0xbf800000u + (x)))
 #define MAGIC 0x53504500u
 u32 board_fixture(void) {
-  u32 key = sim_read(950);
+  u32 key = STRICT_PEER ? 0 : sim_read(950);
   return (key == MAGIC + 1 || key == MAGIC + 2) ? key - MAGIC : 0;
 }
 void board_probe(void) {

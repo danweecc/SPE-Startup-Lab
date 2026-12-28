@@ -14,7 +14,7 @@ def check(folder):
     with tempfile.TemporaryDirectory() as td, sync_playwright() as pw:
         path = Path(td) / "station"
         new_workspace(path, 7)
-        r = Unified(path, False)
+        r = Unified(path, False, strict="--strict" in sys.argv)
         r.features_on(1)
         r.frequency(14050)
         r.advance(180)

@@ -9,6 +9,7 @@ SECTIONS {
   .pump 0x9d001180 : { KEEP(*(.pump)) }
   .start 0x9d001000 : { KEEP(*(.start)) }
   .idle 0x9d001100 : { KEEP(*(.idle)) }
+  .identity 0x9d001f00 : { KEEP(*(.identity)) }
   .text 0x9d002000 : { *(.text .text.*) }
   .rodata : { *(.rodata .rodata.* .srodata*) }
   .data : { *(.data .data.* .sdata .sdata.*) }

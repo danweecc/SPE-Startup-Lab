@@ -61,7 +61,12 @@ def install(pair, images, cut=None):
 
 
 class Core(Guest):
-    def __init__(self, buf, side, model):
+    def __init__(self, buf, side, model, *, strict=False):
+        self.strict = strict
+        self.adc_stalled = False
+        self.private_writes = set()
+        self.capture_queues=[deque(maxlen=4) for _ in range(4)]
+        self.capture_reads=[0]*4
         self.panel_bus = None
         self.pots = [None, None]
         self.timing = None
@@ -93,10 +98,66 @@ class Core(Guest):
             return self.dispatch.step(delta)
         super().step(delta)
 
+    def tach_edge(self, i, ms):
+        base = IO + 0x2000 + 512 * i
+        ctrl = self.c.get(base)
+        if not (ctrl & 0x8000 and self.c.get(IO + 0x800) & 0x8000):
+            return
+        q = self.capture_queues[i]
+        if len(q) < 4:
+            q.append(int(ms * 36000 / 256) & 65535)
+        else:
+            ctrl |= 16
+        self.c.put(base, ctrl | 8)
+        self.flag(0x81030, 1 << (5 + 4 * i))
+
     def io(self, u, op, a, size, value, data):
-        if a-IO == 0x5820 and op != UC_MEM_READ and not self.peer:
+        if self.strict:
+            if op == UC_MEM_READ and a - IO in (0x2010, 0x2210, 0x2410, 0x2610):
+                i = (a - IO - 0x2010) // 512
+                q = self.capture_queues[i]
+                if q:
+                    self.c.put(a, q.popleft())
+                    self.capture_reads[i] += 1
+                if not q:
+                    self.c.put(a - 16, self.c.get(a - 16) & ~24)
+                return
+            if SIM <= a < SIM + 4096:
+                slot = (a - SIM) // 4
+                if op == UC_MEM_READ or slot not in (
+                    39,
+                    40,
+                    153,
+                    154,
+                    960,
+                    972,
+                    976,
+                    980,
+                    984,
+                    988,
+                ):
+                    from continuous import PC
+
+                    kind = "read" if op == UC_MEM_READ else "write"
+                    from strict_peer import location
+
+                    pc = u.reg_read(PC)
+                    raise RuntimeError(
+                        f"strict CPU2 {kind} slot {slot} PC={pc:08x} {location(pc)}"
+                    )
+                self.private_writes.add(slot)
+                return
+            if (
+                a - IO == 0x9008
+                and op != UC_MEM_READ
+                and self.adc_stalled
+                and self.c.get(IO + 0x9040) >> 16 == 1
+            ):
+                self.c.put(IO + 0x9000, 0x8000)
+                return
+        if a - IO == 0x5820 and op != UC_MEM_READ and not self.peer:
             if value >> 12 == 1:
-                for j in (0,1):
+                for j in (0, 1):
                     if value & (256 << j):
                         self.pots[j] = value & 255
             return

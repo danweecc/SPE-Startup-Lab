@@ -71,9 +71,10 @@ static u32 command_bits, seen_seq, last_command, enabled, inhibit_mask;
 /* SIM 1013 is opt-in. Bits 0/1 are independent PTTs, bit 2 enables
  * this fixture. Bits 7:4 and 11:8 are the two virtual antenna ports. */
 static u32 owner, epoch, echo_epoch, locked, last_sample;
-static u32 dual(void) { return sim_read(1013) & 4; }
+static u32 dual(void) { return STRICT_PEER || (sim_read(1013) & 4); }
 static void sample_owner(void) {
-  u32 sample = sim_read(1013) & 4095;
+  u32 sample = STRICT_PEER ? (have_routes && status.ms-route_time <= 10 ? routes : 0)
+                           : sim_read(1013) & 4095;
   if (peer_board()) sample = (sample & ~3u) | ptt_levels();
   u32 ant1 = (sample >> 4) & 15, ant2 = sample >> 8;
   if (sample != last_sample) {
@@ -91,8 +92,16 @@ static void sample_owner(void) {
   owner = locked ? 3 : raw;
 }
 static void receive_command(u32 w) {
+  if (STRICT_PEER && (w >> 26) == 59 && (w & 0x3ffc000u) == 0x1000000u) {
+    radio_modes[0] = (w >> 8) & 7;
+    radio_modes[1] = (w >> 11) & 7;
+    routes = (w & 255) << 4;
+    route_time = status.ms;
+    have_routes = 1;
+  }
   sample_owner();
-  if (!sim_read(968)) {
+  if (STRICT_PEER && !enabled && (w >> 26) != 60) return;
+  if (!STRICT_PEER && !sim_read(968)) {
     if (enabled) sim_out(960, 0);
     enabled = command_bits = seen_seq = 0;
     return;

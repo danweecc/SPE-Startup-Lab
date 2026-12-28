@@ -61,11 +61,18 @@ class Pair:
         m.c.put(SIM + 228, int(self.write))
         self.serial = bool(m.c.get(SIM + 152))
         if self.job is None:
-            self.p = Core(readback("2watch"), 1, 0)
-            self.p.c.put(SIM + 200, i)
-            self.p.c.put(SIM + 204, int((m.c.get(SIM + 192) >> 8 & 255) != 12))
-            self.p.c.put(SIM + 192, int(not (m.c.get(SIM + 192) & 255)))
-            self.p.c.put(SIM + 244, int(self.serial))
+            if getattr(self, "strict", False):
+                from strict_peer import create_peer
+
+                self.p = create_peer(i)
+                m.c.put(SIM + 1015 * 4, 0x10021)
+            else:
+                self.p = Core(readback("2watch"), 1, 0)
+            if not self.p.strict:
+                self.p.c.put(SIM + 200, i)
+                self.p.c.put(SIM + 204, int((m.c.get(SIM + 192) >> 8 & 255) != 12))
+                self.p.c.put(SIM + 192, int(not (m.c.get(SIM + 192) & 255)))
+                self.p.c.put(SIM + 244, int(self.serial))
             m.partner = self.p
             self.p.partner = m
         else:
@@ -88,7 +95,8 @@ class Pair:
             raise ValueError("Requires a replacement pair")
         if expect_2k and self.p.c.get(SIM + 204) != 1:
             raise ValueError("No confirmed smaller-board alarm routing")
-        self.p.c.put(SIM + 959 * 4, int(bool(expect_2k)) | (2 * bool(failed)))
+        if not self.p.strict:
+            self.p.c.put(SIM + 959 * 4, int(bool(expect_2k)) | (2 * bool(failed)))
 
     def send(self, data):
         if self.m.has_work and self.m.dispatch.baud[1]:
@@ -99,9 +107,10 @@ class Pair:
     def step(self):
         m, p = self.m, self.p
         if self.job is None:
-            if p.c.get(SIM + 950*4) not in (0x53504501,0x53504502) and p.c.get(SIM + 1014*4) != 0x50425244:
+            if not p.strict and p.c.get(SIM + 950*4) not in (0x53504501,0x53504502) and p.c.get(SIM + 1014*4) != 0x50425244:
                 p.adc[2:8] = m.adc[2:8]
-            p.c.put(SIM + 248, m.c.get(SIM + 248))
+            if not p.strict:
+                p.c.put(SIM + 248, m.c.get(SIM + 248))
         m.step(18000)
         p.step(18000)
         if self.job is not None and p.pending is not None:

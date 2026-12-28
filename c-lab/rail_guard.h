@@ -66,7 +66,7 @@ static u32 rail_step(struct rail_guard *g, u32 now, u32 command,
 static u32 rail_request, rail_qualified, rail_phase;
 static u32 rail_service(void) {
   static struct rail_guard g;
-  if (!sim_read(968)) {
+  if (!STRICT_PEER && !sim_read(968)) {
     rail_request = rail_qualified = rail_phase = 0;
     if (g.seq || g.cause || g.command) {
       g.seq = g.cause = g.command = g.state = 0;
@@ -78,9 +78,30 @@ static u32 rail_service(void) {
     return 0;
   }
   u32 command = rail_request;
+#if STRICT_PEER
+  static u32 conversions, sample;
+  u32 target = target_voltage(command);
+  static u32 previous_level;
+  if (identity.family == 1 && command && command != previous_level && command <= 3 && !status.fault) {
+    previous_level=command;
+    u32 selector = command == 1 ? 3 : command == 2 ? 1 : 0;
+    /* Clear the high bit first, and assert the low bit before the high. */
+    gpio(6,2,0);
+    gpio(6,1,selector & 1);
+    if (selector & 2) gpio(6,2,1);
+  }
+  u32 result = adc(1);
+  if (*(volatile u32 *)0xbf809000u & 1u) {
+    sample = result;
+    ++conversions;
+  }
+  u32 volts = (sample * 7820u + 5000u) / 10000u;
+  u32 fault = rail_step(&g, status.ms, command, target, volts, conversions);
+#else
   u32 target = command && command <= 3 ? sim_read(960 + command) : 0;
   u32 volts = (adc(1) * 7820u + 5000u) / 10000u;
   u32 fault = rail_step(&g, status.ms, command, target, volts, sim_read(964));
+#endif
   rail_phase = fault ? R_TRIP : g.state;
   sim_out(972, rail_phase);
   sim_out(976, fault);

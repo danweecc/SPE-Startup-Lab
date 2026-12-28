@@ -58,7 +58,7 @@ def readback(side):
         return bytes(image[: (end + 4095) & ~4095])
 
 
-def build(watch=False, quiet=False):
+def build(watch=False, quiet=False, strict=False):
     OUT.mkdir(exist_ok=True)
     from tune_tables import generate_tune
 
@@ -73,8 +73,10 @@ def build(watch=False, quiet=False):
         from serial_layout import generate as transfer_maps
 
         transfer_maps(OUT / "transfer.inc")
-    for side in [1, 2]:
-        target = f"{side}watch" if watch else side
+    if strict and not watch:
+        raise ValueError("strict peer needs WATCH")
+    for side in ([2] if strict else [1, 2]):
+        target = "2strictwatch" if strict else f"{side}watch" if watch else side
         objects = []
         for src in (
             [
@@ -132,6 +134,7 @@ def build(watch=False, quiet=False):
                 "-Wall",
                 "-Werror",
                 f"-DROLE={side}",
+                f"-DSTRICT_PEER={int(strict)}",
                 "-DINTEGER_ONLY",
                 f"-DWATCH={int(watch)}",
                 "-c",

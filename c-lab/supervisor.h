@@ -3,6 +3,7 @@
 #include "lab.h"
 /* Only CPU1 owns the two active-low RF comparator inputs. */
 #if ROLE == 2
+#include "peer_profile.h"
 #include "rail_guard.h"
 #include "peer_board.h"
 static u32 peer_protection(void) {
@@ -12,7 +13,7 @@ static u32 peer_protection(void) {
     return PROTECT;
   /* Explicit virtual wiring and rail expected. Never infer the harness
      from a package name. Keep a separate injected supply failure. */
-  u32 watch = sim_read(959);
+  u32 watch = STRICT_PEER ? 0 : sim_read(959);
   if (watch & ~3u)
     return INVALID;
   if (watch & 2u)
@@ -26,12 +27,15 @@ static u32 peer_protection(void) {
   return 0;
 }
 #endif
+#if ROLE == 1
+#define PEER_ID sim_read(50)
+#endif
 static u32 supervisor(void) {
   static const u8 trip[] = {90,  77,  77,  107, 79,  79, 77, 77, 77, 79,
                             79,  79,  107, 107, 107, 90, 77, 77, 77, 77,
                             107, 107, 90,  90,  77,  79, 79, 79, 77, 107,
                             107, 107, 107, 107, 77,  77, 77};
-  u32 id = sim_read(50), f = adc(2), faults = 0;
+  u32 id = PEER_ID, f = adc(2), faults = 0;
   if (id >= sizeof trip)
     return INVALID;
 #if ROLE == 2

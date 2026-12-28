@@ -18,13 +18,13 @@ def trial(i):
         with TemporaryDirectory() as td:
             p = Path(td) / "bench.db"
             new_workspace(p, i)
-            r = Unified(p, True)
+            r = Unified(p, True, strict="--strict" in sys.argv)
             name = catalog()[i]["name"]
             r.frequency(7100)
             r.advance(150)
             r.pa = pa = VirtualPA(name, 8, 0.5, 25, supervised=True)
             pa.bridge = True
-            if "--board" in sys.argv:
+            if "--board" in sys.argv or "--strict" in sys.argv:
                 r.peer_board()
             r.advance(60)
             if side == 2:
@@ -32,7 +32,7 @@ def trial(i):
                 r.advance(160)
             uart(r, 13)
             r.advance(350)
-            if "--board" in sys.argv:
+            if "--board" in sys.argv or "--strict" in sys.argv:
                 r.dual_ptt(side, 1, 2)
             else:
                 r.p.port[5] = 0
@@ -40,7 +40,7 @@ def trial(i):
             target = r.m if side == 1 else r.p
 
             def take(label):
-                if "--board" in sys.argv:
+                if "--board" in sys.argv or "--strict" in sys.argv:
                     assert r.board_status()["mask"] == (side if label == "tx" else 3)
                     assert r.p.report()["fault"] == (0 if label == "tx" else 1)
                 rows.append(

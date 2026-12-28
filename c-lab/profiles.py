@@ -11,6 +11,19 @@ def generate(path):
         with (ROOT / name).open() as f:
             return list(csv.DictReader(f))
 
+    with (ROOT.parent / "hardware/power-study/power-path.csv").open() as f:
+        defaults = {
+            r["build"]: r
+            for r in csv.DictReader(f)
+            if r["case"] == "default" and r["step"] == "0"
+        }
+    with (path.parent / "p1.inc").open("w") as out_file:
+        for entry in json.loads((ROOT / "builds-lab.json").read_text()):
+            row = defaults[entry["name"]]
+            print(
+                "{" + ",".join(row[k] or "0" for k in ("low", "mid", "max")) + "},",
+                file=out_file,
+            )
     rows = load("cat-choices.csv")
     atu = load("atu-ranges-29.csv") + load("atu-ranges-extra.csv")
     blocks = {}

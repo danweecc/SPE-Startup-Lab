@@ -5,6 +5,21 @@ void reset_search(void);
 void trim(u32 k);
 int manual_save(u32 f);
 static u32 initialized, dirty_since;
+/* Strict bench only. Record selection on the virtual SPI1 device. */
+static void select_supply(u32 id, u32 level) {
+  static const u8 codes[][3] = {
+#include "build/p1.inc"
+  };
+  static u32 selected;
+  if (id >= sizeof codes/3 || level > 2 || (id == 25 && level == 2) ||
+      !codes[id][0] || selected == level+1 || status.fault || sim_read(37)) return;
+  u32 code = ee_read(0x80a3 + level);
+  if (code == 255) code = codes[id][level];
+  if (id == 6 || id == 28 || id == 34 || id == 35)
+    gpio(0, 64, level == 2);
+  *(volatile u32 *)0xbf805820u = 0x1200 | code;
+  selected = level+1;
+}
 /* Unified virtual tone generator. SIM179 holds Hz, zero for silence.
  * No per-cycle toggles, sleeps, queued clicks or interrupt work. */
 enum { QUIET, CLICK, ALERT, GAP, SECOND };
@@ -148,6 +163,7 @@ void combined(u32 tick) {
                    (id >= 16 && id <= 19) || id == 28 || id >= 34));
     initialized = 1;
   }
+  if (sim_read(1015)) select_supply(sim_read(50),sim_read(118));
   u32 checks = (sim_read(56) || !sim_read(38) ? 2 : 0) |
                (status.good < 2 ? 4 : 0) |
                (status.fault || ((pins(0) & 0xc000) != 0xc000) ? 8 : 0);
@@ -214,9 +230,13 @@ void combined(u32 tick) {
   displayed_hold = 0;
   if (key && clicks && sound == QUIET)
     tone(CLICK, 2400, 25);
-  if (tick && sim_read(113)) {
+  extern u32 counter_sample(void);
+  u32 gated = sim_read(1015);
+  u32 capture = tick && gated ? counter_sample() : 0;
+  if (tick && (gated ? capture : sim_read(113))) {
     /* Completed TMR4 gate. A multiplier of one or two selects 8 or 4 ms. */
-    u32 mult = sim_read(113), edges = sim_read(112);
+    u32 mult = gated ? capture >> 24 : sim_read(113);
+    u32 edges = gated ? capture & 0xffffffu : sim_read(112);
     if (mult > 2 || edges > 65535) {
       fail(INVALID);
       return;
@@ -243,7 +263,7 @@ void combined(u32 tick) {
       sim_out(V_KHZ, raw + (delta + (delta < 0 ? -500000 : 500000)) / 1000000);
     } else
       sim_out(V_KHZ, (raw * interval + 9000u) / 18000u);
-    sim_out(113, 0);
+    if (!gated) sim_out(113, 0);
   }
   u32 input = sim_read(37), rf = adc(2);
   u32 busy = input || rf || (sim_read(96) & 2) ||

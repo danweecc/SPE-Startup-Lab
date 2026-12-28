@@ -4,6 +4,8 @@
 
 The two experimental C applications run inside the virtual boards. Their purpose is to test a complete control decision, from a change at a simulated input to the resulting controller state. Both physical PA permission fields stay clear. These programs are unsuitable for installation on an amplifier.
 
+The [strict peer bench](../hardware/STRICT-PEER.md) checks CPU2 from its first instruction and exercises CPU1 timer and supply selection.
+
 See the [peripheral implementation audit](../hardware/PERIPHERAL-AUDIT.md) for the host dependencies, register comparisons and instructions for injecting a CPU2 fan fault.
 
 ## Follow a request through the pair
