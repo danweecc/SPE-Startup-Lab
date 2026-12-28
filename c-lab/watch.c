@@ -153,31 +153,17 @@ static u32 check_reports(u32 word) {
   return word;
 }
 
-static void service(void) {
 #if AUTONOMOUS
-  startup_transfer();
+extern u32 spi_waiting(void);
 #endif
-  protection_service();
-  u32 sample = (int)(status.ms - sample_at) >= 0;
-  if (sample)
-    sample_at = status.ms + 1;
-  u32 faults = supervisor();
-  if (faults)
-    latch(faults);
-  if (sim_read(63) && sim_read(128) == 2)
-    latch(PROTECT);
-  if (sim_read(V_ENABLE))
-    latch(INVALID);
-  if (sim_read(63) && sim_read(117)) {
-    sim_out(117, 0);
-    configure();
-    empty_target();
-    sim_out(42, 12);
-    extern void invalidate_route(void);
-    invalidate_route();
-  }
-  settings_tick();
-  u32 word = spi_read(), type = word >> 26;
+static void link_step(void) {
+#if AUTONOMOUS
+  u32 tx_credit=spi_waiting();
+  u32 word=tx_credit ? spi_read() : 0;
+#else
+  u32 word=spi_read();
+#endif
+  u32 type=word >> 26;
   if (sim_read(63)) {
     word = check_reports(word);
     type = word >> 26;
@@ -190,6 +176,9 @@ static void service(void) {
   /* Configuration refresh can outlast the peer timeout. During that
    * interval continue only the inhibited safety report. */
 #if AUTONOMOUS
+  /* Consume exactly one TX opportunity for each completed exchange.
+   * Check timeouts on timer-only passes without displacing pending data. */
+  if (tx_credit) {
   /* Continue exchanging IDs during lockout. Send the zero intent first.
    * A diagnostic echo cannot clear a fault or commit a restart. */
   static u32 fault_slot;
@@ -236,6 +225,10 @@ static void service(void) {
         latch(INVALID);
     }
   }
+#if AUTONOMOUS
+  else spi_send(0);
+  }
+#endif
   if (word)
     status.received = word;
   if (type == 7) {
@@ -269,6 +262,45 @@ static void service(void) {
              : ptt == 2 ? "PTT IN2 / INHIBIT"
                         : "PTT IDLE");
   }
+}
+
+#if AUTONOMOUS
+void link_idle(void) {
+  if (!spi_waiting()) return;
+  if (sim_read(139)==1 || sim_read(139)==3) {
+    (void)spi_read();
+    spi_send(0);
+    return;
+  }
+  link_step();
+}
+#endif
+
+static void service(void) {
+#if AUTONOMOUS
+  startup_transfer();
+#endif
+  protection_service();
+  u32 sample = (int)(status.ms - sample_at) >= 0;
+  if (sample)
+    sample_at = status.ms + 1;
+  u32 faults = supervisor();
+  if (faults)
+    latch(faults);
+  if (sim_read(63) && sim_read(128) == 2)
+    latch(PROTECT);
+  if (sim_read(V_ENABLE))
+    latch(INVALID);
+  if (sim_read(63) && sim_read(117)) {
+    sim_out(117, 0);
+    configure();
+    empty_target();
+    sim_out(42, 12);
+    extern void invalidate_route(void);
+    invalidate_route();
+  }
+  settings_tick();
+  link_step();
   /* The replacement peer reports every 2.5 ms. Do not complete a short
    * search on stale PTT/health while waiting for the legacy timeout. */
   u32 timeout = sim_read(63) ? 10 : 400;
@@ -353,8 +385,7 @@ void foreground(void) {
   extern void storage_tick(void);
   if (sim_read(139)==1) {
     inhibit_all();
-    (void)spi_read();
-    spi_send(0);
+    link_idle();
     if (sim_read(141)>=1 && sim_read(141)<=3) { storage_tick(); return; }
     if (status.fault || adc(0) || adc(2) || (pins(0)&0xc000)!=0xc000)
       sim_out(139,3);

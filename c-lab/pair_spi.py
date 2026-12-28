@@ -43,7 +43,7 @@ class PairSPI:
             self.stats["idle_slave"]+=1
         self.tx=[None,None]
 
-    def advance(self, ticks, stuck=False):
+    def advance(self, ticks, stuck=False, *, edge=False):
         if any(getattr(c,'domain',None) and c.domain.state!='running' for c in self.chips):
             if self.remaining: self.stats['clock_loss']+=1
             self.remaining=0
@@ -61,11 +61,14 @@ class PairSPI:
             else:
                 self.stats["frames"]+=1
                 for i,chip in enumerate(self.chips):
-                    if chip.spi or self.overrun[i]:
+                    if chip.spi or self.overrun[i] or (edge and chip.dispatch.spi_edge is not None):
                         self.overrun[i]=True
                         self.stats[f"overflow{i+1}"]+=1
                     else:
-                        chip.spi.append(self.frame[i])
+                        if edge:
+                            chip.dispatch.spi_edge=self.frame[i]
+                        else:
+                            chip.spi.append(self.frame[i])
             self.start()
             if not ticks:
                 return

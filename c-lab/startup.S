@@ -116,8 +116,18 @@ rx_irq:
 loop:
     lui $t0,0xa000
     lw $t1,0xc0($t0)
+#if ROLE == 1
+    bne $t1,$s0,1f
+    nop
+    jal link_idle
+    nop
+    j idle
+    nop
+1:
+#else
     beq $t1,$s0,idle
     nop
+#endif
     move $s0,$t1
     jal scan_tick
     nop

@@ -175,6 +175,7 @@ void spi2_irq(void) {
   spi_queue[spi_head]=word;
   spi_head=next;
 }
+u32 spi_waiting(void) { return spi_tail!=spi_head; }
 u32 spi_read(void) {
   if (spi_tail==spi_head) return 0;
   u32 word=spi_queue[spi_tail];
@@ -495,6 +496,7 @@ void hal_init(void) {
 #endif
 #if WATCH
 #if AUTONOMOUS && ROLE == 1
+  REG(0x5a20)=0; /* explicit idle until first master transfer */
   REG(0x81108)=12u<<24;
   REG(0x81044)=128;
   REG(0x81078)=128;

@@ -7,9 +7,13 @@ from lab import IO
 
 
 class Pair:
-    def __init__(self,i,page_test=False,*,journal=False,restart=None,seeds=None,cat_power=False,radio_modes=(0,0),cold=False,store=None,graphics=False,dark=False,clocks=None):
+    def __init__(self,i,page_test=False,*,journal=False,restart=None,seeds=None,cat_power=False,radio_modes=(0,0),cold=False,store=None,graphics=False,dark=False,clocks=None,events=False):
         from oscillator import domains
         self.clocks=domains(clocks) if clocks is not None else None
+        self.supply_mv=[3300,3300]
+        self.brownout=[False,False]
+        self.events=events
+        if events and not self.clocks: raise ValueError("Event scheduling requires clocks")
         if self.clocks:
             cold=True
         if (graphics and page_test) or (dark and not graphics):
@@ -86,6 +90,32 @@ class Pair:
     def get(self,k):
         return self.m.c.get(0x6040+4*(k if k<277 else k-928+277))
 
+    def rail(self,side,mv,*,trip=2500,release=2800):
+        """Illustrative local logic rail, independently powered peripherals.
+        Hold the MCU in reset until voltage recovers and its PLL relocks.
+        Thresholds are fault injection inputs, not measured BOR settings.
+        """
+        if (not self.clocks or side not in (1,2) or not 0<=mv<=3600
+                or not 0<trip<release<=3600):
+            raise ValueError("Expected clocked CPU and bounded rail in mV")
+        i=side-1
+        d=self.clocks[i]
+        self.supply_mv[i]=mv
+        if mv<trip:
+            self.brownout[i]=True
+            d.powered=False
+            d.advance(0)
+            self.wire.advance(0)
+        elif mv>=release:
+            d.powered=True
+
+    def pad(self,side,port,bit):
+        if not self.clocks or side not in (1,2):raise ValueError(side)
+        i=side-1
+        c=(self.m,self.p)[i]
+        if self.brownout[i] or c.defer_start:return 'Z'
+        return c.gpio.level(port,bit)
+
     def reset_cpu(self,side,*,independent=False):
         """Reset one core after watchdog expiry or an injected power loss. The SPI bus and external devices survive."""
         if side not in (1,2):
@@ -133,7 +163,10 @@ class Pair:
             for us in range(0,500,quantum_us):
                 self.time=(self.n-1)/2+us/1000
                 if self.clocks:
-                    self.clock_step((self.n-1)*500+us,stimulus,recover)
+                    if self.events:
+                        self.event_slice((self.n-1)*500+us,stimulus,recover)
+                    else:
+                        self.clock_step((self.n-1)*500+us,stimulus,recover)
                     continue
                 if stimulus:
                     stimulus(self,(self.n-1)*500+us)
@@ -149,35 +182,71 @@ class Pair:
                     else:
                         assert not c.c.get(0x118) and not c.dispatch.watchdog
 
+    def event_slice(self,us,stimulus,recover):
+        outer=left=self.delta
+        # Plant callbacks integrate a whole requested slice (r.delta).
+        # Running one callback with a shortened first event would lose time.
+        if stimulus and not any(self.brownout) and not (self.m.defer_start or self.p.defer_start):
+            stimulus(self,us)
+        while left:
+            span=left
+            for c,d in zip((self.m,self.p),self.clocks):
+                if not d.present or not d.powered: continue
+                if d.state!='running':
+                    ready=(d.config.start_us+d.config.lock_us)*36-d.age
+                    if ready>0: span=min(span,ready)
+                elif not c.dispatch.watchdog:
+                    due=(c.cp[11,0]-c.cp[9,0])&0xffffffff
+                    if due: span=min(span,d.until(due))
+            master=self.clocks[1]
+            if self.wire.remaining and master.present:
+                span=min(span,master.until(self.wire.remaining,peripheral=True))
+            self.delta=span
+            first=left==outer
+            self.clock_step(us if first else -1,None,recover)
+            left-=span
+        self.delta=outer
+
     def clock_step(self,us,stimulus,recover):
         chips=self.m,self.p
         ticks=[d.advance(self.delta) for d in self.clocks]
-        for c,d in zip(chips,self.clocks):
+        for i,d in enumerate(self.clocks):
+            if self.brownout[i] and d.state=='running':
+                if not chips[i].defer_start:self.reset_cpu(i+1,independent=True)
+                self.brownout[i]=False
+        chips=self.m,self.p
+        for i,(c,d) in enumerate(zip(chips,self.clocks)):
+            if self.brownout[i]:continue
             if c.defer_start and d.state=='running':
                 c.start_locked()
             if not c.defer_start:
                 d.pb_div=1<<((c.c.get(IO+0xf000)>>19)&3)
                 c.gpio.pwm(c)
-        if stimulus and not any(c.defer_start for c in chips):
+        if stimulus and not any(self.brownout) and not any(c.defer_start for c in chips):
             stimulus(self,us)
-        if not self.m.defer_start:
+        if not self.brownout[0] and not self.m.defer_start:
             self.divider.step(self,self.frequency_khz)
-        if us%10000==0 and not self.p.defer_start:
+        if us%10000==0 and not self.brownout[1] and not self.p.defer_start:
             for j in range(4):
                 if self.tach_mask&(1<<j):self.p.tach_edge(j,self.clocks[1].pb_ticks/36000)
         # CPU1 may service the preceding word before the in-flight SPI
         # transfer ends. Ordering by wall slice alone causes false overruns.
         early=early_wall=0
-        if self.wire.remaining and ticks[0][0] and ticks[1][1]:
+        if not self.events and self.wire.remaining and ticks[0][0] and ticks[1][1]:
             due=(self.m.cp[11,0]-self.m.cp[9,0])&0xffffffff
             if (0<due<=ticks[0][0] and
                 due*self.clocks[1].pb_hz < self.wire.remaining*self.clocks[0].count_hz):
                 early=due
                 early_wall=round(self.delta*due/ticks[0][0])
                 self.m.step(due,wall=early_wall)
-        self.wire.advance(ticks[1][1])
+        if self.events:
+            # Deliver the RX interrupt at the final PBCLK edge. Do not
+            # expose the received word to earlier UART or ADC service.
+            self.wire.advance(ticks[1][1],edge=True)
+        else:
+            self.wire.advance(ticks[1][1])
         for side,(c,(count,pb)) in enumerate(zip(chips,ticks),1):
-            if c.defer_start: continue
+            if self.brownout[side-1] or c.defer_start: continue
             for line in c.serial: line.advance(self.delta)
             if side==1:
                 c.step(count-early,wall=self.delta-early_wall)

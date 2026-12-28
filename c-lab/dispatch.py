@@ -27,6 +27,7 @@ class Dispatch:
                 self.running=True
             self.running=False
             m.u.hook_add(UC_HOOK_CODE,idle,None,BASE+IDLE,BASE+IDLE)
+        self.spi_edge=None
         self.stack = []
         self.events = {}
         self.trace = deque(maxlen=128)
@@ -242,6 +243,9 @@ class Dispatch:
             if m.domain is not None:
                 due=(m.cp[11,0]-m.cp[9,0])&0xffffffff
                 quantum=min(quantum,due or quantum)
+            if quantum==remaining and self.spi_edge is not None:
+                m.spi.append(self.spi_edge)
+                self.spi_edge=None
             self.advance(quantum)
             remaining -= quantum
         if self.profiling:

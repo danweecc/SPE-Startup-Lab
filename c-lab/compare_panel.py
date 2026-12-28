@@ -10,7 +10,7 @@ from bridge import Bridge
 from build import build,image_file
 
 class Session:
-    def __init__(self,mode="AUTO",index=7,path=None,*,workspace=None,dark=False,clocks=None):
+    def __init__(self,mode="AUTO",index=7,path=None,*,workspace=None,dark=False,clocks=None,events=False):
         full=mode=="AUTO Full"
         self.workspace=None
         self.probe=None
@@ -45,7 +45,7 @@ class Session:
             if full and workspace:
                 from auto_workspace import Workspace
                 self.workspace=Workspace(workspace,index,self.name)
-            r=self.r=Pair(index,clocks=clocks,cold=full,restart=self.workspace.image if self.workspace else None,
+            r=self.r=Pair(index,clocks=clocks,events=events,cold=full,restart=self.workspace.image if self.workspace else None,
                           journal=self.save_menu or bool(self.probe),graphics=self.graphics,dark=dark)
             r.advance(320,stimulus=self.supply)
             if self.workspace: self.workspace.checkpoint(r.m)
@@ -114,8 +114,11 @@ def main():
     parser.add_argument("--dark",action="store_true",help="Invert AUTO Full LCD")
     parser.add_argument("--clocks",nargs=2,type=float,metavar=("CPU1_PPM","CPU2_PPM"),
                         help="Use independent 8 MHz crystals in AUTO modes")
+    parser.add_argument("--events",action="store_true",help="Split AUTO steps at timer and SPI completion edges")
     args=parser.parse_args()
-    options=dict(workspace=args.workspace,dark=args.dark)
+    if args.events and not args.clocks:
+        parser.error("--events requires --clocks CPU1_PPM CPU2_PPM")
+    options=dict(workspace=args.workspace,dark=args.dark,events=args.events)
     if args.clocks:
         from oscillator import PLL
         options['clocks']=tuple(PLL(ppm=v) for v in args.clocks)

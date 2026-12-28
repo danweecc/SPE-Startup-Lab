@@ -1,5 +1,7 @@
 # Independent PIC32 clocks
 
+[Follow-up study of complete slot drift and foreground SPI replies](PHASE-STUDY.md)
+
 Offline experiments only. No physical connection, fuse image, updater or bootloader is involved. AUTO runs one replacement pair with different board profiles. Stock runs both original applications from each verified package. The non-Taurus 1K is outside this set.
 
 ## Try it

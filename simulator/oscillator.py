@@ -38,6 +38,7 @@ class Clock:
         self.config=config
         self.temperature=25.
         self.offset=0.
+        self.powered=True
         self.present=True
         self.age=self.wall=self.count=self.pb_ticks=0
         self.frac=int(config.phase*SCALE)
@@ -61,9 +62,24 @@ class Clock:
     def pb_hz(self):
         return self.count_hz*2/self.pb_div
 
+    def until(self,cycles,*,peripheral=False):
+        # Inverse of advance, rounded up to the next wall tick.
+        if cycles<=0: raise ValueError('Expected a positive cycle count')
+        rate=round(self.count_hz/WALL*SCALE)
+        if peripheral:
+            need=cycles*4*SCALE-self.pb_frac
+            rate*=8//self.pb_div
+        else:
+            need=cycles*SCALE-self.frac
+        return (need+rate-1)//rate
+
     def advance(self,ticks):
         if not isinstance(ticks,int) or ticks<0: raise ValueError('Expected nonnegative wall ticks')
         self.wall+=ticks
+        if not self.powered:
+            self.state='reset'
+            self.age=0
+            return 0,0
         if not self.present:
             self.age=0
             self.state='lost'

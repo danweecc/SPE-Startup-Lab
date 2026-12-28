@@ -1,5 +1,7 @@
 # Dual PIC32 C lab
 
+[Clock drift, SPI reply scheduling, pin comparison and reset tests](PHASE-STUDY.md)
+
 [Independent 8 MHz clocks, PLL startup, timed UART and SPI experiments](CLOCKS.md)
 
 [Peripheral startup comparison, clock, interrupts and GPIO](PERIPHERAL-INIT.md) · [Pin coverage by CPU](../hardware/init-study/pins.csv)
