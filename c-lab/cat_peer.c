@@ -398,16 +398,18 @@ void foreground(void) {
     status.fault |= LINK;
   u32 report = link_report(active);
   u32 slot = phase % 5;
+  // Strict lab pair only. Advance even when the measured value is steady.
+  u32 generation = STRICT_PEER ? (phase / 5) & 63 : 0;
   if (slot < 2)
-    spi_send(((5 + slot) << 26) | port[slot].khz | (port[slot].evidence << 17));
+    spi_send(((5 + slot) << 26) | (generation << 20) | port[slot].khz | (port[slot].evidence << 17));
   else if (slot == 2)
-    spi_send((7u << 26) | (status.fault ? 0x2000000 : 0) | report | 1);
+    spi_send((7u << 26) | ((generation & 3) << 14) | (status.fault ? 0x2000000 : 0) | report | 1);
   else if (slot == 3)
-    spi_send((16u << 26) | (dual() ? (epoch << 8) | owner : ((pins(5) & 4096) ? 0 : 1 + active)));
+    spi_send((16u << 26) | (generation << 20) | (dual() ? (epoch << 8) | owner : ((pins(5) & 4096) ? 0 : 1 + active)));
   else {
     u32 first = board_fixture() ? 1 : 0;
     u32 voltage = adc(first) & 1023;
-    spi_send((2u << 26) | voltage | ((adc(first + 1) & 1023) << 16));
+    spi_send((2u << 26) | (generation << 10) | voltage | ((adc(first + 1) & 1023) << 16));
   }
   status.state = status.fault ? FAULT : READY;
 }

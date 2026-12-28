@@ -31,6 +31,21 @@ static const u8 *source;
 static u32 op[40];
 // Each graphics page can be several frames behind, including across text mode.
 static u32 stale[2][2], mirror, meters;
+static unsigned short columns[2][64], composing[64];
+void tile_columns(u32 row, u32 groups) {
+  composing[row] |= groups;
+}
+
+// Defer this work out of the final scan-line composition pass.
+static u32 merge_due;
+static void merge_columns(void) {
+  merge_due = 0;
+  for (u32 j = 0; j < 64; ++j) {
+    columns[0][j] |= composing[j];
+    columns[1][j] |= composing[j];
+    composing[j] = 0;
+  }
+}
 
 static void command(u32 v) { op[tail++] = 256 | v; }
 static void arg(u32 n, u32 code) {
@@ -108,7 +123,10 @@ static void wake(void) {
 static void finish(u32 kind) {
   visible = kind;
   page = dest;
-  if (kind == GRAPH) stale[page][0] = stale[page][1] = 0;
+  if (kind == GRAPH) {
+    stale[page][0] = stale[page][1] = 0;
+    for (u32 j = 0; j < 64; ++j) columns[page][j] = 0;
+  }
   for (u32 i = 0; i < 128; i++)
     cache.live[i] = kind == TEXT ? cache.used[i] : 0;
   if (kind == TEXT)
@@ -215,6 +233,7 @@ static void schedule(void) {
     if (pos == 2560) {
       if (mirror) {
         stale[dest][0] = stale[dest][1] = 0;
+        for (u32 j = 0; j < 64; ++j) columns[dest][j] = 0;
         mirror = 0;
         phase = IDLE_LCD;
         sim_out(252, 0);
@@ -226,10 +245,17 @@ static void schedule(void) {
       phase = FLIP;
       return;
     }
-    u8 buf[32];
-    for (u32 j = 0; j < 32; j++)
-      buf[j] = dots(pos + j);
-    block(dest * 2560 + pos, buf, 32);
+    u32 row = pos / 40, offset = (pos % 40) / 4;
+    u32 bits = columns[dest][row] >> offset;
+    if (offset > 2) bits |= (u32)columns[dest][row+1] << (10-offset);
+    bits &= 255;
+    if (bits) {
+      u32 begin = 4 * __builtin_ctz(bits);
+      u32 len = 4 * (32 - __builtin_clz(bits)) - begin;
+      u8 buf[32];
+      for (u32 j = 0; j < len; j++) buf[j] = dots(pos + begin + j);
+      block(dest * 2560 + pos + begin, buf, len);
+    }
     pos += 32;
     return;
   }
@@ -251,6 +277,7 @@ static void schedule(void) {
 /* Called once per foreground pass. Keep the source buffer pinned during
  * the transfer. A trip can supersede an in-flight frame at a block boundary. */
 int tile_pending(void) {
+  if (merge_due) { merge_columns(); return 1; }
   if (!phase) {
     REG(0x7000) = 0x8f20;
     MODE = 0x02e3;
@@ -259,6 +286,8 @@ int tile_pending(void) {
       cache.index[j] = 0;
     for (u32 j = 0; j < 128; j++)
       cache.valid[j] = cache.live[j] = 0;
+    for (u32 j = 0; j < 64; ++j)
+      columns[0][j] = columns[1][j] = 1023;
     stale[0][0] = stale[0][1] = stale[1][0] = stale[1][1] = ~0u;
     phase = INIT;
     wake();
@@ -300,6 +329,7 @@ void tile_submit(const u8 *buf, u32 frame, u32 lo, u32 hi, u32 layout) {
   for (u32 i = 0; i < 128; i++)
     cache.used[i] = 0;
   pos = full = 0;
+  merge_due = 1;
   for (u32 i = 0; i < 2; ++i) {
     stale[i][0] |= lo;
     stale[i][1] |= hi;
@@ -313,6 +343,7 @@ void tile_submit(const u8 *buf, u32 frame, u32 lo, u32 hi, u32 layout) {
 /* A posted PMDIN read returns the preceding result. Check BUSY at every
  * boundary, return on the first not-ready sample and time out off-line. */
 void lcd_pump(void) {
+  if (merge_due) { merge_columns(); return; }
   if (!phase || phase == LOST || (phase == PLAN && !urgent))
     return;
   if ((int)(status.ms - until) >= 0) {

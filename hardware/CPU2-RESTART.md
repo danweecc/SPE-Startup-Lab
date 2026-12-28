@@ -1,5 +1,7 @@
 # CPU2 restart and missed PTT release
 
+[Charged supply interruption, warning timers and repeated SPI reports](CHARGED-RESTART.md)
+
 [Reset sequence](RESET-SEQUENCE.md) · [RF1 circuit](RF1-RESET.md) · [SPI2 scheduling](SPI-ARBITRATION.md) · [Replacement safety link](../c-lab/SAFETY-LINK.md)
 
 **All 37 original application pairs missed a simulated PTT release during CPU2 restart.** CPU1 continued to request bias even after fresh periodic reports arrived. RF1 is a control output. The experiment does not establish actual gate voltage, RF gain, relay position or transmitter output. Do not reproduce this fault on an amplifier.

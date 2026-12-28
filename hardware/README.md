@@ -1,5 +1,7 @@
 # SPE Expert hardware reference
 
+[Charged supply interruption, warning timers and repeated SPI reports](CHARGED-RESTART.md)
+
 [CPU2 restart, missed PTT release and the update reset path](CPU2-RESTART.md)
 
 [Supply sequencing, watchdog evidence, SPI2 restart and meter rendering](RESET-SEQUENCE.md)

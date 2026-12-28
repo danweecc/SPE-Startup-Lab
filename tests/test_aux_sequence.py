@@ -138,3 +138,53 @@ class Sequencing(unittest.TestCase):
         self.assertEqual(sum(int(r["screens"]) for r in rows), 518)
         for r in rows:
             self.assertEqual((r["result"],r["over_budget"]), ("PASS","0"))
+
+    def test_charged_restart(self):
+        for table, scenarios in (("charged", 5), ("dips", 5)):
+            rows = data(table)
+            end = {(r["build"],r["event"]):r for r in rows if float(r["ms"]) == 2500}
+            self.assertEqual(len(end), 37*scenarios)
+            for (_,event),r in end.items():
+                if event in ("release","dip2"):
+                    self.assertEqual((r["RF1"],r["mask"],r["enabled"],r["KOUT"]), ("0","3","1","1"))
+                if event == "isolated":
+                    self.assertEqual((r["RF1"],r["mask"],r["enabled"]), ("0","1","0"))
+                if event in ("main","both","dip1","dip12","dip21"):
+                    self.assertEqual((r["RF1"],r["enabled"]), ("1","0"))
+        pulses = [r for r in data("charged") if r["event"]=="release" and r["ms"]=="752.0"]
+        self.assertEqual(len(pulses),37)
+        self.assertTrue(all(r["mask"]=="1" for r in pulses))
+
+    def test_analog_interruptions(self):
+        rows = data("analog-dips")
+        self.assertEqual(len(rows),180)
+        for r in rows:
+            if "0" in (r["plus"], r["minus"], r["five"]):
+                self.assertEqual(r["bias"],"unknown")
+            if r["five"]=="0":
+                self.assertEqual((r["reset1"],r["reset2"],r["RF1"]),("1","1","Z"))
+
+    def test_trip_timing(self):
+        from collections import Counter
+        timers = data("trip-timers")
+        self.assertEqual(len({(r["build"],r["event"]) for r in timers}),74)
+        self.assertTrue(all(r["store"]==r["write_pc"] for r in timers))
+        self.assertEqual(Counter(int(r["ticks"]) for r in timers if r["event"]=="21"),
+                         {20:1,50:7,100:21,1000:8})
+        self.assertEqual(len(data("trip-delay")),148)
+
+    def test_repeated_reports(self):
+        for name,limit in (("repeated",15),("drop-sequence",12)):
+            rows = data(name)
+            self.assertEqual(len({(r["build"],r["tag"]) for r in rows}),185)
+            for r in rows:
+                self.assertLessEqual(float(r["fault_ms"]),limit)
+                self.assertEqual(r["after_resume"],"FAULT")
+
+    def test_columns(self):
+        rows = data("columns")
+        self.assertEqual(len(rows),111)
+        self.assertTrue(all(float(r["latency_ms"])<=56 for r in rows))
+        screens = data("lcd-columns")
+        self.assertEqual(sum(int(r["screens"]) for r in screens),518)
+        self.assertTrue(all((r["over_budget"],r["result"])==("0","PASS") for r in screens))

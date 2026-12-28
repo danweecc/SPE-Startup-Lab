@@ -102,18 +102,29 @@ static u32 pc_frame(void);
 /* Replacement pair only. Traffic in one slot cannot refresh another.
  * LINK is latched until restart, even if all reports resume. */
 static u32 reports_complete;
-static void check_reports(u32 type) {
+static u32 check_reports(u32 word) {
+  u32 type = word >> 26;
+  static u32 generation[5];
   static u32 seen, when[5], began;
   u32 now = status.ms;
   if (!seen) began = now;
   u32 i = type == 2 ? 0 : type == 5 ? 1 : type == 6 ? 2 :
           type == 7 ? 3 : type == 16 ? 4 : 5;
+  if (i < 5 && (sim_read(1015) & 0x10000)) {
+    u32 seq = i == 3 ? (word >> 14) & 3 : (word >> (i == 0 ? 10 : 20)) & 63;
+    u32 delta = (seq - generation[i]) & 63;
+    // Do not deliver duplicate/backward reports to the application.
+    if ((seen & (1u << i)) && (!delta || (i != 3 && delta >= 32))) {
+      word = 0;
+      i = 5;
+    } else generation[i] = seq;
+  }
   if (i < 5) {
     seen |= 1u << i;
     when[i] = now;
   }
   reports_complete = seen == 31;
-  if (!seen) return;
+  if (!seen) return word;
   for (i = 0; i < 5; ++i)
     if (now - ((seen & (1u << i)) ? when[i] : began) > SAFE_MS) {
       latch(LINK);
@@ -125,6 +136,7 @@ static void check_reports(u32 type) {
     sim_out(1004, 0);
     sim_out(1008, 0);
   }
+  return word;
 }
 
 static void service(void) {
@@ -149,8 +161,11 @@ static void service(void) {
   }
   settings_tick();
   u32 word = spi_read(), type = word >> 26;
+  if (sim_read(63)) {
+    word = check_reports(word);
+    type = word >> 26;
+  }
   observe_ack(word);
-  if (sim_read(63)) check_reports(type);
   /* Configuration refresh can outlast the peer timeout. During that
    * interval continue only the inhibited safety report. */
   if (armed && (previous != intent() || (word && status.fault) ||

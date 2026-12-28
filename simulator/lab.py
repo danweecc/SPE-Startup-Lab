@@ -374,6 +374,20 @@ class Rig:
         self.n = 0
         self.spi_restart = None
         self.frame_model = None
+        self.held_reset = [False, False]
+
+    def hold_reset(self, i, hold):
+        """Independent virtual reset, between core execution contexts.
+        Keep external CPU1 peripherals powered across logic-only loss.
+        """
+        if self._parallel is not None:
+            raise RuntimeError("change reset between execution contexts")
+        if hold and not self.held_reset[i]:
+            bus, pots = self.m.i2c, self.m.pots
+            self.reset_cpu(i)
+            if not i:
+                self.m.i2c, self.m.pots = bus, pots
+        self.held_reset[i] = bool(hold)
 
     def reset_cpu(self, i):
         if self.observer:self.observer.reset()
@@ -478,6 +492,9 @@ class Rig:
 
     def cores(self, parallel=False):
         """C timer, arbitration, ISR and foreground execution, offline only."""
+        if any(self.held_reset):
+            from contextlib import nullcontext
+            return nullcontext(self)
         from core_loop import cores
         return cores(self, parallel)
 
@@ -506,7 +523,14 @@ class Rig:
             if self.board.pa_model:
                 self.board.pa_model.inject(self.board)
         if self.heat:self.heat.inject(self)
-        if self._parallel is None:
+        if any(self.held_reset):
+            if self._parallel is not None:
+                raise RuntimeError("held reset requires sequential execution")
+            if not self.held_reset[0]:
+                m.step(self.delta)
+            if not self.held_reset[1]:
+                p.step(self.delta)
+        elif self._parallel is None:
             m.step(self.delta)
             p.step(self.delta)
         else:

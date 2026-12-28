@@ -434,8 +434,13 @@ void draw_step(void) {
     for (u32 i = 0; i < 30; i++)
       line[i] ^= 255;
   u32 diff = 0;
-  for (u32 i=0; i<30; ++i)
-    diff |= line[i] ^ panel[back^1][30*y+i];
+  const u8 *old = panel[back^1] + 30*y;
+  for (u32 i = 0, bit = 1; i < 30; i += 3, bit <<= 1)
+    if ((line[i] ^ old[i]) | (line[i+1] ^ old[i+1]) | (line[i+2] ^ old[i+2]))
+      diff |= bit;
+  // Three packed bytes map exactly to four 6-dot controller columns.
+  extern void tile_columns(u32, u32);
+  if (diff) tile_columns(y, diff);
   if (diff) rows[y >> 5] |= 1u << (y & 31);
   changed |= diff;
   if (++y == 64) {

@@ -98,3 +98,27 @@ def bias_balance(rails, *, buffer_v, trip_v, diode_v=0.65, five_v=5.0):
     # R19 and R24 are 1 k each. R25 is 100 k. D8 is reverse biased
     # here. R23 and C10 cannot be omitted at arbitrary TP11 voltages.
     return trip_v - ref + max(0, buffer_v - diode_v - ref) - ref/100
+
+
+def apply_rails(rig, rails):
+    """Offline 2K reference between execution windows. Caller controls timing.
+
+    Logic-only loss leaves external latches powered. Losing +5 invalidates
+    the downstream logic supplies. No physical BOR thresholds are assumed.
+    """
+    if not rig.board.profile["rails"]:
+        raise ValueError("Auxiliary rail ADC routing requires the 2K fixture")
+    rig.hold_reset(0, rails.reset1 or not (rails.five and rails.logic1))
+    rig.hold_reset(1, rails.reset2 or not (rails.five and rails.logic2))
+    rig.p.adc[3:6] = [930 if ok else 0 for ok in (rails.plus, rails.minus, rails.five)]
+
+
+def observe_rails(rig, rails):
+    """Use actual simulated commands and stored rail energy for the snapshot."""
+    model = rig.board.pa_model
+    if model is None:
+        raise ValueError("A charged supply fixture is required")
+    pin = "Z" if rig.held_reset[0] or 5 not in rig.m.lines else (
+        "H" if rig.m.lines[5] & 2 else "L")
+    return replace(rails, rf1=pin, reset1=rig.held_reset[0], reset2=rig.held_reset[1],
+                   drain=model.rail > 0)
