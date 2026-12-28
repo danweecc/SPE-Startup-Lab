@@ -82,10 +82,18 @@ static u32 board_supervise(u32 id) {
       missing |= 1u << i;
   }
   u32 heat = adc(0);
+  /* Virtual AN0 is initially unpopulated on some fixtures. Once
+   * populated, reject sustained loss, allowing a brief ADC dropout. */
+  static u32 have_heat, last_heat;
+  if (heat && heat < 1023) {
+    have_heat = 1;
+    last_heat = status.ms;
+  }
+  u32 lost = STRICT_PEER && have_heat && status.ms - last_heat >= 20;
   u32 module = big ? adc(8) : 0;
   u32 reason = big && (pins(0) & 0x4000)                      ? PB_SUPPLY
                : big && id != 24 && id != 26 && module >= 160 ? PB_MODULE
-               : heat >= 225                                  ? PB_HEAT
+               : lost || heat >= 225                          ? PB_HEAT
                : missing                                      ? PB_FAN
                                                               : 0;
   if (!board_reason && reason)

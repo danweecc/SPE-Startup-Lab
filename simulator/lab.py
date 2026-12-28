@@ -383,10 +383,16 @@ class Rig:
         if self._parallel is not None:
             raise RuntimeError("change reset between execution contexts")
         if hold and not self.held_reset[i]:
-            bus, pots = self.m.i2c, self.m.pots
+            external = self.m
             self.reset_cpu(i)
             if not i:
-                self.m.i2c, self.m.pots = bus, pots
+                self.m.i2c, self.m.pots = external.i2c, external.pots
+                # Logic reset alone does not remove the panel supply. Keep
+                # the buffer backing the new native memory view in place.
+                self.m.lcd[:] = external.lcd
+                self.m.pointer = external.pointer
+                self.m.args[:] = external.args
+                self.m.led = external.led
         self.held_reset[i] = bool(hold)
 
     def reset_cpu(self, i):

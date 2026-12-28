@@ -135,6 +135,37 @@ class Unified(Pair):
         self.pages.attach(self.m)
         self.advance(10)
 
+    def standby_restart(self):
+        """Explicit paired wake for the strict supervised test fixture only."""
+        if not (self.strict and self.board_active and self.pa and self.pa.supervised
+                and self.mode == "OFF"):
+            raise ValueError("Requires supervised OFF")
+        b = self.board_status()
+        if (not self.p.port[5] & 4096 or not self.p.port[3] & 0x4000
+                or self.forced or self.auto_pins or any(self.m.adc[2:5])
+                or (self.pa.bridge and any(self.m.adc[:2]))
+                or self.get(137) == 1 or self.get(181) or self.transfer is not None
+                or self.saving is not None or self.get(960) or self.get(992)
+                or self.get(1000) or self.get(1004) or not self.get(1008)
+                or b["mask"] != 3 or b["cause"] != "none" or b["alarm"]
+                or not 0 < b["an0"] < 225 or b["tach"] != 15):
+            raise ValueError("Await idle inputs, storage, discharge and both inhibits")
+        pa = self.pa
+        self.reset("power-on")
+        self.pa = pa
+        self.peer_board(temperature=b["an0"], module=b["an8"], tach=b["tach"])
+        # Require a new inhibited response from the replacement pair.
+        for _ in range(160):
+            self.step()
+            if self.mode == "FAULT" or self.get(960) or self.get(992):
+                break
+            if (self.mode in ("HOLD", "STANDBY") and self.get(38) == 1 and self.get(1008) and
+                    self.board_status()["mask"] == 3 and not self.get(1000)):
+                return
+        self.recovery_failed = True
+        self.put(110, 6)
+        raise RuntimeError("Paired startup unconfirmed")
+
     def reset(self, reason=None):
         if reason is None:
             reason = (
@@ -981,7 +1012,10 @@ class CombinedServer(Server):
             if cmd == "reset":
                 if r.mode not in ("FAULT", "OFF"):
                     raise ValueError("shutdown first")
-                r.reset()
+                if r.strict and r.board_active and r.mode == "OFF":
+                    r.standby_restart()
+                else:
+                    r.reset()
             elif cmd == "cancel":
                 if r.mode == "TUNING":
                     r.panel_press(9)

@@ -177,7 +177,7 @@ static void service(void) {
     if (config <= 0x7ffff && ((config >> 8) & 127) <= (sim_read(61) ? 7 : 6)) {
       /* The legacy 0x23 slot stays standby-only. Supervised pairs use 0x3C. */
       spi_send(armed && slot == 2 ? safety_word()
-               : slot == 4 ? (59u<<26) | (1u<<24) | (sim_read(1015) & 0x3fff)
+               : slot == 4 ? (59u<<26) | (1u<<24) | ((sim_read(50) & 63u)<<14) | (sim_read(1015) & 0x3fff)
                : slot == 3   ? pc_frame()
                : slot == 2 ? 0x8c002202u | (sim_read(41) & 1)
                            : ((33u + slot) << 26) | config);

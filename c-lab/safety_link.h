@@ -92,7 +92,17 @@ static void sample_owner(void) {
   owner = locked ? 3 : raw;
 }
 static void receive_command(u32 w) {
-  if (STRICT_PEER && (w >> 26) == 59 && (w & 0x3ffc000u) == 0x1000000u) {
+  if (STRICT_PEER && (w >> 26) == 59 && (w & 0x3f00000u) == SAFE_TAG) {
+    /* Private paired lab protocol only. Never accept routing or power
+     * commands for a different profile, even if the previous route matched. */
+    if (((w >> 14) & 63u) != PEER_ID) {
+      have_routes = 0;
+      status.fault |= LINK;
+      rail_request = command_bits = 0;
+      sim_out(960, 0);
+      board_finish(3);
+      return;
+    }
     radio_modes[0] = (w >> 8) & 7;
     radio_modes[1] = (w >> 11) & 7;
     routes = (w & 255) << 4;
@@ -118,7 +128,7 @@ static void receive_command(u32 w) {
       echo_epoch = (w >> 16) & 255;
       command_bits = w & 15;
       active = (command_bits >> 2) & 1;
-      rail_request = status.fault ? 0 : command_bits & 3;
+      rail_request = status.fault || (STRICT_PEER && !have_routes) ? 0 : command_bits & 3;
       sim_out(960, rail_request);
     }
   }
