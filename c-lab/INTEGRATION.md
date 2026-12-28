@@ -1,5 +1,7 @@
 # AUTO Full and CPU2 integration
 
+For the subsequent scheduling changes, current LCD measurements and remaining hardware gaps, see the [peripheral audit](PERIPHERAL-INIT.md).
+
 **Simulator only.** This is replacement code for two simulated PIC32s. The 37 profiles cover 13 1.3K-FA, 13 1.5K-FA, four 1.5K Taurus, one 1K Taurus and six 2K-FA applications. The early non-Taurus 1K-FA is outside this set. Profile names identify the archived builds used as references. These tests execute our compiled pair with different board data. No original firmware image is required.
 
 ## Run the combined panel

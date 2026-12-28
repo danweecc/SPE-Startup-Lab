@@ -1,5 +1,7 @@
 # Dual PIC32 C lab
 
+[Peripheral startup comparison, clock, interrupts and GPIO](PERIPHERAL-INIT.md) · [Pin coverage by CPU](../hardware/init-study/pins.csv)
+
 [Run AUTO Full and inspect the 37-profile integration results](INTEGRATION.md)
 
 [WATCH and AUTO qualification across 37 profiles](QUALIFICATION.md) · [Run the complete simulator suite](qualify.py)

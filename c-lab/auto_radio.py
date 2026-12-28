@@ -33,6 +33,8 @@ def run(i,side=0,mode=1,scenario="normal",store=None):
     # Missing reply cannot authorize an override. Wait for a retry.
     if mode!=1:
         r.key(13)
+        # Incomplete/bad digits and a frame for an unrelated address.
+        r.p.rx[port].extend(bytes([254,254,224,101,20,10,1,0x73,253]) if civ else b'PC0x3;')
         advance(1500)
         tx=bytes(r.p.tx[port])
         assert tx.count(query)>=2 and not re.search(rb'PC[0-9]{3};',tx)
@@ -141,6 +143,19 @@ def run(i,side=0,mode=1,scenario="normal",store=None):
 
 
 def cases():
+    yield from original_cases()
+    for i in range(37):
+        modes=[1,2]
+        if any(x['radio']=='YAESU' and x['model_code']=='13' and x['bit7']!='1' for x in choices(i)):
+            modes.append(3)
+        if (layout(i)&255)>=100:
+            modes.append(4)
+        for mode in modes:
+            for side in (0,1):
+                yield i,side,mode,('normal','drop','edit')[(i+side+mode)%3]
+
+
+def original_cases():
     for i in range(37):
         yield i,0,1
         yield i,0,1,'drop'
@@ -163,6 +178,6 @@ if __name__=='__main__':
     with ProcessPoolExecutor(7) as pool,open(sys.argv[1],"w",newline="") as f:
         w=csv.writer(f,lineterminator="\n")
         w.writerow("profile build input radio target original set_restore_frames scenario audit".split())
-        for row in pool.map(trial,cases()):
+        for row in pool.map(trial,dict.fromkeys(cases())):
             w.writerow(row)
             f.flush()

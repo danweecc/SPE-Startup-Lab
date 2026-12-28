@@ -401,12 +401,21 @@ void foreground(void) {
       config_tick();
     capture_state();
     extern void telemetry_tick(void);
+#if AUTO_GRAPHICS
+    u32 before_telemetry=sim_read(135);
+#endif
     telemetry_tick();
     // Avoid combining a DMA page submission and scan-line composition.
     // The idle PMP pump continues to drain the pinned frame.
     // Keep large dashboard replies and LCD composition in separate slices.
-    if (!dashboard_reply && (sim_read(133) & 1) && (status.fault || sim_read(137) != 1 ||
-                               sim_read(141) != 2))
+    if (!dashboard_reply && (sim_read(133) & 1) &&
+#if AUTO_GRAPHICS
+        /* A settings commit can still be active while the journal status
+         * is changing. Defer composition, never protection or PMP timeout. */
+        (status.fault || (!serviced && !sim_read(42) && sim_read(141)!=2 &&
+                         sim_read(135)==before_telemetry)) &&
+#endif
+        (status.fault || sim_read(137) != 1 || sim_read(141) != 2))
       draw_step();
 #if AUTO_GRAPHICS
     /* A bounded foreground slice. No host jump into the idle pump. */

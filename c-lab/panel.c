@@ -1,5 +1,6 @@
 /* Portable monochrome renderer. One scan line per guest foreground pass. */
 #include "state.h"
+#include "glyph_row.h"
 
 #include "build/panel.inc"
 static Operating view;
@@ -18,9 +19,7 @@ static void text(u32 x, u32 top, const char *s) {
     return;
   for (; *s; s++, x += 6) {
     u8 row = font6[8 * (*s - 32) + y - top];
-    for (u32 i = 0; i < 6; i++)
-      if (row & (32 >> i))
-        pixel(x + i);
+    glyph_row(line,x,row);
   }
 }
 static void number(u32 x, u32 top, u32 v, u32 width, u32 places, u32 n) {
@@ -340,6 +339,11 @@ void draw_step(void) {
   // Compose into the other buffer while PMP drains the pinned frame.
   // A superseded frame is never queued behind a newer on-screen update.
   int pending=tile_pending();
+#if AUTO_GRAPHICS
+  /* The pinned page cannot accept another submission. Planning and
+   * urgent warning arbitration above still run every display pass. */
+  if (pending) return;
+#endif
   static u32 idle_skip;
   if (idle_skip && !status.fault && state_now.value[FREQ] == view.value[FREQ] &&
       state_now.value[MODE] == view.value[MODE] && sim_read(152) == inverted) {
