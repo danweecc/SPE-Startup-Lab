@@ -91,6 +91,53 @@ class StrictEvidence(unittest.TestCase):
             self.assertEqual(x["mode"], "FAULT")
             self.assertLess(float(x["inhibited_ms"]), float(x["fault_ms"]))
 
+    def test_p0_curves(self):
+        def lookup(table):
+            return {(x["build"], x["level"]): x for x in data(table)}
+
+        old = lookup("strict-study/gates.csv")
+        new = lookup("p0-study/gates.csv")
+        self.assertEqual(old.keys(), new.keys())
+        self.assertEqual(sum(x["P0_base"] != x["P0_stock"] for x in old.values()), 83)
+        rows = data("p0-study/stock.csv")
+        self.assertEqual(len(rows), 110)
+        self.assertEqual(len({x["steps"] for x in rows}), 12)
+        for row in rows:
+            key = row["file"], row["level"]
+            self.assertEqual(row["command"], old[key]["P0_stock"])
+            self.assertEqual(new[key]["P0_command"], row["command"])
+            self.assertEqual(row["diffs"], "0")
+            curve = dict(tuple(map(int, p.split("="))) for p in row["steps"].split())
+            offset = curve[max(t for t in curve if t <= 24)]
+            self.assertEqual(int(row["base"]) - offset, int(row["command"]))
+            self.assertEqual(curve[max(curve)], 0)
+            if row["extra"]:
+                self.assertEqual(int(row["extra"].split("=")[1]), 113 - offset)
+        tracking = data("p0-study/tracking.csv")
+        self.assertEqual({x["build"] for x in tracking}, self.stock.keys())
+        self.assertEqual(sum(int(x["comparisons"]) for x in tracking), 2200)
+
+    def test_rf1_and_mute(self):
+        for name, count in (("sequence", 8), ("adjacent", 2), ("faults", 8), ("overlap", 24)):
+            rows = data(f"p0-study/{name}.csv")
+            self.assertEqual(Counter(r["build"] for r in rows), {k: count for k in self.stock})
+        for x in data("p0-study/sequence.csv"):
+            transmitting = x["stage"] in ("key", "rekey")
+            self.assertEqual(int(x["RF1"]), int(not transmitting))
+            self.assertEqual(int(x["bias"]), int(transmitting))
+            self.assertEqual(int(x["watts_present"]), int(transmitting))
+        for x in data("p0-study/adjacent.csv"):
+            self.assertFalse(x["input_overlap_ms"] or x["output_overlap_ms"])
+            self.assertFalse(x["RF1_low_ms"])
+            if x["mute"] == "True":
+                self.assertEqual(x["mode"], "HOLD")
+                self.assertNotEqual(x["before"], x["keyed"])
+                self.assertLess(float(x["zero_output_ms"]), float(x["pending_ms"]))
+            else:
+                self.assertEqual(x["mode"], "FAULT")
+                self.assertFalse(x["pending_ms"] or x["last_command_ms"])
+                self.assertEqual(x["before"], x["keyed"])
+
     def test_requalification(self):
         for x in self.cases("sequence", 8):
             if x["stage"] == "sag":

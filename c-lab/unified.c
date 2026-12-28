@@ -18,7 +18,11 @@ static void select_supply(u32 id, u32 level) {
   static const u8 drive[][3][11] = {
 #include "build/p0.inc"
   };
-  static u32 selected, last_drive, started;
+  /* Column zero marks LOW reduction support, then corrections for 0..34 C. */
+  static const u8 correction[][3][36] = {
+#include "build/p0_temp.inc"
+  };
+  static u32 selected, last_drive, started, base, trim, sent;
   if (id >= sizeof codes / 3 || level > 2 || (id == 25 && level == 2) ||
       status.fault || sim_read(37) || adc(2))
     return;
@@ -31,16 +35,28 @@ static void select_supply(u32 id, u32 level) {
   }
   u32 small = codes[id][0] != 0, width = small ? 11 : 10;
   u32 band = status.band;
-  if (!small && band >= 4)
-    --band;
-  if (!small && status.band == 3)
-    band = 0;
-  if (band && band <= width && last_drive != level * 16 + band) {
-    u32 code = ee_read(0x805f + width * level + band - 1);
-    if (code > 250)
-      code = drive[id][level][band - 1];
-    pot(0, code);
-    last_drive = level * 16 + band;
+  /* Display order inserts 60 m before 40 m. Calibration appends it. */
+  if (band >= 4) --band;
+  else if (band == 3) band = small ? 11 : 0;
+  if (band && band <= width) {
+    const u8 *row = correction[id][level];
+    u32 key = 1 + (id << 6) + level * 16 + band;
+    if (last_drive != key) {
+      base = ee_read(0x805f + width * level + band - 1);
+      if (base > 250) base = drive[id][level][band - 1];
+      trim = row[0] ? ee_read(0x80a6 + band - 1) : 0;
+      if (trim > base) trim = 0;
+      last_drive = key;
+      sent = 0;
+    }
+    u32 temp = (322 * adc(5) + 555) / 1000;
+    u32 sub = trim + (temp < 35 ? row[temp + 1] : 0);
+    /* Avoid wrapping an invalid cold calibration to a large SPI byte. */
+    u32 value = base > sub ? base - sub : 0;
+    if (sent != value + 1) {
+      pot(0, value);
+      sent = value + 1;
+    }
   }
   if (!small || selected==level+1) return;
   u32 code=ee_read(0x80a3+level);
@@ -133,6 +149,10 @@ static void show(u32 next) {
   if (next != U_TUNE) sim_out(1020, 0);
   if (mode != next)
     redraw = 1;
+  /* Offline strict plant only. Keep the PA grant permanently zero. */
+  if (sim_read(1015) & 0x10000)
+    gpio(5, 2, next != U_TX || status.fault || protection_pending() ||
+         (pins(0) & 0xc000) != 0xc000);
   mode = next;
   sim_out(110, next);
   sim_out(960, operate && next != U_FAULT && next != U_OFF ? sim_read(118) + 1 : 0);

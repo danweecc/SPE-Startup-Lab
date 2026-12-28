@@ -95,6 +95,55 @@ class Strict(unittest.TestCase):
             self.assertTrue(r.p.strict)
             self.assertFalse(r.p.report()["permit"])
 
+    def test_low_reduction_and_tracking(self):
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+
+        from peer_trials import Unified, new_workspace
+
+        for base, trim, expected in ((120, 7, 110), (120, 121, 117), (5, 5, 0)):
+            with TemporaryDirectory() as td:
+                path = Path(td) / "lab"
+                new_workspace(path, 7)
+                r = Unified(path, strict=True)
+                r.m.ee[0x8061] = base
+                r.m.ee[0x80A8] = trim
+                before = bytes(r.m.ee)
+                r.frequency(7100)
+                r.advance(120)
+                self.assertEqual(r.m.pots[0], expected)
+                r.m.adc[5] = 120
+                r.advance(20)
+                self.assertEqual(r.m.pots[0], base - (trim if trim <= base else 0))
+                self.assertEqual(bytes(r.m.ee), before)
+
+    def test_rf1_overrides_tx(self):
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+
+        from peer_trials import Unified, VirtualPA, catalog, new_workspace, uart
+
+        with TemporaryDirectory() as td:
+            path = Path(td) / "test"
+            new_workspace(path, 7)
+            r = Unified(path, strict=True)
+            r.frequency(7100)
+            r.advance(110)
+            r.pa = VirtualPA(catalog()[7]["name"], 8, 0.5, 25, supervised=True)
+            r.peer_board()
+            r.advance(60)
+            uart(r, 13)
+            r.advance(350)
+            r.dual_ptt(1, 1, 2)
+            r.advance(70)
+            self.assertGreater(r.pa.output["watts"], 0)
+            # Isolate the plant for one tick, keeping the TX indication.
+            r.m.lines[5] |= 2
+            r.pa.tick(r)
+            self.assertEqual(r.mode, "TX")
+            self.assertFalse(r.pa.output["bias_request"])
+            self.assertFalse(r.pa.output["watts"])
+
     def test_pot_frame_and_feedback(self):
         from pathlib import Path
         from tempfile import TemporaryDirectory
@@ -116,7 +165,7 @@ class Strict(unittest.TestCase):
             r.advance(60)
             uart(r, 13)
             r.advance(350)
-            self.assertEqual(r.m.pots, [52, 95])
+            self.assertEqual(r.m.pots, [50, 95])
             self.assertIsNone(r.m.pot_pending)
             self.assertTrue(r.m.lines[6] & 4096)
             self.assertEqual(r.pa.output["target_v"], 36)

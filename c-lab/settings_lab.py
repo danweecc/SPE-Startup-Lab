@@ -48,7 +48,7 @@ class Pair:
         i, n, data, _ = self.snapshot
         if self.job is not None and self.job[0] != i:
             raise ValueError("wrong package")
-        self.m = m = guest(i, data)
+        self.m = m = guest(i, data, strict=getattr(self, "strict", False))
         if self.job is None:
             m.c.put(SIM + 244, 1)
         for _ in range(12):

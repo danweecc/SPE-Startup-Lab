@@ -38,6 +38,20 @@ def generate(path):
                 ]
                 levels.append("{" + ",".join(map(str, codes)) + "}")
             print("{" + ",".join(levels) + "},", file=f)
+    with (ROOT.parent / "hardware/p0-study/stock.csv").open() as f:
+        paths = {(int(r["id"]), int(r["level"])): r for r in csv.DictReader(f)}
+    with (path.parent / "p0_temp.inc").open("w") as f:
+        for i in range(len(defaults)):
+            print("{", file=f)
+            for level in range(2 if i == 25 else 3):
+                row = paths[i, level]
+                changes = dict(tuple(map(int, p.split("="))) for p in row["steps"].split())
+                assert max(changes) <= 35 and changes[max(changes)] == 0
+                curve = [int(bool(row["extra"]))]
+                for t in range(35):
+                    curve.append(changes.get(t, curve[-1]))
+                print("{" + ",".join(map(str, curve)) + "},", file=f)
+            print("},", file=f)
     rows = load("cat-choices.csv")
     atu = load("atu-ranges-29.csv") + load("atu-ranges-extra.csv")
     blocks = {}

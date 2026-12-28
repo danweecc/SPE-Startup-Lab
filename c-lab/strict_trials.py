@@ -21,13 +21,16 @@ def trial(i):
         initial = bytes(r.m.ee)
 
         def guard(u, op, a, size, val, data):
-            raise AssertionError(f"CPU1 used injected count at {a:x}")
+            raise AssertionError(f"CPU1 used injected data at {a:x}")
 
         r.m.u.hook_add(
             UC_HOOK_MEM_READ | UC_HOOK_MEM_WRITE,
             guard,
             begin=SIM + 112 * 4,
             end=SIM + 114 * 4 - 1,
+        )
+        r.m.u.hook_add(
+            UC_HOOK_MEM_READ | UC_HOOK_MEM_WRITE, guard, begin=SIM + 200, end=SIM + 203
         )
         counts = []
         for khz in (1900, 7100, 14050, 14051, 28500, 50500, 0, 7100):
@@ -63,6 +66,13 @@ def trial(i):
                 r.advance(50)
             level = r.get(118)
             b = stock[level]
+            assert r.m.pots[0] == int(b["P0"]), (
+                name,
+                level,
+                r.m.pots,
+                b["P0"],
+                r.m.adc[5],
+            )
             p1 = r.m.pots[1]
             assert r.pa.output["target_v"] == r.pa.rails[level]
             assert (r.p.lines[5] & 1) == int(large)
@@ -113,7 +123,7 @@ if __name__ == "__main__":
     with ProcessPoolExecutor(5) as pool, open(sys.argv[1], "w", newline="") as f:
         w = csv.writer(f, lineterminator="\n")
         w.writerow(
-            "build level gate_ms multiplier k1900 k7100 k14050 k14051 k28500 k50500 loss return P1 RG10 RA6 min_capture_reads feedback_dV P0_base P0_stock RF0 target_V".split()
+            "build level gate_ms multiplier k1900 k7100 k14050 k14051 k28500 k50500 loss return P1 RG10 RA6 min_capture_reads feedback_dV P0_command P0_stock RF0 target_V".split()
         )
         for rows in pool.map(trial, range(len(catalog()))):
             w.writerows(rows)

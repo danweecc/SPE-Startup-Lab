@@ -33,6 +33,7 @@ void protection_edge(u32 cause) {
   SFR(0x1034) = cause == 1 ? 0x8000 : 0x80000;
   __asm__ volatile(".globl irq_ack_done\nirq_ack_done: nop" ::: "memory");
   status.permit = 0;
+  gpio(5, 2, 1);
   u32 i = cause - 1, head = produced[i];
   ++history.edges[i];
   volatile struct sample *s = &queue[i][head % DEPTH];

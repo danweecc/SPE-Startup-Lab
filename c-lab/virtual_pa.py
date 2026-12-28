@@ -97,6 +97,14 @@ class VirtualPA:
         if self.supervised and self.override_v is not None:
             self.rail = self.override_v
         tx = r.mode == "TX" and not (r.p.port[5] & 4096) and not r.get(96)
+        if self.selector:
+            # Strict plant observes the CPU1 latch, PTT pin and contacts.
+            # RA7 is monitored only. Its physical destination remains unresolved.
+            settled = not r.contacts.pending and all(
+                r.contacts.actual.get(k, False) == v
+                for k, v in r.contacts.command.items()
+            )
+            tx = settled and not (r.m.lines.get(5, 2) & 2) and not (r.p.port[5] & 4096)
         if getattr(r, "transfer", None) is not None:
             tx = tx and r.get(182) == r.get(183) == 3 and not r.get(180)
         if self.bridge:

@@ -1,6 +1,6 @@
 # LCD bus and redraw costs across 37 PIC32 application pairs
 
-The observed interface is **8-bit parallel**. CPU1 uses the PIC32 parallel master port (PMP) with separate read and write strobes. The commands, RAM organization and character uploads identify a T6963C-compatible protocol. A compatible replacement chip could have the same traffic. The physical package marking, module RAM capacity, oscillator, LCD response time and actual scan rate are unverified.
+The observed interface is **8-bit parallel**. CPU1 uses the PIC32 parallel master port (PMP) with separate read and write strobes. The commands, RAM organization and character uploads identify a T6963C-compatible protocol. A compatible replacement chip could have the same traffic. See the [Leader Time module, pin 19 discrepancy and timing limits](../hardware/LCD.md). The actual oscillator and scan rate remain unmeasured.
 
 The supplied display schematic shows JP2 pins 11 through 18 carrying BD0 through BD7. Pin 5 is /BWR, pin 6 /BRD, pin 7 /DISPLAY and pin 8 BA0. The firmware uses addresses 4 for data and 5 for command/status, consistent with BA0 selecting the operation. Ground, contrast and backlight lines are separate. The schematic establishes wiring for the illustrated board. The software evidence spans 13 .pk2, 13 .pk3, four .pk4, six .pk1 and one .pk5. This excludes the earlier 1K-FA generation.
 

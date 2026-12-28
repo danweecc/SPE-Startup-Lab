@@ -26,6 +26,7 @@ static void inhibit_all(void) {
   gpio(0, 128, 0);
 }
 static void latch(u32 cause) {
+  inhibit_all();
   if (!status.fault) {
     status.state = FAULT;
     lcd(1, "FAULT - RESET REQUIRED");
@@ -86,7 +87,9 @@ static void gate_tick(void) {
 }
 void on_timer(void) {
   gate_tick();
-  inhibit_all();
+  if (!(sim_read(1015) & 0x10000) || status.fault || protection_pending() ||
+      (pins(0) & 0xc000) != 0xc000)
+    inhibit_all();
   if (++half == 2) {
     ++status.ms;
     half = 0;

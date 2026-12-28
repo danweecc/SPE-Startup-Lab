@@ -50,14 +50,23 @@ def resolve(m, target, audit=False):
     return m.c.get(SIM + 216)
 
 
-def guest(i, image):
+def guest(i, image, *, strict=False):
     if len(image) != SIZE:
         raise ValueError("expected a complete 256 KiB virtual EEPROM")
-    m = Core(readback("1watch"), 0, 0)
+    program = readback("1watch")
+    if strict:
+        import struct
+        if not 0 <= i < 37 or any(program[0x1F00:0x1F08]):
+            raise ValueError("Missing blank CPU1 profile record or invalid profile")
+        data = bytearray(program)
+        struct.pack_into("<II", data, 0x1F00, 0x53504331, i)
+        program = bytes(data)
+    m = Core(program, 0, 0)
     m.ee[:] = image
     m.adc[2:5] = [0, 0, 0]
     m.adc[6] = 480
-    m.c.put(SIM + 200, i)
+    if not strict:
+        m.c.put(SIM + 200, i)
     return m
 
 

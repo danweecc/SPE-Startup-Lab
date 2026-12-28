@@ -1,6 +1,6 @@
 # SPE Expert hardware reference
 
-[Signal confidence](SIGNAL-CONFIDENCE.md) · [One row per build](signals.csv) · [Pin comparison](PINS.md)
+[P0 drive compensation and RF1 switching](P0.md) · [Signal confidence](SIGNAL-CONFIDENCE.md) · [One row per build](signals.csv) · [Pin comparison](PINS.md)
 
 [Quick start](../README.md) · [LCD bus](LCD.md) · [Buttons, LEDs and buzzer](PANEL.md) · [Relay inventory](RELAYS.md) · [Protection and control](CONTROL.md)
 

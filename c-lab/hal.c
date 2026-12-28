@@ -4,7 +4,16 @@
 #endif
 #define REG(x) (*(volatile u32 *)(0xbf800000u + (x)))
 /* Private virtual test ports. No board pin or physical address is inferred. */
-u32 sim_read(u32 index) { return REG(0x70000 + 4 * index); }
+#if WATCH && ROLE == 1
+/* Virtual board descriptor provisioned before reset, independent of EEPROM. */
+static const volatile u32 board_id[2] __attribute__((section(".identity"), used)) = {0,0};
+#endif
+u32 sim_read(u32 index) {
+#if WATCH && ROLE == 1
+  if (index == 50 && board_id[0] == 0x53504331) return board_id[1];
+#endif
+  return REG(0x70000 + 4 * index);
+}
 void sim_out(u32 index, u32 value) { REG(0x70000 + 4 * index) = value; }
 u32 pins(u32 port) { return REG(0x86010 + 64 * port); }
 void gpio(u32 port, u32 mask, u32 high) {

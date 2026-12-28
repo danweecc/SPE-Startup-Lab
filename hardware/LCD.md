@@ -6,7 +6,7 @@
 
 ## Wiring and bus cycles
 
-On the 2K-FA drawings, follow CPU1 on page 18, the latch and transceiver on page 16, the control buffer on page 19 and JP2 on page 14. The schematic shows an 8-bit parallel interface. The observed controller protocol is T6963C-compatible. The [Vishay module](https://www.vishay.com/docs/37373/lcd240h064j.pdf#page=2) is a matching reference. The fitted controller marking, RAM and oscillator have not been verified.
+On the 2K-FA drawings, follow CPU1 on page 18, the latch and transceiver on page 16, the control buffer on page 19 and JP2 on page 14. The schematic shows an 8-bit parallel interface. The observed controller protocol is T6963C-compatible. The reported module is the **Leader Time SRL LT-24064A1-603**. [Specification v1.2, pp. 4–6](https://leadertime.it/manuals/LT-24064A1-603%20FS_1.2.pdf#page=4) shows a 240 × 64 positive transflective FSTN panel, a SAP1024B controller, NT7086E drivers and LY62256 SRAM. The [SRAM specification](https://www.lyontek.com.tw/pdf/lp/LY62256-2.10.pdf) gives 32 KiB. These are module specifications. Matching traffic across 37 applications does not identify the fitted parts on each hardware series. The older [Vishay reference](https://www.vishay.com/docs/37373/lcd240h064j.pdf#page=2) was an interface comparison.
 
 | CPU1 signal | Board path | LCD connector |
 |---|---|---|
@@ -15,9 +15,15 @@ On the 2K-FA drawings, follow CPU1 on page 18, the latch and transceiver on page
 | RD5 pin 82, /PMRD | U13 74HCT244 | /BRD, pin 6 |
 | RB15 pin 44, PMALL | U9 74HCT373 latch enable | Q0 → BA0 pin 8, Q1 → /DISPLAY pin 7 |
 | RD1/OC2 and RD2/OC3 | Contrast network and illumination transistor | CONTR pin 4 and separate backlight circuit |
-| R78, 1 kΩ pull-up | FS high on reference module | Pin 19, 6 × 8 cells |
+| R78, 1 kΩ pull-up | Pin 19 pulled high on the SPE drawing | See FS ambiguity below |
 
 The PMP first drives an address on RE0–7. U9 holds that byte while U10 carries the payload over the same processor pins. BA0 selects data (0) or command/status (1). With /DISPLAY low, the read or write strobe performs the operation. With /DISPLAY high the latch still updates. Changing PMADDR alone prepares the next transaction.
+
+### Font selection and connector differences
+
+[Page 6](https://leadertime.it/manuals/LT-24064A1-603%20FS_1.2.pdf#page=6) and the outline on page 19 mark pin 19 NC. The block diagram on page 6 instead shows it connected to FS, with R14 (10 kΩ) and a J5/J6 strap, J5 shown closed to VDD. The SPE pull-up is consistent with high FS if this connection is fitted. The firmer evidence for six-dot mode is the observed 40-column stride across 240 pixels. That yields 40 × 8 character cells at 6 × 8 dots. It does not limit graphics to the built-in fonts.
+
+The module lists reset on pin 10 and negative voltage output on 20. The 2K drawing leaves both open and routes the backlight separately. This is insufficient evidence of drop-in interchangeability. The two ROM charts on pages 10–11 also leave the fitted ROM variant open.
 
 ## Original MIPS routines
 
@@ -48,9 +54,9 @@ Word arguments travel low byte first. Eight builds uploaded 96 custom characters
 
 ## Timing and replacement firmware
 
-The [RA6963 specification](https://crystage.com/pdf2/RAiO/RA6963.pdf#page=40) gives an 80 ns minimum strobe and 150 ns maximum read access. At 36 MHz PBCLK the stock middle phase is about 139 ns. Board propagation and the sampling instant remain unknown. The replacement selects seven clocks (194 ns). At the assumed 2.4576 MHz LCD oscillator, 16 clocks per byte gives a payload ceiling of 153,600 bytes/s.
+[Leader Time p. 8](https://leadertime.it/manuals/LT-24064A1-603%20FS_1.2.pdf#page=8) gives an 80 ns minimum strobe and 150 ns maximum read access. C/D needs 100 ns setup and 10 ns hold. Write data needs 80 ns setup and 40 ns hold. Read output hold is 10–50 ns. These figures describe the module connector. The 2.75 MHz maximum on p. 7 applies to the LCD driver shift clock, not the CPU bus or a measured internal instruction rate. At 36 MHz PBCLK the stock middle phase is about 139 ns. Board propagation and the sampling instant remain unknown. The replacement selects seven clocks (194 ns). At the assumed 2.4576 MHz LCD oscillator, 16 clocks per byte gives a payload ceiling of 153,600 bytes/s.
 
-The [replacement driver](../c-lab/tiles.c) uses hidden pages, cached tiles and bounded Auto Write bursts. It checks STA3 in Auto Write and returns to STA0/1 after Auto Reset. A packed frame is 1,920 bytes, a six-dot graphics page 2,560 bytes and a text map 320 bytes. [Timing tests](../c-lab/TILE-PANEL-37.md) and [37 shared-bus runs](shared.csv) measure simulated frame completion. The replacement layout assumes 8 KiB of display RAM.
+The [replacement driver](../c-lab/tiles.c) uses hidden pages, cached tiles and bounded Auto Write bursts. It checks STA3 in Auto Write and returns to STA0/1 after Auto Reset. A packed frame is 1,920 bytes, a six-dot graphics page 2,560 bytes and a text map 320 bytes. [Timing tests](../c-lab/TILE-PANEL-37.md) and [37 shared-bus runs](shared.csv) measure simulated frame completion. The replacement layout fits the conservative 8 KiB simulator default. For the reported module, use `LCD(ram_kib=32)` in [the timing model](../simulator/t6963.py) to test a 32 KiB address mask. Physical SRAM capacity alone does not establish how much RAM the controller decodes. Neither the oscillator nor the full-frame rate follows from the bus timing limits.
 
 ![Replacement standby, decoded from simulated LCD RAM](standby.png)
 
