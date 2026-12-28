@@ -322,7 +322,14 @@ static void render(const u32 *v) {
 void draw_step(void) {
   extern int tile_pending(void);
   extern void tile_submit(const u8 *, u32);
-  static u32 changed, alarm;
+  static u32 changed, alarm, restarted;
+  // Discard at most one stale partial frame per composition. Continuous
+  // tuning must still let a complete snapshot reach the PMP queue.
+  if (y && !restarted && (view.value[FREQ] != state_now.value[FREQ] ||
+                          inverted != sim_read(152))) {
+    y = changed = 0;
+    restarted = 1;
+  }
   if (status.fault && !alarm) {
     y = 0;
     alarm = 1;
@@ -370,6 +377,7 @@ void draw_step(void) {
   for (u32 i=0; i<30; ++i)
     changed |= line[i] ^ panel[back^1][30*y+i];
   if (++y == 64) {
+    restarted = 0;
     y = 0;
     if (!pending && (changed || !frame)) {
       sim_out(134, (++frame << 1) | back);

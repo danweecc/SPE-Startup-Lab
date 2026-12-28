@@ -80,6 +80,59 @@ class Study(unittest.TestCase):
                 self.assertEqual(r["mode"], "FAULT")
 
 
+class Supervision(unittest.TestCase):
+    def matrix(self, file, count=1):
+        rows = data(file)
+        self.assertEqual(Counter(r.get("build", r.get("file")) for r in rows),
+                         {r["build"]: count for r in data("seed")})
+        return rows
+
+    def test_hidden_contacts(self):
+        for r in self.matrix("observability"):
+            for key in ("M_adc", "P_adc", "prot", "M_port", "P_port"):
+                self.assertEqual(int(r[key + "_diff"]), 0)
+            self.assertNotEqual(r["normal_LCH"], r["stuck_LCH"])
+            self.assertEqual(r["normal_key"], r["stuck_key"])
+            self.assertGreater(float(r["normal_W"]), float(r["stuck_W"]))
+            self.assertGreater(int(r["equal"]), 0)
+            self.assertLess(int(r["within2"]), int(r["grid"]))
+
+    def test_stall_and_reset(self):
+        for r in self.matrix("watchdog", 2):
+            self.assertEqual(float(r["last_power_ms"]), float(r["expiry_ms"]))
+            self.assertEqual(float(r["first_zero_ms"]), 0.5)
+            self.assertEqual(r["released"], "FAULT")
+        for r in self.matrix("pulls", 4):
+            adverse = r["cpu"] == "1" and r["case"] == "pull_low"
+            self.assertEqual(float(r["first_zero_ms"]), 9.5 if adverse else 0.5)
+            self.assertEqual(float(r["later_peak_W"]), 0)
+
+    def test_limit_and_retry(self):
+        for r in self.matrix("bounds", 3):
+            limit = int(r["override_ms"]) or (20000 if int(r["offset_ms"]) else 0)
+            self.assertEqual(int(r["timeout_ms"]), limit)
+            self.assertEqual(int(r["changed_bytes"]), 0 if limit else 3)
+            self.assertEqual(r["retry"] if limit else r["notice"], "ATU saved")
+
+    def test_service_readback(self):
+        stock = {(x["file"], x["level"]): x for x in data("stock")}
+        service = {x["build"]: x for x in data("overrides")
+                   if x["case"] == "service" and x["step"] == "power"}
+        for r in self.matrix("preview"):
+            observed = service[r["build"]]
+            base = stock[r["build"], observed["level"]]
+            self.assertEqual(observed["P0"], base["base" if int(r["bypass"]) else "command"])
+            self.assertEqual(int(r["comparisons"]), 20 * int(r["levels"]))
+
+    def test_refresh(self):
+        prior = {r["file"]: r for r in data("tiles")}
+        for r in self.matrix("refresh"):
+            self.assertEqual(r["result"], "PASS")
+            self.assertEqual(int(r["over_budget"]), 0)
+            for field in ("retune_ms", "invert_ms"):
+                self.assertLess(float(r[field]), float(prior[r["file"]][field]))
+
+
 class Panel(unittest.TestCase):
     def test_peek_copy_and_cg(self):
         d = SAP1024B()

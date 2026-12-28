@@ -16,13 +16,13 @@ from unicorn import UC_HOOK_MEM_READ
 from unified import SPANS
 
 
-def trial(args):
+def trial(args, observe=None):
     i, case = args
     name = catalog()[i]["name"]
     with TemporaryDirectory() as td:
         path = Path(td) / "lab"
         new_workspace(path, i)
-        timed = "--timed" in sys.argv
+        timed = observe is not None or "--timed" in sys.argv
         r = Unified(path, strict=True, timed_relays=timed)
         if timed:
 
@@ -66,6 +66,8 @@ def trial(args):
         r.rf_monitor.events.clear()
         for k in range(540):
             r.step()
+            if observe is not None:
+                observe(r)
             ms = (k + 1) / 2
             if r.contacts.pending and first is None:
                 first = ms

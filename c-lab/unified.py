@@ -723,6 +723,9 @@ class Unified(Pair):
         self.put(137, 4 if ok else 5)
 
     def info(self):
+        preview = self.get(1022)
+        if self.mode not in ("STANDBY", "OPERATE") or self.get(109) or self.get(116):
+            preview = 0
         return dict(
             mode=self.mode,
             cpu2_board=self.board_status(),
@@ -749,6 +752,9 @@ class Unified(Pair):
             lamp_bits=self.m.led & 248,
             panel_page=self.get(254), panel_frame=self.get(253), panel_timeout=self.get(252)==10,
             buzzer_hz=self.get(179),
+            last_atu_timeout_ms=self.get(1021),
+            service_p0=(preview & 255) if preview & 65536 else None,
+            service_bypass=bool(preview & 256),
             calibration=counter_fit.read(self),
             fine_ppm=self.prefs["fine_ppm"],
             raw_counter_khz=self.get(102),

@@ -49,7 +49,7 @@ nav{position:sticky;top:0;background:#10161df5;padding:8px 0;z-index:1}
 </fieldset>
 <label>CAT / counter tolerance (kHz)<input id="tolerance" type="number" min="0" max="10" step="1" required></label>
 <label>Monitor interval (ms)<select id="interval"><option>250</option><option>500</option><option>1000</option></select></label>
-<label>Extra ATU time limit<select id="budget"><option value="0">None</option><option value="5000">5 s</option><option value="10000">10 s</option><option value="20000">20 s</option></select></label>
+<label>ATU time limit<select id="budget"><option value="0">Default (20 s)</option><option value="5000">5 s</option><option value="10000">10 s</option><option value="20000">20 s</option></select></label>
 <div class="grid"><label>Input<select id="pcSide"><option>1</option><option>2</option></select></label>
 <label>Band<select id="pcBand"></select></label>
 <label>Level<select id="pcLevel"><option>LOW</option><option>MID</option><option>MAX</option></select></label>
@@ -324,7 +324,9 @@ async function monitor(){
        const delta=t.cat_khz&&t.measured_khz?' | Difference '+Math.abs(t.cat_khz-t.measured_khz)+' kHz':'';
        el('frequencyCheck').textContent='CAT '+t.input+' '+(t.cat_khz||'--')+' kHz | Counter '+(t.measured_khz||'--')+' kHz'+delta+' | '+t.comparison+' (allowance '+t.tolerance_khz+' kHz)';
        el('mode').textContent=t.mode+(t.manual?' MANUAL':'')+'   '+t.power+'   '+t.frequency+' kHz   ANT '+t.antenna+'   Slot '+(t.slot<0?'none':t.slot)+'   Fault '+t.fault;
-       el('result').textContent=t.notice+'   '+t.windows+' readings   Rev '+t.generation;
+       const timeout=t.last_atu_timeout_ms?' | ATU timed out after '+t.last_atu_timeout_ms+' ms':'';
+       const preview=t.service_p0==null?'':' | Service P0 preview '+t.service_p0+(t.service_bypass?' (raw)':' (compensated)');
+       el('result').textContent=t.notice+'   '+t.windows+' readings   Rev '+t.generation+timeout+preview;
        el('cancelTune').disabled=t.mode!=='TUNING';
        el('search').disabled=!state.write||t.mode!=='STANDBY'||t.manual;
        el('manualSave').disabled=!state.write||!t.manual;

@@ -85,6 +85,8 @@ The [148 trials](p0-study/timed.csv) switched from 7.140 to 7.160 MHz under PTT 
 
 **Only the virtual PA model kept output at zero in the stuck-contact case.** A deadline cannot establish contact position. The default retains simulated feedback. These tests establish neither physical feedback wiring nor safe switching times on an amplifier.
 
+See [contact feedback and reset assumptions](CONTACT-FEEDBACK.md) for the paired stuck-contact traces, the effect of RF1 during reset, and the replacement search deadline.
+
 ## Reproduce offline
 
 Use the [strict build setup](STRICT-PEER.md) from c-lab. The original trace requires a private firmware collection. The replacement tests use only the generated profile tables.

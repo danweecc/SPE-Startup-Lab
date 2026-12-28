@@ -34,6 +34,8 @@ The CPU1 flag address matches the existing ATU search-enable address on **37/37*
 
 All 74 flags cleared within the 8 s window. Missing drive can leave a long apparent wait. The time of flag clearance includes state-machine cleanup and does not indicate continuous relay motion. A flag falling by itself does not prove that a match was saved.
 
+The strict dashboard offers a [read-only service preview](CONTACT-FEEDBACK.md#related-replacement-changes) to compare the expected P0 setting without entering the editor.
+
 ## Service access and EEPROM
 
 From OPERATE receive, the simulated DISPLAY+C+ chord entered the warranty or POWER_IN page. In the prompted cases the test chose YES then SAVE in the private copy. It cycled DISPLAY, changed power, returned to STANDBY and OPERATE, then re-entered the editor and changed power again.

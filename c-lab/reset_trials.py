@@ -41,20 +41,49 @@ def trial(args):
         before = bytes(r.m.ee)
         alive = r.p if cpu == 1 else r.m
         prior = alive.report()["ms"]
+        expired = dropped = last_power = None
+        if case == "watchdog":
+            victim = r.m if cpu == 1 else r.p
+            victim.dispatch.stalled = True
+            for j in range(40):
+                r.step()
+                if r.pa.output["watts"]:
+                    last_power = (j + 1) / 2
+                if victim.dispatch.watchdog:
+                    expired = (j + 1) / 2
+                    break
+            assert expired is not None
+            dropped = len(alive.spi) + len(victim.spi)
+            alive.spi.clear()
+            victim.spi.clear()
         queued = len(alive.spi)
         restart(r, cpu)
         target = r.m if cpu == 1 else r.p
         # Hold just the newly reset core at its initialized entry for 25 ms.
-        if case == "gap":
+        floating = case in ("pull_low", "pull_high")
+        paused = floating or case == "gap"
+        if paused:
+            # Bracket an unknown external pull during a 25 ms boot gap.
+            # Only model RF1 (CPU1) or the two radio inhibits (CPU2).
+            if floating:
+                bank, bits = (5, 2) if cpu == 1 else (1, 0xc000)
+                original = target.lines.get(bank, 0)
+                target.lines[bank] = (original & ~bits) | (bits if case == "pull_high" else 0)
             step = target.step
             target.step = lambda delta: None
         first = mask = None
-        high = 0
+        high = gap_peak = after_peak = 0
         for k in range(300):
-            if case == "gap" and k == 50:
+            if paused and k == 50:
+                if floating:
+                    target.lines[bank] = original
                 target.spi.clear()
                 target.step = step
             r.step()
+            if k < 50:
+                gap_peak = max(gap_peak, r.pa.output["watts"])
+            else:
+                after_peak = max(after_peak, r.pa.output["watts"])
             if not r.pa.output["watts"] and first is None:
                 first = (k + 1) / 2
             if r.p.lines[1] >> 14 & 3 == 3 and mask is None:
@@ -68,6 +97,7 @@ def trial(args):
         assert bytes(r.m.ee) == before and alive.report()["ms"] > prior
         return [
             name,
+            *([expired, dropped, last_power, gap_peak, after_peak] if floating or case == "watchdog" else []),
             cpu,
             case,
             queued,
@@ -85,7 +115,10 @@ if __name__ == "__main__":
     with ProcessPoolExecutor(6) as pool, open(sys.argv[1], "w", newline="") as f:
         w = csv.writer(f, lineterminator="\n")
         w.writerow(
-            "build cpu case queued first_zero_ms both_masked_ms resumed_peak held released fault1 fault2".split()
+            ["build"]
+            + ("expiry_ms dropped last_power_ms gap_peak_W later_peak_W".split()
+               if "--pulls" in sys.argv or "--watchdog" in sys.argv else [])
+            + "cpu case queued first_zero_ms both_masked_ms resumed_peak held released fault1 fault2".split()
         )
         for row in pool.map(
             trial,
@@ -93,7 +126,11 @@ if __name__ == "__main__":
                 (i, c, v)
                 for i in range(len(catalog()))
                 for c in [1, 2]
-                for v in ("tx", "gap", "move")
+                for v in (
+                    ("pull_low", "pull_high") if "--pulls" in sys.argv
+                    else ("watchdog",) if "--watchdog" in sys.argv
+                    else ("tx", "gap", "move")
+                )
             ],
         ):
             w.writerow(row)

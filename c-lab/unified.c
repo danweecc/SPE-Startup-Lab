@@ -24,6 +24,9 @@ static void select_supply(u32 id, u32 level, enum drive_path path) {
 #include "build/p0_temp.inc"
   };
   static u32 selected, last_drive, started, base, trim, sent;
+  // Diagnostic preview only. A service visit must never change the live
+  // output or the warranty marker in the replacement pair.
+  sim_out(1022, 0);
   if (id >= sizeof codes / 3 || level > 2 || (id == 25 && level == 2) ||
       status.fault || sim_read(37) || adc(2))
     return;
@@ -58,6 +61,10 @@ static void select_supply(u32 id, u32 level, enum drive_path path) {
     u32 sub = trim + (temp < 35 ? row[temp + 1] : 0);
     /* Avoid wrapping an invalid cold calibration to a large SPI byte. */
     u32 value = base > sub ? base - sub : 0;
+    if (!tuning) {
+      u32 bypass = small && id != 9 && id != 11;
+      sim_out(1022, 0x10000 | (bypass << 8) | (bypass ? base : value));
+    }
     if (literal) value = 140;
     else if (path == AUTOMATIC_DRIVE) value = base;
     if (sent != value + 1) {
@@ -193,6 +200,7 @@ static void start(void) {
   if (sim_read(1015)) select_supply(sim_read(50),sim_read(118),AUTOMATIC_DRIVE);
   reset_search();
   search_started = status.ms;
+  sim_out(1021, 0);
   active = 1;
   address_match();
   sim_out(109, 1);
@@ -345,7 +353,12 @@ void combined(u32 tick) {
     }
   }
   if (active) {
-    if ((sim_read(168) && status.ms - search_started >= sim_read(168)) ||
+    // Bound every search, even with the optional shorter deadline disabled.
+    u32 limit = sim_read(168);
+    if (!limit || limit > 20000) limit = 20000;
+    u32 elapsed = status.ms - search_started;
+    if (elapsed >= limit) sim_out(1021, elapsed);
+    if (elapsed >= limit ||
         busy || !muted || key == 9 || side != sim_read(41) ||
         frequency() != sim_read(65) || !sim_read(57) || sim_read(42) ||
         !sim_read(106)) {

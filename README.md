@@ -77,6 +77,8 @@ The [hardware guide](hardware/README.md) follows signals from the connector to t
 
 ## Replacement firmware in development
 
+[Relay fault detection and reset tests](hardware/CONTACT-FEEDBACK.md) compare the signals visible to CPU1 and CPU2 across 37 profiles. The strict dashboard now includes a read-only service P0 preview and a bounded ATU search.
+
 [ATU carrier-loss timing](hardware/ATU-TIMEOUT.md) covers retries, single-processor resets and a timing-only relay experiment. [Drive calibration and RF switching](hardware/P0.md) compares the replacement with all 110 stock power selections and shows how the simulated pair handles a frequency change under PTT. The [LCD hardware notes](hardware/LCD.md) cover the reported Leader Time LT-24064A1-603 and its bus timing.
 
 **[Strict CPU2 mode](hardware/STRICT-PEER.md)** runs the replacement peer with private simulator reads blocked. Add `--strict-peer` to the experimental pair command to exercise CPU1's gated frequency counter, supply selection and CPU2's independent protection logic.
