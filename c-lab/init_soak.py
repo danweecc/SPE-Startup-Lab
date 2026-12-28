@@ -8,15 +8,18 @@ from autonomous import Pair
 from radio_frames import frame
 
 
-def run(i,cycles=2):
+def run(i,cycles=2,clocked=False):
+    from oscillator import PLL
+    clocks=(PLL(ppm=-30,ppm_per_c=.2),PLL(ppm=30,start_us=2500)) if clocked else None
     rng=Random(700+i)
-    r=Pair(i,graphics=True,journal=True,cold=True,dark=bool(i%2))
+    r=Pair(i,graphics=True,journal=True,cold=True,dark=bool(i%2),clocks=clocks)
     q=PanelProbe(i,dynamic=True)
     q.assign(1,82.8145+27.4115j)
     plant=Cooling()
     def drive(r,us):
         q(r,us)
         plant(r,us)
+        if clocked:r.clocks[0].temperature=25+plant.loss
     def advance(n,healthy=True):
         r.advance(n,stimulus=drive)
         assert not q.overlap and not r.m.panel_bus.overrun and r.get(252)!=10
@@ -37,7 +40,9 @@ def run(i,cycles=2):
         plant.loss=rng.randrange(14,33)
         r.frequency_khz=rng.choice([7100,14050,18100,21200])
         for port in (0,1):
-            r.p.rx[port].extend(frame(dict(radio='ICOM',model_code=''),r.frequency_khz))
+            data=frame(dict(radio='ICOM',model_code=''),r.frequency_khz)
+            if clocked:r.p.serial[port].send(data,9600)
+            else:r.p.rx[port].extend(data)
         advance(400)
         for _ in range(90):
             if r.get(1000)!=4 and r.get(110)==1: break
@@ -62,7 +67,7 @@ def run(i,cycles=2):
     advance(1600,False)
     assert r.p.report()['fault'] and r.m.report()['fault'] and not r.contacts() and r.m.lines[5]&2
     assert saved==bytes(r.m.ee)
-    b=Pair(i,cold=True,graphics=True,journal=True,restart=saved)
+    b=Pair(i,cold=True,graphics=True,journal=True,restart=saved,clocks=clocks)
     b.advance(400,stimulus=Cooling())
     assert bytes(b.m.ee)==saved and not b.m.changes and not b.m.report()['fault'] and not b.p.report()['fault']
     return [i,cycles,r.n/2,temp,min(plant.edges),r.get(135),r.m.panel_bus.flips,q.pulses,r.get(132),r.p.report()['fault']]
@@ -72,7 +77,9 @@ if __name__=='__main__':
     with ProcessPoolExecutor(7) as pool,open(sys.argv[1],'w',newline='') as f:
         w=csv.writer(f,lineterminator='\n')
         w.writerow('id cycles ms hot_counts min_edges telemetry flips pulses commits cpu2_fault'.split())
-        futures={i:pool.submit(run,i) for i in [31,1,9,*[n for n in range(37) if n not in (31,1,9)]]}
+        clocked='--clocks' in sys.argv
+        ids=[4,7,8,6,25] if clocked else [31,1,9,*[n for n in range(37) if n not in (31,1,9)]]
+        futures={i:pool.submit(run,i,4 if clocked else 2,clocked) for i in ids}
         failed=[]
         for i,task in futures.items():
             try:

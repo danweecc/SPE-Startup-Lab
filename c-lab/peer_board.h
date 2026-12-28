@@ -68,6 +68,12 @@ static u32 board_supervise(u32 id) {
     PBREG(0x86148) = 1u << 12;
     fan_period = big ? 1439 : (id == 9 || id == 11 || id == 20) ? 899 : 449;
     PBREG(0xa20) = fan_period;
+#if AUTONOMOUS
+    /* Preload disabled levels before assigning PWM pins. */
+    u32 pwm=big ? 1 : id==11 ? 2 : 3;
+    gpio(3,pwm,0);
+    PBREG(0x860c4)=pwm;
+#endif
     if (!AUTONOMOUS || id!=11)
       PBREG(0x3000) = 0x800e;
     if (!big)

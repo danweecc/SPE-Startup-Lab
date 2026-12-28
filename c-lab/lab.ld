@@ -5,6 +5,7 @@ SECTIONS {
   .ext4 0x9d000460 : { KEEP(*(.ext4)) }
   .uart1 0x9d000500 : { KEEP(*(.uart1)) }
   .adc 0x9d000560 : { KEEP(*(.adc)) }
+  .spi2 0x9d0005e0 : { KEEP(*(.spi2)) }
   .uart2 0x9d000600 : { KEEP(*(.uart2)) }
   .work 0x9d001120 : { KEEP(*(.work)) }
   .pump 0x9d001180 : { KEEP(*(.pump)) }

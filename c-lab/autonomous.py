@@ -7,7 +7,11 @@ from lab import IO
 
 
 class Pair:
-    def __init__(self,i,page_test=False,*,journal=False,restart=None,seeds=None,cat_power=False,radio_modes=(0,0),cold=False,store=None,graphics=False,dark=False):
+    def __init__(self,i,page_test=False,*,journal=False,restart=None,seeds=None,cat_power=False,radio_modes=(0,0),cold=False,store=None,graphics=False,dark=False,clocks=None):
+        from oscillator import domains
+        self.clocks=domains(clocks) if clocks is not None else None
+        if self.clocks:
+            cold=True
         if (graphics and page_test) or (dark and not graphics):
             raise ValueError("Invalid graphical profile")
         self.graphics=graphics
@@ -60,8 +64,8 @@ class Pair:
                 p.adc[3:6]=[adc(12*4.99/19.99)]*2+[adc(5*4.99/8.31)]
             p.adc[1:3]=[0,0]
 
-        m=self.m=Core(store.boot(a) if store else bytes(a),0,0,attach=primary if cold else None)
-        p=self.p=Core(bytes(b),1,0,strict=True,attach=secondary if cold else None)
+        m=self.m=Core(store.boot(a) if store else bytes(a),0,0,attach=primary if cold else None,domain=self.clocks[0] if self.clocks else None)
+        p=self.p=Core(bytes(b),1,0,strict=True,attach=secondary if cold else None,domain=self.clocks[1] if self.clocks else None)
         assert m.autonomous and p.autonomous
         if not cold:
             primary(m)
@@ -77,7 +81,7 @@ class Pair:
         self.delta=18000
         self.frequency_khz=7100
         self.n=0
-        assert all(c.wdt_period for c in (m,p))
+        assert all(c.defer_start or c.wdt_period for c in (m,p))
 
     def get(self,k):
         return self.m.c.get(0x6040+4*(k if k<277 else k-928+277))
@@ -92,8 +96,11 @@ class Pair:
         retained=None if independent else bytes(old.u.mem_read(0x80,44))
         image=self.images[side-1]
         if side==1 and self.store: image=self.store.boot(image)
-        c=Core(image,side-1,0,strict=side==2,
+        if self.clocks and old.domain.state!='running':
+            raise RuntimeError("Wait for oscillator lock before reset")
+        c=Core(image,side-1,0,strict=side==2,domain=old.domain,
                retained=retained,wdt_reset=not independent)
+        if c.defer_start: c.start_locked()
         c.port.update(old.port)
         c.adc[:]=old.adc
         if side==1:
@@ -125,6 +132,9 @@ class Pair:
             self.n+=1
             for us in range(0,500,quantum_us):
                 self.time=(self.n-1)/2+us/1000
+                if self.clocks:
+                    self.clock_step((self.n-1)*500+us,stimulus,recover)
+                    continue
                 if stimulus:
                     stimulus(self,(self.n-1)*500+us)
                 self.divider.step(self,self.frequency_khz)
@@ -139,14 +149,57 @@ class Pair:
                     else:
                         assert not c.c.get(0x118) and not c.dispatch.watchdog
 
+    def clock_step(self,us,stimulus,recover):
+        chips=self.m,self.p
+        ticks=[d.advance(self.delta) for d in self.clocks]
+        for c,d in zip(chips,self.clocks):
+            if c.defer_start and d.state=='running':
+                c.start_locked()
+            if not c.defer_start:
+                d.pb_div=1<<((c.c.get(IO+0xf000)>>19)&3)
+                c.gpio.pwm(c)
+        if stimulus and not any(c.defer_start for c in chips):
+            stimulus(self,us)
+        if not self.m.defer_start:
+            self.divider.step(self,self.frequency_khz)
+        if us%10000==0 and not self.p.defer_start:
+            for j in range(4):
+                if self.tach_mask&(1<<j):self.p.tach_edge(j,self.clocks[1].pb_ticks/36000)
+        # CPU1 may service the preceding word before the in-flight SPI
+        # transfer ends. Ordering by wall slice alone causes false overruns.
+        early=early_wall=0
+        if self.wire.remaining and ticks[0][0] and ticks[1][1]:
+            due=(self.m.cp[11,0]-self.m.cp[9,0])&0xffffffff
+            if (0<due<=ticks[0][0] and
+                due*self.clocks[1].pb_hz < self.wire.remaining*self.clocks[0].count_hz):
+                early=due
+                early_wall=round(self.delta*due/ticks[0][0])
+                self.m.step(due,wall=early_wall)
+        self.wire.advance(ticks[1][1])
+        for side,(c,(count,pb)) in enumerate(zip(chips,ticks),1):
+            if c.defer_start: continue
+            for line in c.serial: line.advance(self.delta)
+            if side==1:
+                c.step(count-early,wall=self.delta-early_wall)
+            else:
+                c.step(count,wall=self.delta)
+            if c.dispatch.watchdog and recover and count:
+                self.reset_cpu(side)
+            elif c.dispatch.watchdog and not recover:
+                # Frozen processors cannot service the independent watchdog.
+                continue
+            else:
+                assert not c.c.get(0x118)
+
     def send(self,data):
-        self.m.rx[1].extend(data)
+        if self.clocks: self.m.serial[1].send(data,115200)
+        else: self.m.rx[1].extend(data)
 
     def step(self):
         self.advance(1)
 
     def key(self,k):
-        self.m.rx[1].extend([85,85,85,1,k,k])
+        self.send([85,85,85,1,k,k])
 
     def contacts(self):
         return (self.m.i2c.word(33)>>7&1)|((self.m.lines[3]>>6&1)<<1)

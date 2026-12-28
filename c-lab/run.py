@@ -62,7 +62,14 @@ def install(pair, images, cut=None):
 
 
 class Core(Guest):
-    def __init__(self, buf, side, model, *, strict=False, retained=None, wdt_reset=False, attach=None):
+    def __init__(self, buf, side, model, *, strict=False, retained=None, wdt_reset=False, attach=None, domain=None):
+        self.domain=domain
+        self.defer_start=domain is not None
+        if self.defer_start:
+            from mx_io import Pins,SerialLine
+            self.gpio=Pins()
+            self.serial=[SerialLine(self,ch) for ch in range(2)]
+            self.start_image_bytes=buf
         self.attach=attach
         self.wdt_reset = wdt_reset
         self.wdt_period = self.wdt_age = self.wdt_feeds = 0
@@ -107,6 +114,17 @@ class Core(Guest):
         self.scan_log = Counter()
         self.watch_image = self.autonomous or buf[0x1120:0x1124] == b"WORK"
         super().__init__(buf, side, startup_budget=33000 if self.watch_image else 15000)
+        if not self.defer_start:
+            self.finish_start(buf,attach)
+
+    def start_locked(self):
+        if not self.defer_start or self.domain.state!='running': raise RuntimeError("Clock not ready")
+        attach=self.attach
+        self.start_image(33000)
+        self.defer_start=False
+        self.finish_start(self.start_image_bytes,attach)
+
+    def finish_start(self,buf,attach):
         if attach is None:
             self.port.update({0: 0xC001, 5: 4096})
         self.sample_external()
@@ -125,15 +143,15 @@ class Core(Guest):
         self.wdt_age = 0
         self.c.put(IO,0x8000)
 
-    def step(self, delta):
+    def step(self, delta, *, wall=None):
         if self.wdt_period:
             # Independent wall clock, including a fully stopped CPU.
-            self.wdt_age += delta
+            self.wdt_age += delta if wall is None else wall
             self.wdt_peak=max(self.wdt_peak,self.wdt_age)
             if self.wdt_age >= self.wdt_period:
                 self.dispatch.watchdog = True
                 return
-            if self.halted:
+            if self.halted or not delta:
                 return
         if self.has_work:
             if not self.reset_sfr.triggered:
@@ -215,6 +233,19 @@ class Core(Guest):
 
     def io(self, u, op, a, size, value, data):
         k = a - IO
+        if self.domain is not None:
+            if op!=UC_MEM_READ:
+                if 0xf000<=k<0xf010 and self.reset_sfr.unlock!=2:
+                    raise RuntimeError("Locked oscillator write")
+                self.gpio.write(k,value)
+                if k in (0x6010,0x6210):
+                    self.serial[(k>>9)&1].enabled=value
+                if k in (0x6014,0x6214) and value&2:
+                    self.serial[(k>>9)&1].ore=False
+            elif 0x86000<=k<0x861c0 and k%64==16:
+                bank=(k-0x86000)//64
+                self.c.put(a,self.gpio.sample(bank,self.pins(bank),getattr(self,'panel_contacts',())))
+                return
         if self.autonomous and 0x5200<=k<=0x5260:
             return self.storage.access(self,k,op==UC_MEM_READ,value)
         if self.autonomous and k==0x9008 and op!=UC_MEM_READ and value&2:
@@ -352,6 +383,7 @@ class Core(Guest):
                 if op == UC_MEM_READ and a & 255 == 16:
                     self.c.put(
                         a, int(bool(self.rx[ch])) | (512 if not d.credit[ch] else 0)
+                        | (2 if self.domain and self.serial[ch].ore else 0)
                     )
                     return
                 if op != UC_MEM_READ and a & 255 == 32:

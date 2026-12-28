@@ -49,6 +49,9 @@ class Divider:
         # Within a CPU slice, place RD0 transitions at Compare. Carry the
         # remainder into the next period so small signed trims are visible.
         until = (m.cp[11, 0] - m.cp[9, 0]) & 0xFFFFFFFF
+        domain=getattr(m,'domain',None)
+        if domain:
+            until=round(until*36e6/domain.count_hz) if domain.state=='running' else 0
         now = until if 0 < until <= r.delta else r.delta
         ticks = self.pending + now
         self.pending = r.delta - now

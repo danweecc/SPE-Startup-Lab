@@ -367,6 +367,7 @@ class Rig:
         self.board = Motherboard(self)
         self.images = (a, b)
         self.flash = None
+        self.clocks = None
         self.elapsed = 0
         from buzzer import Buzzer
 
@@ -496,9 +497,15 @@ class Rig:
 
     _parallel = None
 
+    def set_clocks(self,cpu1,cpu2):
+        from oscillator import domains
+        if self.elapsed or self._parallel is not None:
+            raise ValueError("Configure clocks before starting the rig")
+        self.clocks=domains((cpu1,cpu2))
+
     def cores(self, parallel=False):
         """C timer, arbitration, ISR and foreground execution, offline only."""
-        if any(self.held_reset):
+        if self.clocks or any(self.held_reset):
             from contextlib import nullcontext
             return nullcontext(self)
         from core_loop import cores
@@ -529,7 +536,10 @@ class Rig:
             if self.board.pa_model:
                 self.board.pa_model.inject(self.board)
         if self.heat:self.heat.inject(self)
-        if any(self.held_reset):
+        if self.clocks:
+            from oscillator import stock_step
+            stock_step(self)
+        elif any(self.held_reset):
             if self._parallel is not None:
                 raise RuntimeError("held reset requires sequential execution")
             if not self.held_reset[0]:
@@ -550,8 +560,8 @@ class Rig:
                 restart.mark(self, "clock")
             self.n += 1
             a, b = m.latch, p.pending
-            frame_valid = True
-            if self.frame_model is not None:
+            frame_valid = not self.clocks or all(d.state=='running' for d in self.clocks)
+            if frame_valid and self.frame_model is not None:
                 frame_valid = self.frame_model.accept(m, p, a, b, self.link)
             if frame_valid and a >> 26 == 35 and self.link:
                 self.board.power_index = (a >> 4) & 3

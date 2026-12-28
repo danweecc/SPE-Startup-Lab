@@ -50,6 +50,20 @@ ext_irq:
 #endif
 #if WATCH
 #if AUTONOMOUS
+#if ROLE == 1
+.section .spi2,"ax"
+    j spi2_entry
+    nop
+.text
+spi2_entry:
+    enter_frame
+    open_irq
+    jal spi2_irq
+    nop
+    leave_frame
+    eret
+    nop
+#endif
 .section .adc,"ax"
     j adc_entry
     nop

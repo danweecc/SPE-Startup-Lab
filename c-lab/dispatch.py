@@ -12,6 +12,7 @@ SOURCES = (
     (19, 1 << 19, 0),
     (24, 3 << 27, 0),
     (27, 2, 16),
+    (31, 128, 16),
     (32, 1536, 16),
 )
 
@@ -135,9 +136,11 @@ class Dispatch:
     def sample(self):
         m = self.m
         m.sample_external()
-        if m.rx[1]:
+        if m.autonomous and not m.peer and m.spi:
+            m.flag(0x81040,128)
+        if m.rx[1] or (m.domain and m.serial[1].ore):
             m.flag(0x81040, 512)
-        if m.peer and m.rx[0]:
+        if m.peer and (m.rx[0] or (m.domain and m.serial[0].ore)):
             m.flag(0x81030, 1 << 27)
 
     def pending(self):
@@ -236,6 +239,9 @@ class Dispatch:
         remaining = delta
         while remaining:
             quantum = min(remaining, 4500) if any(self.baud) else remaining
+            if m.domain is not None:
+                due=(m.cp[11,0]-m.cp[9,0])&0xffffffff
+                quantum=min(quantum,due or quantum)
             self.advance(quantum)
             remaining -= quantum
         if self.profiling:

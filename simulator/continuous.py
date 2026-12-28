@@ -417,7 +417,10 @@ class Chip(Board):
                 cp[12, 0] &= ~2
                 if extra_ic1:
                     self.flag(0x81030, 32)
-        self.execute(2500 * delta // 18000)
+        # Zero is an unlimited execution request in some backends.
+        budget,self.cpu_credit=divmod(getattr(self,'cpu_credit',0)+2500*delta,18000)
+        if budget:
+            self.execute(budget)
 
     def screen(self):
         return [

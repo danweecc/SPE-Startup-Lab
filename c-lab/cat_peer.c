@@ -54,6 +54,12 @@ void boot(void) {
   if ((REG(0xf000) & 0x180000) != 0x80000)
     status.fault |= INVALID;
 #endif
+#if AUTONOMOUS
+  REG(0x86008)=0xc000;
+  REG(0x86108)=0xff;
+  REG(0x5040)=18;
+  REG(0x5000)=0x8000;
+#endif
   REG(0x81008) = 0x1000;
   REG(0x9010) = 0;
   REG(0x9020) = 0x0f05;
@@ -516,6 +522,18 @@ void foreground(void) {
       x->queried = x->known = x->overridden = x->valid = 0;
       sim_out(153 + type - 33, 0);
       p->config = w & 0xffffff;
+#if AUTONOMOUS
+      /* CAT1 on UART2, CAT2 on UART1. BRGH for rates above 19200. */
+      static const u32 brg[]={1874,936,467,233,116,233,155,77};
+      u32 rate=(p->config>>16)&255;
+      if (rate<8) {
+        u32 base=type==33 ? 0x6200 : 0x6000;
+        REG(base)=0;
+        REG(base+0x40)=brg[rate];
+        REG(base+0x10)=0x1400;
+        REG(base)=rate>4 ? 0x8008 : 0x8000;
+      }
+#endif
       p->configured = 1;
       p->evidence = 0;
       p->n = p->bad = p->khz = 0;

@@ -30,6 +30,10 @@ class PairSPI:
         m,p=self.chips
         if self.tx[1] is None or self.remaining:
             return
+        if getattr(m,'defer_start',False) or getattr(p,'defer_start',False):
+            self.tx=[None,None]
+            self.stats['unlocked']+=1
+            return
         if p.c.get(IO+0x5a00)!=0x80008a20 or m.c.get(IO+0x5a00)!=0xc0008a00:
             raise RuntimeError("framed SPI2 register mismatch")
         self.ticks=66*(p.c.get(IO+0x5a30)+1)
@@ -40,6 +44,11 @@ class PairSPI:
         self.tx=[None,None]
 
     def advance(self, ticks, stuck=False):
+        if any(getattr(c,'domain',None) and c.domain.state!='running' for c in self.chips):
+            if self.remaining: self.stats['clock_loss']+=1
+            self.remaining=0
+            self.tx=[None,None]
+            return
         while self.remaining and not stuck:
             n=min(ticks,self.remaining)
             self.remaining-=n

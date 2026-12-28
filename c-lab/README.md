@@ -1,5 +1,7 @@
 # Dual PIC32 C lab
 
+[Independent 8 MHz clocks, PLL startup, timed UART and SPI experiments](CLOCKS.md)
+
 [Peripheral startup comparison, clock, interrupts and GPIO](PERIPHERAL-INIT.md) · [Pin coverage by CPU](../hardware/init-study/pins.csv)
 
 [Run AUTO Full and inspect the 37-profile integration results](INTEGRATION.md)

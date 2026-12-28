@@ -188,6 +188,10 @@ class Guest(Chip):
             self.u.mem_write(PF + off, bytes(4))
             self.u.hook_add(UC_HOOK_CODE, self.special, (op, word), BASE + off, BASE + off)
         self.c.put(0x100, 0xDEADBEEF)
+        if not getattr(self,"defer_start",False):
+            self.start_image(startup_budget)
+
+    def start_image(self,startup_budget):
         self.execute(startup_budget)
         require(
             self.c.get(0x100) == 0 and self.u.reg_read(PC) == BASE + IDLE,

@@ -24,8 +24,23 @@ static void mx_resume(void) {
   MX_SFR(0xf604)=cause & 0xd3;
   if ((cause & 0xd3)!=1 && (cause & 0xd3)!=16 && (cause & 0xd3)!=64)
     status.fault |= INVALID;
-  MX_SFR(0xf004)=0x180000;
-  MX_SFR(0xf008)=0x80000;
+  /* Application entry with interrupts disabled. The simulated board
+   * owns the oscillator and fuse settings. Keep the protected window short. */
+  MX_SFR(0x83008)=0x1000;
+  MX_SFR(0x84000)=3;
+  MX_SFR(0x82004)=0x40;
+  MX_SFR(0xf230)=0;
+  MX_SFR(0xf230)=0xaa996655;
+  MX_SFR(0xf230)=0x556699aa;
+  MX_SFR(0xf008)=0x180000;
+  MX_SFR(0xf004)=0x100000;
+  MX_SFR(0xf230)=0;
+  MX_SFR(0x83004)=0x1000;
+  /* Own all interrupt sources from reset. Configure priorities before IE. */
+  MX_SFR(0x81060)=MX_SFR(0x81070)=MX_SFR(0x81080)=0;
+  MX_SFR(0x81030)=MX_SFR(0x81040)=MX_SFR(0x81050)=0;
+  for (u32 j=0;j<=8;j++) MX_SFR(0x81090+16*j)=0;
+  MX_SFR(0x81000)=0x1000;
   if ((MX_SFR(0xf000)&0x180000)!=0x80000) status.fault |= INVALID;
   MX_SFR(8)=0x8000;
   if (!(MX_SFR(0)&0x8000)) status.fault |= INVALID;

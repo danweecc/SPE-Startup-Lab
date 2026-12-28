@@ -153,7 +153,7 @@ void remote_tx(u8 byte) { REG(0x6220) = byte; }
 void uart(u8 byte) { REG(0x6020) = byte; }
 #endif
 void spi_send(u32 value) { REG(0x5a20) = value; }
-u32 spi_read(void) {
+static u32 spi_take(void) {
   u32 sr=REG(0x5a10);
 #if WATCH
   if (sr&64) {
@@ -165,6 +165,25 @@ u32 spi_read(void) {
 #endif
   return (sr&1) ? REG(0x5a20) : 0;
 }
+#if AUTONOMOUS && ROLE == 1
+/* Single ISR producer, single foreground consumer. No overwrite on backlog. */
+static volatile u32 spi_queue[4], spi_head, spi_tail;
+void spi2_irq(void) {
+  REG(0x81044)=128;
+  u32 word=spi_take(), next=(spi_head+1)&3;
+  if (next==spi_tail) { status.fault |= LINK; return; }
+  spi_queue[spi_head]=word;
+  spi_head=next;
+}
+u32 spi_read(void) {
+  if (spi_tail==spi_head) return 0;
+  u32 word=spi_queue[spi_tail];
+  spi_tail=(spi_tail+1)&3;
+  return word;
+}
+#else
+u32 spi_read(void) { return spi_take(); }
+#endif
 u32 adc(u32 channel) {
 #if AUTONOMOUS
   return sensor(channel);
@@ -188,6 +207,7 @@ u32 keypad(void) {
     if (started && status.ms == stamp) return 0;
     stamp = status.ms;
     if (!started) {
+      REG(0x860f8) = 0x3c00; /* release keypad columns through open drain */
       gpio(3, 0x3c00, 1);
       REG(0x860c4) = 0x3c00;
       REG(0x86048) = 0x7c00;
@@ -445,6 +465,11 @@ void hal_init(void) {
   /* CPU1 register bring-up for the virtual board. No relay, pot or
    * transmitter command here. Bus completion is still modelled. */
 #if AUTONOMOUS
+  REG(0x86008)=0xc000; /* comparator inputs */
+  REG(0x6200)=0;
+  REG(0x6240)=77;  /* LAB UART2, high speed at nominal 36 MHz */
+  REG(0x6210)=0x1400;
+  REG(0x6200)=0x8008;
   gpio(3,192,0);
   gpio(6,3,1);
   REG(0x860c4)=192;
@@ -469,6 +494,11 @@ void hal_init(void) {
   REG(0x5a00) = 0x8000;
 #endif
 #if WATCH
+#if AUTONOMOUS && ROLE == 1
+  REG(0x81108)=12u<<24;
+  REG(0x81044)=128;
+  REG(0x81078)=128;
+#endif
   REG(0x81118) = 16;
   REG(0x81078) = 512;
 #if ROLE == 2

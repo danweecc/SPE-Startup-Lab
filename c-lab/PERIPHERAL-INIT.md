@@ -1,5 +1,7 @@
 # PIC32 startup comparison and mixed workloads
 
+This is the baseline before the [independent clock experiments and AUTO startup changes](CLOCKS.md). The register comparisons describe that earlier build.
+
 **Simulator only.** All 37 archived package hashes were checked before running their two original applications. The corresponding AUTO Full profiles run a common replacement pair. Neither a physical amplifier nor a bootloader was used. The early non-Taurus 1K is outside this set.
 
 ## Read the evidence

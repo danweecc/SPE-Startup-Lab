@@ -10,7 +10,7 @@ from bridge import Bridge
 from build import build,image_file
 
 class Session:
-    def __init__(self,mode="AUTO",index=7,path=None,*,workspace=None,dark=False):
+    def __init__(self,mode="AUTO",index=7,path=None,*,workspace=None,dark=False,clocks=None):
         full=mode=="AUTO Full"
         self.workspace=None
         self.probe=None
@@ -45,7 +45,7 @@ class Session:
             if full and workspace:
                 from auto_workspace import Workspace
                 self.workspace=Workspace(workspace,index,self.name)
-            r=self.r=Pair(index,cold=full,restart=self.workspace.image if self.workspace else None,
+            r=self.r=Pair(index,clocks=clocks,cold=full,restart=self.workspace.image if self.workspace else None,
                           journal=self.save_menu or bool(self.probe),graphics=self.graphics,dark=dark)
             r.advance(320,stimulus=self.supply)
             if self.workspace: self.workspace.checkpoint(r.m)
@@ -112,8 +112,13 @@ def main():
     parser.add_argument("--full",action="store_true")
     parser.add_argument("--workspace",type=Path,help="Persistent AUTO Full EEPROM directory")
     parser.add_argument("--dark",action="store_true",help="Invert AUTO Full LCD")
+    parser.add_argument("--clocks",nargs=2,type=float,metavar=("CPU1_PPM","CPU2_PPM"),
+                        help="Use independent 8 MHz crystals in AUTO modes")
     args=parser.parse_args()
     options=dict(workspace=args.workspace,dark=args.dark)
+    if args.clocks:
+        from oscillator import PLL
+        options['clocks']=tuple(PLL(ppm=v) for v in args.clocks)
     full=args.full or args.workspace or args.dark
     session=Session("AUTO Full" if full else "AUTO",args.profile,**options)
     if args.headless:
