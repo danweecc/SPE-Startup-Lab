@@ -8,12 +8,15 @@
 /* Virtual board descriptor provisioned before reset, independent of EEPROM. */
 static const volatile u32 board_id[2] __attribute__((section(".identity"), used)) = {0,0};
 #endif
+/* No definition in strict CPU2. A live dependency fails at link time. */
+#if !STRICT_PEER
 u32 sim_read(u32 index) {
 #if WATCH && ROLE == 1
   if (index == 50 && board_id[0] == 0x53504331) return board_id[1];
 #endif
   return REG(0x70000 + 4 * index);
 }
+#endif
 void sim_out(u32 index, u32 value) { REG(0x70000 + 4 * index) = value; }
 u32 pins(u32 port) { return REG(0x86010 + 64 * port); }
 void gpio(u32 port, u32 mask, u32 high) {
@@ -160,6 +163,7 @@ u32 adc(u32 channel) {
   REG(0x9008) = 2;
   return REG(0x9070);
 }
+#if !STRICT_PEER
 u32 keypad(void) {
   static u32 previous;
   u32 k = 0;
@@ -200,6 +204,7 @@ u32 keypad(void) {
   previous = k;
   return edge;
 }
+#endif
 #if WATCH && ROLE == 1
 /* Shared U9 outputs. Only the foreground and idle pump touch PMADDR. */
 static u32 lamp_byte;
@@ -315,7 +320,10 @@ void expander(u32 dev, u32 reg, u8 value) {
   REG(0x5050) = value;
   REG(0x5008) = 4;
 #if WATCH && ROLE == 1
-  if (sim_read(63)) relay_command(dev, reg, value);
+  /* Direction setup cannot be a relay command. Reset must never depend
+   * on the private supervisor word. */
+  if ((reg == 18 || reg == 19) && sim_read(63))
+    relay_command(dev, reg, value);
 #endif
 }
 u32 ee_read(u32 addr) {
@@ -339,6 +347,22 @@ void watchdog_progress(void) {
 #endif
 void hal_init(void) {
 #if WATCH && ROLE == 1
+  /* CPU1 register bring-up for the virtual board. No relay, pot or
+   * transmitter command here. Bus completion is still modelled. */
+  REG(0x5040) = 0x12;
+  REG(0x5240) = 0x2e;
+  REG(0x5000) = REG(0x5200) = 0x8000;
+  gpio(6, 4096, 1); /* deselect before enabling SPI1 */
+  REG(0x86184) = 4096;
+  REG(0x5830) = 4;
+  REG(0x5800) = 0x8520;
+  REG(0x9060) = 0xfec0;
+  REG(0x9010) = 0;
+  REG(0x9020) = 0x1f02;
+  REG(0x9000) = 0x80e0;
+  REG(0x7010) = 0x2d3;
+  REG(0x7050) = 1;
+  REG(0x7000) = 0x8f20;
   REG(0x5a00) = 0xc0008a00u; /* framed 32-bit SPI2 slave */
 #else
   REG(0x5a00) = 0x8000;
@@ -353,6 +377,7 @@ void hal_init(void) {
 #endif
 }
 
+#if !STRICT_PEER
 /* Only the synthetic CPU1 experiment uses this three-byte scratch area. */
 void bench_write(u32 addr, u8 value) {
   if (addr < 0x300 || addr > 0x302)
@@ -376,3 +401,4 @@ void atu_write(u32 addr, u8 value) {
   REG(0x5250) = value;
   REG(0x5208) = 4;
 }
+#endif

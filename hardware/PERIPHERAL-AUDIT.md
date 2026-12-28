@@ -1,5 +1,7 @@
 # How much of the replacement firmware runs on PIC32 peripherals?
 
+See the [current strict pair and hardware readiness audit](SELF-CONTAINED.md).
+
 This baseline describes commit `2d2e49f`. The [strict CPU2 follow-up](STRICT-PEER.md) removes private CPU2 reads and tests CPU1 timer gates.
 
 The pair runs in Startup Lab. It still depends on the host for board setup, time, measurements, routing information and simulator-only services. **Do not install either application on an amplifier.** Both physical PA permission fields remain zero. TX in these tests is a virtual operating state.

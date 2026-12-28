@@ -23,20 +23,13 @@ static void select_supply(u32 id, u32 level, enum drive_path path) {
   static const u8 correction[][3][36] = {
 #include "build/p0_temp.inc"
   };
-  static u32 selected, last_drive, started, base, trim, sent;
+  static u32 selected, last_drive, base, trim, sent;
   // Diagnostic preview only. A service visit must never change the live
   // output or the warranty marker in the replacement pair.
   sim_out(1022, 0);
   if (id >= sizeof codes / 3 || level > 2 || (id == 25 && level == 2) ||
       status.fault || sim_read(37) || adc(2))
     return;
-  if (!started) {
-    gpio(6, 4096, 1);
-    *(volatile u32 *)0xbf886184u = 4096;
-    *(volatile u32 *)0xbf805830u = 8;
-    *(volatile u32 *)0xbf805800u = 0x8420;
-    started = 1;
-  }
   u32 small = codes[id][0] != 0, width = small ? 11 : 10;
   u32 band = status.band;
   /* Display order inserts 60 m before 40 m. Calibration appends it. */

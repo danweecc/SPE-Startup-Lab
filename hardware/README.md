@@ -1,5 +1,7 @@
 # SPE Expert hardware reference
 
+[Cold reset, current simulator dependencies and readiness checklist](SELF-CONTAINED.md)
+
 [CPU2 hang tests, framed SPI2 and guest watchdog lockout](CPU2-HANG.md)
 
 [Watchdog recovery, retained RAM, power latch and final SPI timing](WATCHDOG-RECOVERY.md)

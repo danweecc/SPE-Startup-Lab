@@ -1,0 +1,96 @@
+cpu,type,value,seen,builds
+1,adc,AN0,stock,37
+1,adc,AN1,stock,37
+1,adc,AN2,both,37
+1,adc,AN3,both,37
+1,adc,AN4,both,37
+1,adc,AN5,both,37
+1,adc,AN6,candidate,37
+1,adc,AN7,candidate,37
+1,adc,AN8,stock,37
+1,bank,ADC1,both,37
+1,bank,I2C1,both,37
+1,bank,I2C2,both,37
+1,bank,IC1,stock,37
+1,bank,INT,both,37
+1,bank,OC2,stock,37
+1,bank,OC3,stock,37
+1,bank,OC4,stock,1
+1,bank,PMP,both,37
+1,bank,SPI1,both,37
+1,bank,SPI2,both,37
+1,bank,T2,stock,1
+1,bank,T3,stock,37
+1,bank,T4,both,37
+1,bank,UART1,stock,37
+1,bank,UART2,both,37
+1,port_read,A,candidate,37
+1,port_read,B,both,37
+1,port_read,C,stock,3
+1,setup,00C00 0000800A,both,37
+1,setup,00C20 00000000,stock,37
+1,setup,00C20 FFFFFFFF,candidate,37
+1,setup,05040 00000012,both,37
+1,setup,05240 0000002E,both,37
+1,setup,05800 00008520,both,37
+1,setup,05830 00000004,both,37
+1,setup,05A00 C0008A00,both,37
+1,setup,05A30 00000000,stock,36
+1,setup,05A30 0000007C,stock,1
+1,setup,06200 00000028,stock,36
+1,setup,06200 00008000,stock,1
+1,setup,06200 00008028,stock,36
+1,setup,06240 00000000,stock,36
+1,setup,06240 00000012,stock,1
+1,setup,07000 00008F20,both,37
+1,setup,07010 000002D3,both,37
+1,setup,07010 000002E3,candidate,37
+1,setup,07050 00000001,both,37
+1,setup,09000 000000E0,stock,37
+1,setup,09000 000080E0,candidate,37
+1,setup,09020 00001F02,both,37
+1,setup,09060 0000FEC0,both,37
+1,spi1,11,both,37
+1,spi1,12,both,31
+2,adc,AN0,both,37
+2,adc,AN1,both,37
+2,adc,AN2,both,37
+2,adc,AN3,stock,6
+2,adc,AN4,stock,6
+2,adc,AN5,stock,6
+2,adc,AN8,both,6
+2,adc,AN8,stock,31
+2,bank,ADC1,both,37
+2,bank,I2C1,stock,37
+2,bank,IC1,both,37
+2,bank,IC2,both,37
+2,bank,IC3,both,37
+2,bank,IC4,both,37
+2,bank,IC5,stock,31
+2,bank,INT,both,37
+2,bank,OC1,both,37
+2,bank,OC2,both,31
+2,bank,SPI2,both,37
+2,bank,T2,both,31
+2,bank,T2,candidate,6
+2,bank,T3,both,37
+2,bank,UART1,both,37
+2,bank,UART2,both,37
+2,port_read,A,candidate,37
+2,port_read,D,both,37
+2,port_read,F,both,37
+2,port_read,G,stock,37
+2,setup,05040 00000012,stock,37
+2,setup,05A00 00008000,candidate,37
+2,setup,05A00 80008A20,both,37
+2,setup,05A30 00000000,stock,36
+2,setup,05A30 00000008,candidate,37
+2,setup,05A30 0000007C,stock,1
+2,setup,06200 00008000,both,37
+2,setup,06240 000000E9,both,37
+2,setup,09000 000000E0,stock,37
+2,setup,09000 00008000,candidate,37
+2,setup,09020 00000F05,candidate,37
+2,setup,09020 00001F02,stock,37
+2,setup,09060 0000FEC0,stock,37
+2,setup,09060 0000FEF8,candidate,37

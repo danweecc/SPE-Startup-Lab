@@ -51,12 +51,19 @@ class Coverage:
         def log(kind, key):
             self.data[cpu, kind, key].add(self.stage)
 
+        audit_reset = bool(os.getenv('AUDIT_RESET'))
+
         def record(u, op, a, size, value, _):
             k = a - IO
             rd = op == UC_MEM_READ
             if 0x70000 <= k < 0x71000:
                 log("mailbox", f"{(k - 0x70000) // 4} {'read' if rd else 'write'}")
                 return
+            if audit_reset and not rd and k in (
+                0x5040,0x5240,0x5800,0x5830,0x9060,0x9020,0x7010,0x7000,
+                0x7050,0x5a00,0x5a30,0x6240,0x6200,0x9000,0xc00,0xc20,
+            ):
+                log("setup", f"{k:05X} {value:08X}")
             old = self.last.get((cpu, k, rd))
             if old == (self.stage, value) and not (
                 0x86000 <= k < 0x861C0 or k in (0x9008, 0x7040)
@@ -147,6 +154,8 @@ class Coverage:
 
 def run(job):
     i, name, *_ = job
+    if os.getenv("AUDIT_RESET") and not (os.getenv("AUDIT_FULL") and os.getenv("AUDIT_BOARD")):
+        raise ValueError("AUDIT_RESET requires AUDIT_FULL and AUDIT_BOARD")
     with TemporaryDirectory() as td:
         path = Path(td) / "virtual.db"
         new_workspace(path, i)
@@ -163,11 +172,24 @@ def run(job):
                 execute = Guest.execute
 
                 def startup(c, budget, tracker=tracker):
+                    if os.getenv("AUDIT_RESET"):
+                        # Dirty SRAM and selected writable configuration fields.
+                        c.u.mem_write(0, bytes([int(os.getenv("AUDIT_FILL","165"))])*32768)
+                        for k in (0x5040,0x5240,0x5830,0x9020,0x7010,0x7050):
+                            c.c.put(IO+k, 0x55)
                     tracker.attach(c)
-                    return execute(c, budget)
+                    result = execute(c, budget)
+                    if os.getenv("AUDIT_RESET"):
+                        assert not any(k[:2]==("P" if c.peer else "M","mailbox") for k in tracker.data)
+                    return result
 
                 with patch.object(Guest, "execute", startup):
-                    r = Unified(path, True)
+                    if os.getenv("AUDIT_RESET"):
+                        r = Unified(path, True, strict=True, software_reset=True,
+                                    watchdog_ms=32, framed_spi=True)
+                        assert r.m.reset_entry == r.p.reset_entry == 0xbfc00000
+                    else:
+                        r = Unified(path, True)
                 assert {c.peer for c, *_ in tracker.handles} == {0, 1}
                 if os.getenv("AUDIT_FULL"):
                     from virtual_pa import VirtualPA
@@ -221,9 +243,22 @@ def run(job):
                     else:
                         r.send(bytes([85, 85, 85, 1, event, event]))
                     advance(ms)
+                    if os.getenv("AUDIT_RESET"):
+                        for cpu,chip in (("M",r.m),("P",r.p)):
+                            for port,bit in ([(5,1),(3,6),(3,7),(6,0),(6,1),(0,7)] if cpu=="M"
+                                             else [(1,14),(1,15),(5,0),(6,0),(6,1)]):
+                                level=(chip.lines.get(port,0)>>bit)&1
+                                tracker.data[cpu,"end",f"R{chr(65+port)}{bit} {level}"].add(stage)
+                        for key,val in zip(("P0","P1","KOUT"),[*r.m.pots,r.m.i2c.word(33)>>7&1]):
+                            tracker.data["M","end",f"{key} {val}"].add(stage)
                     if not stock:
                         assert not r.m.report()["permit"] and not r.p.report()["permit"]
                         tracker.data["M", "mode", str(r.mode)].add(stage)
+            if not stock and os.getenv("AUDIT_RESET"):
+                assert {k[2] for k in tracker.data if k[1]=="mode"} >= {"STANDBY","OPERATE","TX","FAULT"}
+                assert not r.reset_events and not r.recovery_failed
+                assert not any(k[0:2]==("P","mailbox") and k[2].endswith("read") for k in tracker.data)
+                print(name, [k[2] for k in tracker.data if k[1]=="mode"],flush=True)
             result["stock" if stock else "candidate"] = tracker.rows()
             tracker.close()
         return name, result
@@ -262,13 +297,15 @@ if __name__ == "__main__":
     else:
         if not os.getenv("AUDIT_BUILT"):
             build(watch=True)
+            if os.getenv("AUDIT_RESET"):
+                build(watch=True,strict=True)
         tasks = list(jobs(Path(sys.argv[1])))
         if len(sys.argv) > 4:
             tasks = [tasks[int(sys.argv[4])]]
         data = {}
         if os.getenv("AUDIT_REUSE"):
             reuse = json.loads(Path(os.environ["AUDIT_REUSE"]).read_text())
-        with ProcessPoolExecutor(5) as pool:
+        with ProcessPoolExecutor(int(os.getenv("AUDIT_WORKERS", "5"))) as pool:
             for name, result in pool.map(run, tasks):
                 if os.getenv("AUDIT_REUSE"):
                     result["stock"] = reuse[name]["stock"]

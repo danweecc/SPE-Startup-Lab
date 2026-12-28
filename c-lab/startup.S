@@ -68,12 +68,38 @@ rx_irq:
 _start:
     lui $sp,0xa000
     ori $sp,$sp,0x7000
+#if WATCH && ROLE == 1
+    # Preload RF1 before enabling the driver, even before C runtime setup.
+    lui $t2,0xbf88
+    li $t3,2
+    sw $t3,0x6168($t2)
+    sw $t3,0x6144($t2)
+#endif
     la $t0,__zero
     la $t1,__end
 1:  sw $zero,0($t0)
     addiu $t0,$t0,4
     bne $t0,$t1,1b
     nop
+#if WATCH && ROLE == 1
+    # Clear panel, staging and tile storage. Leave the stack and retained
+    # records alone. No assumption of a pre-cleared SRAM image.
+    lui $t0,0xa000
+    ori $t0,$t0,0x3000
+    lui $t1,0xa000
+    ori $t1,$t1,0x5e00
+2:  sw $zero,0($t0)
+    addiu $t0,$t0,4
+    bne $t0,$t1,2b
+    nop
+    ori $t0,$sp,0
+    lui $t1,0xa000
+    ori $t1,$t1,0x8000
+3:  sw $zero,0($t0)
+    addiu $t0,$t0,4
+    bne $t0,$t1,3b
+    nop
+#endif
     jal boot
     nop
     lui $t0,0x9d00

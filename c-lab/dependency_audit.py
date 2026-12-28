@@ -10,7 +10,7 @@ from unittest.mock import patch
 import build
 
 
-def sites():
+def sites(strict=False):
     # Use the actual watch build's source selection and preprocessor flags.
     refs = set()
 
@@ -48,7 +48,7 @@ def sites():
                 refs.add((cpu, file, line, m.start(), m[1], expr))
 
     with patch.object(build, "command", capture):
-        build.build(watch=True, quiet=True)
+        build.build(watch=True, quiet=True,strict=strict)
     return sorted(refs)
 
 
@@ -56,4 +56,4 @@ if __name__ == "__main__":
     with Path(sys.argv[1]).open("w", newline="") as out:
         w = csv.writer(out, lineterminator="\n")
         w.writerow("cpu file line column direction index".split())
-        w.writerows(sites())
+        w.writerows(sites("--strict" in sys.argv))

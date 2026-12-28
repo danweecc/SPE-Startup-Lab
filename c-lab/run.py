@@ -97,7 +97,8 @@ class Core(Guest):
         self.spec = {"sha": None}
         self.clock_writes = []
         self.samples = 0
-        super().__init__(buf, side, startup_budget=15000)
+        self.watch_image = buf[0x1120:0x1124] == b"WORK"
+        super().__init__(buf, side, startup_budget=33000 if self.watch_image else 15000)
         self.port.update({0: 0xC001, 5: 4096})
         self.sample_external()
         self.has_work = buf[0x1120:0x1124] == b"WORK"
@@ -141,7 +142,7 @@ class Core(Guest):
             if not self.wdt_reset:
                 self.c.put(IO+0xf600,64)
             self.retained=None
-        if self.strict and not hasattr(self, "reset_entry"):
+        if (self.watch_image or self.strict) and not hasattr(self, "reset_entry"):
             # Synthetic in-memory reset vector. No SPE boot ROM or loader.
             import struct
             from continuous import PC

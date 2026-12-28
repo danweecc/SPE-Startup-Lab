@@ -7,6 +7,7 @@ u32 board_fixture(void) {
   u32 key = STRICT_PEER ? 0 : sim_read(950);
   return (key == MAGIC + 1 || key == MAGIC + 2) ? key - MAGIC : 0;
 }
+#if !STRICT_PEER
 void board_probe(void) {
   u32 model = board_fixture();
   u32 token = sim_read(951);
@@ -36,3 +37,4 @@ void board_probe(void) {
 #endif
   sim_out(952, token);
 }
+#endif
