@@ -1,9 +1,11 @@
 """Faults in the opt-in host checkpoint must not produce a valid restore."""
 import json
 import tempfile
+import sys
 import unittest
 from pathlib import Path
 from unittest.mock import patch
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "simulator"))
 from restart_store import RestartStore
 
 

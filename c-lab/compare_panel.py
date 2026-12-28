@@ -25,6 +25,9 @@ class Session:
             self.name=Path(path).name
             return
         self.name=catalog()[index]["name"]
+        # AUTO also seeds its disposable settings via the WATCH guest.
+        if not all(image_file(str(j)+"watch").exists() for j in (1,2)):
+            build(watch=True)
         if mode=="AUTO":
             if not all(image_file(str(j)+"auto").exists() for j in (1,2)):
                 build(watch=True,autonomous=True)
@@ -35,8 +38,6 @@ class Session:
             r.board=SimpleNamespace(live=True)
             r.io=SimpleNamespace(online=True,set=lambda *args:None)
         else:
-            if not image_file("1watch").exists():
-                build(watch=True)
             self.temp=TemporaryDirectory()
             db=Path(self.temp.name)/"lab"
             new_workspace(db,index)
@@ -156,7 +157,7 @@ def main():
         try:session.key(k)
         except ValueError as e:status.config(text=str(e))
     bar=row(root)
-    for name,k in [("INPUT",1),("ANT",4),("DISPLAY",12),("OPERATE",13),("SET",17),("◀",15),("▶",16)]:
+    for name,k in [("INPUT",1),("ANT",4),("DISPLAY",12),("OPERATE",13),("SET",17),("â—€",15),("â–¶",16)]:
         btn(bar,name,lambda k=k:press(k))
     bar=row(root)
     label(bar,"PTT")
@@ -192,8 +193,8 @@ def main():
         path=filedialog.askopenfilename(title="Antenna sweep",filetypes=[("S11 / impedance","*.s1p *.csv")])
         if path: assign(path)
     btn(bar,"Load sweep",sweep)
-    btn(bar,"50 Ω",lambda:assign(50+0j))
-    btn(bar,"82.8 + j27.4 Ω",lambda:assign(82.8145+27.4115j))
+    btn(bar,"50 Î©",lambda:assign(50+0j))
+    btn(bar,"82.8 + j27.4 Î©",lambda:assign(82.8145+27.4115j))
     btn(bar,"Tune / cancel",lambda:press(9))
     meter=label(row(probe_box),"",TEAL,10)
     history=tk.Label(probe_box,bg=CARD,fg=INK,font=("Consolas",10),justify="left",anchor="w",height=5)
