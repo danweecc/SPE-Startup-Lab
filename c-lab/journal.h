@@ -152,9 +152,21 @@ static int short_record(void) {
   return 1;
 }
 static void backup_next(void) {
-  while (idx < map()->pages && (end_idx() <= first || begin_idx() >= end))
-    idx++;
-  if (idx < map()->pages) {
+  /* Page groups partition the logical field indices in ascending order.
+   * Seek once, then stop as soon as the next page starts beyond the edit.
+   * Never walk the untouched suffix in a foreground pass. */
+  const struct layout *m = map();
+  if (!idx && first && m->pages) {
+    u32 hi = m->pages;
+    while (idx + 1 < hi) {
+      u32 mid = (idx + hi) / 2;
+      if (m->groups[2 * mid + 1] <= first)
+        idx = mid;
+      else
+        hi = mid;
+    }
+  }
+  if (idx < m->pages && first < end && m->groups[2 * idx + 1] < end) {
     fetch(page_base(), SCAN);
     return;
   }

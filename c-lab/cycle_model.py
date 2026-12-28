@@ -52,7 +52,7 @@ class Cycles:
                 instructions+extra+self.fetch*k.flash_wait,self.misses,self.sfr,self.redirects)
 
 
-def measure(i):
+def workload(i):
     from autonomous import Pair
     from radio_frames import frame
     from oscillator import PLL
@@ -64,6 +64,11 @@ def measure(i):
     r.key(17)
     r.key(160)
     for line in r.p.serial:line.send(frame(dict(radio='ICOM',model_code=''),14050),9600)
+    return r
+
+
+def measure(i):
+    r=workload(i)
     probes=[Cycles(c) for c in (r.m,r.p)]
     samples=[[],[]]
     for _ in range(48):

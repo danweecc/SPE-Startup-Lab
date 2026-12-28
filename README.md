@@ -184,7 +184,7 @@ The [hardware guide](hardware/README.md) follows signals from the connector to t
 
 [RAM and timing study](c-lab/RAM-TIMING.md) · [Linked memory layout](hardware/ram-study/layout.csv) · [Keyed fault tests](hardware/ram-study/keyed.csv)
 
-AUTO Full reclaimed 3,614 bytes on CPU1. The largest contiguous space before the panel buffer grew from 12 to 2,828 bytes. The timing model still predicts a busy interval above the 500 µs budget during a settings transaction. The [clock and SPI study](c-lab/PHASE-STUDY.md) explains how the processors exchange replies as their clocks drift.
+AUTO Full reclaimed 3,614 bytes on CPU1. The largest contiguous space before the panel buffer grew from 12 to 2,828 bytes. The [CPU1 timing and RF fault study](hardware/CPU1-BUDGET.md) traces the settings overrun to a journal scan. The revised lookup peaks at 489.4 µs over 320 simulated intervals per profile. Physical I²C timing remains unverified. With simulated drive, an independent CPU1 reset can start relay movement before the exciter stops. The [clock and SPI study](c-lab/PHASE-STUDY.md) explains how the processors exchange replies as their clocks drift.
 
 **Why the simulator shows separate inhibit and relay signals.** With simulated PTT held and both warning inputs asserted, both transfer commands released after 18.5 ms. With SPI traffic interrupted, both exciter inhibits asserted within 9 ms but the transfer commands remained active at 80 ms. These are command observations with no applied RF. They do not establish when physical contacts move or RF disappears.
 
