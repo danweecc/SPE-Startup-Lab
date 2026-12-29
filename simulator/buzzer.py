@@ -44,7 +44,7 @@ class Buzzer:
         self.start = r.time if freq else None
         self.pitch = freq
         self.duty = duty
-        r.note(f"OC4 {freq:.0f} Hz {duty:.0%}")
+        if hasattr(r,"note"):r.note(f"OC4 {freq:.0f} Hz {duty:.0%}")
 
     def play(self, e):
         if not self.player:

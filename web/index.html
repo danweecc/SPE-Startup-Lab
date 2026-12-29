@@ -1,0 +1,171 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SPE Startup Lab · Virtual amplifier</title><link rel="stylesheet" href="/style.css">
+</head><body>
+<header><div class="wrap bar">
+<svg viewBox="0 0 48 38" width="44" aria-hidden="true"><path d="M1 20H9L15 8L22 33L28 3L35 24L39 16H47" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg>
+<h1>SPE <span>Startup Lab</span></h1><span class="badge">DUAL PIC32</span><div class="space"></div>
+<span id="status">Preview</span><button id="help">How to use</button>
+</div></header>
+<main class="wrap">
+<section class="toolbar bar">
+<label>MATCHING<select id="target"><option value="auto">Auto-match</option><option value="manual">Manual</option></select></label>
+<label>AMPLIFIER<select id="model" disabled></select></label>
+<label class="grow">FIRMWARE<select id="library"></select></label><button id="reloadPackage" disabled>Reload on target</button>
+<button id="upload" class="primary">↑ &nbsp; Load firmware</button>
+<input type="file" id="file" multiple hidden accept=".pk1,.pk2,.pk3,.pk4,.pk5">
+</section>
+<dialog id="firmwarePicker">
+<form method="dialog" class="bar"><strong>Load firmware</strong><span class="space"></span><button>Close</button></form>
+<p id="pickerHint"></p>
+<select size="12" id="packageList" aria-label="Firmware library"></select>
+<div class="bar"><button id="browseFirmware">Browse computer…</button><span class="space"></span><button class="primary" id="loadPackage">Load selected</button></div>
+</dialog>
+<output id="targetInfo" hidden></output>
+<div id="notice" role="status"></div>
+<details id="manager" class="drawer">
+<summary>Firmware manager <span id="pairName">Choose CPU1 and CPU2 independently</span></summary>
+<p>Stage the two application images, then program the virtual board. Stock packages supply only the selected half here. Stock and AUTO together run in receive-only SPI monitor mode. AUTO uses trusted builds from this host.</p>
+<label>APPROVED AUTO BUILD FOR NEXT SELECTION<select id="version"></select></label><div class="slots">
+<section><h3>CPU1 · Main controller</h3><div class="bar"><button id="pick1">Upload CPU1</button><input type="file" id="cpu1" hidden accept=".pk1,.pk2,.pk3,.pk4,.pk5,.elf,.bin"><button data-guest="1graphic">AUTO LCD</button><button data-guest="1auto">AUTO text</button></div><output id="slot1">Empty</output></section>
+<section><h3>CPU2 · Radio &amp; supply</h3><div class="bar"><button id="pick2">Upload CPU2</button><input type="file" id="cpu2" hidden accept=".pk1,.pk2,.pk3,.pk4,.pk5,.elf,.bin"><button data-guest="2auto">AUTO radio</button></div><output id="slot2">Empty</output></section>
+</div>
+<div class="bar programs"><label class="grow">AUTO BOARD PROFILE<select id="profile"></select></label>
+<label>CUT AFTER ERASE · 0 = OFF<input type="number" id="cut" min="0" value="0"></label>
+<label class="inline"><input type="checkbox" id="keep">Keep EEPROM</label>
+<button class="primary" id="program">Program</button><button id="discard">Revert staging</button></div>
+<div class="bar"><button id="reset1">Reset CPU1</button><button id="reset2">Reset CPU2</button><span id="flash" role="status">The running board stays intact if programming stops.</span></div>
+<div class="bar programs"><button id="cycle">Probe interrupted flash</button><button id="recover">Repair interrupted update</button></div>
+<output id="cutReport" hidden></output>
+</details>
+<section id="case" data-family="2" aria-label="Virtual amplifier">
+<div class="metal">
+<div class="wing" id="left"></div>
+<div class="center">
+<div class="brand"><b>SPE</b><i id="name">Expert 1.3K-FA</i><small id="mark">1.8 – 50 MHz &nbsp; Solid State</small></div>
+<div class="bezel"><canvas width="242" height="66" id="lcd" aria-label="LCD"></canvas></div>
+<div class="sub"><i>Fully Automatic</i><i>Linear Amplifier</i></div>
+</div>
+<div class="wing" id="right"></div>
+</div>
+<div class="grille"><i></i><i></i></div>
+</section>
+<div class="transport bar"><span id="clock">0.000 s</span><span id="speed" title="Simulated seconds per wall-clock second over the last three seconds">—</span><button id="play">Pause</button><button id="step">+10 ms</button><button id="restart">Restart</button>
+<label class="inline"><input type="checkbox" id="hold"> Long press</label>
+<div class="space"></div><label>LCD VIEW<select id="lcdView"><option value="exact">LCD · 240 × 64</option><option value="smooth" selected>Smooth LCD</option><option value="vector">Vector · AUTO</option></select></label>
+<label>VECTOR LAYOUT<select id="vectorLayout"><option value="modern">Instrument</option><option value="classic">Classic</option><option value="large">Large digits</option></select></label>
+<span id="viewNote" role="status"></span><button id="lcdZoom">Enlarge LCD</button><button id="sound" aria-pressed="true">Sound on</button><button id="clicks" aria-pressed="false">Relay clicks off</button><button id="invert">Invert LCD</button><button id="unload">Unload</button></div>
+<section class="bench">
+<article><h2>Signal generator <span id="source">RF OFF</span></h2>
+<div class="group">
+<label>FREQUENCY · MHz<input id="freq" type="number" min="1" max="60" step=".001" value="7.140"></label>
+<label>DRIVE · W<input id="power" type="number" min="0" max="400" value="5" step=".5"></label>
+<label>GAIN · dB<input id="gain" type="number" min="0" max="40" value="12"></label>
+</div>
+<div class="group"><label>RADIO<select id="port"><option value="1">Input 1</option><option value="2">Input 2</option></select></label>
+<label class="switch"><input type="checkbox" id="rf" checked>RF drive</label><label class="switch"><input type="checkbox" id="ptt" checked>PTT</label></div>
+<h3>Antenna load</h3><div class="group"><label>PORT<select id="ant"></select></label>
+<label>R · Ω<input type="number" id="r" value="50" min=".1" max="5000" step=".1"></label>
+<label>X · Ω<input type="number" id="x" value="0" min="-5000" max="5000" step=".1"></label></div>
+<div class="bar files"><button id="s1p">Load .s1p</button><input id="sample" type="file" hidden accept=".s1p"><label class="inline"><input type="checkbox" id="useSweep"><span id="sweepName">Use sweep</span></label></div>
+<div class="bar"><button id="transmit" class="primary grow" aria-pressed="false">Transmit</button></div>
+</article>
+<article><h2>Measurements <span id="route">INPUT — · ANT —</span></h2>
+<div class="meters"><div>RF OUTPUT<br><strong id="watts">—</strong><small> W</small></div><div>ATU SWR<br><strong id="swr">—</strong></div><div>HEATSINK<br><strong id="temp">—</strong><small> °C</small></div></div>
+<canvas id="plot" width="820" height="152" aria-label="Recent output power, 0 to 400 W"></canvas>
+<div id="state">No simulation running</div>
+<div class="readings"><div>L code <b id="ind">—</b></div><div>C code <b id="cap">—</b></div><div>Filter <b id="filter">—</b></div><div>SPI words <b id="words">—</b></div><div>EEPROM writes <b id="writes">—</b></div><div>ADC 0–4 <b id="adc">—</b></div></div>
+</article></section>
+<section id="tools">
+<nav class="bar" aria-label="Test bench"><button data-tab="diagram">Signal path</button><button data-tab="compare">Compare</button><button data-tab="wiring">Connections</button><button data-tab="meters">Instruments</button><button data-tab="monitor">Hardware</button><button data-tab="storage">EEPROM</button><button data-tab="scripts">Automation</button></nav>
+<article id="meters" hidden>
+<div class="scopeGrid">
+<div><h2>RF meter <select id="quantity"><option value="peak">Sampled PEP</option><option value="average">Mean power</option><option value="swr">SWR</option></select></h2>
+<svg id="gauge" viewBox="0 0 340 150" role="img" aria-label="RF meter"></svg>
+<p>Simulated forward RF · 500 ms window · 1 s peak hold</p></div>
+<div><h2>ATU search <span id="pulseCount"></span></h2>
+<svg id="history" viewBox="0 0 340 150" role="img" aria-label="SWR by tune pulse"></svg>
+<p id="match"></p></div>
+<div><h2>CPU1 settings</h2><p id="setting"></p>
+<div class="bar" id="editKeys"><button value="17" id="enterSetting">SET</button><button value="14">CAT</button>
+<button value="15">Previous</button><button value="16">Next</button><button value="12">Cancel</button></div>
+<p>Changes use the virtual panel. Review before saving to simulated EEPROM.</p>
+<div class="bar"><label>Local SPE-dash port<input type="number" min="1" max="65535" id="dashPort" value="8080"></label><button id="sendPanel">Open live panel</button></div>
+<p id="linkInfo"></p></div>
+</div></article>
+<article id="diagram" hidden>
+<h2>Signal path <span id="routeState">NO BOARD</span></h2>
+<svg id="circuit" viewBox="0 0 900 270" role="img" aria-label="Functional RF, supply and feedback paths">
+<path class="wire" id="bypassPath" d="M94 147 V55 H802 V147"/>
+<path class="wire" id="powerPath" d="M94 147 H802"/>
+<path class="wire" id="supplyPath" d="M280 79 V147"/>
+<path class="wire sense" d="M650 147 V235 H94 V147"/>
+<text x="554" y="44">Standby path</text><text x="384" y="255">ALC / detector feedback</text>
+<g transform="translate(24 120)"><rect/><text x="70" y="22">Input</text><text x="70" y="42" id="dgIn"/></g>
+<g transform="translate(210 24)"><rect/><text x="70" y="22">PA supply</text><text x="70" y="42" id="dgV"/></g>
+<g transform="translate(210 120)"><rect/><text x="70" y="22">Bias · RF1</text><text x="70" y="42" id="dgBias"/></g>
+<g transform="translate(396 120)"><rect/><text x="70" y="22">Filter</text><text x="70" y="42" id="dgFilter"/></g>
+<g transform="translate(576 120)"><rect/><text x="70" y="22">ATU</text><text x="70" y="42" id="dgTune"/></g>
+<g transform="translate(732 120)"><rect/><text x="70" y="22">Antenna</text><text x="70" y="42" id="dgOut"/></g>
+</svg>
+<div id="coils"></div><p>Functional view of commands and model readings. Highlighted lines indicate requested routing. Relay contact position, residual RF and analog bias cannot be confirmed here.</p>
+<h3>Mixed SPI monitor</h3>
+<div class="bar"><button id="spiLink" disabled>Disconnect SPI</button><button id="spiFan" disabled>Stop tach pulses</button></div>
+<div class="bar"><label>Independent virtual supply
+<select id="railLevel"><option value="off">Standby / discharge</option><option value="low">LOW</option><option value="mid">MID</option><option value="max">MAX</option><option value="alarm">Supply alarm</option></select></label>
+<button id="railTest" disabled>Apply rail test</button></div>
+<p>The test feeds a simulated voltage into CPU2 AN1. It cannot release the transmitter. Restart to remove the fixture.</p>
+<output id="railReadout"></output>
+<p>Faults latch. Restore the input and restart to clear the test. No transmit grants are issued by AUTO.</p><output id="messages">Stage one stock application and one approved replacement.</output>
+</article>
+<article id="compare" hidden>
+<h2>Side-by-side replay <span id="diffProgress">IDLE</span></h2>
+<p>A is the current board. B starts from a stock package or the approved graphical pair for A’s board profile. Both receive the Automation script on a shared elapsed timeline. A keeps its starting state.</p>
+<div class="bar"><button id="compareStock">Choose B package</button><input type="file" id="compareFile" hidden accept=".pk1,.pk2,.pk3,.pk4,.pk5"><button id="compareAuto">Use AUTO for B</button><button id="runBoth" class="primary">Replay both</button><button id="stopBoth">Stop</button><button id="freeBoth">Unload B</button></div>
+<div class="slots"><section><h3 id="labelA">A</h3><canvas width="242" height="66" id="lcdA"></canvas></section><section><h3 id="labelB">B</h3><canvas width="242" height="66" id="lcdB"></canvas></section></div>
+<output id="differences">Load A and select a reference for B.</output>
+</article>
+<article id="wiring">
+<h2>Virtual connections <span id="wake"></span></h2>
+<div id="cables" class="bar"></div>
+<div class="bar programs"><button id="pins" class="primary">Apply lines</button><button id="clearPins">Release both PTTs</button><span id="pinInfo"></span></div>
+<div class="bar programs"><label>UART<select id="uart"><option>USB</option><option>CAT1</option><option>CAT2</option></select></label><label class="grow">SEND HEX BYTES<input id="hex" placeholder="55 55 55 01 11 11"></label><button id="send">Send</button></div>
+<output id="serial"></output>
+</article>
+<article id="monitor" hidden>
+<h2>Hardware monitor <span>VIRTUAL SIGNALS</span></h2>
+<div class="readings" id="hardware"></div>
+<div class="bar programs"><button id="supply">Use PA model</button><label>SIMULATED FAULT<select id="fault"><option>Drive trip</option><option>SWR trip</option><option>AL high</option><option>RD9 low</option></select></label><button id="inject" class="danger">Assert</button><button id="clear">Clear</button></div>
+<p>Values reflect the selected simulation fixture. RF1 indicates the bias command. Expander words show coil commands, without physical contact feedback. A dash means unavailable.</p>
+</article>
+<article id="storage" hidden>
+<h2>Virtual EEPROM <span>DISPOSABLE BOARD</span></h2>
+<p>Release RF and both PTTs first. Snapshot and comparison pause the board. Import loads a comparison baseline. Restore reboots the board with that baseline.</p>
+<div class="bar"><button id="backup" class="primary">Take snapshot</button><button id="diff">Compare</button><button id="dump">Export current</button><button id="import">Import snapshot</button><input type="file" id="eeFile" hidden accept=".json"><button id="restore" class="danger">Restore &amp; reboot</button></div>
+<output id="changes">No comparison yet</output>
+</article>
+<article id="scripts" hidden>
+<h2>Test sequence <span id="progress">IDLE</span></h2>
+<div class="bar"><button id="record">Record</button><button id="stop">Stop</button><button id="replay" class="primary">Replay here</button><button id="batch">Run firmware list</button><button id="saveScript">Export</button><button id="loadScript">Open</button><input type="file" id="scriptFile" hidden accept=".json"></div>
+<p>Record front-panel, signal, line, UART and fault commands. Timing uses simulated milliseconds. Replay starts from the current board. Batch starts each package fresh and waits 10.5 simulated seconds. The last board stays loaded.</p>
+<textarea id="sequence" spellcheck="false" aria-label="JSON sequence">[
+  {"op":"key","key":17},
+  {"op":"wait","ms":500},
+  {"op":"key","key":12},
+  {"op":"wait","ms":500}
+]</textarea>
+<output id="results"></output>
+</article>
+</section>
+<footer>Simulation only · No connection to a physical amplifier · Uploaded images stay in the simulator session</footer>
+</main>
+<dialog id="guide"><button id="close">Close</button><h2>Testing a firmware image</h2>
+<p>Choose <b>Load firmware</b> or drop one or more original packages onto this page. The simulator checks the file digest, detects the amplifier and installs both processor images in virtual flash. Use the firmware selector to switch between loaded images. Open Firmware manager to stage CPU1 and CPU2 separately. Stock halves must share a model. Pair one original processor with one AUTO processor for receive-only SPI tests. Inspect messages in Signal path. AUTO LCD and AUTO radio run the locally built replacement pair with the selected board profile. An interrupted install leaves the active pair untouched.</p>
+<p>Press ON after loading and wait for Standby. Auto-match selects the hardware from the package. Manual lets you choose the next board. ON restarts both processors with the current virtual EEPROM. Restart also clears the signal settings. Switching images starts a fresh synthetic EEPROM. Long press holds a contact for 3.5 simulated seconds.</p>
+<p>Set the frequency, drive and antenna impedance or load a NanoVNA S1P sweep for an antenna. Transmit applies the selected RF drive and PTT options. Release stops both signals and retains the selections. Input and antenna must match the amplifier selection. The output model is limited to 400 W and uses the selected gain in OPERATE. It is not a physical power prediction.</p>
+<p>Each tab uses a private session. Time advances as the browser polls. Closing the tab stops polling. Unload discards your current virtual board and the browser file list. A remote server receives the selected files. Use only a server you trust.</p>
+<details><summary>Recognised packages</summary><ul id="supported"></ul></details>
+</dialog>
+<dialog id="lcdViewer"><form method="dialog" class="bar"><strong>Live LCD</strong><span class="space"></span><button>Close</button></form>
+<div class="zoomScreen"><canvas id="lcdLarge" aria-label="Enlarged LCD"></canvas></div></dialog>
+<script src="/audio.js"></script><script src="/vector.js"></script><script src="/instruments.js"></script><script src="/app.js"></script><script src="/bench.js"></script><script src="/compare.js"></script></body></html>

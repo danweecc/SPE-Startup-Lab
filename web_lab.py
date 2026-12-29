@@ -1,0 +1,562 @@
+"""Browser adapter for Startup Lab. Virtual inputs only."""
+from contextlib import nullcontext
+from collections import deque
+import os
+import argparse
+import base64
+import json
+import secrets
+import sys
+import threading
+import time
+import webbrowser
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import urlsplit
+
+ROOT = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT / "simulator"))
+from flash import Pair, profile, catalog
+from web_bench import AutoRig, Slot, guest, uploaded, program, instrumentation, image_snapshot, FAULTS
+from web_worker import Worker
+import web_state
+from web_builds import versions,selected
+from plant import swr
+from rx28 import configured
+from timeline import apply
+from sweep import Sweep
+
+MODELS = ["", "2K-FA", "1.3K-FA", "1.5K-FA", "1.5K-FA Taurus", "1K-FA Taurus"]
+ASSETS = {"/": ("index.html","text/html"), "/style.css": ("style.css","text/css"),
+          "/instruments.js": ("instruments.js","text/javascript"), "/audio.js": ("audio.js","text/javascript"), "/vector.js": ("vector.js","text/javascript"), "/compare.js": ("compare.js","text/javascript"), "/bench.js": ("bench.js","text/javascript"), "/app.js": ("app.js","text/javascript")}
+
+
+class Load:
+    def __init__(self,r,x):
+        self.z = complex(r,x)
+
+    def impedance(self,f):
+        return self.z
+
+
+def number(v,lo,hi):
+    if type(v) not in (int,float) or not lo <= v <= hi:
+        raise ValueError("Control outside simulator limits")
+    return v
+
+
+class Lab:
+    def __init__(self):
+        self.lock = threading.Lock()
+        self.touched = time.monotonic()
+        self.interrupted=None
+        self.slots={}
+        self.active={}
+        self.backup=None
+        self.r = None
+        self.running = False
+        self.cables=[True,True,False,False,False,False]
+        self.generation=0
+
+    def handle(self,d,raw,side,name):
+        with selected(self.active):
+            if raw is None:return self.command(d)
+            if side:
+                if side not in (1,2):raise ValueError("Invalid CPU slot")
+                self.slots[side]=uploaded(side,raw,name)
+                return self.manager(dict(op="slots"))
+            self.install(raw,name,d.get("target"),off=d.get("off",False))
+            return self.snapshot()
+
+    @staticmethod
+    def target_info(name,default):
+        if not name:return default
+        target=next((x for x in catalog() if x["name"]==name),None)
+        if not target:raise ValueError("Unknown virtual board profile")
+        return target
+
+    def install(self,raw,filename,target=None,*,off=False):
+        info=profile(raw,filename)
+        if info is None:
+            raise ValueError("Unrecognised image. Choose an unmodified package from the supported list.")
+        board=self.target_info(target,info)
+        images=Pair().install(raw)
+        self.boot((board['id'],board['name'],*images),off=off)
+        self.slots={j:Slot(j,info['name'],images[j-1],info) for j in (1,2)}
+        self.active=self.slots.copy()
+        self.interrupted=None
+        self.backup=None
+
+    def manager(self,d):
+        op=d['op']
+        if op=='stage':
+            side=int(number(d['side'],1,2))
+            self.slots[side]=guest(side,d['variant'],version=d.get('version','current'))
+        if op=='discard':
+            self.slots=self.active.copy()
+        result=dict(slots=[s.summary() for s in self.slots.values()])
+        if op in ('cycle','recover'):
+            if not self.interrupted:raise ValueError('No interrupted installation in this tab')
+            if op=='cycle':return self.interrupted.cycle()
+            self.slots=self.interrupted.slots.copy()
+            result['slots']=[s.summary() for s in self.slots.values()]
+        if op in ('program','recover'):
+            a,b=self.slots.get(1),self.slots.get(2)
+            previous=tuple(self.active[i].image for i in (1,2)) if self.active else (None,None)
+            if op=='recover':
+                previous=self.interrupted.banks
+                d.update(self.cut_settings)
+            target=d.get("target")
+            if target and a and b and (not a.stock or not b.stock):
+                raise ValueError("Manual stock target requires two stock images. Choose Automatic for AUTO or mixed pairs.")
+            self.target_info(target,None)
+            def capture(pair,targets,slots):
+                from web_recovery import Interrupted
+                self.interrupted=Interrupted(pair,targets,slots)
+                self.cut_settings=dict(off=d.get("off",False),target=target,profile=d.get('profile'),keep=d.get('keep',False))
+            report=program(self.slots,previous,int(d.get('cut',0)),on_cut=capture)
+            result['flash']=report
+            if report['complete']:
+                info=a.stock or b.stock or next((x for x in catalog() if x['name']==d['profile']),None)
+                if not info:raise ValueError('Select an AUTO board profile')
+                info=self.target_info(target,info)
+                job=(info['id'],info['name'],a.image,b.image)
+                variant=(None if a.stock else a.name) if bool(a.stock)==bool(b.stock) else ('mixed2' if a.stock else 'mixed1-'+a.name)
+                keep=d.get('keep')
+                if keep and (not self.r or job[:2]!=self.job[:2] or bool(a.stock)!=bool(self.active[1].stock) or bool(b.stock)!=bool(self.active[2].stock)):
+                    raise ValueError('Keep EEPROM requires the same profile and firmware type')
+                with selected(self.slots):self.boot(job,bytes(self.r.m.ee) if keep else None,variant,off=d.get("off",False))
+                self.interrupted=None
+                if not keep:self.backup=None
+                self.active=self.slots.copy()
+                result['state']=self.snapshot()
+        return result
+
+    def boot(self,job,ee=None,variant=None,*,off=False):
+        if variant and variant.startswith('mixed'):
+            from mixed_spi import MixedRig
+            r=MixedRig(job,int(variant[5]),variant.endswith('graphic.elf'),ee)
+        else:
+            r=AutoRig(job,variant=='cpu1graphic.elf',ee) if variant else configured(job,tuner=True)
+        if ee is not None:
+            r.m.ee[:]=ee
+        if not variant:
+            apply(r,'load',[[1000,0,0],[60000,0,0]],7140,5)
+            # When the peer comes from another revision, keep the selected
+            # main application's wiring profile without changing its peer.
+            board=self.target_info(job[1],None)
+            r.wiring_target=(*[i['sha'] for i in board['images']],job[1])
+        # The cable fixture survives processor and front-panel power cycles.
+        # Drive active-low RG15 before either stock guest gets a clock.
+        if not variant:
+            r.board.schematic=True
+            r.io.level[:6]=self.cables
+            r.io.refresh()
+        else:
+            r.io.level[:2]=self.cables[:2]
+        self.generation+=1
+        self.sp_request=None
+        self.forward=deque(maxlen=1000)  # 500 ms of half-millisecond samples
+        self.clicks=deque(maxlen=128)
+        self.click_count=0
+        self.relay_word=self.relay_outputs(r,job[1].endswith(".pk1"))
+        self.tones=[]
+        self.pitch=0
+        self.tone_start=0
+        r.plant.drive.enabled=False
+        r.plant.loads.profiles={n:Load(50,0) for n in range(1,7)}
+        if variant and variant!='mixed2':
+            r.operating_address=web_state.locate(variant.endswith("graphic.elf"))
+        self.variant=variant
+        self.r,self.job,self.running=r,job,True
+        self.sweeps={}
+        self.pending=[]
+        if off:
+            r.plant.loads.route=(1,0,1)
+            r.plant.loads.valid=False
+            r.board.live=self.running=False
+        else:
+            self.advance(5)
+        self.t0=time.monotonic()
+
+    @staticmethod
+    def relay_outputs(r,two):
+        # CPU1 C/ANT, L/K_OUT/C_IN/C_OUT, filter select and K_IN/IN1_2.
+        # Count a 2K decoder change as one command, not three binary coils.
+        a=r.m.i2c.word(32)
+        b=r.m.i2c.word(33)
+        filters=(1<<((b>>10)&7)) if two else r.m.i2c.word(34)
+        return a|((b&1023)<<16)|(filters<<26)|((r.m.lines.get(3,0)&192)<<36)
+
+    def advance(self,ms):
+        r=self.r
+        with (r.cores(False) if not self.variant and r.m.backend=="native" else nullcontext()):
+            for _ in range(round(2*ms)):
+                if self.pending and not r.m.key and r.board.live:
+                    key,hold=self.pending.pop(0)
+                    r.press(key,hold=hold)
+                r.step()
+                self.forward.append(r.plant.forward)
+                word=self.relay_outputs(r,self.job[1].endswith(".pk1"))
+                if word!=self.relay_word:
+                    changed=word^self.relay_word
+                    self.click_count+=1
+                    self.clicks.append((r.time,(word&changed).bit_count(),(self.relay_word&changed).bit_count()))
+                    self.relay_word=word
+                if self.variant and self.variant!='mixed2':
+                    pitch=r.m.c.get(0x6040+4*179)
+                    if pitch!=self.pitch:
+                        if self.pitch:self.tones.append((self.tone_start,r.time,self.pitch,.25))
+                        self.pitch=pitch
+                        self.tone_start=r.time
+                elif not self.variant and not r.board.live:
+                    r.buzzer.sample(r)
+                    break
+        if not r.board.live:
+            self.running=False
+            r.setptt(0)
+            r.plant.drive.enabled=False
+
+    def command(self,d):
+        r=self.r
+        op=d.get('op')
+        if op=='unload':
+            self.interrupted=None
+            self.slots.clear()
+            self.active.clear()
+            self.backup=None
+            self.r=self.job=None
+            self.sweeps={}
+            self.running=False
+            return {}
+        if op in ('stage','program','discard','slots','cycle','recover'):
+            return self.manager(d)
+        if r is None:
+            raise ValueError("Load a package first")
+        if not r.board.live and op in ("run","advance","step","key","signal","reset","serial","railtest"):
+            raise ValueError("Press ON first")
+        if hasattr(r,'replacement'):
+            if op in ('fault','supply') or (op=='serial' and d['port']=='USB') or (op=='key' and d['key'] in (9,13)) or (op=='signal' and d['enabled']):
+                raise ValueError('Mixed SPI mode is receive-only. RF, TUNE, OP, USB injection and faults are unavailable.')
+        if op=='restart':
+            self.boot(self.job,bytes(r.m.ee),self.variant)
+        elif op=='railtest':
+            if not hasattr(r,'replacement'):raise ValueError('Stage a mixed pair first')
+            from mixed_supply import SupplyProbe,Mode
+            choice=d['level']
+            if choice not in ('off','low','mid','max','alarm'):raise ValueError('Unknown rail test')
+            if not r.probe:r.probe=SupplyProbe(self.job[1])
+            probe=r.probe
+            probe.alarm=choice=='alarm'
+            level={'low':0,'mid':1,'max':2}.get(choice,0)
+            probe.request=Mode(0,1,level,int(choice not in ('off','alarm')),0,2,2,24,0,0)
+        elif op=='monitor':
+            if not hasattr(r,'replacement'):raise ValueError('Stage a mixed pair first')
+            if d.get('line') not in ('link','tach') or type(d.get('on')) is not bool:
+                raise ValueError('Invalid monitor input')
+            if d['line']=='link':r.link=d['on']
+            elif r.replacement==2:r.fan_mask=15 if d['on'] else 0
+            else:raise ValueError('Tach control requires AUTO radio')
+        elif op=='reset':
+            if r.ptt or r.plant.drive.enabled:raise ValueError('Release RF and PTT first')
+            self.pending.clear()
+            r.reset_cpu(int(number(d['side'],1,2))-1)
+        elif op=='advance':
+            self.running=False
+            self.advance(int(number(d['ms'],1,250)))
+        elif op=='pins':
+            levels=d['lines']
+            if len(levels)!=6 or any(type(v)!=bool for v in levels):raise ValueError('Invalid line levels')
+            if self.variant:
+                if any(levels[2:]):raise ValueError('AUTO has no virtual remote wake circuit')
+                r.io.level[:6]=levels
+                self.cables[:2]=levels[:2]
+            else:
+                self.cables=levels.copy()
+                for i,v in enumerate(levels):r.io.set(i,v)
+                r.board.schematic=True
+            r.setptt(int(number(d['ptt'],0,3)))
+        elif op=='read_panel':
+            if not isinstance(r,AutoRig) or not all(r.io.level[:2]):
+                raise ValueError('Connect AUTO USB first')
+            if self.sp_request is None or r.time-self.sp_request[0]>=200:
+                self.sp_request=(r.time,len(r.m.tx[1]))
+                r.g.key(0xa0)
+        elif op=='serial':
+            ch,peer={'USB':(1,False),'CAT1':(1,True),'CAT2':(0,True)}[d['port']]
+            data=bytes.fromhex(d['hex'])
+            if not 1<=len(data)<=128:raise ValueError('Send 1 to 128 bytes')
+            if not peer and not r.io.online:raise ValueError('USB disconnected')
+            chip=r.p if peer else r.m
+            if len(chip.rx[ch])+len(data)>512:raise ValueError('UART input queue full')
+            if getattr(r,'replacement',0)==1:
+                chip.rx[ch].extend(data)
+                chip.flag(0x81040 if ch else 0x81030,512 if ch else 1<<27)
+            elif self.variant:chip.rx[ch].extend(data)
+            else:r.send(data,ch,peer)
+        elif op=='supply':
+            if self.variant:raise ValueError('AUTO uses its own supply fixture')
+            if r.ptt or r.plant.drive.enabled:raise ValueError('Release RF and PTT first')
+            from pa_supply import configure,Settings,profiles
+            info=profiles()[r.m.spec['sha']]
+            volts=(36.,44.1,50.3) if self.job[1].endswith('.pk2') else info['volts']
+            configure(r.board,Settings(volts,info['codes'],fall=500) if d['on'] else None)
+        elif op=='fault':
+            if d['name'] not in FAULTS or self.variant and d['name']=='RD9 low':
+                raise ValueError('Fault unavailable')
+            (r.board.faults.add if d['on'] else r.board.faults.discard)(d['name'])
+        elif op in ('backup','dump','diff','restore','import'):
+            self.running=False
+            if r.ptt or r.plant.drive.enabled:raise ValueError('Release RF and PTT first')
+            buf=bytes(r.m.ee)
+            if op=='backup':self.backup=buf
+            if op=='dump':return dict(data=base64.b64encode(buf).decode(),profile=self.job[1],auto=bool(self.variant),mixed=getattr(r,'replacement',0))
+            if op=='import':
+                raw=base64.b64decode(d['data'],validate=True)
+                if len(raw)!=len(buf) or d['profile']!=self.job[1] or d['auto']!=bool(self.variant) or d.get('mixed',0)!=getattr(r,'replacement',0):
+                    raise ValueError('EEPROM size, type or profile mismatch')
+                self.backup=raw
+            if self.backup is None:raise ValueError('Take or import a snapshot first')
+            if op=='restore':
+                self.boot(self.job,self.backup,self.variant)
+            else:
+                delta=[(i,a,b) for i,(a,b) in enumerate(zip(self.backup,buf)) if a!=b]
+                return dict(count=len(delta),first=delta[:128],size=len(buf),state=self.snapshot())
+        elif op=='run':
+            self.running=bool(d['value'])
+            self.t0=time.monotonic()
+        elif op=='step':
+            self.running=False
+            self.advance(10)
+        elif op=='key':
+            k=int(number(d['key'],1,17))
+            if k not in r.keys or len(self.pending)>=6:
+                raise ValueError("Key unavailable or input queue full")
+            self.pending.append((k,int(number(d['hold'],80,5000)) if d.get('hold') else None))
+        elif op=='signal':
+            q=r.plant
+            f=number(d['khz'],1000,60000)
+            power=number(d['watts'],0,400)
+            gain=number(d['gain'],0,40)
+            inp=int(number(d['port'],1,2))
+            ant=int(number(d['ant'],1,6))
+            load=Load(number(d['r'],0.1,5000),number(d['x'],-5000,5000))
+            if d.get('sweep'):
+                if ant not in self.sweeps:raise ValueError("Load an S1P file for this antenna first")
+                load=self.sweeps[ant]
+            q.loads.profiles[ant]=load
+            q.loads.last=None
+            q.drive.port,q.drive.power,q.drive.gain,q.drive.khz=inp,power,gain,f
+            q.drive.enabled=bool(d['enabled'])
+            r.setptt(inp if d['ptt'] else 0)
+        elif op=='release':
+            r.setptt(0)
+            r.plant.drive.enabled=False
+        elif op=='sweep':
+            ant=int(number(d['ant'],1,6))
+            self.sweeps[ant]=Sweep.from_text(d['data'])
+        elif op!='poll':
+            raise ValueError("Unknown control")
+        return self.snapshot()
+
+    def snapshot(self):
+        r=self.r
+        if not r:return {}
+        now=time.monotonic()
+        if self.running:
+            self.advance(min(40 if self.variant else 120,max(0,int((now-self.t0)*1000))))
+            self.t0=now
+        m,q=r.m,r.plant
+        bits=base64.b64encode(image_snapshot(r,bool(self.variant and self.variant.endswith('graphic.elf')))).decode()
+        family=int(self.job[1][-1])
+        tones=self.tones if self.variant and self.variant!='mixed2' else r.buzzer.history
+        sp=None
+        if self.sp_request and all(r.io.level[:2]):
+            from binascii import crc_hqx
+            tail=bytes(r.m.tx[1][max(self.sp_request[1],len(r.m.tx[1])-256):])
+            i=tail.rfind(b'SP\x01\x01\x31\x00')
+            frame=tail[i:i+69]
+            if i>=0 and len(frame)==69 and crc_hqx(frame[:-2],65535)==int.from_bytes(frame[-2:],'little'):
+                sp=base64.b64encode(frame).decode()
+        return dict(peak=max(self.forward,default=0),mean=sum(self.forward)/max(len(self.forward),1),
+                    sp=sp,tuning=r.trace if isinstance(r,AutoRig) else None,
+                    audio=dict(board=self.generation,clickCount=self.click_count,clicks=list(self.clicks),count=len(tones),events=tones[-16:]),
+                    wiring=None if self.variant else r.board.profile['model'],
+                    name=self.job[1],family=family,ms=int(r.time),running=self.running,
+                    live=r.board.live,lcd=bits,operating=web_state.snapshot(r),led=m.led if self.variant or m.writes else 255,
+                    bench=instrumentation(r),auto=bool(self.variant),
+                    active=[self.active[i].name+(" @"+self.active[i].version if self.active[i].version!="current" else "") for i in (1,2)],
+                    lines=m.screen(),ptt=r.ptt,enabled=q.drive.enabled,route=q.loads.route,
+                    valid=q.loads.valid,watts=round(q.forward,2),temp=round(q.temp,1),
+                    swr=round(swr(q.z),2) if q.forward and q.z.real>0 else None,
+                    state=q.state,network=m.i2c.decode(),words=r.n,
+                    writes=m.eeops['w'],pending=len(self.pending),adc=m.adc[:5],
+                    filter=m.i2c.word(33)>>10 if family==1 else m.i2c.word(34))
+
+
+def local_packages(folder):
+    if not folder:return {}
+    base=Path(folder).expanduser().resolve()
+    allowed={x["name"] for x in catalog()}
+    found={}
+    for path in base.rglob("*"):
+        if path.name not in allowed or not path.is_file() or not path.resolve().is_relative_to(base):continue
+        if path.stat().st_size>1048576:continue
+        match=profile(path.read_bytes(),path.name)
+        if match and match["name"]==path.name:found[path.name]=path
+    return dict(sorted(found.items(),key=lambda item:item[0][-1]))
+
+
+class Server(ThreadingHTTPServer):
+    def __init__(self,port=0):
+        super().__init__(("127.0.0.1",port),Handler)
+        self.origin=f"http://127.0.0.1:{self.server_port}"
+        self.token=secrets.token_urlsafe(32)
+        self.labs={}
+        self.packages={}
+        self.limit=4
+        self.isolate=False
+        self.guard=threading.Lock()
+
+    def server_close(self):
+        super().server_close()
+        for lab in list(self.labs.values()):
+            if isinstance(lab,Worker):lab.close()
+
+    def service_actions(self):
+        with self.guard:
+            for key,lab in list(self.labs.items()):
+                age=time.monotonic()-lab.touched
+                if lab.lock.acquire(False):
+                    try:
+                        if isinstance(lab,Worker):
+                            if age>900 or lab.empty or not lab.process.is_alive():
+                                lab.close()
+                                del self.labs[key]
+                            continue
+                        if (lab.r is None and not lab.slots and not lab.interrupted and age>1) or age>900:
+                            del self.labs[key]
+                        elif lab.r is not None and age>3 and (lab.r.ptt or lab.r.plant.drive.enabled):
+                            lab.r.setptt(0)
+                            lab.r.plant.drive.enabled=False
+                    finally:
+                        lab.lock.release()
+
+
+class Handler(BaseHTTPRequestHandler):
+    def reply(self,code,body,mime='application/json'):
+        if not isinstance(body,bytes):body=json.dumps(body,allow_nan=False).encode()
+        self.send_response(code)
+        self.send_header("Content-Type",mime+"; charset=utf-8")
+        self.send_header("Content-Length",str(len(body)))
+        self.send_header("Cache-Control","no-store")
+        self.send_header("Content-Security-Policy","default-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'")
+        self.send_header("X-Content-Type-Options","nosniff")
+        self.send_header("Referrer-Policy","no-referrer")
+        self.end_headers()
+        self.wfile.write(body)
+
+    def log_message(self,*args):pass
+
+    def do_GET(self):
+        if self.path not in ASSETS:return self.reply(404,{})
+        file,mime=ASSETS[self.path]
+        self.reply(200,(ROOT/'web'/file).read_bytes(),mime)
+
+    def do_POST(self):
+        server=self.server
+        if self.path not in ('/api','/upload'):return self.reply(404,{})
+        if self.headers.get('Origin')!=server.origin or not secrets.compare_digest(
+            self.headers.get('Authorization','').encode(),('Bearer '+server.token).encode()):
+            return self.reply(403,dict(error="Open the full link from the Startup Lab console."))
+        try:
+            size=int(self.headers.get('Content-Length',0))
+            if not 0<size<=1048576:raise ValueError("Expected 1 byte to 1 MiB")
+            self.connection.settimeout(10)
+            raw=self.rfile.read(size)
+            key=self.headers.get('X-Lab','')
+            if len(key)!=36:raise ValueError("Missing lab session")
+            d=dict(target=self.headers.get('X-Target',''),off=self.headers.get('X-Power')=='off')
+            if self.path=='/api':
+                d=json.loads(raw)
+                if not isinstance(d,dict):raise ValueError("Expected control object")
+                if d.get("op")=="catalog":
+                    return self.reply(200,dict(packages=list(server.packages),versions=versions(),models=MODELS,builds=[x['name'] for x in catalog()]))
+            local=self.path=="/api" and d.get("op")=="local"
+            if local:
+                path=server.packages.get(d.get("name"))
+                if not path or path.stat().st_size>1048576:raise ValueError("Local package unavailable")
+                raw=path.read_bytes()
+                match=profile(raw,path.name)
+                if not match or match["name"]!=path.name:raise ValueError("Local package changed")
+            with server.guard:
+                now=time.monotonic()
+                if key not in server.labs:
+                    if not local and self.path!='/upload' and d.get('op') not in ('stage','slots'):return self.reply(409,dict(error="Session ended. Reload your package."))
+                    if len(server.labs)>=server.limit:return self.reply(503,dict(error="All labs are in use."))
+                    server.labs[key]=Worker() if server.isolate else Lab()
+                lab=server.labs[key]
+                lab.touched=now
+            with lab.lock:
+                if local:
+                    result=lab.handle(d,raw,0,path.name)
+                else:
+                    result=lab.handle(d,raw if self.path=='/upload' else None,
+                                      int(self.headers.get('X-CPU','0')),self.headers.get('X-Image',''))
+            self.reply(200,result)
+        except (BrokenPipeError,ConnectionResetError,ConnectionAbortedError):pass
+        except (ValueError,TypeError,KeyError,IndexError,OverflowError,ArithmeticError,StopIteration) as e:
+            self.reply(400,dict(error=str(e)[:140]))
+        except Exception:
+            import traceback
+            traceback.print_exc()
+            if 'lab' in locals():lab.running=False
+            self.reply(500,dict(error="Simulation stopped. See the server console."))
+
+
+def main():
+    os.environ.setdefault("SPE_LCD_MODULE","LT-24064A1-603")
+    p=argparse.ArgumentParser()
+    p.add_argument('--port',type=int)
+    p.add_argument('--origin',help='Trusted HTTPS origin of a private reverse proxy')
+    p.add_argument('--library',help='Local directory of catalogued packages')
+    p.add_argument('--isolate',action='store_true')
+    p.add_argument('--no-open',action='store_true')
+    args=p.parse_args()
+    if "SPE_FAST" not in os.environ:
+        from fast_blocks import library
+        try:
+            library()
+        except (RuntimeError,OSError):
+            print("Using Python simulator. See README for native acceleration.")
+        else:
+            os.environ["SPE_FAST"]="native"
+    try:
+        server=Server(8765 if args.port is None else args.port)
+    except OSError as exc:
+        import errno
+        if args.port is not None or args.origin or exc.errno not in (errno.EADDRINUSE,10048):raise
+        print("Port 8765 in use. Opening a separate local session.")
+        server=Server(0)
+    config=Path.home()/".spe-startup-lab"/"library.txt"
+    folder=args.library
+    if folder is None and (ROOT/"firmware").is_dir() and not args.origin:
+        folder=ROOT/"firmware"
+    if folder is None and config.is_file() and not args.origin:
+        folder=config.read_text(encoding="utf-8-sig").strip()
+    server.packages=local_packages(folder)
+    server.isolate=bool(args.isolate or args.origin)
+    if args.origin:
+        parsed=urlsplit(args.origin)
+        if parsed.scheme!='https' or not parsed.hostname or args.origin!='https://'+parsed.netloc:
+            p.error('Use an HTTPS origin without a path')
+        server.origin=args.origin
+    url=server.origin+'/#'+server.token
+    print('Private Startup Lab link (keep private): '+url,flush=True)
+    if not args.no_open and not args.origin:webbrowser.open(url)
+    try:server.serve_forever()
+    except KeyboardInterrupt:pass
+    finally:server.server_close()
+
+
+if __name__=='__main__':main()

@@ -1,0 +1,196 @@
+# Browser front panel
+
+Run the same two virtual processors from a browser on Windows, macOS or Linux. A Python server runs the firmware. The browser draws the LCD, sends controls and plots simulated output. No USB adapter, physical amplifier or serial port is used.
+
+![Browser showing the stock 1.3K-FA standby screen and RF bench](images/web-lab.png)
+
+## Firmware and target selection
+
+**Load firmware** opens the [bundled library](../firmware/) of 37 catalogued application packages. Select a package and click **Load selected**, or use **Browse computer** for another local file. The main Firmware dropdown also loads a package directly. The simulator leaves the board **off**. Press **ON** to start both processors. The clock remains at zero until then.
+
+* **Auto-match** selects the model and board profile from the stock package.
+* **Manual** unlocks **Amplifier**. Select one of the five hardware models. Each uses the June 2026 reference wiring and synthetic EEPROM profile for that model. Select a package or use **Reload on target** to apply the selection. Changing the selector alone leaves the running simulation intact. Reload starts with fresh simulated EEPROM. Restart retains the current board and EEPROM.
+
+For example, choose Manual, select 2K-FA and load `08_06_26_A_V3.pk2`. The faceplate follows the 2K-FA fixture while the two processors run the 1.3K-FA applications. The amber message identifies the mismatch.
+
+Run `python web_lab.py --library "path/to/firmware"` for a different directory. Without an explicit path the local server looks for the repository firmware directory first, then a directory named in `~/.spe-startup-lab/library.txt`. Automatic discovery is disabled with `--origin`. Only packages matching the catalogue are offered.
+
+The override also applies when programming two stock halves in Firmware manager. Both halves must belong to one firmware family. To reuse an existing board image, keep the same target profile and select **Keep EEPROM** in the manager. Mixed and AUTO pairs use their own profile rules. The target supplies the modeled wiring and synthetic EEPROM seed. The original hardware series, analog components and update loader are only partially understood. This test **assumes programming succeeded**. A working LCD or a live processor does not prove that a physical loader would accept a file or that the amplifier would be safe to operate.
+
+## Sound and instruments
+
+Click in the page once to enable browser audio. **Sound on** follows completed CPU1 buzzer events on the primary board. The stock source is OC4 PWM. AUTO uses its tone output and its own BEEP setting. A muted or background tab skips tones. On returning, missed tones are discarded. The browser synthesizes the pitch and duration, so speaker timbre and exact real-time synchronization can differ.
+
+* **Relay clicks** is off by default. Turn it on with Sound enabled to hear short synthesized impacts on changes to the modeled CPU1 ATU, antenna, filter and RF switching outputs. The server samples commands every 0.5 ms. Simultaneous changes share a louder impact. A click reflects a command and cannot confirm mechanical contact movement. Sound off mutes both effects and beeps.
+* **Vector layout** selects Instrument, Classic or Large digits for replacement CPU1. The exact LCD and smooth LCD modes remain available.
+* **Instruments** shows simulated forward power sampled every 0.5 ms. Sampled PEP and mean use the last 500 ms. SWR shows the current network ratio with RF present. The amber marker holds for one simulated second and then falls. This is a simulator measurement, not a calibrated RF envelope measurement.
+* With two AUTO processors, press TUNE to see network SWR by probe pulse. The plot retains 256 pulses and the best observed match for the search. L and C are relay codes. The firmware can choose a different result based on its detector and acceptance rules.
+* In running AUTO standby with RF and PTT released, choose SET or CAT, move to a field, select Edit, change the value and select Review. Only **Confirm save** sends the final SET key. Cancel sends DISPLAY. These controls use the guest menu and its validation.
+* To view replacement telemetry, serve the updated SPE-dash public directory locally. For a standalone test from the SPE-dash directory use `python -m http.server 8080 --bind 127.0.0.1 --directory public`. With both AUTO processors running and virtual USB attached and open, choose **Open live panel**. Keep both windows visible. The popup reads CRC-checked full SP v1 frames from CPU1, requested every 250 simulated milliseconds. No physical serial port is used. The frame has no menu text or individual PTT inputs. Closing the popup stops requests.
+
+## Start locally
+
+From the repository root with the normal Startup Lab Python environment, run the following commands. Windows users who already have the dependencies can double-click [Start-Web.cmd](../Start-Web.cmd).
+
+~~~sh
+python -m pip install -r requirements.txt
+python web_lab.py
+~~~
+
+The launcher opens a private link on 127.0.0.1 port 8765, or a free local port if 8765 is busy. After updating the simulator, launch it again and use the newly opened tab. Refreshing an older Python process can mix new scripts with an outdated API. Keep the terminal open. To change the port or copy the link yourself, use the following command.
+
+~~~sh
+python web_lab.py --port 8766 --no-open
+~~~
+
+The full printed link includes a secret that changes whenever the server starts. The page moves it to tab storage. Keep it private. Stop the server with Ctrl+C. Run python fast_blocks.py before launch to build the optional native helper. Startup Lab uses the Python backend if the helper is unavailable.
+
+## LCD display
+
+Smooth LCD is the default. The browser remembers subsequent **LCD VIEW** selections. Switching is local to the browser and works while paused. It does not send a key, restart a processor or alter EEPROM.
+
+| View | Source | Use |
+|---|---|---|
+| LCD · 240 × 64 | Emulated LCD pixels at an integer device-pixel scale | Inspect exactly what the LCD controller displays |
+| Smooth LCD | Same pixels resampled through a 1,920 × 512 canvas | Fill the available width |
+| Vector · AUTO | SVG generated from replacement CPU1 state | Read the operating dashboard and menus at any size |
+
+The browser remembers the choice. Click the main screen or **Enlarge LCD** for a live magnified view. Escape closes it. Inversion also works in the vector view. In Compare, each side independently falls back to its own LCD when vector data is unavailable. The pixel difference is always computed using the original framebuffer.
+
+### Vector display for the replacement firmware
+
+Stage **AUTO LCD** or **AUTO text** for CPU1 and **AUTO radio** for CPU2, then program the board. Select **Vector · AUTO**. Try SET, a selection arrow and DISPLAY, or switch back to **LCD · 240 × 64** to check the physical layout. The two renderers intentionally have different layouts.
+
+![Vector dashboard at 7.140 MHz](images/vector-standby.png)
+
+![Replacement settings menu rendered as SVG](images/vector-menu.png)
+
+![Inverted vector display in OPERATE](images/vector-operate.png)
+
+The [state reader](../web_state.py) resolves the selected guest ELF's state_now symbol at boot and reads the [Operating structure](../c-lab/state.h) from CPU1 RAM. The [SVG renderer](../web/vector.js) uses the validity mask, hertz, tenths of a volt and ampere, hundredths of an SWR unit, watts and degrees Celsius. Dashes indicate missing readings. Power bars use nominal model power as full scale. The antenna SWR bar spans 1 to 3. These visual scales do not represent protection limits. The PTT indication comes from the virtual input lines. Menu labels, instructions and fault details use the guest's separate character buffer.
+
+The original SPE CPU1 always uses the LCD. With replacement CPU1 and original CPU2 the vector view shows the restricted monitor or menu. A guest without the expected state symbol falls back to its LCD. No serial subscription is needed. This is a browser feature and does not change the firmware image or physical LCD timing.
+
+Run `python tests/vector_matrix.py` after building both AUTO variants. For optional Chromium checks, install Playwright, its Chromium runtime and Pillow. Run `python tests/vector_ui.py` for the live view and `python tests/lcd_pixels.py` for device-pixel sizing.
+
+## Compare releases
+
+1. Choose Auto-match or select an amplifier in Manual mode. Select **Load firmware** or drop one or more original .pk1 through .pk5 packages onto the page. When loading several files, the first is loaded with power off. Select another from the firmware list to try it.
+2. The server matches the image against the [37-build catalog](../evidence/builds-lab.json), checks the package records and installs both applications in virtual flash. By default a recognized image determines the model. Select **Manual** to choose the board independently. For replacement C firmware, use Firmware manager below. Unlisted stock packages and recovery tools are excluded. Press **ON** after loading.
+3. Watch the LCD through startup. On some builds the CAT NONE banner takes several simulated seconds to clear. Try SET or DISPLAY. Long press closes a key for 3.5 simulated seconds. ON and Restart reboot both processors with the current virtual EEPROM and reset the signal controls. Selecting a different image starts a fresh board. This flow skips the physical updater and bootloader and cannot establish hardware compatibility.
+4. Use Pause and **+10 ms** to inspect changes. Keys pressed while paused take effect on advancing. Invert LCD affects the browser only. Panel drawings reproduce the main key groups, with a wider four-column layout for 2K and shared compact geometry for the smaller units. The 1K Taurus geometry is provisional. The older non-Taurus 1K is a different platform.
+5. Click **Unload** to discard the board and clear the file list before closing the tab. Each tab gets a separate board. Use two tabs with the full link to compare releases side by side.
+
+## Simulation speed
+
+The figure beside the simulation clock divides elapsed simulated time by elapsed browser time over a rolling three-second window. At 0.50×, one simulated second takes about two wall-clock seconds. This includes simulator, browser and transport delays. Pause, restart and backgrounding reset the window. Manual steps do not count.
+
+## Try a pass-through test
+
+In Standby select input 1, 7.140 MHz, 5 W and a 50 + j0 Ω load on the selected antenna. Leave RF drive and PTT selected, then click **Transmit**. Confirm the route, watch the output chart and click **Release**. Release turns off both signals and retains both checkboxes for the next transmission. RF and PTT are separate controls. A mismatched radio input or missing sweep sample can prevent output. Changing an antenna load does not move the amplifier antenna selector.
+
+Load a 50 Ω Touchstone S11 sweep for each desired antenna using **Load .s1p**. Choose Use sweep and press Transmit. Interpolation uses complex reflection coefficients between passive samples. The application does not extrapolate. Clear Use sweep before transmitting again to return to constant impedance. Drive gain applies in Operate. The RF model caps output at 400 W. The graph is a rolling sample history. L and C are relay codes and the filter field is the raw expander selection. SWR, temperature and watts are simulated quantities. No power or safety conclusion about a real amplifier follows from these readings.
+
+## Independent CPU images
+
+![Graphical AUTO replacement firmware and separate CPU slots in the browser](images/web-manager.png)
+
+Open **Firmware manager**. The summary identifies the running applications. Each slot shows the staged application name, page count and SHA-256 of its application bytes. The digest excludes package framing, ELF metadata and the simulator's per-boot identity and session fields. Staging has no effect on the live board. **Revert staging** puts the running selections back into both slots.
+
+| Test | CPU1 | CPU2 |
+|---|---|---|
+| Original release | Select a stock package | Select the same package |
+| Different stock revisions | Select one release | Select another for the same amplifier family |
+| Replacement graphics | AUTO LCD | AUTO radio |
+| Replacement text | AUTO text | AUTO radio |
+| Monitor stock radio | AUTO LCD | Original package |
+| Monitor stock panel | Original package | AUTO radio |
+
+**Upload CPU1** and **Upload CPU2** extract just the selected processor from an original package. Raw stock halves must match that processor's catalog digest. When a raw half has several release labels, the first catalog match is used. Supply the whole package to retain its specific label. Mixed stock revisions are experimental. The CPU1 build defines the virtual hardware and initial EEPROM profile. Reaching Standby alone does not establish compatibility.
+
+Two replacements use the private paired protocol. With one replacement the stock package selects the board profile and the replacement enters [stock SPI monitoring](MIXED-SPI.md). Keep RF off. Try SET, PTT1 and release, then inspect Signal path. Mixed operation excludes PA enable, tuning and CAT power control. The two replacement slots accept the corresponding locally built ELF or the exact flat application bytes. Only a byte match with a trusted host build is accepted. The server does not parse or run arbitrary uploaded executables. To test a new local revision, build it on the host and stage it again before programming.
+
+### Build the replacement pair
+
+A server with prepared builds can use the AUTO buttons without uploading anything. For a new checkout, install the root requirements, then run the following from the repository root. The first build makes the text variant and the second makes the graphical variant. Both build the radio processor.
+
+~~~sh
+cd c-lab
+python -m pip install --target .tools -r requirements.txt
+python -c "import build; build.build(watch=True, autonomous=True)"
+python -c "import build; build.build(watch=True, autonomous=True, graphics=True)"
+cd ..
+python web_lab.py
+~~~
+
+Look for cpu1graphic.elf, cpu1auto.elf and cpu2auto.elf under c-lab/build. These files are simulator guests. Never use a hardware programmer with them.
+
+1. Select **AUTO LCD** and **AUTO radio**. Choose one of the 37 board profiles.
+2. Leave the cut control at zero and choose **Program**, then press **ON**. On the tested build, the graphical pair used 50 CPU1 pages and nine CPU2 pages in spi_monitor_04. The first graphical frame took about 0.4–0.45 simulated seconds. Wait for the LCD before using SET.
+3. To change only the main processor, stage **AUTO text**. Select **Keep EEPROM** if desired. Only the changed application's pages are programmed. Press ON to start both processors together. Keeping memory requires the same CPU1 board profile and the same stock or AUTO firmware type. Loading a package through the top toolbar always starts fresh.
+4. To test a reset without programming anything, release RF and both PTTs. Choose **Reset CPU1** or **Reset CPU2**. The peer keeps running. A protection or link fault after the reset is an observable test outcome. **Restart** reboots the pair.
+5. To interrupt an update, set a one-based page number in **Cut after erase**. A new pair programs CPU2 first and then CPU1. Updating only one side counts pages on that side. Reprogramming two unchanged images requests a full reinstall. The simulator stops after erasing the chosen page on a temporary copy, reports the processor, byte offset and verified page count, and leaves the active board intact. Select **Probe interrupted flash** to start each damaged or intact application from its entry on a disposable CPU. Inspect the program counters and differing pages. **Repair interrupted update** uses the retained target images to repair the scratch pair and replace the active board. Alternatively set zero to retry the install.
+
+The flash experiment simulates 4096-byte erase, program and verification operations. The boot areas are synthetic sentinels. Each probe runs up to 4,096 instructions per processor with passive peripheral registers. A running probe does not establish a successful boot. The experiment omits the vendor bootloader. AUTO profile data is provisioned separately at virtual startup. This test cannot predict hardware recovery or downgrade acceptance.
+
+### Keep several AUTO revisions
+
+After building all three ELFs, run `python web_builds.py candidate_01` on the host. Use a new label for each snapshot. Restart the web service and select a revision before staging each AUTO slot. Each slot retains its own revision. The server checks archived file hashes against its local manifest. The current build follows the local build directory. Older binaries need the stock monitor implementation to work in mixed mode.
+
+## Secondary bench panels
+
+**Signal path** draws the commanded RF route, relay codes, voltage and bias state. In mixed mode it also lists SPI word counts and last payloads by source and type. Use **Disconnect SPI** or, with AUTO radio, **Stop tach pulses** to exercise [link loss and supervision](SPI-COVERAGE.md). Relay indicators show commands, not measured contact positions.
+
+**Independent virtual supply** is available on mixed boards in Signal path. Select a level and apply it. Observe AN1 feedback over SPI, then select Supply alarm or Standby to watch the voltage decay. The [qualification notes](RELEASE-TIMER.md) explain which conditions block transmission and which timings are assumed.
+
+**Compare** uses a second session. Record a script in Automation. Start A at a known point and choose a fresh stock package or graphical AUTO pair for B. Check both time counters and initial settings. Replay sends the same actions to both boards and divides waits into intervals of at most 25 ms. Compare the LCD pixel count and the first 80 differing samples of filter, L, C, RF1, additional EEPROM writes and watts. Differences can reflect the starting state. Replaying continues from the current boards.
+
+![Comparing two simulated LCDs](images/web-compare.png)
+
+
+### Connections
+
+Apply USB attached/open, DTR, RTS, REMOTE ON, CAT2 ON and independent PTT1/PTT2 levels. The stock wake circuit is active from the first instruction. REMOTE starts released. Applied cable levels persist across OFF, ON and Restart in this tab. PTT and RF drive reset on restart. An asserted wake source can keep the amplifier on. The virtual USB optocoupler is asserted with an open connection, RTS asserted and DTR deasserted. Remote lines provide separate wake sources. These are modeled assumptions across hardware series. AUTO currently accepts UART traffic and PTT but lacks the external wake circuit.
+
+The serial box accepts 1–128 hexadecimal bytes per submission. USB uses CPU1 UART2, CAT1 uses CPU2 UART2 and CAT2 uses CPU2 UART1. The panel shows the latest 48 transmitted bytes per channel. Actual responses depend on firmware, input selection and configured CAT mode. No host serial port is opened. Applying the signal generator replaces the PTT mask with the selected radio or release. Use Connections afterwards for simultaneous PTT.
+
+### Hardware
+
+Inspect expander words, individual L/C command bits, antenna mask, capacitor placement, KIN, K_OUT, RF0, RA7, RF1, potentiometers and CPU2 ADC samples. The alarm selector drives virtual protection inputs. Clear injected faults after each test. RD9 low is available on stock boards only. Latched firmware faults may outlast the external stimulus.
+
+Stock starts with a fixed supply fixture. Select **Use PA model** with RF and PTT released to follow the modeled voltage selection and discharge. The 1.3K reference levels are 36.0, 44.1 and 50.3 V. The 500 ms decay constant is illustrative. AUTO uses the replacement selector fixture. Current, ALC and fan RPM are unavailable in the AUTO adapter. AUTO uses a continuous frequency fixture and synthetic tuning pulses. The Drive setting scales those pulses independently of the manual RF switch. RF1 and the expander outputs are commanded states. Physical bias and contact positions remain unmeasured.
+
+### EEPROM
+
+**Take snapshot** saves a baseline in the current session. Make a change, release RF and PTT, and choose **Compare**. The count covers all 262,144 backing bytes. The first 128 differences show addresses and before/after values in hex. This backing size makes no claim about physical EEPROM population. Export writes a JSON file with the profile, firmware type and base64 data. Import replaces the comparison baseline after size and profile checks. Restore requires confirmation and reboots from the baseline. Boot code may subsequently write new data. Use only disposable simulator snapshots and keep exported files private.
+
+### Automation
+
+Record events on the running board, then choose Stop. Edit or export the JSON sequence. Supported events are key, signal, release, pins, serial, fault, supply and wait. Wait durations are in simulated milliseconds. Replay starts at the current state, pauses ordinary polling, advances waits in bounded steps, and releases PTT and RF at the end. Stop cancels between steps. Keep the tab visible. The limit is 500 actions and 120 simulated seconds of waits per run.
+
+**Run firmware list** starts each package from the top selector with a fresh stock fixture. It waits 10.5 simulated seconds for startup and records the final text screen, output and write count per package. Batch uses constant loads. Imported sweeps, EEPROM snapshots, resets, firmware uploads and UI navigation are outside the recorded sequence. A run completing is evidence of execution. Check the recorded results against your expected behaviour.
+
+## Verification
+
+The [web matrix](../tests/web_matrix.py) stages both original applications, tests a page interruption and a clean install, checks the 5 W pass-through fixture, then runs the graphical AUTO pair with the same board profile and checks LCD activity and SET. All 37 profiles passed. A separate browser run covered the 1.3K and 2011 2K stock packages and the graphical AUTO pair. For the full matrix, use a local firmware directory containing the catalog filenames and build the native helper first.
+
+~~~sh
+python -m unittest discover -s tests -p test_web_lab.py
+python tests/web_matrix.py PATH_TO_PRIVATE_FIRMWARE_DIRECTORY
+~~~
+
+Set SPE_FAST to native for faster stock execution. The optional SPE_WEB_IMAGE variable enables additional HTTP isolation and EEPROM tests with one package.
+
+## Private remote access
+
+The service binds to loopback only. A static site alone cannot run this version. For a trusted group, place an authenticated TLS reverse proxy on the same host. Example for a dedicated origin with no path prefix follows.
+
+~~~sh
+python web_lab.py --origin https://lab.example.org --no-open
+~~~
+
+Proxy the entire origin to http://127.0.0.1:8765 and preserve Origin, Authorization, X-Image, X-CPU, X-Power, X-Target and X-Lab. Use an access gate that leaves the application bearer header intact. Disable caching, request body logging and disk buffering of uploads. Limit request size to 1 MiB, enforce rate limits and restrict the host to trusted users. Avoid unrelated services on that origin. A private VPN or SSH tunnel to localhost is another option. Keep the generated link out of logs and tickets.
+
+The server receives the selected firmware and sweep data in memory. Upload only files you are entitled to send to that host. There is no endpoint to list server directories or download firmware. Up to four sessions share a startup secret. Use `python web_lab.py --isolate` for separate simulator processes. An explicit HTTPS origin enables this automatically. A worker has a 25-second request timeout. Separate processes provide fault isolation without an OS security sandbox. The server discards inactive boards after 15 minutes. A hidden tab stops advancing and requests release. Three seconds without a request clears virtual drive and PTT.
+
+This is a private lab service. For an anonymous public site, sandbox each worker, impose per-user CPU and memory quotas, add individual authentication and audit the upload handling before deployment. The current server has no public hosting configuration or user accounts.

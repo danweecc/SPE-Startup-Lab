@@ -2,6 +2,12 @@
 
 Run both PIC32 processors of an SPE Expert amplifier on your computer. Change the radio frequency, press a front-panel key or interrupt the link between the processors. Watch the LCD, relay commands and SPI traffic respond together.
 
+**[Open the browser simulator](docs/WEB-LAB.md)** with [Start-Web.cmd](Start-Web.cmd) or `python web_lab.py` after installing the [requirements](requirements.txt). Choose **Load firmware** from the [37 bundled packages](firmware/), then press **ON**. The board starts powered off. Auto-match follows the package. Manual lets you choose the amplifier model independently. Smooth LCD is the default. The clock shows simulation speed relative to real time. Use **Transmit** and **Release** to switch the selected RF drive and PTT signals together.
+
+[![Startup Lab browser panel](docs/images/web-lab.png)](docs/WEB-LAB.md)
+
+The v0.20.2 release archive predates the web interface and library. [Download the current repository ZIP](https://github.com/danweecc/SPE-Startup-Lab/archive/refs/heads/main.zip) for both.
+
 [Original firmware issues by model and build](hardware/STOCK-FIRMWARE-ISSUES.md) · [CPU1 timing, RF sensing and full EEPROM rollback](hardware/SAVE-TIMING.md)
 
 [37-profile endurance and RF timeout results](hardware/PANEL-AND-RF.md#endurance-across-37-profiles)
@@ -12,7 +18,7 @@ Run both PIC32 processors of an SPE Expert amplifier on your computer. Change th
 
 *The desktop panel is paused during a simulated transmission. The lower pane shows CPU2 reporting PTT1 and CPU1 sending a release command. Pause and step through an exchange to compare the bus with the LCD.*
 
-> **For offline experiments only.** Keep the amplifier disconnected. Vendor firmware, bootloaders and private EEPROM images are excluded. The simulator cannot certify RF protection, relay timing or recovery after a failed update. Never flash the experimental programs to a board.
+> **For offline experiments only.** Keep the amplifier disconnected. The stock applications are vendor firmware. Bootloaders, service packages and private EEPROM images are excluded. The simulator cannot certify RF protection, relay timing or recovery after a failed update. Never flash the experimental programs to a board.
 
 ## What changed in v0.20.2
 
@@ -55,10 +61,10 @@ Run `python c-lab/check_stability.py` to verify the recorded results from the la
 
 ### Run an original amplifier application
 
-Run `python panel.py` with Tk available, or use **Start.cmd** on Windows. Select a matching local SPE package. Keep it outside this repository. You can also pass a path directly.
+Run `python panel.py` with Tk available, or use **Start.cmd** on Windows. Select a matching package from the firmware folder. You can also pass a path directly.
 
 ~~~sh
-python panel.py "D:/downloads/08_06_26_A_V3.pk2"
+python panel.py "firmware/1.3K-FA/08_06_26_A_V3.pk2"
 ~~~
 
 | Amplifier | Package | Catalogue entries |

@@ -7,7 +7,7 @@ from lab import IO
 
 
 class Pair:
-    def __init__(self,i,page_test=False,*,journal=False,restart=None,seeds=None,cat_power=False,radio_modes=(0,0),cold=False,store=None,graphics=False,dark=False,clocks=None,events=False):
+    def __init__(self,i,page_test=False,*,journal=False,restart=None,seeds=None,cat_power=False,radio_modes=(0,0),cold=False,store=None,graphics=False,dark=False,clocks=None,events=False,rf_pickup=False,images=None):
         from oscillator import domains
         self.clocks=domains(clocks) if clocks is not None else None
         self.supply_mv=[3300,3300]
@@ -35,6 +35,10 @@ class Pair:
         b=bytearray(readback("2auto"))
         if page_test:
             a=bytearray(readback("1page"))
+        if images is not None:
+            if page_test or len(images)!=2 or images[0]!=a or images[1]!=b:
+                raise ValueError("AUTO image differs from approved CPU build")
+            a,b=map(bytearray,images)
         struct.pack_into("<II",a,0x1f00,0x53504331,i)
         if journal:
             struct.pack_into("<I",a,0x1f08,0x4a4e4c31)
@@ -45,7 +49,7 @@ class Pair:
         struct.pack_into("<I",a,0x1f0c,seeds[0])
         if len(radio_modes)!=2 or any(v not in range(5) for v in radio_modes):
             raise ValueError("invalid radio modes")
-        struct.pack_into("<I",a,0x1f10,int(bool(cat_power))|radio_modes[0]<<1|radio_modes[1]<<4|int(bool(dark))<<7)
+        struct.pack_into("<I",a,0x1f10,int(bool(cat_power))|radio_modes[0]<<1|radio_modes[1]<<4|int(bool(dark))<<7|int(bool(rf_pickup))<<8)
         struct.pack_into("<5I",b,0x1f00,0x53504332,i,int(not(layout(i)&255)),self.family,seeds[1])
         self.images=(bytes(a),bytes(b))
         def primary(m):
@@ -66,7 +70,7 @@ class Pair:
             if self.family==1:
                 from analog_rf import adc
                 p.adc[3:6]=[adc(12*4.99/19.99)]*2+[adc(5*4.99/8.31)]
-            p.adc[1:3]=[0,0]
+            p.adc[1:3]=[0,512 if self.family in (4,5) else 0]
 
         m=self.m=Core(store.boot(a) if store else bytes(a),0,0,attach=primary if cold else None,domain=self.clocks[0] if self.clocks else None)
         p=self.p=Core(bytes(b),1,0,strict=True,attach=secondary if cold else None,domain=self.clocks[1] if self.clocks else None)
@@ -83,7 +87,7 @@ class Pair:
         from meter import Divider
         self.divider=Divider()
         self.delta=18000
-        self.frequency_khz=7100
+        self.frequency_khz=0 if rf_pickup else 7100
         self.n=0
         assert all(c.defer_start or c.wdt_period for c in (m,p))
 

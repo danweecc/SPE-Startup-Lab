@@ -46,9 +46,10 @@ def identify(m, p, name=None):
 
 
 def profile(r):
-    model, path, dir_b, rails, fan = identify(
-        r.m.spec["sha"], r.p.spec["sha"], getattr(r, "package_name", None)
-    )
+    target=getattr(r,"wiring_target",None)
+    if target is None:
+        target=(r.m.spec["sha"], getattr(r, "wiring_peer", r.p.spec["sha"]), getattr(r, "package_name", None))
+    model, path, dir_b, rails, fan = identify(*target)
     return {
         "model": model,
         "path": path,

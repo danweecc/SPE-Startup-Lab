@@ -7,10 +7,20 @@ from pathlib import Path
 class Sweep:
     def __init__(self, path):
         path = Path(path)
-        self.name = path.name
+        self._decode(path.name,path.read_text(encoding="utf-8-sig"))
+
+    @classmethod
+    def from_text(cls,text):
+        obj=cls.__new__(cls)
+        obj._decode("antenna.s1p",text.lstrip("\ufeff"))
+        return obj
+
+    def _decode(self,name,text):
+        path=Path(name)
+        self.name=path.name
         lines = [
             s.split("!")[0].strip()
-            for s in path.read_text(encoding="utf-8-sig").splitlines()
+            for s in text.splitlines()
         ]
         lines = [s for s in lines if s and not s.startswith("!")]
         data = []

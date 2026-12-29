@@ -22,6 +22,10 @@ def jobs():
 def configured(job, cat=False, tuner=False, *, identity=None):
     i, n, a, b = job
     r = Rig((a, b),package_name=n)
+    return seed_board(r,i,n,cat,tuner,identity)
+
+
+def seed_board(r,i,n,cat=False,tuner=False,identity=None):
     m = r.m
     m.ee[156] = (
         61

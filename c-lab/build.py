@@ -1,5 +1,6 @@
 """Build local, freestanding MIPS32r2 test guests. Never emits a vendor container."""
 
+from contextvars import ContextVar
 import os
 import subprocess
 import sys
@@ -18,9 +19,11 @@ def command(*args):
     subprocess.run([ZIG, *args], cwd=ROOT, check=True)
 
 
+image_dirs=ContextVar("image_dirs",default={})
+
 def image_file(side):
     suffix = "-state" if str(side).endswith("watch") else ""
-    return OUT / f"cpu{side}{suffix}.elf"
+    return image_dirs.get().get(str(side)[0],OUT) / f"cpu{side}{suffix}.elf"
 
 
 def readback(side):
