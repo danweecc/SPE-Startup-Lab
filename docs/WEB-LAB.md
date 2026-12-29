@@ -320,3 +320,5 @@ Proxy the entire origin to http://127.0.0.1:8765 and preserve Origin, Authorizat
 The server receives the selected firmware and sweep data in memory. Upload only files you are entitled to send to that host. There is no endpoint to list server directories or download firmware. Up to four sessions share a startup secret. Use `python web_lab.py --isolate` for separate simulator processes. An explicit HTTPS origin enables this automatically. A worker has a 25-second request timeout. Separate processes provide fault isolation without an OS security sandbox. The server discards inactive boards after 15 minutes. A hidden tab stops advancing and requests release. Three seconds without a request clears virtual drive and PTT.
 
 This is a private lab service. For an anonymous public site, sandbox each worker, impose per-user CPU and memory quotas, add individual authentication and audit the upload handling before deployment. The current server has no public hosting configuration or user accounts.
+
+See [experimental AUTO carrier limits, POWER trips and cooling controls](../hardware/AUTO-THERMAL.md).

@@ -38,6 +38,13 @@ if __name__=="__main__":
             angle=page.locator(".rotors svg.spinning").first.get_attribute("style")
             step(1)
             assert page.locator(".rotors svg.spinning").first.get_attribute("style")!=angle
+            page.click('[data-tab="monitor"]')
+            page.select_option("#thermalModel","two")
+            page.fill("#ambient","27")
+            page.fill("#airflow","0.8")
+            page.click("#applyThermal")
+            step(1)
+            assert page.evaluate("last.thermal.ambient===27 && last.thermal.airflow===0.8 && last.thermal.junction>0")
             for k in (17,16,16,16,16,17): key(k)
             assert page.evaluate("last.lines[0].includes('DISPLAY SETTINGS')")
             assert light()=="none"
@@ -68,6 +75,7 @@ if __name__=="__main__":
             page.click("#loadState")
             page.locator("#stateResult").filter(has_text="Restored").wait_for()
             assert page.evaluate("!last.running && last.lines[0].includes('DISPLAY SETTINGS') && last.ms")==stamp
+            assert page.evaluate("last.thermal.junction>0 && last.thermal.ambient===27 && last.thermal.airflow===0.8")
             assert page.input_value("#r")==page.input_value("#x")=="30"
             assert light()==brightness
             key(5)

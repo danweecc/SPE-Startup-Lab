@@ -1,4 +1,4 @@
-"""Synthetic RF and single-node heat model. No host hardware."""
+"""Synthetic RF and selectable heat model. No host hardware."""
 
 from antenna_detector import family, stimulus
 from analog_rf import AnalogRF
@@ -118,10 +118,37 @@ class Plant:
         self.forward = 0
         self.state = "Idle"
 
+    # A None junction preserves the published single-node fixture and old saves.
+    junction: float | None = None
+    airflow: float = 1.0
+
+    def environment(self, two, ambient, airflow):
+        if type(two) is not bool or not 0<=ambient<=60 or not 0<=airflow<=2:
+            raise ValueError("Invalid thermal fixture")
+        if two and self.junction is None:
+            self.junction=self.temp
+        elif not two and self.junction is not None:
+            self.temp=(40*self.junction+460*self.temp)/500
+            self.junction=None
+        self.ambient,self.airflow=ambient,airflow
+
     def heat(self, dt, loss, cooling):
-        g = 2 + 10 * cooling
-        eq = self.ambient + loss / g
-        self.temp = eq + (self.temp - eq) * exp(-g * dt * self.speed / 500)
+        g = 2 + 10 * cooling * self.airflow
+        if self.junction is None:
+            eq = self.ambient + loss / g
+            self.temp = eq + (self.temp - eq) * exp(-g * dt * self.speed / 500)
+            return
+        # Backward Euler solution for two coupled thermal masses. Heat is
+        # generated at the PA junction. Only the sink exchanges with ambient.
+        # Illustrative parameters in J/K and W/K, no hardware calibration.
+        step=dt*self.speed
+        link=32*step
+        air=g*step
+        sink=(460*self.temp+air*self.ambient)
+        die=40*self.junction+step*loss
+        den=40*(460+air)+link*(500+air)
+        self.temp=((40+link)*sink+link*die)/den
+        self.junction=((460+air+link)*die+link*sink)/den
 
     def update(self, r):
         m, p = r.m, r.p

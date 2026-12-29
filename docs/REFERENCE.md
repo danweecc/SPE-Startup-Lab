@@ -342,3 +342,5 @@ Timing budgets are approximate. The SPI model holds one pending peer clock and o
 [Detector profiles and timed ATU fine tuning](DETECTOR.md) covers the optional RF bench detector, ADC traces and separate host C experiment.
 
 [Three-reading impedance estimation and MIPS tuner comparison](SCALAR.md) covers the optional lossy network, both virtual processors, measurement limits and test data.
+
+See [experimental AUTO carrier limits, POWER trips and cooling controls](../hardware/AUTO-THERMAL.md).

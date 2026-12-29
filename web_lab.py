@@ -187,7 +187,14 @@ class Lab:
             r.plant.loads.profiles={n:Load(50,0) for n in range(1,7)}
         if variant and variant!='mixed2':
             r.operating_address=web_state.locate(variant.endswith("graphic.elf"))
+            r.derate_address=web_state.locate(variant.endswith("graphic.elf"),"derate_reason",4)
             r.page_address=web_state.locate(variant.endswith("graphic.elf"),"display_page",4)
+        if keep_loads and not hasattr(r,'replacement'):
+            prev=self.r.plant
+            r.plant.temp=prev.temp
+            r.plant.junction=prev.junction
+            r.plant.airflow=prev.airflow
+            r.plant.ambient=prev.ambient
         self.variant=variant
         self.r,self.job,self.running=r,job,True
         if not keep_loads:self.sweeps={}
@@ -351,6 +358,11 @@ class Lab:
         if hasattr(r,'replacement'):
             if op in ('fault','supply') or (op=='serial' and d['port']=='USB') or (op=='key' and d['key'] in (9,13)) or (op=='signal' and d['enabled']):
                 raise ValueError('Mixed SPI mode is receive-only. RF, TUNE, OP, USB injection and faults are unavailable.')
+        if op=='thermal':
+            if hasattr(r,'replacement') or r.ptt or r.plant.drive.enabled or self.key_sequence:
+                raise ValueError('Use a stock or AUTO pair and release PTT and RF first')
+            r.plant.environment(d['two'],number(d['ambient'],0,60),number(d['airflow'],0,2))
+            return self.snapshot()
         if op=='region':
             choices=PA_GAINS[int(self.job[1][-1])]
             if r.board.live or d.get('region') not in choices or len(choices)==1:
@@ -523,7 +535,9 @@ class Lab:
         if isinstance(r,AutoRig):
             from unified import Unified
             protection=Unified.protection_history(r.g)
-        return dict(protection=protection,peak=max(self.forward,default=0),mean=sum(self.forward)/max(len(self.forward),1),
+        return dict(thermal=dict(ambient=q.ambient,airflow=q.airflow,
+                    junction=None if q.junction is None else round(q.junction,1)),
+                    protection=protection,peak=max(self.forward,default=0),mean=sum(self.forward)/max(len(self.forward),1),
                     sp=sp,tuning=r.trace if isinstance(r,AutoRig) else None,
                     audio=dict(board=self.generation,clickCount=self.click_count,clicks=list(self.clicks),count=len(tones),events=tones[-16:]),
                     wiring=None if self.variant else r.board.profile['model'],

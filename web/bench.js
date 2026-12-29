@@ -86,6 +86,8 @@ function displayBench(s){
   for(const id of ["reset1","reset2","pins","clearPins","send","inject","clear","restore","backup","diff","dump","import","record","replay"])$(id).disabled=!s;
   $("pairName").textContent=s?"CPU1 "+s.active[0]+" · CPU2 "+s.active[1]+(!s.auto&&s.active[0]!==s.active[1]?" · Experimental":""):"Choose CPU1 and CPU2 independently";
   if(window.drawCircuit)window.drawCircuit(s);
+  $("thermalPanel").hidden=!s?.thermal||!!s?.bench?.mixed;
+  $("applyThermal").disabled=!s||!!(s.ptt||s.enabled||s.sequencing);
   if(!s){$("rf").disabled=false;priorBoard=null;$("changes").textContent="No comparison yet";$("hardware").replaceChildren();$("serial").textContent="No board loaded";$("wake").textContent="";return}
   const b=s.bench;
   if(b.mixed){
@@ -101,6 +103,11 @@ function displayBench(s){
     $("line6").checked=!!(s.ptt&1);$("line7").checked=!!(s.ptt&2);
   }
   if(priorBoard!==id){
+    if(s.thermal){
+      $("thermalModel").value=s.thermal.junction==null?"one":"two";
+      $("ambient").value=s.thermal.ambient;
+      $("airflow").value=s.thermal.airflow;
+    }
     $("profile").value=s.name;
     for(let i=0;i<6;i++){
       $("line"+i).disabled=i>=2&&s.auto;
@@ -115,6 +122,7 @@ function displayBench(s){
     "ALC fixture":b.alc,"P0 / P1":b.pots.map(v=>v??"—").join(" / "),"Fans · rpm":b.fan.join(" / ")||"—",
     "Expanders 20 / 21 / 22":b.words.join(" / "),"CPU2 ADC 0–5":b.peer.join(" "),
     "Injected faults":b.faults.join(", ")||"None","AUTO CPU1 / CPU2 fault bits":b.error.join(" / ")||"—"};
+  if(s.thermal?.junction!=null)values["Est. junction · °C"]=s.thermal.junction;
   $("hardware").replaceChildren(...Object.entries(values).map(([k,v])=>{
     const row=document.createElement("div"),val=document.createElement("b");
     val.textContent=v??"—";row.append(k,val);return row;
@@ -124,6 +132,8 @@ function download(name,obj){
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(obj)],{type:"application/json"}));
   a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 }
+$("applyThermal").onclick=()=>command("thermal",{two:$("thermalModel").value==="two",
+  ambient:$("ambient").valueAsNumber,airflow:$("airflow").valueAsNumber});
 function storage(op,file){
   queue(async()=>{
     try{

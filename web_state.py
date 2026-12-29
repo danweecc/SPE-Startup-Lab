@@ -27,6 +27,9 @@ def snapshot(rig):
     fields={name:values[i] if valid&(1<<i) else None for i,name in enumerate(FIELDS)}
     page=getattr(rig,'page_address',None)
     if page is not None:fields['page']=int.from_bytes(rig.m.u.mem_read(page,4),'little')
+    addr=getattr(rig,'derate_address',None)
+    if addr is not None:
+        fields['derate']=int.from_bytes(rig.m.u.mem_read(addr,4),'little')
     fields['ms']=ms
     fields['monitor']=getattr(rig,'replacement',None)==1
     return fields

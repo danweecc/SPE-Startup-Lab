@@ -114,3 +114,5 @@ python tests/web_auto_thermal.py light
 python tests/web_auto_thermal.py onset
 python tests/carrier_report.py
 ```
+
+See [experimental AUTO carrier limits, POWER trips and cooling controls](AUTO-THERMAL.md).

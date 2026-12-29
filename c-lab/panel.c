@@ -1,4 +1,7 @@
 /* Portable monochrome renderer. One scan line per guest foreground pass. */
+#if AUTONOMOUS
+extern unsigned int derate_reason;
+#endif
 #include "state.h"
 #include "glyph_row.h"
 
@@ -253,6 +256,12 @@ static void render(const u32 *v) {
          : v[FAULTS] & PEER ? "CPU2 FAULT"
                              : "CHECK SYSTEM");
     text(6, 44, "RELEASE PTT / CHECK FAULT");
+#if AUTONOMOUS
+  } else if (derate_reason && v[MODE]==7) {
+    text(6,16,derate_reason==1?"STEADY POWER LIMIT":"TEMPERATURE LIMIT");
+    text(6,30,"RELEASE PTT AND RF");
+    text(6,44,"LOWER POWER PENDING");
+#endif
   } else if (committing) {
     text(14, 18, "SAVING / VERIFYING EEPROM");
     text(14, 34, "PA INHIBITED");

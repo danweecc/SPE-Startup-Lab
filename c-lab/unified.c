@@ -8,6 +8,8 @@ int manual_save(u32 f);
 static u32 initialized, dirty_since;
 u32 display_page;
 #if AUTONOMOUS
+#include "derating.h"
+static u32 draining_level;
 extern void request_level(u32), drop_level(void);
 extern u32 next_level(void), commit_level(u32), take_search(void), search_owned(void), finish_unchanged_search(void);
 #endif
@@ -386,6 +388,7 @@ void combined(u32 tick) {
     if (active)
       cancel();
 #if AUTONOMOUS
+    derate_reason=draining_level=0;
     operate=0;
     extern void sample_meters(void);
     if (tick) sample_meters();
@@ -443,6 +446,9 @@ void combined(u32 tick) {
     return;
   }
   if (key == 10) {
+#if AUTONOMOUS
+    derate_reason=draining_level=0;
+#endif
     tone(QUIET, 0, 0);
     cancel();
     show(U_OFF);
@@ -667,6 +673,43 @@ void combined(u32 tick) {
     }
   }
 #if AUTONOMOUS
+  /* A pending reduction takes precedence over PWR and remote increases.
+   * Faults and shutdown have already taken priority above. */
+  if (operate && !active && tick) {
+    u32 cause=reduce_for(sim_read(50),sim_read(118),status.ms,adc(2),adc(5),
+                         mode==U_TX && input && !blocked);
+    if (cause && !derate_reason) {
+      derate_reason=cause;
+      blocked=1;
+      tone(ALERT,1600,80);
+    }
+  }
+  if (derate_reason) {
+    u32 current=sim_read(118);
+    if (current) {
+      u32 next=current-1;
+      if (governor.ceiling==2) next=0;
+      if (!busy) request_level(next);
+      show(U_HOLD);
+      /* The modeled 2K rail cannot fall from 48 to 35 V within the
+       * normal settle deadline. Park the transfer pair, request OFF
+       * and require the peer's measured R_OFF before changing selectors. */
+      if (carrier_rules[sim_read(50)].drain && current==2) {
+        if (!draining_level && ready && muted && !busy && !checks &&
+            !sim_read(937) && !sim_read(938) && !adc(4) && !adc(0)) {
+          draining_level=1;
+        }
+        if (!draining_level) return;
+        sim_out(960,0);
+        if (sim_read(1000)!=0 || sim_read(1004) || !sim_read(1008) || adc(6)>=30)
+          return;
+      }
+      if (!busy && commit_level(ready && muted && !checks) &&
+          sim_read(118)<current) derate_reason=draining_level=0;
+      return;
+    }
+    derate_reason=0;
+  }
   if (commit_level(ready && muted && !busy && !checks)) {
     ready=0;
     if (status.fault) { show(U_FAULT); return; }

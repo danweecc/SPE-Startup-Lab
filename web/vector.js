@@ -58,6 +58,12 @@ function vectorPanel(canvas,s,enabled,negative,layout="modern"){
   text(658,40,power,26,accent);
   text(938,40,ptt,25,s.ptt?warn:muted,700,"end");
   rect(20,61,920,2,rule);
+  if(!fault && v.derate && v.mode===7){
+    text(40,121,v.derate===1?"STEADY POWER LIMIT":"TEMPERATURE LIMIT",40,warn);
+    text(40,177,"Release PTT and RF",36,ink);
+    text(40,224,"Lower power pending",30,muted);
+    return;
+  }
   if(rfWarning || (layout==="modern" && v.page===0 && !menu && !fault &&
                    !v.monitor && v.mode!==4 && v.mode!==5 && !lines.includes("MANUAL / TUNE SAVE"))){
     const max=v.mode===9||v.mode===1?100:[0,2000,1300,1500,1500,1000][s.family]||1500;
