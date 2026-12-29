@@ -1,6 +1,7 @@
 ENTRY(_start)
 SECTIONS {
   .vector 0x9d000200 : { KEEP(*(.vector)) }
+  .ic1 0x9d0002a0 : { KEEP(*(.ic1)) }
   .ext3 0x9d0003e0 : { KEEP(*(.ext3)) }
   .ext4 0x9d000460 : { KEEP(*(.ext4)) }
   .uart1 0x9d000500 : { KEEP(*(.uart1)) }

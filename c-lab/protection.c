@@ -10,7 +10,24 @@ static volatile struct {
   u32 count, edges[2], lost;
   struct record entries[DEPTH];
 } history __attribute__((section(".protection")));
-static u32 open_id[2], last;
+/* Preserve the 44-byte event ABI. Bit 0 is IRQ origin. Other bits
+ * classify drive reports in the foreground, never in the interrupt. */
+enum { DRIVE_LONG=2, DRIVE_REPEAT=4, DRIVE_SHORT=8 };
+static u32 open_id[2], last, previous_drive, have_drive;
+static void classify(volatile struct record *v, u32 now, u32 closing) {
+  if (v->source != 1) return;
+  if (now-v->tick >= 200) v->irq |= DRIVE_LONG; /* 100 ms */
+  else if (closing) v->irq |= DRIVE_SHORT;
+#if AUTONOMOUS
+  /* A persistent or repeated report also locks out idle re-arm.
+   * TX and TUNE retain immediate shutdown, including isolated edges. */
+  if ((v->irq & (DRIVE_LONG|DRIVE_REPEAT)) && !(sim_read(115)&1)) {
+    sim_out(115,sim_read(115)|1);
+    status.fault |= PROTECT;
+    status.state = FAULT;
+  }
+#endif
+}
 static volatile u32 tick, seen[2];
 struct sample {
   u32 time, mode;
@@ -71,6 +88,10 @@ void protection_service(void) {
     return;
   for (u32 i = 0; i < 2; i++) {
     u32 bit = 1u << i;
+    if (!i && open_id[i]) {
+      volatile struct record *v = &history.entries[(open_id[i]-1)%DEPTH];
+      if (v->seq == open_id[i]) classify(v,now,!(low & bit) || (irq & bit));
+    }
     if (open_id[i] && (!(low & bit) || (irq & bit))) {
       volatile struct record *v = &history.entries[(open_id[i] - 1) % DEPTH];
       if (v->seq == open_id[i])
@@ -99,6 +120,12 @@ void protection_service(void) {
         status.state = FAULT;
       }
       v->irq = !!samples;
+      if (!i) {
+        if (have_drive && v->tick-previous_drive <= 2000) v->irq |= DRIVE_REPEAT;
+        previous_drive=v->tick;
+        have_drive=1;
+        classify(v,now,n || !(low & bit));
+      }
       if (samples)
         ++seen[i];
       v->seq = seq;

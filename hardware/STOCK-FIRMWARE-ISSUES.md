@@ -1,5 +1,11 @@
 # Original SPE firmware issues and suspected defects
 
+**[Manual ATU SAVE persisted stale L/C values on 13 builds](STALE-SAVE.md).** Correctly seeding the 1K Taurus record adds one case to the earlier 12. Cold boots confirmed the overwrite. The matched automatic search produced the same result in both timing cases.
+
+[CPU1 lost band request, filter response and replacement readback](FILTER-REQUEST.md)
+
+**Suspected switching defect in 13 builds.** In keyed, CAT-off replay, CPU1 recorded the 3.600 MHz tuner row while still commanding the 14.060 MHz filter. The mismatch survived three simulated seconds and cleared after release and re-key. It depended on arrival time. Physical contact state and real RF exposure remain unverified. See [Retained destinations and stale filter selection](DESTINATION.md).
+
 [Per-build results](save-study/stock.csv) · [Hardware index](README.md) · [Replacement firmware timing](SAVE-TIMING.md)
 
 These findings concern the original SPE applications executed in Startup Lab. They are independent of timing issues in the replacement C firmware. Tests used virtual boards, synthetic EEPROM and controlled inputs. No test establishes a failure rate on real units or a manufacturer diagnosis. The 1K Taurus here is a PIC32 product. The older 1K-FA is outside this collection.

@@ -4,14 +4,44 @@ Run the same two virtual processors from a browser on Windows, macOS or Linux. A
 
 ![Browser showing the stock 1.3K-FA standby screen and RF bench](images/web-lab.png)
 
+## Experimental firmware
+
+Choose **Experimental AUTO · v0.21.0** in **Firmware**, then press **ON**. This loads the bundled graphical CPU1 and radio CPU2 together. No compiler or local build is required. AUTO uses the June 2026 profile for the selected model. Uncheck **Auto-match** to pick another model. Selecting a different firmware or applying a new model replaces the virtual EEPROM. Use Firmware manager for a specific historical profile, the text guest or independent CPU selection.
+
+![AUTO with Vector view in standby](images/experimental.png)
+
 ## Firmware and target selection
 
-**Load firmware** opens the [bundled library](../firmware/) of 37 catalogued application packages. Select a package and click **Load selected**, or use **Browse computer** for another local file. The main Firmware dropdown also loads a package directly. The simulator leaves the board **off**. Press **ON** to start both processors. The clock remains at zero until then.
+![Firmware toolbar with Auto-match beside Amplifier](firmware-toolbar.png)
+
+![Classic 1.3K-FA running 09_11_21_B_V3.pk2 in standby](13k-classic-panel.png)
+
+[View the Classic phone layout](13k-classic-mobile.png).
+
+![Silver 1.3K-FA with June 2026 firmware](13k-silver-panel.png)
+
+The **1.3K PANEL** selector beside LCD VIEW switches between Silver and Classic. Silver is the default for all 1.3K-FA packages. The browser remembers your choice independently of firmware date, PA gain, and virtual EEPROM. [View the phone layout](13k-silver-mobile.png).
+
+![2K-FA with four-column keypads and separate TUNE and OPERATE keys](2k-fa-panel.png)
+
+[View the 2K-FA phone layout](2k-fa-mobile.png)
+
+![Standard 1.5K-FA with blue trim during simulated transmission](15k-standard-panel.png)
+
+[View the standard 1.5K-FA phone layout](15k-standard-mobile.png). The displayed readings come from the simulated load and power supply.
+
+![1.5K-FA Taurus with gold trim and Dual LDMOS label](taurus-15k-panel.png)
+
+[View the phone layout](taurus-15k-mobile.png)
+
+![1K-FA Taurus with green keypad and LCD surrounds](taurus-1k-panel.png)
+
+Select a package in **Firmware** to load it directly from the [bundled library](../firmware/). Use **Open file…** for a local package. **PA VERSION** appears after loading. The simulator leaves the board **off**. Press **ON** to start both processors. The clock remains at zero until then.
 
 * **Auto-match** selects the model and board profile from the stock package.
-* **Manual** unlocks **Amplifier**. Select one of the five hardware models. Each uses the June 2026 reference wiring and synthetic EEPROM profile for that model. Select a package or use **Reload on target** to apply the selection. Changing the selector alone leaves the running simulation intact. Reload starts with fresh simulated EEPROM. Restart retains the current board and EEPROM.
+* Uncheck **Auto-match** beside **Amplifier** to unlock the model selector. Select one of the five hardware models. Each uses the June 2026 reference wiring and synthetic EEPROM profile for that model. Select a package or use **Apply hardware** to move the selected package to a different model. This button appears only for a model change. Confirming replaces the virtual EEPROM with a fresh profile. Restart retains the current board and EEPROM.
 
-For example, choose Manual, select 2K-FA and load `08_06_26_A_V3.pk2`. The faceplate follows the 2K-FA fixture while the two processors run the 1.3K-FA applications. The amber message identifies the mismatch.
+For example, uncheck Auto-match, select 2K-FA and load `08_06_26_A_V3.pk2`. The faceplate follows the 2K-FA fixture while the two processors run the 1.3K-FA applications. The amber message identifies the mismatch.
 
 Run `python web_lab.py --library "path/to/firmware"` for a different directory. Without an explicit path the local server looks for the repository firmware directory first, then a directory named in `~/.spe-startup-lab/library.txt`. Automatic discovery is disabled with `--origin`. Only packages matching the catalogue are offered.
 
@@ -21,7 +51,8 @@ The override also applies when programming two stock halves in Firmware manager.
 
 Click in the page once to enable browser audio. **Sound on** follows completed CPU1 buzzer events on the primary board. The stock source is OC4 PWM. AUTO uses its tone output and its own BEEP setting. A muted or background tab skips tones. On returning, missed tones are discarded. The browser synthesizes the pitch and duration, so speaker timbre and exact real-time synchronization can differ.
 
-* **Relay clicks** is off by default. Turn it on with Sound enabled to hear short synthesized impacts on changes to the modeled CPU1 ATU, antenna, filter and RF switching outputs. The server samples commands every 0.5 ms. Simultaneous changes share a louder impact. A click reflects a command and cannot confirm mechanical contact movement. Sound off mutes both effects and beeps.
+* **AUTO protection history** in Hardware monitor shows the latest 16 volatile events. Release PTT and remove simulated RF before restarting after a latched fault. See [protection and detector behaviour](../hardware/OUTPUT-LEVELS.md).
+* **Relay clicks** defaults to on and remembers a saved mute choice. Enable Sound and interact with the page to hear short synthesized impacts on changes to the modeled CPU1 ATU, antenna, filter and RF switching outputs. The server samples commands every 0.5 ms. Simultaneous changes share a louder impact. A click reflects a command and cannot confirm mechanical contact movement. Sound off mutes both effects and beeps.
 * **Vector layout** selects Instrument, Classic or Large digits for replacement CPU1. The exact LCD and smooth LCD modes remain available.
 * **Instruments** shows simulated forward power sampled every 0.5 ms. Sampled PEP and mean use the last 500 ms. SWR shows the current network ratio with RF present. The amber marker holds for one simulated second and then falls. This is a simulator measurement, not a calibrated RF envelope measurement.
 * With two AUTO processors, press TUNE to see network SWR by probe pulse. The plot retains 256 pulses and the best observed match for the search. L and C are relay codes. The firmware can choose a different result based on its detector and acceptance rules.
@@ -47,12 +78,16 @@ The full printed link includes a secret that changes whenever the server starts.
 
 ## LCD display
 
-Smooth LCD is the default. The browser remembers subsequent **LCD VIEW** selections. Switching is local to the browser and works while paused. It does not send a key, restart a processor or alter EEPROM.
+Smooth LCD is the default. **Anti-alias** smooths diagonal steps in the original dot patterns before fitting them to the canvas. Switch it off to compare, or choose **LCD · 240 × 64** for exact pixels. The guest RAM, raw capture and LCD comparisons stay unchanged.
+
+![Stock 1.3K-FA at 5 W with anti-aliasing](images/standby-aa.png)
+
+The browser remembers subsequent **LCD VIEW** selections. Switching is local to the browser and works while paused. It does not send a key, restart a processor or alter EEPROM.
 
 | View | Source | Use |
 |---|---|---|
 | LCD · 240 × 64 | Emulated LCD pixels at an integer device-pixel scale | Inspect exactly what the LCD controller displays |
-| Smooth LCD | Same pixels resampled through a 1,920 × 512 canvas | Fill the available width |
+| Smooth LCD | Optional corner smoothing and resampling through a 1,920 × 512 canvas | Fill the available width |
 | Vector · AUTO | SVG generated from replacement CPU1 state | Read the operating dashboard and menus at any size |
 
 The browser remembers the choice. Click the main screen or **Enlarge LCD** for a live magnified view. Escape closes it. Inversion also works in the vector view. In Compare, each side independently falls back to its own LCD when vector data is unavailable. The pixel difference is always computed using the original framebuffer.
@@ -75,8 +110,8 @@ Run `python tests/vector_matrix.py` after building both AUTO variants. For optio
 
 ## Compare releases
 
-1. Choose Auto-match or select an amplifier in Manual mode. Select **Load firmware** or drop one or more original .pk1 through .pk5 packages onto the page. When loading several files, the first is loaded with power off. Select another from the firmware list to try it.
-2. The server matches the image against the [37-build catalog](../evidence/builds-lab.json), checks the package records and installs both applications in virtual flash. By default a recognized image determines the model. Select **Manual** to choose the board independently. For replacement C firmware, use Firmware manager below. Unlisted stock packages and recovery tools are excluded. Press **ON** after loading.
+1. Leave **Auto-match** checked or uncheck it to choose an amplifier. Choose a package from **Firmware**, use **Open file…** or drop one or more original .pk1 through .pk5 packages onto the page. When loading several files, the first is loaded with power off. Select another from the firmware list to try it.
+2. The server matches the image against the [37-build catalog](../evidence/builds-lab.json), checks the package records and installs both applications in virtual flash. By default a recognized image determines the model. Uncheck **Auto-match** to choose the board independently. For replacement C firmware, use Firmware manager below. Unlisted stock packages and recovery tools are excluded. Press **ON** after loading.
 3. Watch the LCD through startup. On some builds the CAT NONE banner takes several simulated seconds to clear. Try SET or DISPLAY. Long press closes a key for 3.5 simulated seconds. ON and Restart reboot both processors with the current virtual EEPROM and reset the signal controls. Selecting a different image starts a fresh board. This flow skips the physical updater and bootloader and cannot establish hardware compatibility.
 4. Use Pause and **+10 ms** to inspect changes. Keys pressed while paused take effect on advancing. Invert LCD affects the browser only. Panel drawings reproduce the main key groups, with a wider four-column layout for 2K and shared compact geometry for the smaller units. The 1K Taurus geometry is provisional. The older non-Taurus 1K is a different platform.
 5. Click **Unload** to discard the board and clear the file list before closing the tab. Each tab gets a separate board. Use two tabs with the full link to compare releases side by side.
@@ -85,11 +120,34 @@ Run `python tests/vector_matrix.py` after building both AUTO variants. For optio
 
 The figure beside the simulation clock divides elapsed simulated time by elapsed browser time over a rolling three-second window. At 0.50×, one simulated second takes about two wall-clock seconds. This includes simulator, browser and transport delays. Pause, restart and backgrounding reset the window. Manual steps do not count.
 
+### AUTO execution profile
+
+The [browser speed test](../tests/web_realtime.py) samples six seconds in Chromium with one visible board, a 7.140 MHz carrier, 50 Ω and the June 2026 1.3K-FA profile. One run on the development PC gave the following ratios. Times include browser polling and the isolated worker. Other machines and workloads will differ.
+
+| Application | Standby | Standby with 5 W and PTT | Vector standby |
+|---|---:|---:|---:|
+| Stock | 1.002× | 0.992× | — |
+| AUTO LCD | 0.983× | 0.945× | 0.986× |
+
+The old adapter waited 85 ms after each response and advanced AUTO by at most 40 ms per request. Even instantaneous processing would have limited a polling-only session to about 0.47×. The new polling interval includes processing time, carries fractional milliseconds forward and bounds catch-up. The guest still advances in 500 µs slices.
+
+A 400 ms AUTO standby profile made 8,475 Unicorn execution calls and 110,602 host memory reads. ADC scan interrupts accounted for much of the dispatch work. Stock already had a native path. AUTO now shares mapped memory, reads split ADC results directly, handles simple flag clears and digital inputs on the mapped page, and uses the native CP0 and block accounting helpers when available. The native budget guard stops at basic block boundaries. Instruction profiling and injected breakpoints retain the reference execution path. No ADC groups, interrupt dispatches or guest foreground cycles are deliberately omitted.
+
+Build the optional helper with `python fast_blocks.py`. With the AUTO guests built, set `SPE_FAST=native` and run `python tests/web_auto_speed.py --all` to compare both paths. For a reference-only web session set `SPE_AUTO_IO=python` before launch. A single 500 ms standby run rose from 0.329× to 1.164× without browser pacing. Five concurrent workers achieved a median 3.21× speedup per profile. These parallel timings are throughput tests, not a single open browser.
+
+All 37 profiles matched at nine checkpoints through startup, standby, SET, navigation, cancel, TUNE, PTT with 5 W, drive trip and release. Comparisons include RAM, SFR memory, CP0, interrupt counts and recent traces, scan counts, UART output, EEPROM, LCD and modeled outputs. This is sampled equivalence. It does not establish identical behavior at every instruction or guaranteed real-time operation. See the [per-profile results](../evidence/web-meter-speed.csv).
+
+### Interpreting stock power readings
+
+The RF source specifies watts. Stock CPU1 reads ADC counts and converts them back to watts using its own calibration. The web bench now inverts the [40 m reference detector curve](../simulator/power_pickoff.py) for the running stock CPU1. In the June 2026 1.3K-FA build a 5 W carrier formerly produced 112 counts and 23.4 W on the standby display. With the reference curve it produces 52 counts and 5.0 W. The source power and firmware settings stay unchanged. The fixture does not infer the factory trim of an individual amplifier. Other bands still use this reference curve. AUTO uses a separate detector convention.
+
+35 stock builds displayed 5.0 W. The October 2015 and July 2018 1.3K-FA builds displayed 5.1 W. Run `python tests/web_standby.py` to repeat the 7.140 MHz, 50 Ω standby sweep. The June 2026 1.3K-FA [browser check](../tests/web_lcd_aa.py) also compares the LCD capture before and after anti-aliasing.
+
 ## Try a pass-through test
 
 In Standby select input 1, 7.140 MHz, 5 W and a 50 + j0 Ω load on the selected antenna. Leave RF drive and PTT selected, then click **Transmit**. Confirm the route, watch the output chart and click **Release**. Release turns off both signals and retains both checkboxes for the next transmission. RF and PTT are separate controls. A mismatched radio input or missing sweep sample can prevent output. Changing an antenna load does not move the amplifier antenna selector.
 
-Load a 50 Ω Touchstone S11 sweep for each desired antenna using **Load .s1p**. Choose Use sweep and press Transmit. Interpolation uses complex reflection coefficients between passive samples. The application does not extrapolate. Clear Use sweep before transmitting again to return to constant impedance. Drive gain applies in Operate. The RF model caps output at 400 W. The graph is a rolling sample history. L and C are relay codes and the filter field is the raw expander selection. SWR, temperature and watts are simulated quantities. No power or safety conclusion about a real amplifier follows from these readings.
+Load a 50 Ω Touchstone S11 sweep for each desired antenna using **Load .s1p**. Choose Use sweep and press Transmit. Interpolation uses complex reflection coefficients between passive samples. The application does not extrapolate. Clear Use sweep before transmitting again to return to constant impedance. Choose **PA VERSION** on the amplifier while powered off. Gain applies in OPERATE. Use **Key-down spike** for a brief peak at the start of a transmission. [Gain assumptions, input protection and the 37-profile AUTO stress tests](AUTO-ATU-STRESS.md) explain how to interpret the results. The [input protection study](../hardware/INPUT-OVERDRIVE.md) explains the PA saturation and ALC models. Select **ALC cable** and set the response delay before transmitting. The input and ALC readouts show the simulated response. Full-scale detector channels can limit the guest meter at high output. The graph is a rolling sample history. L and C are relay codes and the filter field is the raw expander selection. SWR, temperature and watts are simulated quantities. No power or safety conclusion about a real amplifier follows from these readings.
 
 ## Independent CPU images
 
@@ -112,7 +170,7 @@ Two replacements use the private paired protocol. With one replacement the stock
 
 ### Build the replacement pair
 
-A server with prepared builds can use the AUTO buttons without uploading anything. For a new checkout, install the root requirements, then run the following from the repository root. The first build makes the text variant and the second makes the graphical variant. Both build the radio processor.
+The bundled version is **v0_21_0**. To develop a new pair, install the root requirements, then run the following from the repository root. Select **current** in Firmware manager to stage your local builds. The first build makes the text variant and the second makes the graphical variant. Both build the radio processor.
 
 ~~~sh
 cd c-lab

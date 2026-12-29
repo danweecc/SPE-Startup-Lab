@@ -343,7 +343,10 @@ class Chip(Board):
             return (-(ipc >> (8 * (vec % 4)) & 31), vec)
         return sorted(vectors + [(15, 1 << 15, 0), (19, 1 << 19, 0)], key=rank)
 
+    irq_budget = None
+
     def step(self, delta):
+        account = self.irq_budget
         self.sample_external()
         if self.pin_snapshot is not None:
             self.pin_snapshot.port_d = self.pins(3)
@@ -412,13 +415,18 @@ class Chip(Board):
                     self.returned = bool(shadow.returned)
                 if not self.returned:
                     raise RuntimeError("ISR stall")
+                if account is not None:
+                    account.service(vec,25000-self.budget)
                 self.active = False
                 self.u.context_restore(ctx)
                 cp[12, 0] &= ~2
                 if extra_ic1:
                     self.flag(0x81030, 32)
         # Zero is an unlimited execution request in some backends.
-        budget,self.cpu_credit=divmod(getattr(self,'cpu_credit',0)+2500*delta,18000)
+        if account is not None:
+            budget=account.allocate(delta)
+        else:
+            budget,self.cpu_credit=divmod(getattr(self,'cpu_credit',0)+2500*delta,18000)
         if budget:
             self.execute(budget)
 

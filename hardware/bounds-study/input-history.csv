@@ -1,0 +1,260 @@
+id,case,drive_W,valid,moving,peak4,downstream,assessment
+0,healthy,1,64,64,46,0,both active
+0,carrier_ended,0,64,0,45,0,envelope only or decay
+0,counter_loss,1,64,0,46,0,envelope only or decay
+0,an4_loss,1,64,64,0,0,counter only
+0,shared_loss,1,64,0,0,0,indeterminate
+0,shared_with_output,1,64,0,0,64,other activity
+0,no_drive,0,64,0,0,0,indeterminate
+1,healthy,1,61,61,46,0,both active
+1,carrier_ended,0,61,0,46,0,envelope only or decay
+1,counter_loss,1,61,0,46,0,envelope only or decay
+1,an4_loss,1,61,61,0,0,counter only
+1,shared_loss,1,61,0,0,0,indeterminate
+1,shared_with_output,1,61,0,0,61,other activity
+1,no_drive,0,61,0,0,0,indeterminate
+2,healthy,1,61,61,46,0,both active
+2,carrier_ended,0,61,0,46,0,envelope only or decay
+2,counter_loss,1,61,0,46,0,envelope only or decay
+2,an4_loss,1,61,61,0,0,counter only
+2,shared_loss,1,61,0,0,0,indeterminate
+2,shared_with_output,1,61,0,0,61,other activity
+2,no_drive,0,61,0,0,0,indeterminate
+3,healthy,1,64,64,46,0,both active
+3,carrier_ended,0,64,0,45,0,envelope only or decay
+3,counter_loss,1,64,0,46,0,envelope only or decay
+3,an4_loss,1,64,64,0,0,counter only
+3,shared_loss,1,64,0,0,0,indeterminate
+3,shared_with_output,1,64,0,0,64,other activity
+3,no_drive,0,64,0,0,0,indeterminate
+4,healthy,1,61,61,46,0,both active
+4,carrier_ended,0,61,0,46,0,envelope only or decay
+4,counter_loss,1,61,0,46,0,envelope only or decay
+4,an4_loss,1,61,61,0,0,counter only
+4,shared_loss,1,61,0,0,0,indeterminate
+4,shared_with_output,1,61,0,0,61,other activity
+4,no_drive,0,61,0,0,0,indeterminate
+5,healthy,1,61,61,46,0,both active
+5,carrier_ended,0,61,0,46,0,envelope only or decay
+5,counter_loss,1,61,0,46,0,envelope only or decay
+5,an4_loss,1,61,61,0,0,counter only
+5,shared_loss,1,61,0,0,0,indeterminate
+5,shared_with_output,1,61,0,0,61,other activity
+5,no_drive,0,61,0,0,0,indeterminate
+6,healthy,1,61,61,46,0,both active
+6,carrier_ended,0,61,0,46,0,envelope only or decay
+6,counter_loss,1,61,0,46,0,envelope only or decay
+6,an4_loss,1,61,61,0,0,counter only
+6,shared_loss,1,61,0,0,0,indeterminate
+6,shared_with_output,1,61,0,0,61,other activity
+6,no_drive,0,61,0,0,0,indeterminate
+7,healthy,1,61,61,46,0,both active
+7,carrier_ended,0,61,0,46,0,envelope only or decay
+7,counter_loss,1,61,0,46,0,envelope only or decay
+7,an4_loss,1,61,61,0,0,counter only
+7,shared_loss,1,61,0,0,0,indeterminate
+7,shared_with_output,1,61,0,0,61,other activity
+7,no_drive,0,61,0,0,0,indeterminate
+8,healthy,1,61,61,46,0,both active
+8,carrier_ended,0,61,0,46,0,envelope only or decay
+8,counter_loss,1,61,0,46,0,envelope only or decay
+8,an4_loss,1,61,61,0,0,counter only
+8,shared_loss,1,61,0,0,0,indeterminate
+8,shared_with_output,1,61,0,0,61,other activity
+8,no_drive,0,61,0,0,0,indeterminate
+9,healthy,1,61,61,46,0,both active
+9,carrier_ended,0,61,0,46,0,envelope only or decay
+9,counter_loss,1,61,0,46,0,envelope only or decay
+9,an4_loss,1,61,61,0,0,counter only
+9,shared_loss,1,61,0,0,0,indeterminate
+9,shared_with_output,1,61,0,0,61,other activity
+9,no_drive,0,61,0,0,0,indeterminate
+10,healthy,1,61,61,46,0,both active
+10,carrier_ended,0,61,0,46,0,envelope only or decay
+10,counter_loss,1,61,0,46,0,envelope only or decay
+10,an4_loss,1,61,61,0,0,counter only
+10,shared_loss,1,61,0,0,0,indeterminate
+10,shared_with_output,1,61,0,0,61,other activity
+10,no_drive,0,61,0,0,0,indeterminate
+11,healthy,1,61,61,46,0,both active
+11,carrier_ended,0,61,0,46,0,envelope only or decay
+11,counter_loss,1,61,0,46,0,envelope only or decay
+11,an4_loss,1,61,61,0,0,counter only
+11,shared_loss,1,61,0,0,0,indeterminate
+11,shared_with_output,1,61,0,0,61,other activity
+11,no_drive,0,61,0,0,0,indeterminate
+12,healthy,1,61,61,46,0,both active
+12,carrier_ended,0,61,0,46,0,envelope only or decay
+12,counter_loss,1,61,0,46,0,envelope only or decay
+12,an4_loss,1,61,61,0,0,counter only
+12,shared_loss,1,61,0,0,0,indeterminate
+12,shared_with_output,1,61,0,0,61,other activity
+12,no_drive,0,61,0,0,0,indeterminate
+13,healthy,1,61,61,46,0,both active
+13,carrier_ended,0,61,0,46,0,envelope only or decay
+13,counter_loss,1,61,0,46,0,envelope only or decay
+13,an4_loss,1,61,61,0,0,counter only
+13,shared_loss,1,61,0,0,0,indeterminate
+13,shared_with_output,1,61,0,0,61,other activity
+13,no_drive,0,61,0,0,0,indeterminate
+14,healthy,1,61,61,46,0,both active
+14,carrier_ended,0,61,0,46,0,envelope only or decay
+14,counter_loss,1,61,0,46,0,envelope only or decay
+14,an4_loss,1,61,61,0,0,counter only
+14,shared_loss,1,61,0,0,0,indeterminate
+14,shared_with_output,1,61,0,0,61,other activity
+14,no_drive,0,61,0,0,0,indeterminate
+15,healthy,1,64,64,46,0,both active
+15,carrier_ended,0,64,0,45,0,envelope only or decay
+15,counter_loss,1,64,0,46,0,envelope only or decay
+15,an4_loss,1,64,64,0,0,counter only
+15,shared_loss,1,64,0,0,0,indeterminate
+15,shared_with_output,1,64,0,0,64,other activity
+15,no_drive,0,64,0,0,0,indeterminate
+16,healthy,1,61,61,46,0,both active
+16,carrier_ended,0,61,0,46,0,envelope only or decay
+16,counter_loss,1,61,0,46,0,envelope only or decay
+16,an4_loss,1,61,61,0,0,counter only
+16,shared_loss,1,61,0,0,0,indeterminate
+16,shared_with_output,1,61,0,0,61,other activity
+16,no_drive,0,61,0,0,0,indeterminate
+17,healthy,1,61,61,46,0,both active
+17,carrier_ended,0,61,0,46,0,envelope only or decay
+17,counter_loss,1,61,0,46,0,envelope only or decay
+17,an4_loss,1,61,61,0,0,counter only
+17,shared_loss,1,61,0,0,0,indeterminate
+17,shared_with_output,1,61,0,0,61,other activity
+17,no_drive,0,61,0,0,0,indeterminate
+18,healthy,1,61,61,46,0,both active
+18,carrier_ended,0,61,0,46,0,envelope only or decay
+18,counter_loss,1,61,0,46,0,envelope only or decay
+18,an4_loss,1,61,61,0,0,counter only
+18,shared_loss,1,61,0,0,0,indeterminate
+18,shared_with_output,1,61,0,0,61,other activity
+18,no_drive,0,61,0,0,0,indeterminate
+19,healthy,1,61,61,46,0,both active
+19,carrier_ended,0,61,0,46,0,envelope only or decay
+19,counter_loss,1,61,0,46,0,envelope only or decay
+19,an4_loss,1,61,61,0,0,counter only
+19,shared_loss,1,61,0,0,0,indeterminate
+19,shared_with_output,1,61,0,0,61,other activity
+19,no_drive,0,61,0,0,0,indeterminate
+20,healthy,1,61,61,46,0,both active
+20,carrier_ended,0,61,0,46,0,envelope only or decay
+20,counter_loss,1,61,0,46,0,envelope only or decay
+20,an4_loss,1,61,61,0,0,counter only
+20,shared_loss,1,61,0,0,0,indeterminate
+20,shared_with_output,1,61,0,0,61,other activity
+20,no_drive,0,61,0,0,0,indeterminate
+21,healthy,1,64,64,46,0,both active
+21,carrier_ended,0,64,0,45,0,envelope only or decay
+21,counter_loss,1,64,0,46,0,envelope only or decay
+21,an4_loss,1,64,64,0,0,counter only
+21,shared_loss,1,64,0,0,0,indeterminate
+21,shared_with_output,1,64,0,0,64,other activity
+21,no_drive,0,64,0,0,0,indeterminate
+22,healthy,1,64,64,46,0,both active
+22,carrier_ended,0,64,0,45,0,envelope only or decay
+22,counter_loss,1,64,0,46,0,envelope only or decay
+22,an4_loss,1,64,64,0,0,counter only
+22,shared_loss,1,64,0,0,0,indeterminate
+22,shared_with_output,1,64,0,0,64,other activity
+22,no_drive,0,64,0,0,0,indeterminate
+23,healthy,1,64,64,46,0,both active
+23,carrier_ended,0,64,0,45,0,envelope only or decay
+23,counter_loss,1,64,0,46,0,envelope only or decay
+23,an4_loss,1,64,64,0,0,counter only
+23,shared_loss,1,64,0,0,0,indeterminate
+23,shared_with_output,1,64,0,0,64,other activity
+23,no_drive,0,64,0,0,0,indeterminate
+24,healthy,1,61,61,46,0,both active
+24,carrier_ended,0,61,0,46,0,envelope only or decay
+24,counter_loss,1,61,0,46,0,envelope only or decay
+24,an4_loss,1,61,61,0,0,counter only
+24,shared_loss,1,61,0,0,0,indeterminate
+24,shared_with_output,1,61,0,0,61,other activity
+24,no_drive,0,61,0,0,0,indeterminate
+25,healthy,1,61,61,46,0,both active
+25,carrier_ended,0,61,0,46,0,envelope only or decay
+25,counter_loss,1,61,0,46,0,envelope only or decay
+25,an4_loss,1,61,61,0,0,counter only
+25,shared_loss,1,61,0,0,0,indeterminate
+25,shared_with_output,1,61,0,0,61,other activity
+25,no_drive,0,61,0,0,0,indeterminate
+26,healthy,1,61,61,46,0,both active
+26,carrier_ended,0,61,0,46,0,envelope only or decay
+26,counter_loss,1,61,0,46,0,envelope only or decay
+26,an4_loss,1,61,61,0,0,counter only
+26,shared_loss,1,61,0,0,0,indeterminate
+26,shared_with_output,1,61,0,0,61,other activity
+26,no_drive,0,61,0,0,0,indeterminate
+27,healthy,1,61,61,46,0,both active
+27,carrier_ended,0,61,0,46,0,envelope only or decay
+27,counter_loss,1,61,0,46,0,envelope only or decay
+27,an4_loss,1,61,61,0,0,counter only
+27,shared_loss,1,61,0,0,0,indeterminate
+27,shared_with_output,1,61,0,0,61,other activity
+27,no_drive,0,61,0,0,0,indeterminate
+28,healthy,1,61,61,46,0,both active
+28,carrier_ended,0,61,0,46,0,envelope only or decay
+28,counter_loss,1,61,0,46,0,envelope only or decay
+28,an4_loss,1,61,61,0,0,counter only
+28,shared_loss,1,61,0,0,0,indeterminate
+28,shared_with_output,1,61,0,0,61,other activity
+28,no_drive,0,61,0,0,0,indeterminate
+29,healthy,1,61,61,46,0,both active
+29,carrier_ended,0,61,0,46,0,envelope only or decay
+29,counter_loss,1,61,0,46,0,envelope only or decay
+29,an4_loss,1,61,61,0,0,counter only
+29,shared_loss,1,61,0,0,0,indeterminate
+29,shared_with_output,1,61,0,0,61,other activity
+29,no_drive,0,61,0,0,0,indeterminate
+30,healthy,1,61,61,46,0,both active
+30,carrier_ended,0,61,0,46,0,envelope only or decay
+30,counter_loss,1,61,0,46,0,envelope only or decay
+30,an4_loss,1,61,61,0,0,counter only
+30,shared_loss,1,61,0,0,0,indeterminate
+30,shared_with_output,1,61,0,0,61,other activity
+30,no_drive,0,61,0,0,0,indeterminate
+31,healthy,1,64,64,46,0,both active
+31,carrier_ended,0,64,0,45,0,envelope only or decay
+31,counter_loss,1,64,0,46,0,envelope only or decay
+31,an4_loss,1,64,64,0,0,counter only
+31,shared_loss,1,64,0,0,0,indeterminate
+31,shared_with_output,1,64,0,0,64,other activity
+31,no_drive,0,64,0,0,0,indeterminate
+32,healthy,1,61,61,46,0,both active
+32,carrier_ended,0,61,0,46,0,envelope only or decay
+32,counter_loss,1,61,0,46,0,envelope only or decay
+32,an4_loss,1,61,61,0,0,counter only
+32,shared_loss,1,61,0,0,0,indeterminate
+32,shared_with_output,1,61,0,0,61,other activity
+32,no_drive,0,61,0,0,0,indeterminate
+33,healthy,1,61,61,46,0,both active
+33,carrier_ended,0,61,0,46,0,envelope only or decay
+33,counter_loss,1,61,0,46,0,envelope only or decay
+33,an4_loss,1,61,61,0,0,counter only
+33,shared_loss,1,61,0,0,0,indeterminate
+33,shared_with_output,1,61,0,0,61,other activity
+33,no_drive,0,61,0,0,0,indeterminate
+34,healthy,1,61,61,46,0,both active
+34,carrier_ended,0,61,0,46,0,envelope only or decay
+34,counter_loss,1,61,0,46,0,envelope only or decay
+34,an4_loss,1,61,61,0,0,counter only
+34,shared_loss,1,61,0,0,0,indeterminate
+34,shared_with_output,1,61,0,0,61,other activity
+34,no_drive,0,61,0,0,0,indeterminate
+35,healthy,1,61,61,46,0,both active
+35,carrier_ended,0,61,0,46,0,envelope only or decay
+35,counter_loss,1,61,0,46,0,envelope only or decay
+35,an4_loss,1,61,61,0,0,counter only
+35,shared_loss,1,61,0,0,0,indeterminate
+35,shared_with_output,1,61,0,0,61,other activity
+35,no_drive,0,61,0,0,0,indeterminate
+36,healthy,1,61,61,46,0,both active
+36,carrier_ended,0,61,0,46,0,envelope only or decay
+36,counter_loss,1,61,0,46,0,envelope only or decay
+36,an4_loss,1,61,61,0,0,counter only
+36,shared_loss,1,61,0,0,0,indeterminate
+36,shared_with_output,1,61,0,0,61,other activity
+36,no_drive,0,61,0,0,0,indeterminate

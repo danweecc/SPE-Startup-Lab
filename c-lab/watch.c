@@ -3,6 +3,7 @@
 #include "profile.h"
 #include "state.h"
 #include "supervisor.h"
+#include "stock_monitor.h"
 void standby_antenna(void);
 void combined(u32 tick);
 void live_display(void);
@@ -40,7 +41,13 @@ void state(u32 next) { status.state = next; }
 #if AUTONOMOUS
 static void park_init(void);
 #endif
+#if AUTONOMOUS
+static u32 observed_band[2];
+#endif
 void boot(void) {
+#if AUTONOMOUS
+  observed_band[0]=observed_band[1]=2;
+#endif
   inhibit_all();
 #if AUTONOMOUS
   park_init();
@@ -73,6 +80,23 @@ u32 counter_sample(void) {
   gate_sample = 0;
   return value;
 }
+#if AUTONOMOUS
+/* IC1 is an activity hint only. Keep RD0 asserted during rearm.
+ * Mask before stopping capture, then discard any pending edge. */
+static volatile u32 first_seen;
+u32 live_counter_activity(void) {
+  return first_seen || MX_SFR(0xc10) || (MX_SFR(0x81030)&32);
+}
+static inline void capture_stop(void) {
+  MX_SFR(0x81064) = 32;
+  MX_SFR(0x2000) = 0;
+  MX_SFR(0x81034) = 32;
+}
+void first_edge_irq(void) {
+  capture_stop();
+  first_seen = 1;
+}
+#endif
 static void gate_tick(void) {
   static u32 remaining, mult, open;
   if (!mult) {
@@ -83,17 +107,37 @@ static void gate_tick(void) {
     *(volatile u32 *)0xbf8860c4u = 1;
     *(volatile u32 *)0xbf800c00u = 0x800a;
     *(volatile u32 *)0xbf800c20u = 0xffffffff;
+#if AUTONOMOUS
+    capture_stop();
+    MX_SFR(0x810a4) = 31u << 8;
+    MX_SFR(0x810a8) = 4u << 8; /* vector 5, IPL 1 */
+#endif
     remaining = 2 / mult;
     return;
   }
   if (--remaining) return;
   if (open) {
+#if AUTONOMOUS
+    /* A late edge can be pending when the higher-priority timer runs. */
+    u32 activity = first_seen || (MX_SFR(0x81030) & 32);
+    capture_stop();
+#endif
     gpio(3, 1, 1);
     u32 n = *(volatile u32 *)0xbf800c10u;
-    gate_sample = (mult << 24) | (n > 65535 ? 65536 : n);
+    u32 sample = (mult << 24) | (n > 65535 ? 65536 : n);
+#if AUTONOMOUS
+    sample |= activity << 23;
+#endif
+    gate_sample = sample;
     remaining = 2 / mult;
   } else {
     *(volatile u32 *)0xbf800c10u = 0;
+#if AUTONOMOUS
+    first_seen = 0;
+    MX_SFR(0x2000) = 0x80e1;
+    MX_SFR(0x81034) = 32;
+    MX_SFR(0x81068) = 32;
+#endif
     gpio(3, 1, 0);
     remaining = 16 / mult;
   }
@@ -155,6 +199,31 @@ static u32 check_reports(u32 word) {
 
 #if AUTONOMOUS
 extern u32 spi_waiting(void);
+volatile unsigned stock_rx[16];
+extern u32 monitor_band(u32,u32);
+
+static u32 stock_report(u32 slot) {
+  if (slot<2) return ((33u+slot)<<26)|(sim_read(39+slot)&0xffffff);
+  u32 power=sim_read(118)%3;
+  /* Report the CAT band, independently of the inhibited physical route. */
+  if (slot==2) {
+    u32 temp=(322*adc(5)+555)/1000;
+    u32 route=status.antenna && status.antenna<=6 ? status.antenna : 1;
+    return (35u<<26)|(sim_read(41)&1)|(route<<1)|(power<<4)|
+           (observed_band[0]<<8)|(observed_band[1]<<12)|((temp>150?150:temp)<<16);
+  }
+  /* Legacy level bytes only. No AUTO ownership/enable bits. */
+  u32 word=50u<<26;
+  for (u32 input=0;input<2;input++) {
+    u32 row=observed_band[input], early=sim_read(50)==9;
+    u32 stride=((profile->layout>>8)&255)==12 ? 36 : 33;
+    u32 val=sim_read(50)==24 ? 255 : ee_read(0x8200+stride*input+3*row+power);
+    u32 over=sim_read(180+36*input+3*row+power), limit=early?50:100;
+    val=over && over<=limit+1 ? over-1 : val<=limit ? val : (early?1:20)*(power+1);
+    word|=val<<(8*input);
+  }
+  return word;
+}
 #endif
 static void link_step(void) {
 #if AUTONOMOUS
@@ -164,6 +233,56 @@ static void link_step(void) {
   u32 word=spi_read();
 #endif
   u32 type=word >> 26;
+#if AUTONOMOUS
+  if (stock_monitor()) {
+    /* Stock has no authenticated session or rail/mute reply. Never certify
+     * a route or release the PA. Only consume legacy measurements. */
+    inhibit_all();
+    sim_out(992,0);
+    sim_out(988,3);
+    if (!tx_credit) return;
+    if (word) status.received=word;
+    if (type>=1 && type<=7) {
+      u32 data=word&0x3ffffff;
+      if (type<=3) data&=0x03ff03ff;
+      if (type==4) data&=sim_read(51)==1 ? 1023 : 65535;
+      stock_rx[type-1]=data;
+      if (type==1 && (data>>16)>=160 && sim_read(50)!=24 && sim_read(50)!=26)
+        latch(HOT);
+    } else if (type==16) stock_rx[7]=word&3;
+    else if (word) ++stock_rx[12];
+    if (type==7) {
+      last_report=status.ms;
+      sim_out(32,word&31);
+      if (++status.good>=2 && status.state==SYNC && !status.fault) {
+        status.state=READY;
+        lcd(1,"STOCK SPI / RX ONLY");
+        led(READY);
+      }
+    } else if (type==2) {
+      sim_out(33,((word&1023)*7820+5000)/10000);
+      sim_out(34,(word>>16)&1023);
+    } else if (type==5 || type==6) {
+      u32 id=sim_read(50);
+      u32 shared=sim_read(51)==1 || id==9 || id==11;
+      u32 input=shared ? sim_read(41)&1 : type-5;
+      observed_band[input]=monitor_band(word&0xffffff,observed_band[input]);
+      sim_out(30+type,word&0xffffff);
+    } else if (type==16 && (word&3)!=3) {
+      sim_out(37,word&3);
+      if (word&3) sim_out(41,(word&3)-1);
+    }
+    static u32 next, index;
+    u32 out=0;
+    if (sim_read(38)==1 && (int)(status.ms-next)>=0) {
+      next=status.ms+10;
+      out=stock_report(index++%4);
+      ++status.sent;
+    }
+    spi_send(out);
+    return;
+  }
+#endif
   if (sim_read(63)) {
     word = check_reports(word);
     type = word >> 26;
@@ -306,7 +425,7 @@ static void service(void) {
   link_step();
   /* The replacement peer reports every 2.5 ms. Do not complete a short
    * search on stale PTT/health while waiting for the legacy timeout. */
-  u32 timeout = sim_read(63) ? 10 : 400;
+  u32 timeout = stock_monitor() ? 400 : sim_read(63) ? 10 : 400;
   if (last_report ? status.ms - last_report > timeout : status.ms > 2300)
     latch(LINK);
   if (sim_read(63)) {
@@ -382,6 +501,8 @@ static u32 pc_frame(void) {
          (side ? (level << 8) | 255 : 0xff00 | level);
 }
 void foreground(void) {
+  extern void route_deadline(void);
+  route_deadline();
   if (sim_read(950)) board_probe();
   extern void journal_recover(void);
 #if AUTONOMOUS
@@ -427,6 +548,7 @@ void foreground(void) {
   u32 starting=!sim_read(252) && sim_read(42);
 #endif
   service();
+  if (stock_monitor()) inhibit_all();
   extern u32 protection_pending(void);
   if (protection_pending())
     protection_service();

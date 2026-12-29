@@ -51,6 +51,18 @@ ext_irq:
 #if WATCH
 #if AUTONOMOUS
 #if ROLE == 1
+.section .ic1,"ax"
+    j ic1_entry
+    nop
+.text
+ic1_entry:
+    enter_frame
+    # Stay under EXL until the one-shot is masked and recorded.
+    jal first_edge_irq
+    nop
+    leave_frame
+    eret
+    nop
 .section .spi2,"ax"
     j spi2_entry
     nop

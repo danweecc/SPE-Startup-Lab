@@ -1,5 +1,9 @@
 # RF counter and clock audit
 
+[IC1 activity, Timer4 timing and CPU1 diagnostic telemetry](../hardware/IC1-ACTIVITY.md)
+
+[Shared input pickup and 37-build counter study](../hardware/INPUT-SENSING.md)
+
 [RF, filter, antenna and ATU switching times](SWITCH-TIMING.md) · [Offline timeline](../evidence/switch-timeline.html)
 
 Startup Lab 0.13.0 · 25 application pairs · no amplifier, CAT stimulus or physical RF

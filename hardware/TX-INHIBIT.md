@@ -10,6 +10,8 @@
 
 **On these original applications the CAT inhibit outputs primarily select the exciter and control key-up. They did not provide a general RF mute around relay changes.** An amplifier can withdraw its own bias while the exciter still has permission to transmit. This is evidence from a simulator, not a measurement of relay contacts, RF voltage, analog protection or safe switching intervals.
 
+[Stock CPU1 release timers and standby exceptions across all 37 builds](../docs/RELEASE-TIMER.md)
+
 ## Reading the table
 
 Values are sequences of sampled CPU2 RB15:RB14 states in decimal. For example, 31 means 3 then 1. A dash means no trial. The 2011 [2K-FA drawing](https://speexpertamps.groups.io/g/main/attachment/18266/0/Expert+Exhibit+2K-FA_+Schematics.pdf), pages 21, 25 and 26, crosses the internal signal names. RB15 drives the CAT1 circuit and RB14 drives CAT2. This physical interpretation is provisional on other boards.

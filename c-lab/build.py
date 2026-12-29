@@ -8,11 +8,12 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / ".tools"))
-import ziglang
+from importlib.util import find_spec
 from elftools.elf.elffile import ELFFile
 
 OUT = ROOT / "build"
-ZIG = Path(ziglang.__file__).with_name("zig.exe" if os.name == "nt" else "zig")
+_zig = find_spec("ziglang")
+ZIG = Path(_zig.origin).with_name("zig.exe" if os.name == "nt" else "zig") if _zig else "zig"
 
 
 def command(*args):

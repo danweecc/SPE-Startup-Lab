@@ -7,7 +7,7 @@ from quiet_observer import QuietObserver
 from continuous import IO
 
 
-def run(i):
+def run(i, observe=None):
     rng=random.Random(60200+i)
     r=Pair(i,graphics=True,journal=True,events=True,seeds=(3,7),clocks=(PLL(ppm=-30),PLL(ppm=30)))
     r.m.storage.ticks_per_bit=96
@@ -23,6 +23,8 @@ def run(i):
         before=r.get(130)
         r.advance(1)
         after=r.get(130)
+        if observe is not None:
+            observe(r,after)
         if before!=after:
             transitions.append((r.n,before,after))
         return o.sample(r,**health)

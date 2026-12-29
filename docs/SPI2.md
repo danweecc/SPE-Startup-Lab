@@ -14,6 +14,8 @@
 
 Scope is the June 2026 V3 PK2 file identified in the README. Evidence combines the compiled receive and transmit routines with eight offline experiments. Offsets are hex relative to 0x9D000000 on the stated processor. M is the LCD and host processor. P is the smaller image, the CAT and SPI clock processor. This is an application protocol study. The cold boot path, exact chip variants and connector labels are unverified.
 
+[Mixed processor implementation and qualification](SPI-COVERAGE.md) · [All 37 build comparisons](SPI-BUILDS.md)
+
 ## Framing and scheduling
 
 Each modeled exchange transfers one 32-bit word in each direction. Parse a numeric word with `type = word >> 26` and `payload = word & 0x03ffffff`. All types and words below are hexadecimal. CSV type columns are decimal. Displayed hex is the register value. Do not infer physical byte order or signal timing from the CSV. Zero fills unused slots. There is no extra framing or checksum visible in the normal single-word handlers. No request/response pairing is assumed.

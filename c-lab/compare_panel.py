@@ -10,7 +10,7 @@ from bridge import Bridge
 from build import build,image_file
 
 class Session:
-    def __init__(self,mode="AUTO",index=7,path=None,*,workspace=None,dark=False,clocks=None,events=False):
+    def __init__(self,mode="AUTO",index=7,path=None,*,workspace=None,dark=False,clocks=None,events=False,rf_pickup=False):
         full=mode=="AUTO Full"
         self.workspace=None
         self.probe=None
@@ -26,6 +26,7 @@ class Session:
             from probe_panel import PanelProbe
             self.probe=PanelProbe(index,dynamic=full or mode=="AUTO RF")
             mode="AUTO"
+        self.rf_pickup=rf_pickup and mode=="AUTO"
         self.mode=mode
         self.temp=None
         self.ptt=0
@@ -47,7 +48,7 @@ class Session:
             if full and workspace:
                 from auto_workspace import Workspace
                 self.workspace=Workspace(workspace,index,self.name)
-            r=self.r=Pair(index,clocks=clocks,events=events,cold=full,restart=self.workspace.image if self.workspace else None,
+            r=self.r=Pair(index,rf_pickup=self.rf_pickup,clocks=clocks,events=events,cold=full,restart=self.workspace.image if self.workspace else None,
                           journal=self.save_menu or bool(self.probe),graphics=self.graphics,dark=dark)
             r.advance(320,stimulus=self.supply)
             if self.graphics:self.observer.sample(r)
@@ -107,6 +108,8 @@ class Session:
         if self.graphics:
             from continuous import IO
             msg+=f"   |   RF {self.observer.state}   |   OC2 {r.m.c.get(IO+0x3220)/32:g}%   OC3 {r.m.c.get(IO+0x3420)/32:g}%"
+        if self.rf_pickup:
+            msg+=f"   |   RF pickup   route phase {r.get(130)}"
         return msg
 
 
@@ -117,6 +120,8 @@ def main():
     parser.add_argument("--headless",action="store_true")
     parser.add_argument("--seconds",type=float,default=0)
     parser.add_argument("--full",action="store_true")
+    parser.add_argument("--rf-pickup",action="store_true",help="AUTO counter pulses veto standby route changes. Start with zero input.")
+    parser.add_argument("--sensors",action="store_true",help="Open the AUTO RF diagnostics window")
     parser.add_argument("--workspace",type=Path,help="Persistent AUTO Full EEPROM directory")
     parser.add_argument("--dark",action="store_true",help="Invert AUTO Full LCD")
     parser.add_argument("--clocks",nargs=2,type=float,metavar=("CPU1_PPM","CPU2_PPM"),
@@ -125,7 +130,7 @@ def main():
     args=parser.parse_args()
     if args.events and not args.clocks:
         parser.error("--events requires --clocks CPU1_PPM CPU2_PPM")
-    options=dict(workspace=args.workspace,dark=args.dark,events=args.events)
+    options=dict(rf_pickup=args.rf_pickup,workspace=args.workspace,dark=args.dark,events=args.events)
     if args.clocks:
         from oscillator import PLL
         options['clocks']=tuple(PLL(ppm=v) for v in args.clocks)
@@ -163,6 +168,24 @@ def main():
     mode.current(1 if full else 0)
     bridge=None
     paused=False
+    diagnostics=None
+
+    def close_diagnostics():
+        nonlocal diagnostics
+        if diagnostics:
+            diagnostics.win.destroy()
+            diagnostics=None
+
+    def show_diagnostics():
+        nonlocal diagnostics
+        if session.mode!='AUTO':
+            messagebox.showinfo("RF diagnostics","Select and load an AUTO mode first.")
+            return
+        if not diagnostics:
+            from sensor_window import SensorWindow
+            diagnostics=SensorWindow(root)
+            diagnostics.win.protocol("WM_DELETE_WINDOW",close_diagnostics)
+        diagnostics.win.lift()
 
     def load():
         nonlocal session,bridge,paused
@@ -175,13 +198,14 @@ def main():
         except Exception as e:
             messagebox.showerror("Load failed",str(e))
             return
+        close_diagnostics()
         if bridge:bridge.drop()
         session.close()
         session=new
         show_storage()
         paused=False
         ptt.current(0)
-        freq.set("7100")
+        freq.set("0" if session.rf_pickup else "7100")
         drive.set(0)
         if session.probe:
             probe_box.pack(fill="x",before=actions)
@@ -212,7 +236,7 @@ def main():
     ptt=pick(bar,["Off","Input 1","Input 2"],10)
     ptt.current(0)
     label(bar,"Counter kHz")
-    freq=tk.StringVar(value="7100")
+    freq=tk.StringVar(value="0" if session.rf_pickup else "7100")
     ttk.Entry(bar,textvariable=freq,width=9).pack(side="left",padx=5)
     label(bar,"AN4 counts")
     drive=tk.IntVar()
@@ -261,6 +285,7 @@ def main():
     bar=row(root)
     actions=bar
     if session.probe: probe_box.pack(fill="x",before=actions)
+    btn(bar,"RF diagnostics",show_diagnostics)
     btn(bar,"Pause / resume",toggle)
     btn(bar,"Toggle SPE-dash LAB",lab)
     def tick():
@@ -270,6 +295,8 @@ def main():
             while not paused and time.monotonic()-start<0.022:
                 if bridge:bridge.poll(session.r)
                 session.step()
+                if diagnostics:diagnostics.view.sample(session.r,bridge is not None)
+            if diagnostics:diagnostics.render()
             state="Paused" if paused else "Running"
             link=f"LAB 127.0.0.1:{args.port}" if bridge else "LAB off"
             title.config(text=f"{session.label}   /   {session.name}     {state}     {link}")
@@ -303,6 +330,7 @@ def main():
         session.close()
         root.destroy()
     root.protocol("WM_DELETE_WINDOW",close)
+    if args.sensors:show_diagnostics()
     tick()
     if args.seconds:root.after(int(args.seconds*1000),close)
     root.mainloop()

@@ -8,11 +8,14 @@ BASE=Path(__file__).resolve().parent/'c-lab'/'build'
 APPROVED=BASE/'approved'
 FILES=('cpu1graphic.elf','cpu1auto.elf','cpu2auto.elf')
 
+BUNDLED='v0_21_0'
+SNAPSHOT=BASE.parent/'bundled'/BUNDLED
+
 def versions():
-    return ['current']+sorted(d.name for d in APPROVED.glob('*') if (d/'manifest.json').is_file() and re.fullmatch('[A-Za-z0-9_-]{1,40}',d.name))
+    return [BUNDLED,'current']+sorted(d.name for d in APPROVED.glob('*') if (d/'manifest.json').is_file() and re.fullmatch('[A-Za-z0-9_-]{1,40}',d.name))
 
 def approve(label):
-    if not re.fullmatch('[A-Za-z0-9_-]{1,40}',label) or label.lower()=='current':
+    if not re.fullmatch('[A-Za-z0-9_-]{1,40}',label) or label.lower() in ('current',BUNDLED):
         raise ValueError('Use a short unique label with letters, digits, underscore or hyphen')
     data={n:(BASE/n).read_bytes() for n in FILES}
     dest=APPROVED/label
@@ -23,7 +26,7 @@ def approve(label):
 def folder(version):
     if version=='current':return BASE
     if version not in versions():raise ValueError('Unapproved build')
-    path=APPROVED/version
+    path=SNAPSHOT if version==BUNDLED else APPROVED/version
     manifest=json.loads((path/'manifest.json').read_text())
     if any(sha256((path/n).read_bytes()).hexdigest()!=manifest[n] for n in FILES):
         raise ValueError('Approved binary has changed')

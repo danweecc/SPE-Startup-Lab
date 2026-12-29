@@ -35,6 +35,16 @@ class Multiplier(unittest.TestCase):
             [("08_06_26_A.pk1", "3")],
         )
 
+    def test_reachable_levels(self):
+        path=Path(__file__).resolve().parents[1]/"evidence"/"output-levels.csv"
+        with path.open() as f:
+            data=list(csv.DictReader(f))
+        self.assertEqual(len(data),494)
+        self.assertEqual(len({(x["build"],x["initial"]) for x in data}),110)
+        self.assertEqual([x["build"] for x in data if x["initial"]=="1" and x["first_dW"]],["13_08_20_D.pk1"])
+        self.assertTrue(all(bool(x["first_dW"])==(x["initial"]!=x["after"]) for x in data))
+        self.assertFalse(any(x["first_dW"] for x in data if x["initial"]=="0" or x["build"].endswith("pk5")))
+
     def test_paired(self):
         a = rows("trials")
         data = {(r["build"], r["case"], r["ms"], r["pct"]): r for r in a}

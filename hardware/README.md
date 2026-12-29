@@ -1,5 +1,29 @@
 # SPE Expert hardware reference
 
+**[Manual ATU SAVE persisted stale L/C values on 13 builds](STALE-SAVE.md).** Correctly seeding the 1K Taurus record adds one case to the earlier 12. Cold boots confirmed the overwrite. The matched automatic search produced the same result in both timing cases.
+
+[80 and 250 ms switching, lost ATU requests, queue capacity and 2K filter model](SWITCH-PERIOD.md)
+
+[CPU1 lost band request, filter response and replacement readback](FILTER-REQUEST.md)
+
+[Retained destinations and stale filter selection](DESTINATION.md)
+
+[RF isolation, detector loss and relay groups](ISOLATION.md)
+
+[RF pickup mode, expired requests and the limits of silence detection](NO-ACK.md)
+
+[Replacement first-edge capture and 37-build validation](FIRST-EDGE.md)
+
+[IC1 interrupt load, burst timing and the RF diagnostics panel](IC1-LOAD.md)
+
+[IC1 activity, Timer4 timing and CPU1 diagnostic telemetry](IC1-ACTIVITY.md)
+
+[Shared input pickup and 37-build counter study](INPUT-SENSING.md)
+
+[Switching requirements, synchronized traces and detector blind spots](SWITCHING-QUALIFICATION.md)
+
+[Stock switching, replacement deadlines and simulated exciter faults](RF-QUALIFICATION.md)
+
 [Power-table memory boundaries and the OPERATE trigger](POWER-TABLE-BOUNDS.md) · [Display controls, IC5 and RF observation](PANEL-AND-RF.md)
 
 [Original firmware issues, affected builds and evidence](STOCK-FIRMWARE-ISSUES.md)
@@ -103,4 +127,5 @@ Start with the detector chain before comparing the displayed reading with the pr
 
 - [Analog detector, PA gain, ALC and cooling](ANALOG.md) · [Hardware coverage dashboard • download and open locally](coverage.html)
 - [RF measurement, PEP, SWR, PA protection and cooling across 37 builds](RF-CHAIN.md) · [Read-only motherboard inspector](RF-CHAIN.md#motherboard-inspector)
+- [Output protection by power level, regional gain evidence and AUTO event history](OUTPUT-LEVELS.md)
 - [Power meter calibration, verification procedure and protection thresholds across 37 builds](POWER-CALIBRATION.md)

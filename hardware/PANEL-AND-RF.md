@@ -1,5 +1,7 @@
 # Display controls, IC5 capture and RF activity
 
+[RF pickup mode, expired requests and the limits of silence detection](NO-ACK.md)
+
 [Hardware reference](README.md) Â· [Stock firmware issues](STOCK-FIRMWARE-ISSUES.md) Â· [Original CPU1 and CPU2 timing study](SAVE-TIMING.md)
 
 ## Try the replacement display
@@ -73,11 +75,25 @@ The sum covers independent runs. No single session reached four minutes. The tes
 
 ## Why the RF stress test trips
 
+**Historical baseline.** The timings below precede the [independent foreground deadline and exciter matrix](RF-QUALIFICATION.md). The current firmware reports the fault at 100 ms on all 37 profiles.
+
 The [panel replay](../c-lab/panel_endurance.py) samples CPU1 output 130 before and after each 500 µs step. All 37 [records](bounds-study/panel.csv) show REQUEST_RF (1) immediately before FAILED_RF (5). The first trip time is measured from the start of each simulation, including setup and display commands. The original twelve result fields matched the earlier replay for every profile.
 
 In [guard_route](../c-lab/standby.c), REQUEST and VERIFY share a 100 ms deadline. The controller needs acknowledgement and 5 ms of continuous quiet before it can move to ROUTE. Losing confirmation during verification returns it to REQUEST without extending the deadline. The only failure transition from REQUEST is timeout. Losing confirmation during ROUTE or RELEASE would instead show phase 3 or 4 preceding failure.
 
-These tests identify the branch taken in the **replacement CPU1**. They cannot separate missing acknowledgement from insufficient quiet during the wait. No conclusion about actual RF at relay contacts follows from a software state transition.
+### CPU2 confirmed inhibition but the exciter was absent
+
+[Per-profile samples](bounds-study/route.csv) · [Read-only replay](../c-lab/route_timeout.py)
+
+All 37 AUTO Full profiles reproduced every field of the earlier panel replay. This is the replacement CPU1 running against replacement CPU2 on 37 hardware profiles. It does not establish a stock SPE timeout.
+
+* **Processor link.** In all 10,162 waiting samples CPU1 had a latched [CPU2 reply](../c-lab/safety_link.h) for inhibition (1008) and both inhibit bits (988 equal to 3). These are sampled states, not 10,162 independent messages.
+* **Local sensing.** The [scan latch](../c-lab/local_board.h) at 151 combines AN4, AN0, AN2 and changes in the drive pulse count. It was clear in 8,849 samples. Each profile had a longest continuous clear run of 46–57.5 ms with peer confirmation, well above the 5 ms qualification interval. This alone cannot establish physical silence.
+* **Exciter.** Word 129 stayed zero in the three source fields sampled. The [older harness](../c-lab/unified.py) can supply presence, acknowledgement and silence from a cooperating source. The AUTO pair used here provides no such source. CPU1 enables the guard internally but still requires bit 1 for source acknowledgement and bit 2 for source quiet alongside its peer and local checks. Both bits were absent throughout. Either missing bit prevents verification. Neither condition can be singled out as the only cause. No profile entered VERIFY.
+
+The [guard](../c-lab/standby.c) tests elapsed time when called. The enclosing instruments routine can return earlier for reasons including an unavailable frequency, missing tuning window or invalid route. The 100 ms value is a threshold, not a scheduled trip. The sampled interval from first REQUEST to FAILED was 100–351 ms (35 above 100 ms). The replay does not count individual early return paths. The 500 µs samples describe state occupancy and include steps where the guard may not execute. The paths remained inhibited. Do not infer that a delayed fault indication allowed RF.
+
+The replay leaves all permissions unchanged. A cooperating exciter would need its own independently verified acknowledgement and quiet signals. CPU2 confirmation alone cannot establish either.
 
 ## Repeat from c-lab
 
@@ -85,7 +101,8 @@ Use a private firmware directory for the IC5 replay. The other commands run with
 
 ```text
 python capture_consumers.py FIRMWARE_DIRECTORY
-python panel_endurance.py ../hardware/bounds-study/panel.csv
+python panel_endurance.py current-panel.csv
+python route_timeout.py current-deadline.csv
 python init_soak.py ../hardware/bounds-study/extended.csv --events --mixed --ids 0,2,4,6,25 --cycles 18
 python init_soak.py ../hardware/bounds-study/soak100.csv --events --mixed --all --cycles 100
 python repeat_recovery.py ../hardware/bounds-study/restarts.csv

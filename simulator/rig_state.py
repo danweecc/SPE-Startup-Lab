@@ -28,6 +28,8 @@ def classes():
     from expander import Bus, MCP
     from feedback import Fans, Loads
     from meter import Divider
+    from ic1_model import EdgeCapture
+    from interrupt_budget import InterruptBudget, CaptureBudget
     from motherboard import FilterBoard, Motherboard
     from pa_supply import Settings, Supply
     from plant import Drive, Plant
@@ -37,7 +39,7 @@ def classes():
     from sweep import Sweep
     from feedback import Dummy
     return {t.__name__: t for t in (
-        Network, Detector, AnalogRF, Pickup, Peak, Buzzer, Connectors, Bus, MCP, Fans, Loads, Divider, FilterBoard,
+        Network, Detector, AnalogRF, Pickup, Peak, Buzzer, Connectors, Bus, MCP, Fans, Loads, Divider, EdgeCapture, InterruptBudget, CaptureBudget, FilterBoard,
         Motherboard, Settings, Supply, Drive, Plant, RadioALC, Contacts,
         Timing, Capture, Sweep, Dummy, SpiRestart, Comparators,
     )}

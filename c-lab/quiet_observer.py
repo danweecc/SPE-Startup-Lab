@@ -9,6 +9,7 @@ class QuietObserver:
         self.last_progress=None
         self.progress=None
         self.streak=0
+        self.scans=None
         self.state='unknown'
 
     def sample(self,r,*,counter_ok=True,adc_ok=True,link_ok=True):
@@ -18,6 +19,11 @@ class QuietObserver:
         if identity!=self.identity:
             self.__init__()
             self.identity=identity
+        # Cached zero detector values cannot prove the ADC is still scanning.
+        scans=tuple(m.scan_log[k] for k in range(5))
+        adc_ok=adc_ok and self.scans is not None and all(
+            current>last for current,last in zip(scans,self.scans))
+        self.scans=scans
         progress=(m.wdt_feeds,p.wdt_feeds,r.wire.stats['frames'])
         if self.progress is None:
             self.progress=progress

@@ -41,3 +41,58 @@ class Exciter:
         if self.mode == "late_drive" and phase == 3:
             return self.requested
         return 0 if self.ack and self.mode != "false_ack" else self.requested
+
+
+class DelayedRadio(Exciter):
+    """Synthetic CAT mute transport. No assumption that a real rig supports it."""
+    def __init__(self, baud=9600, processing_ms=8, drop_reply=False,
+                 tail_ms=1.5, drive=8):
+        if baud <= 0 or processing_ms < 0 or tail_ms < 0:
+            raise ValueError("invalid radio timing")
+        # Eight command and four response bytes, 8N1. Ack is independent
+        # of the drive envelope and must never certify local silence.
+        self.mute_ms = 80000 / baud + processing_ms
+        self.tail_ms = tail_ms
+        self.drop_reply = drop_reply
+        super().__init__("confirmed", self.mute_ms + 40000 / baud, drive)
+
+    def step(self, phase, keyed):
+        super().step(phase, keyed)
+        if self.drop_reply:
+            self.ack = False
+        return self.requested if keyed and self.elapsed < self.mute_ms else 0
+
+
+class DynamicRadio:
+    """Half-millisecond adapter for the supervised WATCH fixture."""
+    def __init__(self,**options):
+        from radio_alc import Transceiver
+        self.model=Transceiver(**options)
+        self.ack=False
+
+    def step(self,phase,keyed):
+        result=self.model.step(.5,8 if keyed else 0,bool(phase),rg=2,p0=51)
+        self.ack=self.model.ack
+        return result
+
+
+RADIOS={
+    'tracked':dict(acknowledge=True),
+    'delayed':dict(acknowledge=True,inhibit_ms=75,fall_ms=2),
+    'pin_only':dict(),
+    'leak':dict(acknowledge=True,residual_w=.02),
+    'ignores':dict(ignore=True,alc_ms=15),
+}
+
+
+def scenario(name):
+    if name in RADIOS:return DynamicRadio(**RADIOS[name])
+    if name == "cat":
+        return DelayedRadio()
+    if name == "cat_slow":
+        return DelayedRadio(1200, processing_ms=20)
+    if name == "cat_drop":
+        return DelayedRadio(drop_reply=True)
+    if name == "long_tail":
+        return DelayedRadio(tail_ms=50)
+    return Exciter(name)

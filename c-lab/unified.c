@@ -1,10 +1,15 @@
 /* Replacement simulation only. Modes are indications, never a PA grant. */
 #include "profile.h"
+#include "stock_monitor.h"
 #include "relay_lock.h"
 void reset_search(void);
 void trim(u32 k);
 int manual_save(u32 f);
 static u32 initialized, dirty_since;
+#if AUTONOMOUS
+extern void request_level(u32), drop_level(void);
+extern u32 next_level(void), commit_level(u32), take_search(void), search_owned(void), finish_unchanged_search(void);
+#endif
 /* Simulator only. Shared active-low RG12 selects the dual SPI1 device. */
 static void pot(u32 n, u32 byte) {
   gpio(6, 4096, 0);
@@ -110,7 +115,11 @@ static void keys(u32 k) {
   if (k == 0x82 || k == 0x83)
     sim_out(119, k == 0x82);
   if (k == 11 && (!sim_read(968) || !sim_read(37)))
+#if AUTONOMOUS
+    request_level(next_level());
+#else
     sim_out(118, (sim_read(118) + 1) % (sim_read(50) == 25 ? 2 : 3));
+#endif
   if (k == 2 || k == 3) {
     static const u32 centers[] = {1900,  3600,  5350,  7100,  10120, 14150,
                                   18100, 21150, 24950, 28500, 50500};
@@ -145,6 +154,8 @@ static void show(u32 next) {
 #if AUTONOMOUS
   static u32 preparing, bias_at;
   u32 biased=0;
+  extern u32 route_readback(void);
+  if (next==U_TX && !preparing && !route_readback()) next=U_FAULT;
 #endif
   if (next == U_TX && relay_pending()) next = U_HOLD;
   if (sim_read(968)) {
@@ -200,6 +211,7 @@ extern int borrowed_match(void);
 void counter_init(void) {
   counter.candidate=counter.consecutive=counter.gates=0;
 }
+u32 counter_confirmed(void) { return counter.gates>=2; }
 static u32 qualify_gate(u32 value,u32 step) {
   u32 anchor=sim_read(V_KHZ);
   u32 distance=value>anchor ? value-anchor : anchor-value;
@@ -246,6 +258,9 @@ static void address_match(void) {
   sim_out(95, 0);
 }
 static void start(void) {
+#if AUTONOMOUS
+  if (!take_search()) return;
+#endif
   if (sim_read(1015)) select_supply(sim_read(50),sim_read(118),AUTOMATIC_DRIVE);
   reset_search();
   search_started = status.ms;
@@ -350,6 +365,10 @@ void combined(u32 tick) {
   sim_out(111, 0);
   if (sim_read(946)) { key=10; sim_out(946,0); }
   static u32 displayed_trip, displayed_hold;
+#if AUTONOMOUS
+  if (status.fault || key==10 || power_phase!=RUNNING || sim_read(37) ||
+      (pins(0)&0xc000)!=0xc000) drop_level();
+#endif
   if (status.fault) {
     if (active)
       cancel();
@@ -404,6 +423,11 @@ void combined(u32 tick) {
     /* Completed TMR4 gate. A multiplier of one or two selects 8 or 4 ms. */
     u32 mult = gated ? capture >> 24 : sim_read(113);
     u32 edges = gated ? capture & 0xffffffu : sim_read(112);
+#if AUTONOMOUS
+    extern void sensor_gate(u32, u32);
+    edges &= 0x7fffffu;
+    sensor_gate(edges, !!(capture & 0x800000u));
+#endif
     if (mult > 2 || edges > 65535) {
       fail(INVALID);
       return;
@@ -447,6 +471,20 @@ void combined(u32 tick) {
     sim_out(V_KHZ,corrected);
     if (!gated) sim_out(113, 0);
   }
+#if AUTONOMOUS
+  /* A stock peer has no qualified mute. Do not start a route transaction
+   * on PTT. Keep the received PTT visible and permit inspection at rest. */
+  if (stock_monitor()) {
+    operate=0;
+    sim_out(960,0);
+    sim_out(992,0);
+    if (sim_read(37) || adc(2) || adc(4)) show(U_HOLD);
+    else if (key==1 && !sim_read(42)) sim_out(41,sim_read(41)^1);
+    else if (menu(key)) show(U_MENU);
+    else show(U_STANDBY);
+    return;
+  }
+#endif
   u32 input = sim_read(37), rf = adc(2);
   u32 busy = input || rf || (relay_feedback() & 2) ||
              (sim_read(968) && sim_read(151));
@@ -480,6 +518,9 @@ void combined(u32 tick) {
     u32 elapsed = status.ms - search_started;
     if (elapsed >= limit) sim_out(1021, elapsed);
     if (elapsed >= limit ||
+#if AUTONOMOUS
+        !search_owned() ||
+#endif
         busy || !muted || key == 9 || side != sim_read(41) ||
         frequency() != sim_read(65) || !sim_read(57) || sim_read(42) ||
         !sim_read(106)) {
@@ -495,6 +536,9 @@ void combined(u32 tick) {
         return;
       }
       if (sim_read(72) == 3) {
+#if AUTONOMOUS
+        if (!finish_unchanged_search()) { cancel(); show(U_FAULT); return; }
+#endif
         active = 0;
         sim_out(109, 0);
         sim_out(71, 0);
@@ -571,6 +615,12 @@ void combined(u32 tick) {
       ready = 0;
     }
   }
+#if AUTONOMOUS
+  if (commit_level(ready && muted && !busy && !checks)) {
+    ready=0;
+    if (status.fault) { show(U_FAULT); return; }
+  }
+#endif
   if (key == 12 && mode != U_MENU)
     page ^= 1;
   if (key == 1 && !busy && !sim_read(53)) {

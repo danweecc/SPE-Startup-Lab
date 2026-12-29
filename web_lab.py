@@ -20,11 +20,16 @@ from flash import Pair, profile, catalog
 from web_bench import AutoRig, Slot, guest, uploaded, program, instrumentation, image_snapshot, FAULTS
 from web_worker import Worker
 import web_state
-from web_builds import versions,selected
+from web_builds import versions,selected,BUNDLED
 from plant import swr
+from web_rf import FrontEnd
 from rx28 import configured
 from timeline import apply
 from sweep import Sweep
+
+# Reference gains are ceilings except the inferred unpadded 1.3K path.
+PA_GAINS = {1: {"Rated": 14.5}, 2: {"Standard / EU (estimate)": 23, "FCC": 15},
+            3: {"Rated": 15}, 4: {"Rated": 15}, 5: {"Rated": 15}}
 
 MODELS = ["", "2K-FA", "1.3K-FA", "1.5K-FA", "1.5K-FA Taurus", "1K-FA Taurus"]
 ASSETS = {"/": ("index.html","text/html"), "/style.css": ("style.css","text/css"),
@@ -141,7 +146,13 @@ class Lab:
         if ee is not None:
             r.m.ee[:]=ee
         if not variant:
+            # Use the measured reference conversion for this stock CPU1.
+            # This changes detector input, never the firmware or its EEPROM.
             apply(r,'load',[[1000,0,0],[60000,0,0]],7140,5)
+            r.plant.calibrated=True
+            r.board.analog=True
+            r.board.limit=100  # avoid clipping the 2 kW fixture at 660 W
+            r.board.comparators.sense_swr=False
             # When the peer comes from another revision, keep the selected
             # main application's wiring profile without changing its peer.
             board=self.target_info(job[1],None)
@@ -154,6 +165,8 @@ class Lab:
             r.io.refresh()
         else:
             r.io.level[:2]=self.cables[:2]
+        self.spike=None
+        self.drive_seen=False
         self.generation+=1
         self.sp_request=None
         self.forward=deque(maxlen=1000)  # 500 ms of half-millisecond samples
@@ -163,6 +176,10 @@ class Lab:
         self.tones=[]
         self.pitch=0
         self.tone_start=0
+        choices=PA_GAINS[int(job[1][-1])]
+        r.board.pa_version=getattr(self,"region",None) if getattr(self,"region",None) in choices else next(iter(choices))
+        r.board.gain_db=choices[r.board.pa_version]
+        r.board.front=FrontEnd(int(job[1][-1]))
         r.plant.drive.enabled=False
         r.plant.loads.profiles={n:Load(50,0) for n in range(1,7)}
         if variant and variant!='mixed2':
@@ -195,7 +212,12 @@ class Lab:
                 if self.pending and not r.m.key and r.board.live:
                     key,hold=self.pending.pop(0)
                     r.press(key,hold=hold)
+                if self.spike and r.time>=self.spike[0]:
+                    r.plant.drive.power=self.spike[1]
+                    self.spike=None
                 r.step()
+                if not self.drive_seen and "Drive trip" in getattr(r.board,"trip",()):
+                    self.drive_seen=True
                 self.forward.append(r.plant.forward)
                 word=self.relay_outputs(r,self.job[1].endswith(".pk1"))
                 if word!=self.relay_word:
@@ -229,6 +251,14 @@ class Lab:
             self.sweeps={}
             self.running=False
             return {}
+        if op=='experimental':
+            previous=self.slots
+            self.slots={1:guest(1,'1graphic',version=BUNDLED),2:guest(2,'2auto',version=BUNDLED)}
+            try:
+                return self.manager(dict(op='program',profile=d['profile'],off=True))['state']
+            except Exception:
+                self.slots=previous
+                raise
         if op in ('stage','program','discard','slots','cycle','recover'):
             return self.manager(d)
         if r is None:
@@ -238,6 +268,13 @@ class Lab:
         if hasattr(r,'replacement'):
             if op in ('fault','supply') or (op=='serial' and d['port']=='USB') or (op=='key' and d['key'] in (9,13)) or (op=='signal' and d['enabled']):
                 raise ValueError('Mixed SPI mode is receive-only. RF, TUNE, OP, USB injection and faults are unavailable.')
+        if op=='region':
+            choices=PA_GAINS[int(self.job[1][-1])]
+            if r.board.live or d.get('region') not in choices or len(choices)==1:
+                raise ValueError("Select a supported PA version while powered off")
+            self.region=r.board.pa_version=d['region']
+            r.board.gain_db=choices[self.region]
+            return self.snapshot()
         if op=='restart':
             self.boot(self.job,bytes(r.m.ee),self.variant)
         elif op=='railtest':
@@ -337,7 +374,9 @@ class Lab:
             q=r.plant
             f=number(d['khz'],1000,60000)
             power=number(d['watts'],0,400)
-            gain=number(d['gain'],0,40)
+            delay=number(d.get('alcDelay',0),0,1000)
+            peak=number(d.get('peakW',0),0,400)
+            duration=number(d.get('peakMs',0),0,1000)
             inp=int(number(d['port'],1,2))
             ant=int(number(d['ant'],1,6))
             load=Load(number(d['r'],0.1,5000),number(d['x'],-5000,5000))
@@ -346,10 +385,19 @@ class Lab:
                 load=self.sweeps[ant]
             q.loads.profiles[ant]=load
             q.loads.last=None
-            q.drive.port,q.drive.power,q.drive.gain,q.drive.khz=inp,power,gain,f
+            q.drive.port,q.drive.power,q.drive.khz=inp,power,f
+            r.board.front.configure(bool(d.get("alc",False)),delay)
             q.drive.enabled=bool(d['enabled'])
+            self.spike=None
+            self.drive_seen=False
+            if duration and peak>power and q.drive.enabled and d['ptt']:
+                self.spike=(r.time+duration,power)
+                q.drive.power=peak
             r.setptt(inp if d['ptt'] else 0)
         elif op=='release':
+            if self.spike:
+                r.plant.drive.power=self.spike[1]
+                self.spike=None
             r.setptt(0)
             r.plant.drive.enabled=False
         elif op=='sweep':
@@ -364,8 +412,11 @@ class Lab:
         if not r:return {}
         now=time.monotonic()
         if self.running:
-            self.advance(min(40 if self.variant else 120,max(0,int((now-self.t0)*1000))))
-            self.t0=now
+            # Retain sub-ms remainder across polls. Bound catch-up after a
+            # stalled browser without increasing the 500 us device quantum.
+            elapsed=max(0,(now-self.t0)*1000)
+            self.advance(min(85 if self.variant else 120,int(elapsed)))
+            self.t0=now-(elapsed-int(elapsed))/1000
         m,q=r.m,r.plant
         bits=base64.b64encode(image_snapshot(r,bool(self.variant and self.variant.endswith('graphic.elf')))).decode()
         family=int(self.job[1][-1])
@@ -378,11 +429,17 @@ class Lab:
             frame=tail[i:i+69]
             if i>=0 and len(frame)==69 and crc_hqx(frame[:-2],65535)==int.from_bytes(frame[-2:],'little'):
                 sp=base64.b64encode(frame).decode()
-        return dict(peak=max(self.forward,default=0),mean=sum(self.forward)/max(len(self.forward),1),
+        protection=None
+        if isinstance(r,AutoRig):
+            from unified import Unified
+            protection=Unified.protection_history(r.g)
+        return dict(protection=protection,peak=max(self.forward,default=0),mean=sum(self.forward)/max(len(self.forward),1),
                     sp=sp,tuning=r.trace if isinstance(r,AutoRig) else None,
                     audio=dict(board=self.generation,clickCount=self.click_count,clicks=list(self.clicks),count=len(tones),events=tones[-16:]),
                     wiring=None if self.variant else r.board.profile['model'],
                     name=self.job[1],family=family,ms=int(r.time),running=self.running,
+                    pepADC=m.adc[8],clipped=r.board.front.clipped,inputW=r.board.front.actual,alcV=r.board.front.radio.volts,
+                    ceiling=r.board.front.ceiling,driveSeen=self.drive_seen,paVersions=PA_GAINS[family],paVersion=r.board.pa_version,
                     live=r.board.live,lcd=bits,operating=web_state.snapshot(r),led=m.led if self.variant or m.writes else 255,
                     bench=instrumentation(r),auto=bool(self.variant),
                     active=[self.active[i].name+(" @"+self.active[i].version if self.active[i].version!="current" else "") for i in (1,2)],
@@ -481,7 +538,7 @@ class Handler(BaseHTTPRequestHandler):
                 d=json.loads(raw)
                 if not isinstance(d,dict):raise ValueError("Expected control object")
                 if d.get("op")=="catalog":
-                    return self.reply(200,dict(packages=list(server.packages),versions=versions(),models=MODELS,builds=[x['name'] for x in catalog()]))
+                    return self.reply(200,dict(experimental=BUNDLED,packages=list(server.packages),versions=versions(),models=MODELS,builds=[x['name'] for x in catalog()]))
             local=self.path=="/api" and d.get("op")=="local"
             if local:
                 path=server.packages.get(d.get("name"))
@@ -492,7 +549,7 @@ class Handler(BaseHTTPRequestHandler):
             with server.guard:
                 now=time.monotonic()
                 if key not in server.labs:
-                    if not local and self.path!='/upload' and d.get('op') not in ('stage','slots'):return self.reply(409,dict(error="Session ended. Reload your package."))
+                    if not local and self.path!='/upload' and d.get('op') not in ('stage','slots','experimental'):return self.reply(409,dict(error="Session ended. Reload your package."))
                     if len(server.labs)>=server.limit:return self.reply(503,dict(error="All labs are in use."))
                     server.labs[key]=Worker() if server.isolate else Lab()
                 lab=server.labs[key]

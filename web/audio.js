@@ -5,7 +5,7 @@ const panelAudio=(()=>{
   let ctx,bus,board,next=0,end=0,last=0,enabled=localStorage.getItem("panelSound")!=="off";
   const playing=new Set();
   const clicks=document.getElementById("clicks");
-  let clickNext=0,mechanical=localStorage.getItem("relayClicks")==="on";
+  let clickNext=0,mechanical=localStorage.getItem("relayClicks") !== "off";
   const samples=[];
   // Two damped impacts with a short spring resonance. Cache the samples so
   // a tuning burst requires no decoding, fetches or per-event synthesis.

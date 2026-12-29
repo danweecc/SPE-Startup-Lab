@@ -1,0 +1,5 @@
+name,engine,mask,seconds,speed,p95_ms,max_ms,searches,finished,multi,active_ms,pulses,overlap,unsafe,cat_checks,cat_miss,backlog,requests,frames,bad,tail,tune_frames,commits,changed,saturated,watchdog,lcd_overrun,main_fault,peer_fault,trip,int3,int4,reassert,peak_irqs,inject_ms,off_ms,quiet_ms,latched_ms,reported_ms
+08_06_26_A_V3.pk2,native,0,10.0,0.7879,29.44,36.21,8,8,8,7656.0,80,0,0,1000,0,0,530,530,0,0,382,8,70,0,0,0,0,0,0,0,0,0,137,1346.5,,,,
+08_06_26_A_V3.pk2,native,1,1.06,0.7744,29.1,30.47,1,1,1,740.0,8,0,0,106,0,0,83,83,0,0,37,0,0,0,0,0,8,0,1,1,0,0,137,1346.5,0.5,1.0,0.5,20.0
+08_06_26_A_V3.pk2,native,2,1.06,0.7521,31.04,33.68,1,1,1,740.0,8,0,0,106,0,0,83,83,0,0,37,0,0,0,0,0,8,0,2,0,1,0,137,1346.5,0.5,1.0,0.5,20.0
+08_06_26_A_V3.pk2,native,3,1.06,0.7502,30.83,34.33,1,1,1,740.0,8,0,0,106,0,0,83,83,0,0,37,0,0,0,0,0,8,0,3,1,1,0,137,1346.5,0.5,1.0,0.5,20.0

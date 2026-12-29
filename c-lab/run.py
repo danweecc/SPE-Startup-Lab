@@ -86,8 +86,8 @@ class Core(Guest):
         self.strict = strict
         self.adc_stalled = False
         self.private_writes = set()
-        self.capture_queues=[deque(maxlen=4) for _ in range(4)]
-        self.capture_reads=[0]*4
+        self.capture_queues=[deque(maxlen=4) for _ in range(5)]
+        self.capture_reads=[0]*5
         self.panel_bus = None
         self.pots = [None, None]
         self.pot_bus = False
@@ -297,7 +297,7 @@ class Core(Guest):
                                0x9060: self.pads.b.digital}[k])
                 return
         if self.strict:
-            if op == UC_MEM_READ and a - IO in (0x2010, 0x2210, 0x2410, 0x2610):
+            if op == UC_MEM_READ and a - IO in (0x2010, 0x2210, 0x2410, 0x2610, 0x2810):
                 i = (a - IO - 0x2010) // 512
                 q = self.capture_queues[i]
                 if q:
@@ -390,6 +390,8 @@ class Core(Guest):
                     if not d.credit[ch]:
                         raise RuntimeError("UART TX overrun")
                     d.credit[ch] -= 1
+                    if d.event_uart:
+                        d.serial_until=self.now+max(36000,(360000000+d.baud[ch]-1)//d.baud[ch])
         if a == SIM + 12:
             self.c.put(a, self.model)
         # The lab mailbox is plain RAM, not a PIC32 CLR/SET/INV register bank.

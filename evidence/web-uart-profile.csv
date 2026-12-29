@@ -1,0 +1,6 @@
+timed,traffic,panel,speed,p95_ms,frames,pulses
+False,False,False,1.025,25.46,0,50
+False,True,False,0.9905,24.68,330,50
+True,False,False,0.8255,28.5,0,50
+True,True,False,0.6972,38.66,330,50
+True,True,True,0.6239,42.4,330,50

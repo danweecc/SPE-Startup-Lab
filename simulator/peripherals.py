@@ -25,6 +25,15 @@ class Board:
         self.pending_led = 0
         self.spi = deque()
         self.partner = None
+        if getattr(c, "auto_adc", False):
+            # AUTO split scan results already reside in the SFR buffer.
+            # Keep all writes and dynamic reads (including CON1 and PCFG).
+            from auto_speed import register_hook
+            io=register_hook(self,c)
+            c.u.hook_add(UC_HOOK_MEM_WRITE,io,begin=0x1F800000,end=0x1F8FFFFF)
+            for lo,hi in [(0,0x900f),(0x9014,0x906f),(0x9170,0xfffff)]:
+                c.u.hook_add(UC_HOOK_MEM_READ,io,begin=0x1F800000+lo,end=0x1F800000+hi)
+            return
         if getattr(c, "native_mmio", False):
             from fast_blocks import attach_io
             self.recent = attach_io(c.u, self.io)

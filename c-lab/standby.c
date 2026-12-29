@@ -16,6 +16,11 @@ static u32 lower_limit(u32 j) {
   return AUTONOMOUS && j==8 && sim_read(50)==25 ? 26300 : low[j];
 }
 #if AUTONOMOUS
+u32 monitor_band(u32 khz,u32 previous) {
+  for (u32 j=0;j<11;j++)
+    if (khz>=lower_limit(j) && khz<=high[j]) return j;
+  return previous;
+}
 int same_counter_band(u32 a, u32 b) {
   for (u32 j=0; j<11; ++j)
     if (a>=lower_limit(j) && a<=high[j])
@@ -44,19 +49,143 @@ void standby_antenna(void) {
     pending = 1;
 }
 
+#if AUTONOMOUS
+/* Observed settled outputs in filter-direct.csv, indexed by frequency window. */
+static const u8 filters[] = {6,5,4,3,2,2,1,1,1,0,4};
+#else
 static const u8 filters[] = {7, 6, 4, 3, 2, 2, 1, 1, 1, 5, 4};
+#endif
 u32 tune_ant(void) { return antenna_bits(); }
 u32 tune_filter(void) {
   return ((profile->layout >> 8) & 255) == 12 ? 0 : filter << 2;
 }
 static void set_filter(u32 idx) {
   if (((profile->layout >> 8) & 255) == 12)
+#if AUTONOMOUS
+  {
+    expander(34, 18, idx & 255);
+    expander(34, 19, idx >> 8);
+  }
+#else
     expander(34, 18, idx ? 1u << ((idx + 3) & 7) : 0);
+#endif
   else
     expander(33, 19, idx << 2);
 }
 static u32 key, deadline, band, ind, cap, position, bypass, blocked;
+#if AUTONOMOUS
+/* Foreground-owned intent. Never a release token. phase is published last.
+ * Keep a lost counter target only for diagnosis until cancellation/deadline.
+ * The live selection must be recomputed before any further output. */
+enum plan_state { PLAN_NONE, PLAN_WAIT, PLAN_LOST, PLAN_MOVING, PLAN_SETTLED, PLAN_SEARCH };
+u32 route_scope(void);
+static volatile struct route_plan {
+  u32 generation, phase, created, frequency, context, route_key;
+  u32 selector, band, filter, antenna, l, c, placement, bank, level;
+} plan;
+
+/* Read GPIO, independently of the command shadow. This tests expander
+ * outputs only. No contact feedback is available. K_OUT is sequenced
+ * separately, so only compare the inductor bits on 0x21 port A. */
+extern int expander_read(u32, u32);
+u32 route_readback(void) {
+  u32 small=((profile->layout>>8)&255)==12;
+  u32 wanted_b=plan.placement | (small ? 0 : plan.filter<<2);
+  u32 ant=plan.antenna<=1 ? 0 : 4u|(2u<<plan.antenna);
+  if ((plan.phase==PLAN_MOVING || plan.phase==PLAN_SETTLED) &&
+      plan.level==sim_read(118) && plan.bank==route_scope() &&
+      (u32)expander_read(32,18)==(plan.c&255) &&
+      (u32)expander_read(32,19)==(ant|(plan.c>>8)) &&
+      (u32)(expander_read(33,18)&127)==plan.l &&
+      (u32)expander_read(33,19)==wanted_b &&
+      (!small || ((u32)expander_read(34,18)==(plan.filter&255) &&
+                  (u32)expander_read(34,19)==(plan.filter>>8))))
+    return 1;
+  gpio(5,2,1);
+  plan.phase=PLAN_NONE;
+  status.fault|=BUS;
+  status.state=FAULT;
+  sim_out(992,0);
+  return 0;
+}
+static void stage_plan(u32 f) {
+  plan.phase=PLAN_NONE;
+  if (!valid || !held || !key) return;
+  ++plan.generation;
+  plan.created=status.ms;
+  plan.frequency=f;
+  plan.context=held_route;
+  plan.route_key=key;
+  plan.selector=held->selector;
+  plan.band=band;
+  plan.filter=filter;
+  plan.antenna=port;
+  plan.l=ind;
+  plan.c=cap;
+  plan.placement=bypass ? 1 : position ? 1 : 2;
+  plan.bank=route_scope();
+  plan.level=sim_read(118);
+  plan.phase=PLAN_WAIT;
+}
+static int matches_plan(void) {
+  return (plan.phase==PLAN_WAIT || plan.phase==PLAN_MOVING) &&
+      held && key && valid && plan.context==held_route &&
+      plan.level==sim_read(118) && plan.bank==route_scope() && plan.route_key==key &&
+      plan.selector==held->selector && plan.band==band &&
+      plan.filter==filter && plan.antenna==port && plan.l==ind &&
+      plan.c==cap && plan.placement==(bypass ? 1u : position ? 1u : 2u);
+}
+
+/* Power-only transactions keep the settled coils in place. A manual
+ * adjustment or an automatic search owns the tuner until it exits. */
+static u32 wanted_level;
+void request_level(u32 level) {
+  if (!sim_read(116) && plan.phase!=PLAN_SEARCH) wanted_level=level+1;
+}
+void drop_level(void) { wanted_level=0; }
+u32 next_level(void) {
+  return ((wanted_level ? wanted_level-1 : sim_read(118))+1) %
+         (sim_read(50)==25 ? 2u : 3u);
+}
+u32 commit_level(u32 quiet) {
+  if (!wanted_level) return 0;
+  extern u32 switching_quiet(void);
+  if (!switching_quiet()) return 1;
+  if (!quiet || pending || plan.phase!=PLAN_SETTLED ||
+      status.state!=READY || !valid || sim_read(116) || status.fault ||
+      relay_feedback() || sim_read(37) || sim_read(151) ||
+      (pins(0)&0xc000)!=0xc000 || !route_readback()) return 1;
+  u32 next=wanted_level-1;
+  wanted_level=0;
+  if (next==sim_read(118)) return 0;
+  sim_out(992,0);
+  gpio(5,2,1);
+  sim_out(118,next);
+  stage_plan(sim_read(108));
+  status.state=SETTLE;
+  deadline=status.ms+4;
+  return 1;
+}
+u32 take_search(void) {
+  if (wanted_level || pending || plan.phase!=PLAN_SETTLED || !route_readback())
+    return 0;
+  plan.phase=PLAN_SEARCH;
+  return 1;
+}
+u32 finish_unchanged_search(void) {
+  plan.phase=PLAN_SETTLED;
+  return route_readback();
+}
+u32 search_owned(void) {
+  return plan.phase==PLAN_SEARCH && plan.level==sim_read(118) &&
+         plan.bank==route_scope() && plan.context==held_route && valid &&
+         plan.route_key==key && held && plan.selector==held->selector;
+}
+#endif
 void invalidate_route(void) {
+#if AUTONOMOUS
+  plan.phase=PLAN_NONE;
+#endif
   key = valid = 0;
   if (sim_read(63))
     sim_out(116, 0);
@@ -96,6 +225,9 @@ void trim(u32 k) {
   if (k == 8 && cap < 1023)
     cap++;
   bypass = !(ind || cap);
+#if AUTONOMOUS
+  stage_plan(sim_read(108));
+#endif
   sim_out(116, 1);
   status.state = GUARD;
   deadline = status.ms + 4;
@@ -287,6 +419,9 @@ static void route(u32 idx, u32 side) {
   pending = 0;
   ant = (word >> (slot * 4)) & 15;
   filter = filters[idx];
+#if AUTONOMOUS
+  if (bands==12) filter=idx==10 ? 0x8080u : 512u>>idx;
+#endif
   port = ant & 7;
   band = code[idx] + 1;
   selected_bypass = bypass = !!(ant & 8);
@@ -366,6 +501,62 @@ enum mute_phase {
   FAILED_RF
 };
 static u32 phase_rf, requested_at, quiet_at;
+#if AUTONOMOUS
+/* Abandon a vanished counter-only target before any route command. Nothing
+ * here can grant ROUTE_RF. Any subsequent target starts over in GUARD. */
+static u32 abandonable, silent_since;
+static void suspend_plan(void) {
+  /* A partial final count can land outside all ranges before reaching zero.
+   * Retain identity only. Never dispatch from PLAN_LOST. */
+  if (!status.fault && !sim_read(56) && status.good>=2 &&
+      (plan.phase==PLAN_WAIT || plan.phase==PLAN_LOST) &&
+      phase_rf==REQUEST_RF && status.ms-plan.created<100)
+    plan.phase=PLAN_LOST;
+  else plan.phase=PLAN_NONE;
+}
+extern u32 live_counter_activity(void);
+extern u32 counter_is_pickup(void);
+static void cancel_vanished_target(void) {
+  extern u32 empty_counter_windows(void);
+  if (!abandonable || phase_rf!=REQUEST_RF) return;
+  if (status.fault || sim_read(129) || sim_read(37) || sim_read(35) ||
+      sim_read(36) || sim_read(143) || !sim_read(1008) || sim_read(988)!=3 ||
+      sim_read(992) || status.permit || sim_read(115) || relay_feedback()) {
+    abandonable=0;
+    return;
+  }
+  if (live_counter_activity() || sim_read(151) || adc(0) || adc(1) || adc(2) || adc(3) || adc(4) ||
+      (sim_read(1016)&65535) || (pins(0)&0xc000)!=0xc000) {
+    silent_since=status.ms;
+    return;
+  }
+  if (status.ms-silent_since<5 || sim_read(V_KHZ) || sim_read(60) ||
+      sim_read(102) || !empty_counter_windows()) return;
+  abandonable=0;
+  invalidate_route();
+  phase_rf=IDLE_RF;
+  sim_out(130,IDLE_RF);
+}
+#endif
+/* Foreground only. Run even if no valid band or tuning window exists. */
+void route_deadline(void) {
+#if AUTONOMOUS
+  if (status.fault || (plan.phase==PLAN_LOST && status.ms-plan.created>=100))
+    plan.phase=PLAN_NONE;
+#endif
+  if ((phase_rf == REQUEST_RF || phase_rf == VERIFY_RF) &&
+      status.ms - requested_at >= 100u) {
+    phase_rf = FAILED_RF;
+#if AUTONOMOUS
+    plan.phase=PLAN_NONE;
+#endif
+    sim_out(130, phase_rf);
+    fail(PROTECT);
+  }
+#if AUTONOMOUS
+  else if (phase_rf==REQUEST_RF) cancel_vanished_target();
+#endif
+}
 static u32 guard_route(u32 input, u32 changing, u32 rf, u32 dirty) {
   u32 keyed = (input & 8) || sim_read(37);
   u32 quiet = (input & 4) && !rf;
@@ -377,6 +568,11 @@ static u32 guard_route(u32 input, u32 changing, u32 rf, u32 dirty) {
   if (phase_rf == IDLE_RF && keyed && changing) {
     phase_rf = REQUEST_RF;
     requested_at = status.ms;
+#if AUTONOMOUS
+    silent_since=status.ms;
+    abandonable=sim_read(968) && !sim_read(129) && !sim_read(37) &&
+        sim_read(V_KHZ) && sim_read(151) && sim_read(1008) && sim_read(988)==3;
+#endif
   }
   if (phase_rf == REQUEST_RF || phase_rf == VERIFY_RF) {
     if (status.ms - requested_at >= 100)
@@ -432,6 +628,9 @@ void instruments(void) {
       held = 0;
       key = valid = pending = override = 0;
       held_route = context;
+#if AUTONOMOUS
+      plan.phase=PLAN_NONE;
+#endif
     }
   }
   khz = sim_read(63) && sim_read(143) ? sim_read(143) : sim_read(V_KHZ);
@@ -446,8 +645,18 @@ void instruments(void) {
     sim_out(170, compare_sources(sim_read(35 + side), sim_read(102), bands));
   while (ix < 11 && (khz < lower_limit(ix) || khz > high[ix]))
     ix++;
+#if AUTONOMOUS
+  /* The last partial count can look like a valid lower band. Never let
+   * a single new counter window replace an inhibited transaction. */
+  extern u32 counter_confirmed(void);
+  if (phase_rf==REQUEST_RF && counter_is_pickup() && !sim_read(143) &&
+      sim_read(V_KHZ) && khz!=plan.frequency && !counter_confirmed()) ix=11;
+#endif
   if (status.fault || sim_read(56) || status.good < 2 || ix >= 11 ||
       ix >= bands) {
+#if AUTONOMOUS
+    suspend_plan();
+#endif
     key = valid = 0;
     if (sim_read(63))
       sim_out(116, 0);
@@ -486,6 +695,7 @@ void instruments(void) {
   }
   if (!held) {
 #if AUTONOMOUS
+    suspend_plan();
     sim_out(1015,0x30000);
 #endif
     key = valid = 0;
@@ -513,6 +723,9 @@ void instruments(void) {
     sim_out(1015,0x30000);
 #endif
     route(ix, side);
+#if AUTONOMOUS
+    stage_plan(khz);
+#endif
     sim_out(60, valid ? key : 0);
     status.state = GUARD;
     deadline = status.ms + 4;
@@ -533,6 +746,10 @@ void instruments(void) {
       /* No cooperating source means no keyed route changes. */
       input |= 1;
       if (sim_read(151)) input |= 8;
+#if AUTONOMOUS
+      if (counter_is_pickup() && (live_counter_activity() || sim_read(102)))
+        input |= 8;
+#endif
     }
     if ((input & 1) || phase_rf) {
       u32 allow = guard_route(input, status.state != READY, f || (feedback & 2),
@@ -555,6 +772,16 @@ void instruments(void) {
     return;
   if ((int)(status.ms - deadline) < 0)
     return;
+#if AUTONOMOUS
+  if (status.state==READY) return;
+  if (status.fault || !matches_plan()) {
+    invalidate_route();
+    return;
+  }
+  extern u32 switching_quiet(void);
+  if (!switching_quiet()) return;
+  plan.phase=PLAN_MOVING;
+#endif
   deadline = status.ms + 1;
   switch (status.state) {
   case GUARD:
@@ -597,6 +824,10 @@ void instruments(void) {
     deadline = status.ms + 20;
     break;
   case SETTLE:
+#if AUTONOMOUS
+    if (!route_readback()) return;
+    plan.phase=PLAN_SETTLED;
+#endif
     status.state = READY;
     break;
   }
@@ -646,7 +877,12 @@ int direct_control(u32 kind, u32 value) {
     }
   }
   if (kind == 4 && value < (sim_read(50) == 25 ? 2 : 3)) {
+#if AUTONOMOUS
+    if (sim_read(109) || sim_read(116) || plan.phase!=PLAN_SETTLED) return 0;
+    request_level(value);
+#else
     sim_out(118, value);
+#endif
     return 1;
   }
   return 0;

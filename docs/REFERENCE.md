@@ -166,6 +166,20 @@ Run both PIC32 applications on a virtual board, watch SPI2 and LCD activity and 
 
 ## Change history
 
+### 0.21.0 · Browser panels and bundled experimental firmware
+
+[Download ZIP and checksum](https://github.com/danweecc/SPE-Startup-Lab/releases/tag/v0.21.0) · [Panel gallery](../README.md#amplifier-gallery) · [Browser guide](WEB-LAB.md)
+
+* Added the browser bench with five hardware models, six panel styles, 37 stock package labels and a direct Experimental AUTO option. The ZIP includes both the [SPE library](../firmware/) and hash-checked CPU1 graphical, CPU1 text and CPU2 radio simulator images. The main selector loads the graphical pair. The manager supports independent staging, programming interruptions and [mixed SPI](MIXED-SPI.md).
+* Firmware selection starts powered off. Auto-match can be disabled for cross-model tests. Remote input levels persist through power cycles. Transmit and Release preserve the selected drive and PTT lines. The clock reports speed relative to real time.
+* Added Smooth LCD with optional anti-aliasing, pixel and AUTO vector views, inversion, enlarged displays, buzzer playback and relay clicks enabled by default.
+* Corrected standby metering and added model-specific PA choices, exciter overshoot, ALC delay, detector decay and a volatile 16-event AUTO protection history. See [input sensing](../hardware/INPUT-SENSING.md), [drive trips](../hardware/INPUT-OVERDRIVE.md) and [output levels](../hardware/OUTPUT-LEVELS.md).
+* Added [RF silence qualification](../hardware/NO-ACK.md), [filter requests](../hardware/FILTER-REQUEST.md), [switching periods](../hardware/SWITCH-PERIOD.md) and [ATU save destination tests](../hardware/STALE-SAVE.md). The [AUTO workload study](AUTO-ATU-STRESS.md) covers concurrent tuning, CAT, telemetry and injected faults. Sustained workloads can still run below real time.
+
+### 0.20.2 · Endurance and RF timeout replay
+
+The [endurance tests](../hardware/PANEL-AND-RF.md#endurance-across-37-profiles) exercised 100 simulated cycles per profile plus a fault and cold restart. The separate stress replay traced all 37 trips to a 100 ms request timeout before routing.
+
 ### 0.20.1 · Original power-table defects and display controls
 
 [Download the firmware-free ZIP](https://github.com/danweecc/SPE-Startup-Lab/releases/download/v0.20.1/SPE-Startup-Lab-v0.20.1.zip)

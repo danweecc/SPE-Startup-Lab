@@ -94,3 +94,17 @@ class Bounds(unittest.TestCase):
                     self.assertIn(r['cpu2_fault'],('4','5'))
                 else:
                     self.assertEqual((r['cpu1_fault'],r['cpu2_fault']),('8','0'))
+
+    def test_route_timeout(self):
+        rows=read('route')
+        self.assertCountEqual([int(r['id']) for r in rows],range(37))
+        trips={r['id']:r['first_trip_ms'] for r in read('panel')}
+        for r in rows:
+            with self.subTest(profile=r['id']):
+                self.assertEqual(r['first_trip_ms'],trips[r['id']])
+                self.assertGreaterEqual(int(r['cpu_elapsed']),100)
+                for field in ('reply','mask3','peer_ok'):
+                    self.assertEqual(r[field],r['samples'])
+                for field in ('source_present','source_ack','source_quiet','verify_steps'):
+                    self.assertEqual(r[field],'0')
+                self.assertGreater(float(r['longest_peer_clear_ms']),5)

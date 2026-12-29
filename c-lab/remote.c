@@ -291,6 +291,12 @@ u32 remote_key(void) {
       else if (cmd == 0x80)
         screen();
 #if WATCH
+#if AUTONOMOUS
+      else if ((sim_read(1015)&0x10000) && (sim_read(133)&2) && cmd==0xad) {
+        extern void sensor_report(void);
+        sensor_report();
+      }
+#endif
       else if ((sim_read(1015)&0x10000) && (sim_read(133)&2) && cmd==0xa5) {
         extern void boot_report(void);
         boot_report();

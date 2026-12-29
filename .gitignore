@@ -9,6 +9,7 @@ __pycache__/
 *.spebackup
 *.hex
 *.elf
+!c-lab/bundled/*/*.elf
 firmware/
 checkpoints/
 private/

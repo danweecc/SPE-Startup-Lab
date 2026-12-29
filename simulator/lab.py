@@ -505,7 +505,7 @@ class Rig:
 
     def cores(self, parallel=False):
         """C timer, arbitration, ISR and foreground execution, offline only."""
-        if self.clocks or any(self.held_reset):
+        if self.clocks or any(self.held_reset) or any(c.irq_budget is not None for c in (self.m,self.p)):
             from contextlib import nullcontext
             return nullcontext(self)
         from core_loop import cores

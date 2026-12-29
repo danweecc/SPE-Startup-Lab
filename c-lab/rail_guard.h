@@ -80,6 +80,9 @@ static u32 rail_step(struct rail_guard *g, u32 now, u32 command, u32 target,
 }
 /* Keep decisions inside the guest. Mailbox outputs are observations. */
 static u32 rail_request, rail_qualified, rail_phase;
+#if AUTONOMOUS
+static u32 analog_quiet;
+#endif
 static u32 rail_service(void) {
   static struct rail_guard g;
   if (!STRICT_PEER && !sim_read(968)) {
@@ -134,6 +137,21 @@ static u32 rail_service(void) {
   sim_out(980, volts);
   /* Withdraw qualification immediately, even during the fault debounce. */
   rail_qualified = !fault && !g.bad && g.state == R_STABLE ? command : 0;
+#if AUTONOMOUS
+  /* CPU2 AN1 and AN2 share a scan. Experimental no-load window in
+   * converter counts, not amperes. Allow a supervised drain with the supply commanded off. */
+  static u32 last_scan, quiet_scans;
+  u32 zero = identity.family >= 4 ? 512 : 0;
+  u32 count = adc(2);
+  u32 delta = count > zero ? count-zero : zero-count;
+  if (fault || !conversions || status.ms-g.last > 3 || delta > 2 ||
+      (command ? !rail_qualified : (g.state!=R_OFF && g.state!=R_DRAIN) || volts>550))
+    quiet_scans=0;
+  else if (last_scan!=conversions && quiet_scans<3)
+    ++quiet_scans;
+  last_scan=conversions;
+  analog_quiet=quiet_scans==3;
+#endif
   sim_out(984, rail_qualified);
   return fault ? POWER : 0;
 }
