@@ -66,6 +66,7 @@ The first standalone release introduced 37 profiles, an interactive tuner and th
 
 | Question | What the simulator showed |
 |---|---|
+| Why did MID stay near 90 C? | [Compare stock revisions, fan commands and PA current](hardware/CURRENT-COOLING.md). |
 | How does AUTO respond to heat? | See [experimental AUTO carrier limits, POWER trips and cooling controls](hardware/AUTO-THERMAL.md). |
 | Why did MAX drop to MID or LOW? | Compare [carrier timers, fan speeds and thermal protection](hardware/CARRIER-THERMAL.md) or open the [offline trace viewer](hardware/carrier-view.html). |
 | Why did tuning stop on a steady carrier? | One counter step could cancel a search. After the [frequency stability fix](c-lab/STABILITY.md), all 106 affected cases at −50 ppm matched their zero-offset controls. |

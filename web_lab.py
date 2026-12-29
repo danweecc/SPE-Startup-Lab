@@ -194,6 +194,8 @@ class Lab:
             r.plant.temp=prev.temp
             r.plant.junction=prev.junction
             r.plant.airflow=prev.airflow
+            r.plant.variable_pa=prev.variable_pa
+            r.plant.ramp_drive=prev.ramp_drive
             r.plant.ambient=prev.ambient
         self.variant=variant
         self.r,self.job,self.running=r,job,True
@@ -361,7 +363,14 @@ class Lab:
         if op=='thermal':
             if hasattr(r,'replacement') or r.ptt or r.plant.drive.enabled or self.key_sequence:
                 raise ValueError('Use a stock or AUTO pair and release PTT and RF first')
+            variable=d.get('variable',r.plant.variable_pa)
+            ramp=d.get('ramp',r.plant.ramp_drive)
+            if type(ramp) is not bool or (ramp and not isinstance(r,AutoRig)):
+                raise ValueError("Drive ramp needs an AUTO pair")
+            if type(variable) is not bool:raise ValueError("Invalid PA model")
             r.plant.environment(d['two'],number(d['ambient'],0,60),number(d['airflow'],0,2))
+            r.plant.variable_pa=variable
+            r.plant.ramp_drive=ramp
             return self.snapshot()
         if op=='region':
             choices=PA_GAINS[int(self.job[1][-1])]
@@ -497,6 +506,7 @@ class Lab:
             r.setptt(inp if d['ptt'] else 0)
         elif op=='release':
             self.key_sequence=None
+            r.board.front.ramp_w=0.
             if self.spike:
                 r.plant.drive.power=self.spike[1]
                 self.spike=None
@@ -535,7 +545,7 @@ class Lab:
         if isinstance(r,AutoRig):
             from unified import Unified
             protection=Unified.protection_history(r.g)
-        return dict(thermal=dict(ambient=q.ambient,airflow=q.airflow,
+        return dict(thermal=dict(auto=isinstance(r,AutoRig),ramp=q.ramp_drive,variable=q.variable_pa,ambient=q.ambient,airflow=q.airflow,
                     junction=None if q.junction is None else round(q.junction,1)),
                     protection=protection,peak=max(self.forward,default=0),mean=sum(self.forward)/max(len(self.forward),1),
                     sp=sp,tuning=r.trace if isinstance(r,AutoRig) else None,

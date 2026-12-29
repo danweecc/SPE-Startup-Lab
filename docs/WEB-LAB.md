@@ -321,4 +321,6 @@ The server receives the selected firmware and sweep data in memory. Upload only 
 
 This is a private lab service. For an anonymous public site, sandbox each worker, impose per-user CPU and memory quotas, add individual authentication and audit the upload handling before deployment. The current server has no public hosting configuration or user accounts.
 
+Under Hardware monitor, choose PA efficiency and select **Apply model** after releasing PTT and RF. AUTO also offers a virtual source ramp. See the [current and cooling study](../hardware/CURRENT-COOLING.md) for how it changes the actual stimulus.
+
 See [experimental AUTO carrier limits, POWER trips and cooling controls](../hardware/AUTO-THERMAL.md).

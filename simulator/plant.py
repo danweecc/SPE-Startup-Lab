@@ -121,6 +121,8 @@ class Plant:
     # A None junction preserves the published single-node fixture and old saves.
     junction: float | None = None
     airflow: float = 1.0
+    variable_pa: bool = False
+    ramp_drive: bool = False
 
     def environment(self, two, ambient, airflow):
         if type(two) is not bool or not 0<=ambient<=60 or not 0<=airflow<=2:
@@ -277,9 +279,12 @@ class Plant:
             )
         else:
             self.cooling = sum(demands(p, pwm)) / 2
+        loss=watts * (1 / r.board.eff - 1)
+        if self.variable_pa and front and not r.board.pa_model and not r.board.supply and operate and r.board.pa:
+            r.board.amps,loss=front.consumption(watts,r.board.vout)
         self.heat(
             r.delta / 36000000,
-            4 + (operate and r.board.pa) * (12 + watts * (1 / r.board.eff - 1)),
+            4 + (operate and r.board.pa) * (12 + loss),
             self.cooling,
         )
         m.adc[5] = min(

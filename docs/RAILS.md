@@ -84,6 +84,10 @@ Testing the simplest ideal model with 5 V across A/B gives Vw=5×code/256. Using
 
 P1 changes across builds without corresponding changes to the basic V conversion or 120 predicate. Conversely the older and newer 2K builds share the same selection triples despite different drive commands. Group hardware and calibration separately from firmware date.
 
+## Replay all 37 profiles
+
+Run `python simulator/rails_replay.py firmware` with the local firmware library. See [PA current, fan control and the MID plateau](../hardware/CURRENT-COOLING.md) for the full matrix. The older Menu Lab command below still produces the original subset.
+
 ## Reproduction and limits
 
 Run python experiments/rails_summary.py here to verify the saved observations and regenerate both CSV summaries. To run the experiments, put the scripts alongside pa_matrix.py in Startup Lab 0.8.0. Provide your configured Menu Lab folder with access to the 25 local packages. The scripts only operate on virtual memory.

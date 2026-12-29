@@ -39,6 +39,7 @@ if __name__=="__main__":
             step(1)
             assert page.locator(".rotors svg.spinning").first.get_attribute("style")!=angle
             page.click('[data-tab="monitor"]')
+            page.select_option("#paCurve","variable")
             page.select_option("#thermalModel","two")
             page.fill("#ambient","27")
             page.fill("#airflow","0.8")
@@ -75,7 +76,7 @@ if __name__=="__main__":
             page.click("#loadState")
             page.locator("#stateResult").filter(has_text="Restored").wait_for()
             assert page.evaluate("!last.running && last.lines[0].includes('DISPLAY SETTINGS') && last.ms")==stamp
-            assert page.evaluate("last.thermal.junction>0 && last.thermal.ambient===27 && last.thermal.airflow===0.8")
+            assert page.evaluate("last.thermal.variable && last.thermal.junction>0 && last.thermal.ambient===27 && last.thermal.airflow===0.8")
             assert page.input_value("#r")==page.input_value("#x")=="30"
             assert light()==brightness
             key(5)
@@ -95,6 +96,12 @@ if __name__=="__main__":
             step(5)
             assert page.evaluate("last.auto && last.bench.fan.some(Boolean)")
             assert page.locator("#localStates").is_hidden()
+            page.click('[data-tab="monitor"]')
+            page.select_option("#paCurve","variable")
+            page.check("#rampDrive")
+            page.click("#applyThermal")
+            step(1)
+            assert page.evaluate("last.thermal.ramp && last.thermal.variable")
             assert not errors,errors
             print("Stock LCD, zoom, contrast, resume, restart, stock and AUTO fans passed")
             browser.close()

@@ -17,6 +17,9 @@ class Load:
 class FrontEnd:
     def __init__(self, family):
         self.levels=LEVELS[family]
+        self.reference_v={2:50.3,5:38.0}.get(family,48.0)
+
+        self.ramp_w=0.
         self.radio=RadioALC("Open cable")
         self.delay=0
         self.peak=self.fast=self.cap=self.out=self.actual=0.
@@ -24,6 +27,27 @@ class FrontEnd:
         self.ceiling=self.levels[-1]
         self.held=0.
         self.clipped=False
+
+    def consumption(self, watts, volts):
+        # Illustrative class-B-like backoff, normalized to the selected PA.
+        # No clipping of current to the ADC range or supervisor thresholds.
+        if volts<=1 or watts<=0:
+            return 0.,0.
+        efficiency=min(.68, .68*sqrt(watts/self.levels[-1])*self.reference_v/volts)
+        amps=.5+watts/(volts*efficiency)
+        return amps,amps*volts-watts
+
+    def ramp(self, request, counts, centered):
+        # Optional virtual test source only. The measured current, ADC and
+        # guest protection paths remain untouched. Called at 0.5 ms intervals.
+        span=counts-512 if centered else counts
+        target=460 if centered else 540
+        if span < target-3:
+            self.ramp_w+=.1
+        elif span > target:
+            self.ramp_w-=.2
+        self.ramp_w=max(0.,min(request,self.ramp_w))
+        return self.ramp_w
 
     def detectors(self, chip, forward, pa_ratio, ant_ratio, dt):
         # AN8 is a peak envelope, so decay in voltage, not watts.

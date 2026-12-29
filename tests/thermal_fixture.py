@@ -39,6 +39,27 @@ class Thermal(unittest.TestCase):
             self.assertAlmostEqual(p.temp, ambient)
             self.assertAlmostEqual(p.junction, ambient)
 
+    def test_pa(self):
+        from web_rf import FrontEnd
+        for family in range(1,6):
+            f=FrontEnd(family)
+            self.assertEqual(f.consumption(0,48),(0.,0.))
+            for volts in (32,38,48):
+                previous=0.
+                for watts in (5,100,500,1000,1500,2000):
+                    amps,loss=f.consumption(watts,volts)
+                    self.assertAlmostEqual(amps*volts,loss+watts)
+                    self.assertGreater(amps,previous)
+                    self.assertGreater(loss,0.)
+                    previous=amps
+            self.assertGreater(f.consumption(500,48)[1],f.consumption(500,38)[1])
+            self.assertGreater(f.consumption(2000,38)[0],49)
+            for _ in range(10):
+                f.ramp(100,0,False)
+            self.assertAlmostEqual(f.ramp(100,540,False),1.)
+            self.assertAlmostEqual(f.ramp(100,1023,True),.8)
+            self.assertEqual(f.ramp(0,0,False),0.)
+
     def test_rules(self):
         def read(path):
             with (ROOT/path).open(encoding="utf-8-sig") as stream:

@@ -1,5 +1,5 @@
 """Replay both ADC conversions plus the arming predicate in original CPU1 code."""
-from rails_map import fields, dis, group, images, csv, sys
+from rails_map import fields, dis, csv, sys
 from unicorn import Uc, UC_ARCH_MIPS, UC_MODE_MIPS32
 from unicorn.mips_const import UC_MIPS_REG_GP, UC_MIPS_REG_RA, UC_MIPS_REG_A0, UC_MIPS_REG_V0, UC_MIPS_REG_PC
 from struct import pack
@@ -28,7 +28,7 @@ def check(name,b):
     mult=d[f['vc']+28]
     if mult.startswith('lhu '):
         put(off(mult),1000)
-    taurus=name.endswith('pk4')
+    taurus=name.endswith(('.pk4','.pk5'))
     for channel in ['vc','ic']:
         for q in range(1024):
             u.reg_write(UC_MIPS_REG_A0,q)
@@ -79,22 +79,40 @@ def check(name,b):
 
 
 if __name__=='__main__':
-    with open('evidence/rails-map.csv','w',newline='') as f:
-        for i,n,p in images(sys.argv[1]):
-            row=check(n,group(p,0))
-            peer=dis(group(p,1))
-            [k]=[k for k,v in peer.items() if v.endswith(', 0x800') and v.startswith('lui ') and any('0x12($sp)' in peer.get(j,'') for j in range(k,k+56,4))]
-            raw=[peer[j].split(', ')[-1] for j in range(k,k+40,4) if peer[j].startswith('lhu ') and '($gp)' in peer[j]]
-            assert len(raw)==2
-            row['peer_TX']=hex(k)
-            for key,field in zip(['peer_AN1_extra','peer_AN2_extra'],raw):
-                extra=[t for t,s in peer.items() if s.endswith(field) and not s.startswith('sh ') and not k<=t<k+40]
-                row[key]=' '.join(map(hex,extra))
-                for addr in extra:
-                    assert key=='peer_AN2_extra'
-                    assert {400,300,200,100}<={off(peer[j]) for j in range(addr,addr+172,4) if peer[j].startswith('slti')}
-            if i==0:
-                w=csv.DictWriter(f,row.keys())
-                w.writeheader()
-            w.writerow(row)
-            print(i,row['extra_gate'],row['alarm_mask'])
+    from pathlib import Path
+    from core_matrix import jobs
+    root=Path(__file__).resolve().parents[1]
+    rows=[]
+    source=Path(sys.argv[1])
+    legacy=(source/'emulator.py').is_file()
+    if legacy:
+        from rails_map import images,group
+        pairs=((i,n,group(p,0),group(p,1)) for i,n,p in images(source))
+    else:
+        pairs=jobs(source)
+    for i,n,b,p in pairs:
+        row=check(n,b)
+        peer=dis(p)
+        [k]=[k for k,v in peer.items() if v.endswith(', 0x800') and v.startswith('lui ') and any('0x12($sp)' in peer.get(j,'') for j in range(k,k+56,4))]
+        raw=[peer[j].split(', ')[-1] for j in range(k,k+40,4) if peer[j].startswith('lhu ') and '($gp)' in peer[j]]
+        assert len(raw)==2
+        row['peer_TX']=hex(k)
+        for key,field in zip(['peer_AN1_extra','peer_AN2_extra'],raw):
+            extra=[t for t,s in peer.items() if s.endswith(field) and not s.startswith('sh ') and not k<=t<k+40]
+            row[key]=' '.join(map(hex,extra))
+            for addr in extra:
+                assert key=='peer_AN2_extra'
+                assert {400,300,200,100}<={off(peer[j]) for j in range(addr,addr+172,4) if peer[j].startswith('slti')}
+        row['count_scale_A']=0.08695 if n.endswith(('.pk4','.pk5')) else 0.08064
+        row['offset']=512 if n.endswith(('.pk4','.pk5')) else 0
+        rows.append(row)
+    if legacy:
+        for row in rows:
+            del row['count_scale_A'],row['offset']
+    else:
+        assert len(rows)==37
+    dest=root/'evidence'/('rails-map.csv' if legacy else 'current-replay.csv')
+    with dest.open('w',newline='') as f:
+        w=csv.DictWriter(f,rows[0].keys())
+        w.writeheader()
+        w.writerows(rows)

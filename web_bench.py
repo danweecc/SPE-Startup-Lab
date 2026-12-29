@@ -174,7 +174,12 @@ class AutoRig:
         front=getattr(self.board,"front",None)
         if front and (d.enabled or front.actual or front.peak or front.cap):
             operate=bool(self.g.get(960)) and self.g.get(110)!=4
-            front.sample(.5,d.power if d.enabled and self.ptt==port==d.port else 0,d.port,self.m,operate)
+            request=d.power if d.enabled and self.ptt==port==d.port else 0
+            if q.ramp_drive and operate and not self.probe.on:
+                request=front.ramp(request,self.p.adc[2],self.g.family in (4,5))
+            else:
+                front.ramp_w=0.
+            front.sample(.5,request,d.port,self.m,operate)
             self.board.trip=front.protect(.5,operate,detector)
         for name,chip,portno,bit,high in [('Drive trip',self.m,0,14,False),('SWR trip',self.m,0,15,False),('AL high',self.p,0,14,True)]:
             active=name in self.board.faults or name in self.board.trip
@@ -225,11 +230,14 @@ class AutoRig:
         q.state='Input overdrive' if self.board.comparators.inhibit else 'AUTO tune pulse'  if self.probe.on else 'RF muted' if not drive else 'Amplified' if amplified else 'Input drive'
         voltage=self.probe.supply.voltage/10
         self.board.amps=q.forward/(.55*voltage) if amplified and voltage>1 and not self.probe.on else 0.
+        loss=q.forward*(1/.55-1) if amplified else 0.
+        if q.variable_pa and front and amplified and not self.probe.on:
+            self.board.amps,loss=front.consumption(q.forward,voltage)
         centered=g.family in (4,5)
         self.p.adc[2]=min(1023,(512 if centered else 0)+round(self.board.amps*10/(.8695 if centered else .8064)))
         self.cooler.spin(g,us)
         q.cooling=sum(self.cooler.rpm)/12000
-        q.heat(g.delta/36e6,q.forward*(1/.55-1) if amplified else 0,q.cooling)
+        q.heat(g.delta/36e6,loss,q.cooling)
         self.m.adc[5]=self.p.adc[0]=min(1023,round(q.temp/.322))
 
 

@@ -1,12 +1,13 @@
 """Inspect AUTO SPI supply readings every simulated 500 us through fault onset."""
 from web_carrier import Lab,main,key
 
-def trial(path,drive):
+def trial(path,drive,variable=False,ramp=False):
     lab=Lab()
     lab.command(dict(op='experimental',profile=path.name))
-    lab.command(dict(op='restart'))
+    lab.handle(dict(op='restart'),None,0,'')
     lab.running=False
     r=lab.r
+    lab.command(dict(op='thermal',variable=variable,ramp=ramp,two=False,ambient=23,airflow=1))
     g=r.g
     lab.advance(1000)
     level=1 if path.suffix=='.pk5' else 2
@@ -31,11 +32,13 @@ def trial(path,drive):
     high=current in (0,1023) if centered else current>=600
     assert volts<=550 and g.get(968) and peak>drive
     assert high==bool(fault) and fault in (0,2),(path.name,current,fault)
-    return dict(build=path.name,drive=drive,elapsed_ms=(step+1)/2,peak_W=round(peak,2),
+    if ramp:
+        assert not fault and not r.p.report()['fault'] and peak>drive*5
+    return dict(actual_drive=round(r.board.front.actual,2),build=path.name,drive=drive,elapsed_ms=(step+1)/2,peak_W=round(peak,2),
                 peak_A=round(amps,3),max_decivolts=volts,peak_AN2=raw,spi_current=current,
                 centered=int(centered),cpu1_fault=fault,cpu2_fault=r.p.report()['fault'])
 
 def check(path,mode):
-    return [trial(path,w) for w in (2,15 if path.suffix=='.pk2' else 60)]
+    return [trial(path,w,mode in ('curve','ramped'),mode=='ramped') for w in (2,15 if path.suffix=='.pk2' else 60)]
 
 if __name__=='__main__':main(check)

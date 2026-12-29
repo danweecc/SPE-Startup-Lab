@@ -2,9 +2,11 @@
 
 Use this work only in the simulator. The thermal constants, current estimates and soft limits are provisional. No measured temperature or fan log was available. The [stock comparison](CARRIER-THERMAL.md) describes the original program pairs.
 
+The follow-up [current and cooling study](CURRENT-COOLING.md) compares two efficiency models, includes original processor traces and explains the 90 C observation.
+
 ## Reproduce the experiment
 
-In Firmware manager choose **current** before staging **AUTO LCD** and **AUTO radio**. Select the board profile and program the virtual pair. The experimental shortcut still selects bundled v0.21.3, which predates these controls in CPU1. With PTT and RF released, choose **Junction + heatsink** under Hardware, enter ambient temperature and airflow, then select **Apply cooling**. The original single-mass model remains the default. The web controls work with a stock or AUTO pair.
+In Firmware manager choose **current** before staging **AUTO LCD** and **AUTO radio**. Select the board profile and program the virtual pair. The experimental shortcut still selects bundled v0.21.3, which predates these controls in CPU1. With PTT and RF released, choose **Junction + heatsink** under Hardware, enter ambient temperature and airflow, then select **Apply model**. The original single-mass model remains the default. The web controls work with a stock or AUTO pair.
 
 ## Why POWER appeared on 24 profiles
 
