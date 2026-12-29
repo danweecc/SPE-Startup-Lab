@@ -127,3 +127,70 @@ void boot_report(void) {
   emit(sim_read(988),1);
   finish_crc();
 }
+
+#if AUTONOMOUS
+/* Read-only history in CPU1 RAM. A zero vector is ambiguous, never a grant.
+ * Count each mismatch at most once until two empty gates separate episodes. */
+static struct {
+  u32 gates, last;
+  unsigned short episodes, counter_only, envelope_only, paired;
+  u8 state, run, empty, seen, flags;
+} health;
+
+/* Consume only for cancellation of an expired target. Never grant a route. */
+u32 empty_counter_windows(void) {
+  return health.empty==2 && !health.flags && status.ms-health.last<=10;
+}
+void sensor_gate(u32 edges, u32 activity) {
+  u32 now = status.ms;
+  if (status.fault || edges > 65535 || (now - health.last > 12)) {
+    health.run = health.state = 0;
+    health.empty = 0;
+    health.last = now;
+    return;
+  }
+  health.last = now;
+  ++health.gates;
+  /* Sticky disagreement, diagnostic only. Preserve the two existing bits. */
+  if (activity != !!edges) health.flags |= 4;
+  u32 s = !!edges | (!!adc(4) << 1);
+  if (!s) {
+    health.run = health.state = 0;
+    if (health.empty < 2 && ++health.empty == 2) health.seen = 0;
+    return;
+  }
+  health.empty = 0;
+  if (!health.seen && health.episodes < 65535) ++health.episodes;
+  health.seen |= 1;
+  if (s != health.state) health.run = 0;
+  health.state = s;
+  if (health.run < 255) ++health.run;
+  if (s == 3) {
+    if (!(health.seen & 8) && health.paired < 65535) ++health.paired;
+    health.seen |= 8;
+  } else if (health.run >= 3 && !(health.seen & (1u << s))) {
+    /* A peak after counts have stopped can be normal detector decay. */
+    if (s == 2 && (health.seen & 8)) return;
+    health.seen |= 1u << s;
+    unsigned short *count = s == 1 ? &health.counter_only : &health.envelope_only;
+    if (*count < 65535) ++*count;
+    if (*count >= 3) health.flags |= s;
+  }
+}
+
+void sensor_report(void) {
+#if AUTO_GRAPHICS
+  ring=reply_ring(36,&cursor);
+  if (!ring) return;
+#endif
+  crc=65535;
+  emit(0x5053,2); emit(1,1); emit(0x21,1); emit(16,2);
+  emit(sim_read(131),4); emit(health.gates,4); emit(status.ms,4);
+  emit(health.episodes,2); emit(health.counter_only,2);
+  emit(health.envelope_only,2); emit(health.paired,2);
+  emit(health.state,1); emit(health.run,1); emit(health.flags,1);
+  emit(!status.fault && health.gates && status.ms-health.last<=12,1);
+  emit(health.last,4);
+  finish_crc();
+}
+#endif

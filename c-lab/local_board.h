@@ -14,6 +14,9 @@ void local_write(u32 k,u32 v) {
   /* Bench-only latch tap. No output driver or physical pin assignment. */
   if (k==1020) gpio(0,0x2000,v);
 }
+/* A clock fixture may continuously inject pulses in receive. A pickup
+ * fixture must treat them as a veto, including with a dead AN4 channel. */
+u32 counter_is_pickup(void) { return board_id[4]&256; }
 void local_init(void) {
   for (u32 i=0;i<277;i++) operating.application[i]=0;
   for (u32 i=0;i<96;i++) operating.supervision[i]=0;

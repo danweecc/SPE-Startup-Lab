@@ -25,7 +25,7 @@ def imm(v):
     return int(v.split()[-1].split("(")[0], 0)
 
 
-def assess(job):
+def assess(job, *, levels=False):
     i, n, b, _ = job
     d = dis(b)
     cfg = layout(sha256(b).hexdigest())
@@ -150,6 +150,29 @@ def assess(job):
         assert probe(limit, lo) == 2 and probe(limit, hi, 30000) == 1
         mid_result = probe(limit, 999999, 0, 1)
 
+        if levels:
+            for initial in range(2 if n.endswith("pk5") else 3):
+                def after(power,elapsed,peak_val=0):
+                    return probe(power,elapsed,peak_val,initial)
+                assert after(0,999999,65535)==initial
+                if after(65535,999999)==initial:
+                    assert all(after(x,999999)==initial for x in (limit-1,limit,limit+1,30000))
+                    yield [n,hex(entry),hex(level),code if selector else "",initial,"","",initial]
+                    continue
+                def first(test,top):
+                    bottom=0
+                    while top-bottom>1:
+                        middle=(top+bottom)//2
+                        if test(middle):top=middle
+                        else:bottom=middle
+                    return top
+                edge=first(lambda x:after(x,999999)!=initial,65535)
+                tick=first(lambda t:after(edge,t)!=initial,999999)
+                assert after(edge-1,999999,65535)==after(edge,tick-1)==initial
+                assert after(edge,tick)==after(edge,tick,65535)==initial-1
+                yield [n,hex(entry),hex(level),code if selector else "",initial,edge,tick,initial-1]
+            continue
+
         def readers(addr):
             return " ".join(
                 f"{j:x}"
@@ -182,8 +205,9 @@ def assess(job):
 if __name__ == "__main__":
     with open(sys.argv[2], "w", newline="") as f:
         w = csv.writer(f, lineterminator="\n")
-        w.writerow(
+        levels="--levels" in sys.argv
+        w.writerow("build routine level_ram selector_code initial first_dW first_tick after".split() if levels else
             "build routine mean peak selector code limit_dW first_reduction_tick MID_after swr_pin qualification mean_sites peak_sites".split()
         )
         for job in jobs(Path(sys.argv[1])):
-            w.writerows(assess(job))
+            w.writerows(assess(job,levels=levels))

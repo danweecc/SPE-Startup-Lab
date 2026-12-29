@@ -1,5 +1,7 @@
 # Relay inventory and RF routing
 
+[RF isolation, detector loss and relay groups](ISOLATION.md)
+
 [Compare the 2K decoder with the smaller models’ direct band outputs](BOARDS.md)
 
 [Hardware index and schematic source](README.md) · [I/O expanders](CONTROL.md) · [Switching tests](../c-lab/SWITCH-37.md)

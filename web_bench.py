@@ -95,7 +95,12 @@ class AutoRig:
         from auto_probe import Probe
         from plant import Plant,Drive
         from connectors import Connectors
-        self.g=Pair(job[0],graphics=graphics,journal=True,restart=ee,images=job[2:])
+        from auto_speed import web_pair
+        token=web_pair.set(True)
+        try:
+            self.g=Pair(job[0],graphics=graphics,journal=True,restart=ee,images=job[2:])
+        finally:
+            web_pair.reset(token)
         self.m,self.p=self.g.m,self.g.p
         self.graphics=graphics
         self.probe=Probe(job[0],50+0j)
@@ -107,6 +112,9 @@ class AutoRig:
         q.loads.valid=True
         self.board=SimpleNamespace(live=True,faults=set(),remote=False,amps=None,vout=0,alc=None)
         self.io=Connectors(self)
+        from comparators import Comparators
+        self.board.comparators=Comparators(sense_swr=False)
+        self.board.trip=set()
         self.ptt=0
         self.release=0
         self.images=self.g.images
@@ -130,7 +138,12 @@ class AutoRig:
         self.release=self.time+(hold or 20)
 
     def reset_cpu(self,i):
-        self.g.reset_cpu(i+1,independent=True)
+        from auto_speed import web_pair
+        token=web_pair.set(True)
+        try:
+            self.g.reset_cpu(i+1,independent=True)
+        finally:
+            web_pair.reset(token)
         self.m,self.p=self.g.m,self.g.p
         self.m.key=None
         self.m.panel_contacts=()
@@ -155,8 +168,14 @@ class AutoRig:
             q.load=50+0j
         self.probe.load=q.load
         self.probe.watts=d.power if q.loads.valid else 0
+        detector=self.board.comparators
+        front=getattr(self.board,"front",None)
+        if front and (d.enabled or front.actual or front.peak or front.cap):
+            operate=bool(self.g.get(960)) and self.g.get(110)!=4
+            front.sample(.5,d.power if d.enabled and self.ptt==port==d.port else 0,d.port,self.m,operate)
+            self.board.trip=front.protect(.5,operate,detector)
         for name,chip,portno,bit,high in [('Drive trip',self.m,0,14,False),('SWR trip',self.m,0,15,False),('AL high',self.p,0,14,True)]:
-            active=name in self.board.faults
+            active=name in self.board.faults or name in self.board.trip
             chip.port[portno]=(chip.port.get(portno,0)&~(1<<bit))|((active==high)<<bit)
         self.g.advance(1,stimulus=self.stimulus)
         self.board.vout=self.probe.supply.voltage/10
@@ -184,12 +203,29 @@ class AutoRig:
         d=q.drive
         drive=d.power if d.enabled and self.ptt==d.port==q.loads.route[0] and q.loads.valid else 0
         amplified=g.contacts()==3 and not self.m.lines.get(5,2)&2
-        q.forward=self.probe.watts if self.probe.on else min(400,drive*(10**(d.gain/10) if amplified else 1))
-        if drive and not self.probe.on:
+        front=getattr(self.board,"front",None)
+        if self.probe.on:
+            q.forward=self.probe.watts
+        elif front and drive:
+            q.forward=front.output(self.board.gain_db,g.get(118)) if amplified else front.actual
+        else:
+            q.forward=min(400,drive*(10**(d.gain/10) if amplified else 1))
+        if self.board.comparators.inhibit:
+            q.forward=0
+        if front and not self.probe.on and (drive or front.held):
+            from math import sqrt
+            from plant import gamma
+            front.detectors(self.m,sqrt(512*q.forward),gamma(q.z),gamma(q.load),.5)
+            if front.held<.49:front.held=0
+        elif drive and not self.probe.on:
             self.m.adc[:4]=[*counts(q.z,q.forward),*counts(q.load,q.forward)]
-        self.m.adc[4]=min(1023,round(20*drive))
-        q.state='AUTO tune pulse' if self.probe.on else 'RF muted' if not drive else 'Amplified' if amplified else 'Input drive'
-        q.heat(.0005,q.forward*.4 if amplified else 0,0)
+        if not front:self.m.adc[4]=min(1023,round(20*drive))
+        q.state='Input overdrive' if self.board.comparators.inhibit else 'AUTO tune pulse'  if self.probe.on else 'RF muted' if not drive else 'Amplified' if amplified else 'Input drive'
+        voltage=self.probe.supply.voltage/10
+        self.board.amps=q.forward/(.55*voltage) if amplified and voltage>1 and not self.probe.on else 0.
+        centered=g.family in (4,5)
+        self.p.adc[2]=min(1023,(512 if centered else 0)+round(self.board.amps*10/(.8695 if centered else .8064)))
+        q.heat(.0005,q.forward*(1/.55-1) if amplified else 0,0)
         self.m.adc[5]=round(q.temp/.322)
 
 

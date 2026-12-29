@@ -1,4 +1,5 @@
-from rf_guard import Exciter
+from rf_guard import Exciter, scenario
+from rf_path import PowerTail
 from serial_stress import (
     Path,
     ProcessPoolExecutor,
@@ -44,7 +45,9 @@ def trial(params, supervised=False):
             r.suppression.rig = r
             r.suppression.offset = float(mode.split("_")[1])
         else:
-            r.suppression = Exciter(mode)
+            r.suppression = scenario(mode)
+            if hasattr(r.suppression, "tail_ms"):
+                r.rf_tail = PowerTail(r.suppression.tail_ms)
         for cpu in [r.m, r.p]:
             cpu.timing = Timing(cpu)
         r.advance(400)
@@ -84,8 +87,11 @@ def trial(params, supervised=False):
             )
             row["travel"] = events[0].get("settled", events[0]["ms"]) - events[0]["ms"]
             return row
+        if mode in ("tracked","delayed","pin_only","leak","ignores"):
+            row.update(peak_drive=r.suppression.model.peak,ack=int(r.suppression.ack))
+            return row
         assert not info["overlap_count"], row
-        if mode == "confirmed":
+        if mode in ("confirmed","cat"):
             assert (
                 r.mode == "HOLD"
                 and state == 4
@@ -99,7 +105,7 @@ def trial(params, supervised=False):
         else:
             assert not events and r.mode == "FAULT" and state == 5, row
         if supervised:
-            assert r.get(1012) == (1 if mode == "confirmed" else 4)
+            assert r.get(1012) == (1 if mode in ("confirmed","cat") else 4)
         return row
 
 
@@ -117,6 +123,15 @@ if __name__ == "__main__":
             for i in range(37)
             for k in ("confirmed", "open", "missing", "false_ack", "lost", "late_drive")
         ]
+    if sys.argv[2:] == ["matrix"]:
+        supervised = True
+        tasks = [(i,k) for i in range(37) for k in
+                 ("cat","cat_slow","cat_drop","long_tail","alc","open",
+                  "missing","false_ack","lost","late_drive")]
+    if sys.argv[2:] == ["dynamic"]:
+        from rf_guard import RADIOS
+        supervised=True
+        tasks=[(i,k) for i in range(37) for k in RADIOS]
     if sys.argv[2:] == ["travel"]:
         supervised = True
         tasks = [

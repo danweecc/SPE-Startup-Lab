@@ -1,0 +1,36 @@
+file,line,call,count,self_s,inclusive_s
+unicorn.py,748,emu_start,132990,1.80668,4.28658
+dispatch.py,174,drain,154763,0.53536,3.66116
+run.py,234,io,360052,0.51693,1.46007
+auto_speed.py,45,execute,132988,0.41446,5.01712
+dispatch.py,148,pending,230131,0.34088,0.39506
+run.py,195,scan_advance,57620,0.33193,2.72685
+dispatch.py,273,advance,57620,0.3067,8.15776
+unicorn.py,360,wrapper,662749,0.29703,2.4799
+auto_speed.py,33,io,518661,0.26222,1.79257
+unicorn.py,436,_reg_read,347529,0.2532,0.61154
+unicorn.py,786,_do_reg_read,347529,0.2339,0.2339
+continuous.py,235,io,108343,0.22977,0.42899
+unicorn.py,507,reg_read,347529,0.185,0.83028
+fast_blocks.py,87,get,603362,0.18044,0.18964
+dispatch.py,219,execute,132988,0.16153,5.31753
+unicorn.py,1075,__hook_mem_access_cb,518661,0.15852,1.95109
+fast_blocks.py,94,put,540757,0.15384,0.15385
+panel_bus.py,75,access,139059,0.14461,0.26484
+unicorn.py,448,_reg_write,165164,0.12054,0.35985
+unicorn.py,793,_do_reg_write,165164,0.11478,0.11478
+~,0,<method 'get' of 'dict' objects>,666757,0.10286,0.10286
+peripherals.py,52,io,108344,0.09859,0.11714
+unicorn.py,523,reg_write,165164,0.09755,0.47364
+relay_bank.py,96,<genexpr>,90536,0.08214,0.11711
+peripherals.py,48,pins,149864,0.0816,0.12736
+~,0,<built-in method builtins.getattr>,609607,0.08136,0.08136
+~,0,<built-in method builtins.max>,323168,0.07557,0.07559
+unicorn.py,422,__get_reg_read_arg,347529,0.07455,0.07455
+~,0,<built-in method _ctypes.byref>,512861,0.07327,0.07327
+dispatch.py,244,step,14420,0.0707,8.25886
+unicorn.py,432,__get_reg_write_arg,165164,0.07023,0.10118
+~,0,<built-in method builtins.sum>,63839,0.06126,0.2237
+continuous.py,232,flag,80593,0.05293,0.09668
+~,0,<method 'append' of 'collections.deque' objects>,219686,0.05258,0.05258
+autonomous.py,162,advance,7210,0.05137,8.94835

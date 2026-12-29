@@ -1,5 +1,7 @@
 # RF0, PA switching and thermal control across 37 firmware pairs
 
+[80 and 250 ms switching, lost ATU requests, queue capacity and 2K filter model](SWITCH-PERIOD.md)
+
 [USB DTR/RTS, wake sources and PA supply control across 37 builds](SUPPLY.md)
 
 [Hardware index](README.md) · [Switching timeline](ROUTING.md) · [Pin matrix](PINS.md) · [Type 0x23](../docs/SPI2.md) · [I/O comparison](io-gaps.csv)

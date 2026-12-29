@@ -377,17 +377,18 @@ static void write_bank(void) {
   REG(0x5008)=4;
 }
 /* Read OLATA through the emulated MCP23017 register pointer. */
-int latch_a(void) {
+int expander_read(u32 dev, u32 reg) {
   REG(0x5008)=1;
-  REG(0x5050)=66;
-  REG(0x5050)=20;
+  REG(0x5050)=dev<<1;
+  REG(0x5050)=reg;
   REG(0x5008)=2;
-  REG(0x5050)=67;
+  REG(0x5050)=(dev<<1)|1;
   REG(0x5008)=8;
   int a=REG(0x5060)&255;
   REG(0x5008)=4;
   return a;
 }
+int latch_a(void) { return expander_read(33,20); }
 int park_output(void) {
   static u32 settling;
   if (!status.fault) return 0;

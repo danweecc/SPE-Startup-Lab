@@ -172,7 +172,9 @@ class Guest(Chip):
     """Fixed guest images only. Share Chip.step, CP0 semantics and IRQ dispatch."""
 
     def __init__(self, buf, side, *, startup_budget=500):
-        Board.__init__(self, CPU(buf, None))
+        from auto_speed import acceleration
+        cpu,self.auto_native=acceleration(buf,getattr(self,"autonomous",False))
+        Board.__init__(self,cpu)
         self.u = self.c.u
         self.backend = "python"
         self.io_words = self.irq_context = None
@@ -186,6 +188,10 @@ class Guest(Chip):
         for off, op in special_instructions(bytes(buf)):
             word = int.from_bytes(buf[off : off + 4], "little")
             self.u.mem_write(PF + off, bytes(4))
+            if self.auto_native:
+                from fast_blocks import attach_special
+                if attach_special(self.u,BASE+off,self.special,(op,word)):
+                    continue
             self.u.hook_add(UC_HOOK_CODE, self.special, (op, word), BASE + off, BASE + off)
         self.c.put(0x100, 0xDEADBEEF)
         if not getattr(self,"defer_start",False):

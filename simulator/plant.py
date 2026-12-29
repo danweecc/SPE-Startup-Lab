@@ -73,7 +73,7 @@ class Drive:
             return 0, "Waiting for firmware TX / input"
         if not valid:
             return 0, "No usable load sample"
-        w = self.power * (10 ** (self.gain / 10) if operate else 1)
+        w = self.power * (10 ** (getattr(r.board, "gain_db", self.gain) / 10) if operate else 1)
         return min(400, w), (
             "Limited to 400 W"
             if w > 400
@@ -155,7 +155,16 @@ class Plant:
         actual = self.drive.power if self.drive else 0
         envelope = self.detector if isinstance(self.detector, AnalogRF) else None
         exciter_on = bool(watts and self.drive)
-        if self.radio and self.drive:
+        front = getattr(r.board, "front", None)
+        if front and self.drive:
+            keyed = self.drive.enabled and r.ptt == self.drive.port == self.loads.route[0]
+            actual = front.sample(r.delta/36000, actual if keyed else 0,
+                                  self.drive.port, m, operate)
+            if exciter_on:
+                watts = front.output(r.board.gain_db, r.board.power_index) if operate else actual
+                if operate:
+                    self.state = "OPERATE"
+        elif self.radio and self.drive:
             actual = self.radio.step(
                 r.delta / 36000,
                 actual if watts else 0,
@@ -165,7 +174,7 @@ class Plant:
                 envelope.input.volts if envelope else None,
             )
             m.adc[4] = self.radio.sample()
-            watts = min(400, actual * (10 ** (self.drive.gain / 10) if operate else 1))
+            watts = min(400, actual * (10 ** (getattr(r.board, "gain_db", self.drive.gain) / 10) if operate else 1))
         if (
             operate
             and self.drive
@@ -186,8 +195,12 @@ class Plant:
             # A bias cut does not turn off the exciter. Preserve the stimulus
             # during pin qualification while the external drive persists.
             active = exciter_on and actual if r.board.pa_model else watts
-            trips = detector.step(r.delta / 36000, bool(self.drive and tx and active),
-                                  operate, actual, swr(self.z))
+            sensing = bool(self.drive and tx and active)
+            if front:
+                trips = front.protect(r.delta/36000, operate, detector)
+            else:
+                trips = detector.step(r.delta / 36000, sensing,
+                                      operate, actual, swr(self.z))
             if previous != detector.inhibit:
                 r.board.record("Analog bias inhibit " + str(detector.inhibit))
             if detector.inhibit and operate:
@@ -218,6 +231,12 @@ class Plant:
                 # Preserve the legacy voltage ratio on the reverse channel.
                 m.adc[0], m.adc[1] = f, round(f * gamma(self.z))
             f, rho = counts(self.load, watts)
+            if front and self.calibrated:
+                # Match the stock 40 m inverse pickoff on both bridges.
+                # stimulus() below still applies the antenna-specific trims.
+                f=m.adc[0]
+                front.detectors(m,f,gamma(self.z),gamma(self.load),r.delta/36000)
+                front.clipped=self.clipped
             if getattr(self, "legacy_antenna", False):
                 m.adc[2], m.adc[3] = f, round(rho / (1.08 if operate else 1.11))
             else:
@@ -240,3 +259,9 @@ class Plant:
             1023, round((self.fans.sensor if self.fans else self.temp) / 0.322)
         )
         r.board.inject(self)
+        if front and not r.board.pa_model and not r.board.supply:
+            from pa_supply import profiles
+            info=profiles()[m.spec["sha"]]
+            raw=r.board.amps*10/info["gain"]
+            code=512+round(raw/.8695) if info["taurus"] else round(raw/.8064)
+            p.adc[2]=min(1023,max(0,code))

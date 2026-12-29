@@ -2,7 +2,7 @@
 
 [Hardware reference](README.md) · [Calibration editors and EEPROM](../docs/CALIBRATION.md) · [RF measurement chain](RF-CHAIN.md) · [37-build thresholds and code offsets](rf-study/multiplier-limits.csv) · [Paired trials](rf-study/multiplier-trials.csv)
 
-**The RF multiplier changes more than the meter.** Every tested application uses the corrected PA reading when deciding whether to reduce sustained high power. Eight also use it to decide whether to start the software timer for an asserted SWR protection input. A meter adjustment can therefore change the detector level at which protection responds. The numerical comparison constants stay fixed.
+**The RF multiplier changes more than the meter.** Every tested application contains a sustained power comparison using the corrected PA reading. The 1K Taurus panel selects only HALF and FULL, neither of which reduced in [the reachable-level replay](OUTPUT-LEVELS.md). Eight also use it to decide whether to start the software timer for an asserted SWR protection input. A meter adjustment can therefore change the detector level at which protection responds. The numerical comparison constants stay fixed.
 
 These results come from 37 stock application pairs in Startup Lab. No real equipment was operated. The original non-Taurus 1K is outside the study. This is an independent engineering reference. I found no factory service calibration procedure in the [SPE 1.3K second-series user manual](https://www.spetlc.com/images/download/1.3K-FA/User.Manual.EXPERT.1.3K-FA-EN-rev.2.1.Second.Series.pdf). Its warranty and service terms are on pp. 86–87. Consult the matching manual and SPE service for the actual unit.
 
@@ -36,7 +36,8 @@ The table expresses internal deciwatts in watts for readability. These numbers a
 | 2K August 2020 D | 1 | 1,120 W | 3,001 |
 | 2K June 2026 | 1 | 1,200 W or 1,600 W for selector 3 | 3,001 |
 | 1.5K Taurus May 2024 | 1 | 2,050 W | 90,001 |
-| 1.5K Taurus March and April 2025, June 2026, plus 1K Taurus June 2026 | 4 | 1,050 W | 60,001 |
+| 1.5K Taurus March and April 2025, June 2026 | 3 | 1,050 W | 60,001 |
+| 1K Taurus June 2026 | 1 | No reduction observed in HALF or FULL | Earlier 1,050 W result used an unavailable third level |
 
 Two exceptions matter. August 2020 D on the 2K also reduced MID to LOW in the isolated test. The May 2024 Taurus really does compare against 0x5014 (20,500 deciwatts). The test injected the internal word. It does not show that a real detector can reach that value before another protection trips, or explain SPE's intent.
 

@@ -410,7 +410,9 @@ class Unified(Pair):
                     swr=round((f + b) / (f - b), 2) if f > b else None,
                     temp_c=round(temp / 3, 1),
                     mode=MODES[mode],
-                    irq=bool(irq),
+                    irq=bool(irq&1),
+                    severity=("persistent" if irq&2 else "transient" if irq&8 else "pending") if source==1 else None,
+                    repeated=bool(irq&4),
                 )
             )
         return dict(count=count, interrupts=[drive, swr], lost=lost, events=events)

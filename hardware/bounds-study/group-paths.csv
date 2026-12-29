@@ -1,0 +1,1009 @@
+build,target,travel_us,command_us,group,kin,kout,bias_off,moving,paths,concern
+09_11_21_B_V3.pk2,7160,3000,187000,KIN,0,1,0,KIN,selected,transfer contact
+09_11_21_B_V3.pk2,7160,3000,196000,KOUT,0,0,1,KOUT,bypass,transfer contact
+09_11_21_B_V3.pk2,7160,3000,201300,L,0,0,1,-,bypass,forward path without independent hold
+09_11_21_B_V3.pk2,7160,3000,201700,C,0,0,1,-,bypass,forward path without independent hold
+09_11_21_B_V3.pk2,7160,3000,263000,KOUT,0,1,1,KIN+KOUT,bypass+pa,transfer contact
+09_11_21_B_V3.pk2,7160,3000,265000,KIN,1,1,1,KIN+KOUT,selected,transfer contact
+09_11_21_B_V3.pk2,7160,6000,187000,KIN,0,1,0,KIN,selected,transfer contact
+09_11_21_B_V3.pk2,7160,6000,196000,KOUT,0,0,1,KOUT,bypass,transfer contact
+09_11_21_B_V3.pk2,7160,6000,201300,L,0,0,1,KOUT,bypass,forward path without independent hold
+09_11_21_B_V3.pk2,7160,6000,201700,C,0,0,1,KOUT,bypass,forward path without independent hold
+09_11_21_B_V3.pk2,7160,6000,263000,KOUT,0,1,1,KIN+KOUT,bypass+pa,transfer contact
+09_11_21_B_V3.pk2,7160,6000,265000,KIN,1,1,1,KIN+KOUT,selected,transfer contact
+09_11_21_B_V3.pk2,7160,12000,187000,KIN,0,1,0,KIN+KOUT,selected,transfer contact
+09_11_21_B_V3.pk2,7160,12000,196000,KOUT,0,0,1,KIN+KOUT,bypass+pa,transfer contact
+09_11_21_B_V3.pk2,7160,12000,201300,L,0,0,1,KOUT,bypass,forward path without independent hold
+09_11_21_B_V3.pk2,7160,12000,201700,C,0,0,1,KOUT,bypass,forward path without independent hold
+09_11_21_B_V3.pk2,7160,12000,263000,KOUT,0,1,1,KIN+KOUT,bypass+pa,transfer contact
+09_11_21_B_V3.pk2,7160,12000,265000,KIN,1,1,1,KIN+KOUT,selected,transfer contact
+09_11_21_B_V3.pk2,14060,3000,187000,KIN,0,1,0,KIN,selected,transfer contact
+09_11_21_B_V3.pk2,14060,3000,196000,KOUT,0,0,1,KOUT,bypass,transfer contact
+09_11_21_B_V3.pk2,14060,3000,200600,filter,0,0,1,-,none,contact position unconfirmed
+09_11_21_B_V3.pk2,14060,3000,201300,L,0,0,1,-,bypass,forward path without independent hold
+09_11_21_B_V3.pk2,14060,3000,201600,side,0,0,1,-,bypass,forward path without independent hold
+09_11_21_B_V3.pk2,14060,3000,201700,C,0,0,1,-,bypass,forward path without independent hold
+09_11_21_B_V3.pk2,14060,3000,263000,KOUT,0,1,1,KIN+KOUT,bypass+pa,transfer contact
+09_11_21_B_V3.pk2,14060,3000,265000,KIN,1,1,1,KIN+KOUT,selected,transfer contact
+09_11_21_B_V3.pk2,14060,6000,187000,KIN,0,1,0,KIN,selected,transfer contact
+09_11_21_B_V3.pk2,14060,6000,196000,KOUT,0,0,1,KOUT,bypass,transfer contact
+09_11_21_B_V3.pk2,14060,6000,200600,filter,0,0,1,KOUT,none,contact position unconfirmed
+09_11_21_B_V3.pk2,14060,6000,201300,L,0,0,1,KOUT,bypass,forward path without independent hold
+09_11_21_B_V3.pk2,14060,6000,201600,side,0,0,1,KOUT,bypass,forward path without independent hold
+09_11_21_B_V3.pk2,14060,6000,201700,C,0,0,1,KOUT,bypass,forward path without independent hold
+09_11_21_B_V3.pk2,14060,6000,263000,KOUT,0,1,1,KIN+KOUT,bypass+pa,transfer contact
+09_11_21_B_V3.pk2,14060,6000,265000,KIN,1,1,1,KIN+KOUT,selected,transfer contact
+09_11_21_B_V3.pk2,14060,12000,187000,KIN,0,1,0,KIN+KOUT,selected,transfer contact
+09_11_21_B_V3.pk2,14060,12000,196000,KOUT,0,0,1,KIN+KOUT,bypass+pa,transfer contact
+09_11_21_B_V3.pk2,14060,12000,200600,filter,0,0,1,KOUT,none,contact position unconfirmed
+09_11_21_B_V3.pk2,14060,12000,201300,L,0,0,1,KOUT,bypass,forward path without independent hold
+09_11_21_B_V3.pk2,14060,12000,201600,side,0,0,1,KOUT,bypass,forward path without independent hold
+09_11_21_B_V3.pk2,14060,12000,201700,C,0,0,1,KOUT,bypass,forward path without independent hold
+09_11_21_B_V3.pk2,14060,12000,263000,KOUT,0,1,1,KIN+KOUT,bypass+pa,transfer contact
+09_11_21_B_V3.pk2,14060,12000,265000,KIN,1,1,1,KIN+KOUT,selected,transfer contact
+15_04_26_A_V3.pk2,7160,3000,220200,L,1,1,1,-,pa,forward path without independent hold
+15_04_26_A_V3.pk2,7160,3000,220600,C,1,1,1,-,pa,forward path without independent hold
+15_04_26_A_V3.pk2,7160,6000,220200,L,1,1,1,-,pa,forward path without independent hold
+15_04_26_A_V3.pk2,7160,6000,220600,C,1,1,1,-,pa,forward path without independent hold
+15_04_26_A_V3.pk2,7160,12000,220200,L,1,1,1,-,pa,forward path without independent hold
+15_04_26_A_V3.pk2,7160,12000,220600,C,1,1,1,-,pa,forward path without independent hold
+15_04_26_A_V3.pk2,14060,3000,241500,filter,1,1,1,-,pa,forward path without independent hold
+15_04_26_A_V3.pk2,14060,3000,262000,filter,1,1,1,-,pa,forward path without independent hold
+15_04_26_A_V3.pk2,14060,3000,262700,L,1,1,1,-,pa,forward path without independent hold
+15_04_26_A_V3.pk2,14060,3000,263000,side,1,1,1,-,pa,forward path without independent hold
+15_04_26_A_V3.pk2,14060,3000,263100,C,1,1,1,-,pa,forward path without independent hold
+15_04_26_A_V3.pk2,14060,6000,241500,filter,1,1,1,-,pa,forward path without independent hold
+15_04_26_A_V3.pk2,14060,6000,262000,filter,1,1,1,-,pa,forward path without independent hold
+15_04_26_A_V3.pk2,14060,6000,262700,L,1,1,1,-,pa,forward path without independent hold
+15_04_26_A_V3.pk2,14060,6000,263000,side,1,1,1,-,pa,forward path without independent hold
+15_04_26_A_V3.pk2,14060,6000,263100,C,1,1,1,-,pa,forward path without independent hold
+15_04_26_A_V3.pk2,14060,12000,241500,filter,1,1,1,-,pa,forward path without independent hold
+15_04_26_A_V3.pk2,14060,12000,262000,filter,1,1,1,-,pa,forward path without independent hold
+15_04_26_A_V3.pk2,14060,12000,262700,L,1,1,1,-,pa,forward path without independent hold
+15_04_26_A_V3.pk2,14060,12000,263000,side,1,1,1,-,pa,forward path without independent hold
+15_04_26_A_V3.pk2,14060,12000,263100,C,1,1,1,-,pa,forward path without independent hold
+24_01_24_A_V3.pk3,7160,3000,220200,L,1,1,0,-,pa,forward path without independent hold
+24_01_24_A_V3.pk3,7160,3000,220600,C,1,1,0,-,pa,forward path without independent hold
+24_01_24_A_V3.pk3,7160,6000,220200,L,1,1,0,-,pa,forward path without independent hold
+24_01_24_A_V3.pk3,7160,6000,220600,C,1,1,0,-,pa,forward path without independent hold
+24_01_24_A_V3.pk3,7160,12000,220200,L,1,1,0,-,pa,forward path without independent hold
+24_01_24_A_V3.pk3,7160,12000,220600,C,1,1,0,-,pa,forward path without independent hold
+24_01_24_A_V3.pk3,14060,3000,241500,filter,1,1,0,-,pa,forward path without independent hold
+24_01_24_A_V3.pk3,14060,3000,262000,filter,1,1,0,-,pa,forward path without independent hold
+24_01_24_A_V3.pk3,14060,3000,262700,L,1,1,0,-,pa,forward path without independent hold
+24_01_24_A_V3.pk3,14060,3000,263000,side,1,1,0,-,pa,forward path without independent hold
+24_01_24_A_V3.pk3,14060,3000,263100,C,1,1,0,-,pa,forward path without independent hold
+24_01_24_A_V3.pk3,14060,6000,241500,filter,1,1,0,-,pa,forward path without independent hold
+24_01_24_A_V3.pk3,14060,6000,262000,filter,1,1,0,-,pa,forward path without independent hold
+24_01_24_A_V3.pk3,14060,6000,262700,L,1,1,0,-,pa,forward path without independent hold
+24_01_24_A_V3.pk3,14060,6000,263000,side,1,1,0,-,pa,forward path without independent hold
+24_01_24_A_V3.pk3,14060,6000,263100,C,1,1,0,-,pa,forward path without independent hold
+24_01_24_A_V3.pk3,14060,12000,241500,filter,1,1,0,-,pa,forward path without independent hold
+24_01_24_A_V3.pk3,14060,12000,262000,filter,1,1,0,-,pa,forward path without independent hold
+24_01_24_A_V3.pk3,14060,12000,262700,L,1,1,0,-,pa,forward path without independent hold
+24_01_24_A_V3.pk3,14060,12000,263000,side,1,1,0,-,pa,forward path without independent hold
+24_01_24_A_V3.pk3,14060,12000,263100,C,1,1,0,-,pa,forward path without independent hold
+13_05_21_A.pk3,7160,3000,186500,KIN,0,1,0,KIN,selected,transfer contact
+13_05_21_A.pk3,7160,3000,200000,filter,0,1,0,-,none,contact position unconfirmed
+13_05_21_A.pk3,7160,3000,200100,filter,0,1,0,-,none,contact position unconfirmed
+13_05_21_A.pk3,7160,3000,200500,L,0,1,0,-,none,contact position unconfirmed
+13_05_21_A.pk3,7160,3000,200900,C,0,1,0,-,none,contact position unconfirmed
+13_05_21_A.pk3,7160,3000,210500,KOUT,0,0,1,KOUT,bypass,transfer contact
+13_05_21_A.pk3,7160,3000,262500,KIN,1,1,1,KIN+KOUT,selected,transfer contact
+13_05_21_A.pk3,7160,3000,262500,KOUT,1,1,1,KIN+KOUT,bypass+pa,transfer contact
+13_05_21_A.pk3,7160,6000,186500,KIN,0,1,0,KIN,selected,transfer contact
+13_05_21_A.pk3,7160,6000,200000,filter,0,1,0,-,none,contact position unconfirmed
+13_05_21_A.pk3,7160,6000,200100,filter,0,1,0,-,none,contact position unconfirmed
+13_05_21_A.pk3,7160,6000,200500,L,0,1,0,-,none,contact position unconfirmed
+13_05_21_A.pk3,7160,6000,200900,C,0,1,0,-,none,contact position unconfirmed
+13_05_21_A.pk3,7160,6000,210500,KOUT,0,0,1,KOUT,bypass,transfer contact
+13_05_21_A.pk3,7160,6000,262500,KIN,1,1,1,KIN+KOUT,selected,transfer contact
+13_05_21_A.pk3,7160,6000,262500,KOUT,1,1,1,KIN+KOUT,bypass+pa,transfer contact
+13_05_21_A.pk3,7160,12000,186500,KIN,0,1,0,KIN,selected,transfer contact
+13_05_21_A.pk3,7160,12000,200000,filter,0,1,0,KOUT,none,contact position unconfirmed
+13_05_21_A.pk3,7160,12000,200100,filter,0,1,0,KOUT,none,contact position unconfirmed
+13_05_21_A.pk3,7160,12000,200500,L,0,1,0,KOUT,bypass,forward path without independent hold
+13_05_21_A.pk3,7160,12000,200900,C,0,1,0,KOUT,bypass,forward path without independent hold
+13_05_21_A.pk3,7160,12000,210500,KOUT,0,0,1,KOUT,bypass,transfer contact
+13_05_21_A.pk3,7160,12000,262500,KIN,1,1,1,KIN+KOUT,selected,transfer contact
+13_05_21_A.pk3,7160,12000,262500,KOUT,1,1,1,KIN+KOUT,bypass+pa,transfer contact
+13_05_21_A.pk3,14060,3000,186500,KIN,0,1,0,KIN,selected,transfer contact
+13_05_21_A.pk3,14060,3000,200000,filter,0,1,0,-,none,contact position unconfirmed
+13_05_21_A.pk3,14060,3000,200100,filter,0,1,0,-,none,contact position unconfirmed
+13_05_21_A.pk3,14060,3000,200500,L,0,1,0,-,none,contact position unconfirmed
+13_05_21_A.pk3,14060,3000,200800,side,0,1,0,-,none,contact position unconfirmed
+13_05_21_A.pk3,14060,3000,200900,C,0,1,0,-,none,contact position unconfirmed
+13_05_21_A.pk3,14060,3000,210500,KOUT,0,0,1,KOUT,bypass,transfer contact
+13_05_21_A.pk3,14060,3000,262500,KIN,1,1,1,KIN+KOUT,selected,transfer contact
+13_05_21_A.pk3,14060,3000,262500,KOUT,1,1,1,KIN+KOUT,bypass+pa,transfer contact
+13_05_21_A.pk3,14060,6000,186500,KIN,0,1,0,KIN,selected,transfer contact
+13_05_21_A.pk3,14060,6000,200000,filter,0,1,0,-,none,contact position unconfirmed
+13_05_21_A.pk3,14060,6000,200100,filter,0,1,0,-,none,contact position unconfirmed
+13_05_21_A.pk3,14060,6000,200500,L,0,1,0,-,none,contact position unconfirmed
+13_05_21_A.pk3,14060,6000,200800,side,0,1,0,-,none,contact position unconfirmed
+13_05_21_A.pk3,14060,6000,200900,C,0,1,0,-,none,contact position unconfirmed
+13_05_21_A.pk3,14060,6000,210500,KOUT,0,0,1,KOUT,bypass,transfer contact
+13_05_21_A.pk3,14060,6000,262500,KIN,1,1,1,KIN+KOUT,selected,transfer contact
+13_05_21_A.pk3,14060,6000,262500,KOUT,1,1,1,KIN+KOUT,bypass+pa,transfer contact
+13_05_21_A.pk3,14060,12000,186500,KIN,0,1,0,KIN,selected,transfer contact
+13_05_21_A.pk3,14060,12000,200000,filter,0,1,0,KOUT,none,contact position unconfirmed
+13_05_21_A.pk3,14060,12000,200100,filter,0,1,0,KOUT,none,contact position unconfirmed
+13_05_21_A.pk3,14060,12000,200500,L,0,1,0,KOUT,bypass,forward path without independent hold
+13_05_21_A.pk3,14060,12000,200800,side,0,1,0,KOUT,bypass,forward path without independent hold
+13_05_21_A.pk3,14060,12000,200900,C,0,1,0,KOUT,bypass,forward path without independent hold
+13_05_21_A.pk3,14060,12000,210500,KOUT,0,0,1,KOUT,bypass,transfer contact
+13_05_21_A.pk3,14060,12000,262500,KIN,1,1,1,KIN+KOUT,selected,transfer contact
+13_05_21_A.pk3,14060,12000,262500,KOUT,1,1,1,KIN+KOUT,bypass+pa,transfer contact
+13_08_20_D.pk1,7160,3000,142600,L,1,1,1,-,pa,forward path without independent hold
+13_08_20_D.pk1,7160,3000,153700,C,1,1,1,-,pa,forward path without independent hold
+13_08_20_D.pk1,7160,6000,142600,L,1,1,1,-,pa,forward path without independent hold
+13_08_20_D.pk1,7160,6000,153700,C,1,1,1,-,pa,forward path without independent hold
+13_08_20_D.pk1,7160,12000,142600,L,1,1,1,-,pa,forward path without independent hold
+13_08_20_D.pk1,7160,12000,153700,C,1,1,1,-,pa,forward path without independent hold
+13_08_20_D.pk1,14060,3000,114000,filter,1,1,1,-,pa,forward path without independent hold
+13_08_20_D.pk1,14060,3000,146600,L,1,1,1,-,pa,forward path without independent hold
+13_08_20_D.pk1,14060,3000,157700,C,1,1,1,-,pa,forward path without independent hold
+13_08_20_D.pk1,14060,3000,168500,side,1,1,1,-,pa,forward path without independent hold
+13_08_20_D.pk1,14060,6000,114000,filter,1,1,1,-,pa,forward path without independent hold
+13_08_20_D.pk1,14060,6000,146600,L,1,1,1,-,pa,forward path without independent hold
+13_08_20_D.pk1,14060,6000,157700,C,1,1,1,-,pa,forward path without independent hold
+13_08_20_D.pk1,14060,6000,168500,side,1,1,1,-,pa,forward path without independent hold
+13_08_20_D.pk1,14060,12000,114000,filter,1,1,1,-,pa,forward path without independent hold
+13_08_20_D.pk1,14060,12000,146600,L,1,1,1,-,pa,forward path without independent hold
+13_08_20_D.pk1,14060,12000,157700,C,1,1,1,-,pa,forward path without independent hold
+13_08_20_D.pk1,14060,12000,168500,side,1,1,1,-,pa,forward path without independent hold
+08_06_26_A.pk1,7160,3000,142600,L,1,1,1,-,pa,forward path without independent hold
+08_06_26_A.pk1,7160,3000,153700,C,1,1,1,-,pa,forward path without independent hold
+08_06_26_A.pk1,7160,6000,142600,L,1,1,1,-,pa,forward path without independent hold
+08_06_26_A.pk1,7160,6000,153700,C,1,1,1,-,pa,forward path without independent hold
+08_06_26_A.pk1,7160,12000,142600,L,1,1,1,-,pa,forward path without independent hold
+08_06_26_A.pk1,7160,12000,153700,C,1,1,1,-,pa,forward path without independent hold
+08_06_26_A.pk1,14060,3000,114000,filter,1,1,1,-,pa,forward path without independent hold
+08_06_26_A.pk1,14060,3000,146600,L,1,1,1,-,pa,forward path without independent hold
+08_06_26_A.pk1,14060,3000,157700,C,1,1,1,-,pa,forward path without independent hold
+08_06_26_A.pk1,14060,3000,168500,side,1,1,1,-,pa,forward path without independent hold
+08_06_26_A.pk1,14060,6000,114000,filter,1,1,1,-,pa,forward path without independent hold
+08_06_26_A.pk1,14060,6000,146600,L,1,1,1,-,pa,forward path without independent hold
+08_06_26_A.pk1,14060,6000,157700,C,1,1,1,-,pa,forward path without independent hold
+08_06_26_A.pk1,14060,6000,168500,side,1,1,1,-,pa,forward path without independent hold
+08_06_26_A.pk1,14060,12000,114000,filter,1,1,1,-,pa,forward path without independent hold
+08_06_26_A.pk1,14060,12000,146600,L,1,1,1,-,pa,forward path without independent hold
+08_06_26_A.pk1,14060,12000,157700,C,1,1,1,-,pa,forward path without independent hold
+08_06_26_A.pk1,14060,12000,168500,side,1,1,1,-,pa,forward path without independent hold
+08_06_26_A_T.pk4,7160,3000,220200,L,1,1,1,-,pa,forward path without independent hold
+08_06_26_A_T.pk4,7160,3000,220600,C,1,1,1,-,pa,forward path without independent hold
+08_06_26_A_T.pk4,7160,6000,220200,L,1,1,1,-,pa,forward path without independent hold
+08_06_26_A_T.pk4,7160,6000,220600,C,1,1,1,-,pa,forward path without independent hold
+08_06_26_A_T.pk4,7160,12000,220200,L,1,1,1,-,pa,forward path without independent hold
+08_06_26_A_T.pk4,7160,12000,220600,C,1,1,1,-,pa,forward path without independent hold
+08_06_26_A_T.pk4,14060,3000,241500,filter,1,1,1,-,pa,forward path without independent hold
+08_06_26_A_T.pk4,14060,3000,262000,filter,1,1,1,-,pa,forward path without independent hold
+08_06_26_A_T.pk4,14060,3000,262700,L,1,1,1,-,pa,forward path without independent hold
+08_06_26_A_T.pk4,14060,3000,263000,side,1,1,1,-,pa,forward path without independent hold
+08_06_26_A_T.pk4,14060,3000,263100,C,1,1,1,-,pa,forward path without independent hold
+08_06_26_A_T.pk4,14060,6000,241500,filter,1,1,1,-,pa,forward path without independent hold
+08_06_26_A_T.pk4,14060,6000,262000,filter,1,1,1,-,pa,forward path without independent hold
+08_06_26_A_T.pk4,14060,6000,262700,L,1,1,1,-,pa,forward path without independent hold
+08_06_26_A_T.pk4,14060,6000,263000,side,1,1,1,-,pa,forward path without independent hold
+08_06_26_A_T.pk4,14060,6000,263100,C,1,1,1,-,pa,forward path without independent hold
+08_06_26_A_T.pk4,14060,12000,241500,filter,1,1,1,-,pa,forward path without independent hold
+08_06_26_A_T.pk4,14060,12000,262000,filter,1,1,1,-,pa,forward path without independent hold
+08_06_26_A_T.pk4,14060,12000,262700,L,1,1,1,-,pa,forward path without independent hold
+08_06_26_A_T.pk4,14060,12000,263000,side,1,1,1,-,pa,forward path without independent hold
+08_06_26_A_T.pk4,14060,12000,263100,C,1,1,1,-,pa,forward path without independent hold
+08_06_26_A_V3.pk2,7160,3000,220200,L,1,1,1,-,pa,forward path without independent hold
+08_06_26_A_V3.pk2,7160,3000,220600,C,1,1,1,-,pa,forward path without independent hold
+08_06_26_A_V3.pk2,7160,6000,220200,L,1,1,1,-,pa,forward path without independent hold
+08_06_26_A_V3.pk2,7160,6000,220600,C,1,1,1,-,pa,forward path without independent hold
+08_06_26_A_V3.pk2,7160,12000,220200,L,1,1,1,-,pa,forward path without independent hold
+08_06_26_A_V3.pk2,7160,12000,220600,C,1,1,1,-,pa,forward path without independent hold
+08_06_26_A_V3.pk2,14060,3000,241500,filter,1,1,1,-,pa,forward path without independent hold
+08_06_26_A_V3.pk2,14060,3000,262000,filter,1,1,1,-,pa,forward path without independent hold
+08_06_26_A_V3.pk2,14060,3000,262700,L,1,1,1,-,pa,forward path without independent hold
+08_06_26_A_V3.pk2,14060,3000,263000,side,1,1,1,-,pa,forward path without independent hold
+08_06_26_A_V3.pk2,14060,3000,263100,C,1,1,1,-,pa,forward path without independent hold
+08_06_26_A_V3.pk2,14060,6000,241500,filter,1,1,1,-,pa,forward path without independent hold
+08_06_26_A_V3.pk2,14060,6000,262000,filter,1,1,1,-,pa,forward path without independent hold
+08_06_26_A_V3.pk2,14060,6000,262700,L,1,1,1,-,pa,forward path without independent hold
+08_06_26_A_V3.pk2,14060,6000,263000,side,1,1,1,-,pa,forward path without independent hold
+08_06_26_A_V3.pk2,14060,6000,263100,C,1,1,1,-,pa,forward path without independent hold
+08_06_26_A_V3.pk2,14060,12000,241500,filter,1,1,1,-,pa,forward path without independent hold
+08_06_26_A_V3.pk2,14060,12000,262000,filter,1,1,1,-,pa,forward path without independent hold
+08_06_26_A_V3.pk2,14060,12000,262700,L,1,1,1,-,pa,forward path without independent hold
+08_06_26_A_V3.pk2,14060,12000,263000,side,1,1,1,-,pa,forward path without independent hold
+08_06_26_A_V3.pk2,14060,12000,263100,C,1,1,1,-,pa,forward path without independent hold
+08_06_26_A_V3.pk3,7160,3000,220200,L,1,1,1,-,pa,forward path without independent hold
+08_06_26_A_V3.pk3,7160,3000,220600,C,1,1,1,-,pa,forward path without independent hold
+08_06_26_A_V3.pk3,7160,6000,220200,L,1,1,1,-,pa,forward path without independent hold
+08_06_26_A_V3.pk3,7160,6000,220600,C,1,1,1,-,pa,forward path without independent hold
+08_06_26_A_V3.pk3,7160,12000,220200,L,1,1,1,-,pa,forward path without independent hold
+08_06_26_A_V3.pk3,7160,12000,220600,C,1,1,1,-,pa,forward path without independent hold
+08_06_26_A_V3.pk3,14060,3000,241500,filter,1,1,1,-,pa,forward path without independent hold
+08_06_26_A_V3.pk3,14060,3000,262000,filter,1,1,1,-,pa,forward path without independent hold
+08_06_26_A_V3.pk3,14060,3000,262700,L,1,1,1,-,pa,forward path without independent hold
+08_06_26_A_V3.pk3,14060,3000,263000,side,1,1,1,-,pa,forward path without independent hold
+08_06_26_A_V3.pk3,14060,3000,263100,C,1,1,1,-,pa,forward path without independent hold
+08_06_26_A_V3.pk3,14060,6000,241500,filter,1,1,1,-,pa,forward path without independent hold
+08_06_26_A_V3.pk3,14060,6000,262000,filter,1,1,1,-,pa,forward path without independent hold
+08_06_26_A_V3.pk3,14060,6000,262700,L,1,1,1,-,pa,forward path without independent hold
+08_06_26_A_V3.pk3,14060,6000,263000,side,1,1,1,-,pa,forward path without independent hold
+08_06_26_A_V3.pk3,14060,6000,263100,C,1,1,1,-,pa,forward path without independent hold
+08_06_26_A_V3.pk3,14060,12000,241500,filter,1,1,1,-,pa,forward path without independent hold
+08_06_26_A_V3.pk3,14060,12000,262000,filter,1,1,1,-,pa,forward path without independent hold
+08_06_26_A_V3.pk3,14060,12000,262700,L,1,1,1,-,pa,forward path without independent hold
+08_06_26_A_V3.pk3,14060,12000,263000,side,1,1,1,-,pa,forward path without independent hold
+08_06_26_A_V3.pk3,14060,12000,263100,C,1,1,1,-,pa,forward path without independent hold
+31_07_18_C_15s.pk2,7160,3000,151100,L,1,1,1,-,pa,forward path without independent hold
+31_07_18_C_15s.pk2,7160,3000,173000,C,1,1,1,-,pa,forward path without independent hold
+31_07_18_C_15s.pk2,7160,6000,151100,L,1,1,1,-,pa,forward path without independent hold
+31_07_18_C_15s.pk2,7160,6000,173000,C,1,1,1,-,pa,forward path without independent hold
+31_07_18_C_15s.pk2,7160,12000,151100,L,1,1,1,-,pa,forward path without independent hold
+31_07_18_C_15s.pk2,7160,12000,173000,C,1,1,1,-,pa,forward path without independent hold
+31_07_18_C_15s.pk2,14060,3000,118000,filter,1,1,1,-,pa,forward path without independent hold
+31_07_18_C_15s.pk2,14060,3000,151100,L,1,1,1,-,pa,forward path without independent hold
+31_07_18_C_15s.pk2,14060,3000,162200,side,1,1,1,-,pa,forward path without independent hold
+31_07_18_C_15s.pk2,14060,3000,173000,C,1,1,1,-,pa,forward path without independent hold
+31_07_18_C_15s.pk2,14060,6000,118000,filter,1,1,1,-,pa,forward path without independent hold
+31_07_18_C_15s.pk2,14060,6000,151100,L,1,1,1,-,pa,forward path without independent hold
+31_07_18_C_15s.pk2,14060,6000,162200,side,1,1,1,-,pa,forward path without independent hold
+31_07_18_C_15s.pk2,14060,6000,173000,C,1,1,1,-,pa,forward path without independent hold
+31_07_18_C_15s.pk2,14060,12000,118000,filter,1,1,1,-,pa,forward path without independent hold
+31_07_18_C_15s.pk2,14060,12000,151100,L,1,1,1,-,pa,forward path without independent hold
+31_07_18_C_15s.pk2,14060,12000,162200,side,1,1,1,-,pa,forward path without independent hold
+31_07_18_C_15s.pk2,14060,12000,173000,C,1,1,1,-,pa,forward path without independent hold
+13_08_20_A.pk1,7160,3000,142600,L,1,1,1,-,pa,forward path without independent hold
+13_08_20_A.pk1,7160,3000,153700,C,1,1,1,-,pa,forward path without independent hold
+13_08_20_A.pk1,7160,6000,142600,L,1,1,1,-,pa,forward path without independent hold
+13_08_20_A.pk1,7160,6000,153700,C,1,1,1,-,pa,forward path without independent hold
+13_08_20_A.pk1,7160,12000,142600,L,1,1,1,-,pa,forward path without independent hold
+13_08_20_A.pk1,7160,12000,153700,C,1,1,1,-,pa,forward path without independent hold
+13_08_20_A.pk1,14060,3000,114000,filter,1,1,1,-,pa,forward path without independent hold
+13_08_20_A.pk1,14060,3000,146600,L,1,1,1,-,pa,forward path without independent hold
+13_08_20_A.pk1,14060,3000,157700,C,1,1,1,-,pa,forward path without independent hold
+13_08_20_A.pk1,14060,3000,168500,side,1,1,1,-,pa,forward path without independent hold
+13_08_20_A.pk1,14060,6000,114000,filter,1,1,1,-,pa,forward path without independent hold
+13_08_20_A.pk1,14060,6000,146600,L,1,1,1,-,pa,forward path without independent hold
+13_08_20_A.pk1,14060,6000,157700,C,1,1,1,-,pa,forward path without independent hold
+13_08_20_A.pk1,14060,6000,168500,side,1,1,1,-,pa,forward path without independent hold
+13_08_20_A.pk1,14060,12000,114000,filter,1,1,1,-,pa,forward path without independent hold
+13_08_20_A.pk1,14060,12000,146600,L,1,1,1,-,pa,forward path without independent hold
+13_08_20_A.pk1,14060,12000,157700,C,1,1,1,-,pa,forward path without independent hold
+13_08_20_A.pk1,14060,12000,168500,side,1,1,1,-,pa,forward path without independent hold
+14_10_15_A_15s.pk2,7160,3000,148100,L,1,1,1,-,pa,forward path without independent hold
+14_10_15_A_15s.pk2,7160,3000,170000,C,1,1,1,-,pa,forward path without independent hold
+14_10_15_A_15s.pk2,7160,6000,148100,L,1,1,1,-,pa,forward path without independent hold
+14_10_15_A_15s.pk2,7160,6000,170000,C,1,1,1,-,pa,forward path without independent hold
+14_10_15_A_15s.pk2,7160,12000,148100,L,1,1,1,-,pa,forward path without independent hold
+14_10_15_A_15s.pk2,7160,12000,170000,C,1,1,1,-,pa,forward path without independent hold
+14_10_15_A_15s.pk2,14060,3000,115000,filter,1,1,1,-,pa,forward path without independent hold
+14_10_15_A_15s.pk2,14060,3000,148100,L,1,1,1,-,pa,forward path without independent hold
+14_10_15_A_15s.pk2,14060,3000,159200,side,1,1,1,-,pa,forward path without independent hold
+14_10_15_A_15s.pk2,14060,3000,170000,C,1,1,1,-,pa,forward path without independent hold
+14_10_15_A_15s.pk2,14060,6000,115000,filter,1,1,1,-,pa,forward path without independent hold
+14_10_15_A_15s.pk2,14060,6000,148100,L,1,1,1,-,pa,forward path without independent hold
+14_10_15_A_15s.pk2,14060,6000,159200,side,1,1,1,-,pa,forward path without independent hold
+14_10_15_A_15s.pk2,14060,6000,170000,C,1,1,1,-,pa,forward path without independent hold
+14_10_15_A_15s.pk2,14060,12000,115000,filter,1,1,1,-,pa,forward path without independent hold
+14_10_15_A_15s.pk2,14060,12000,148100,L,1,1,1,-,pa,forward path without independent hold
+14_10_15_A_15s.pk2,14060,12000,159200,side,1,1,1,-,pa,forward path without independent hold
+14_10_15_A_15s.pk2,14060,12000,170000,C,1,1,1,-,pa,forward path without independent hold
+30_09_20_D.pk2,7160,3000,93500,KIN,0,1,0,KIN,selected,transfer contact
+30_09_20_D.pk2,7160,3000,102000,filter,0,1,0,-,none,contact position unconfirmed
+30_09_20_D.pk2,7160,3000,102100,filter,0,1,0,-,none,contact position unconfirmed
+30_09_20_D.pk2,7160,3000,102600,L,0,1,0,-,none,contact position unconfirmed
+30_09_20_D.pk2,7160,3000,102900,C,0,1,0,-,none,contact position unconfirmed
+30_09_20_D.pk2,7160,3000,118000,KIN,1,1,1,KIN,selected,transfer contact
+30_09_20_D.pk2,7160,6000,93500,KIN,0,1,0,KIN,selected,transfer contact
+30_09_20_D.pk2,7160,6000,102000,filter,0,1,0,-,none,contact position unconfirmed
+30_09_20_D.pk2,7160,6000,102100,filter,0,1,0,-,none,contact position unconfirmed
+30_09_20_D.pk2,7160,6000,102600,L,0,1,0,-,none,contact position unconfirmed
+30_09_20_D.pk2,7160,6000,102900,C,0,1,0,-,none,contact position unconfirmed
+30_09_20_D.pk2,7160,6000,118000,KIN,1,1,1,KIN,selected,transfer contact
+30_09_20_D.pk2,7160,12000,93500,KIN,0,1,0,KIN,selected,transfer contact
+30_09_20_D.pk2,7160,12000,102000,filter,0,1,0,KIN,pa,forward path without independent hold
+30_09_20_D.pk2,7160,12000,102100,filter,0,1,0,KIN,pa,forward path without independent hold
+30_09_20_D.pk2,7160,12000,102600,L,0,1,0,KIN,pa,forward path without independent hold
+30_09_20_D.pk2,7160,12000,102900,C,0,1,0,KIN,pa,forward path without independent hold
+30_09_20_D.pk2,7160,12000,118000,KIN,1,1,1,KIN,selected,transfer contact
+30_09_20_D.pk2,14060,3000,93500,KIN,0,1,0,KIN,selected,transfer contact
+30_09_20_D.pk2,14060,3000,102000,filter,0,1,0,-,none,contact position unconfirmed
+30_09_20_D.pk2,14060,3000,102100,filter,0,1,0,-,none,contact position unconfirmed
+30_09_20_D.pk2,14060,3000,102600,L,0,1,0,-,none,contact position unconfirmed
+30_09_20_D.pk2,14060,3000,102800,side,0,1,0,-,none,contact position unconfirmed
+30_09_20_D.pk2,14060,3000,102900,C,0,1,0,-,none,contact position unconfirmed
+30_09_20_D.pk2,14060,3000,118000,KIN,1,1,1,KIN,selected,transfer contact
+30_09_20_D.pk2,14060,6000,93500,KIN,0,1,0,KIN,selected,transfer contact
+30_09_20_D.pk2,14060,6000,102000,filter,0,1,0,-,none,contact position unconfirmed
+30_09_20_D.pk2,14060,6000,102100,filter,0,1,0,-,none,contact position unconfirmed
+30_09_20_D.pk2,14060,6000,102600,L,0,1,0,-,none,contact position unconfirmed
+30_09_20_D.pk2,14060,6000,102800,side,0,1,0,-,none,contact position unconfirmed
+30_09_20_D.pk2,14060,6000,102900,C,0,1,0,-,none,contact position unconfirmed
+30_09_20_D.pk2,14060,6000,118000,KIN,1,1,1,KIN,selected,transfer contact
+30_09_20_D.pk2,14060,12000,93500,KIN,0,1,0,KIN,selected,transfer contact
+30_09_20_D.pk2,14060,12000,102000,filter,0,1,0,KIN,pa,forward path without independent hold
+30_09_20_D.pk2,14060,12000,102100,filter,0,1,0,KIN,pa,forward path without independent hold
+30_09_20_D.pk2,14060,12000,102600,L,0,1,0,KIN,pa,forward path without independent hold
+30_09_20_D.pk2,14060,12000,102800,side,0,1,0,KIN,pa,forward path without independent hold
+30_09_20_D.pk2,14060,12000,102900,C,0,1,0,KIN,pa,forward path without independent hold
+30_09_20_D.pk2,14060,12000,118000,KIN,1,1,1,KIN,selected,transfer contact
+02_12_20_C.pk2,7160,3000,93500,KIN,0,1,0,KIN,selected,transfer contact
+02_12_20_C.pk2,7160,3000,109500,filter,0,1,0,-,none,contact position unconfirmed
+02_12_20_C.pk2,7160,3000,109600,filter,0,1,0,-,none,contact position unconfirmed
+02_12_20_C.pk2,7160,3000,110100,L,0,1,0,-,none,contact position unconfirmed
+02_12_20_C.pk2,7160,3000,110400,C,0,1,0,-,none,contact position unconfirmed
+02_12_20_C.pk2,7160,3000,118000,KOUT,0,0,1,KOUT,bypass,transfer contact
+02_12_20_C.pk2,7160,3000,129500,KIN,1,1,1,KIN+KOUT,selected,transfer contact
+02_12_20_C.pk2,7160,3000,129500,KOUT,1,1,1,KIN+KOUT,bypass+pa,transfer contact
+02_12_20_C.pk2,7160,6000,93500,KIN,0,1,0,KIN,selected,transfer contact
+02_12_20_C.pk2,7160,6000,109500,filter,0,1,0,-,none,contact position unconfirmed
+02_12_20_C.pk2,7160,6000,109600,filter,0,1,0,-,none,contact position unconfirmed
+02_12_20_C.pk2,7160,6000,110100,L,0,1,0,-,none,contact position unconfirmed
+02_12_20_C.pk2,7160,6000,110400,C,0,1,0,-,none,contact position unconfirmed
+02_12_20_C.pk2,7160,6000,118000,KOUT,0,0,1,KOUT,bypass,transfer contact
+02_12_20_C.pk2,7160,6000,129500,KIN,1,1,1,KIN+KOUT,selected,transfer contact
+02_12_20_C.pk2,7160,6000,129500,KOUT,1,1,1,KIN+KOUT,bypass+pa,transfer contact
+02_12_20_C.pk2,7160,12000,93500,KIN,0,1,0,KIN,selected,transfer contact
+02_12_20_C.pk2,7160,12000,109500,filter,0,1,0,KOUT,none,contact position unconfirmed
+02_12_20_C.pk2,7160,12000,109600,filter,0,1,0,KOUT,none,contact position unconfirmed
+02_12_20_C.pk2,7160,12000,110100,L,0,1,0,KOUT,bypass,forward path without independent hold
+02_12_20_C.pk2,7160,12000,110400,C,0,1,0,KOUT,bypass,forward path without independent hold
+02_12_20_C.pk2,7160,12000,118000,KOUT,0,0,1,KIN+KOUT,bypass+pa,transfer contact
+02_12_20_C.pk2,7160,12000,129500,KIN,1,1,1,KIN+KOUT,selected,transfer contact
+02_12_20_C.pk2,7160,12000,129500,KOUT,1,1,1,KIN+KOUT,bypass+pa,transfer contact
+02_12_20_C.pk2,14060,3000,93500,KIN,0,1,0,KIN,selected,transfer contact
+02_12_20_C.pk2,14060,3000,109500,filter,0,1,0,-,none,contact position unconfirmed
+02_12_20_C.pk2,14060,3000,109600,filter,0,1,0,-,none,contact position unconfirmed
+02_12_20_C.pk2,14060,3000,110100,L,0,1,0,-,none,contact position unconfirmed
+02_12_20_C.pk2,14060,3000,110300,side,0,1,0,-,none,contact position unconfirmed
+02_12_20_C.pk2,14060,3000,110400,C,0,1,0,-,none,contact position unconfirmed
+02_12_20_C.pk2,14060,3000,118000,KOUT,0,0,1,KOUT,bypass,transfer contact
+02_12_20_C.pk2,14060,3000,129500,KIN,1,1,1,KIN+KOUT,selected,transfer contact
+02_12_20_C.pk2,14060,3000,129500,KOUT,1,1,1,KIN+KOUT,bypass+pa,transfer contact
+02_12_20_C.pk2,14060,6000,93500,KIN,0,1,0,KIN,selected,transfer contact
+02_12_20_C.pk2,14060,6000,109500,filter,0,1,0,-,none,contact position unconfirmed
+02_12_20_C.pk2,14060,6000,109600,filter,0,1,0,-,none,contact position unconfirmed
+02_12_20_C.pk2,14060,6000,110100,L,0,1,0,-,none,contact position unconfirmed
+02_12_20_C.pk2,14060,6000,110300,side,0,1,0,-,none,contact position unconfirmed
+02_12_20_C.pk2,14060,6000,110400,C,0,1,0,-,none,contact position unconfirmed
+02_12_20_C.pk2,14060,6000,118000,KOUT,0,0,1,KOUT,bypass,transfer contact
+02_12_20_C.pk2,14060,6000,129500,KIN,1,1,1,KIN+KOUT,selected,transfer contact
+02_12_20_C.pk2,14060,6000,129500,KOUT,1,1,1,KIN+KOUT,bypass+pa,transfer contact
+02_12_20_C.pk2,14060,12000,93500,KIN,0,1,0,KIN,selected,transfer contact
+02_12_20_C.pk2,14060,12000,109500,filter,0,1,0,KOUT,none,contact position unconfirmed
+02_12_20_C.pk2,14060,12000,109600,filter,0,1,0,KOUT,none,contact position unconfirmed
+02_12_20_C.pk2,14060,12000,110100,L,0,1,0,KOUT,bypass,forward path without independent hold
+02_12_20_C.pk2,14060,12000,110300,side,0,1,0,KOUT,bypass,forward path without independent hold
+02_12_20_C.pk2,14060,12000,110400,C,0,1,0,KOUT,bypass,forward path without independent hold
+02_12_20_C.pk2,14060,12000,118000,KOUT,0,0,1,KIN+KOUT,bypass+pa,transfer contact
+02_12_20_C.pk2,14060,12000,129500,KIN,1,1,1,KIN+KOUT,selected,transfer contact
+02_12_20_C.pk2,14060,12000,129500,KOUT,1,1,1,KIN+KOUT,bypass+pa,transfer contact
+09_03_21_A.pk2,7160,3000,92500,KIN,0,1,0,KIN,selected,transfer contact
+09_03_21_A.pk2,7160,3000,106100,L,0,1,0,-,none,contact position unconfirmed
+09_03_21_A.pk2,7160,3000,106400,C,0,1,0,-,none,contact position unconfirmed
+09_03_21_A.pk2,7160,3000,117000,KOUT,0,0,1,KOUT,bypass,transfer contact
+09_03_21_A.pk2,7160,3000,168500,KIN,1,1,1,KIN+KOUT,selected,transfer contact
+09_03_21_A.pk2,7160,3000,168500,KOUT,1,1,1,KIN+KOUT,bypass+pa,transfer contact
+09_03_21_A.pk2,7160,6000,92500,KIN,0,1,0,KIN,selected,transfer contact
+09_03_21_A.pk2,7160,6000,106100,L,0,1,0,-,none,contact position unconfirmed
+09_03_21_A.pk2,7160,6000,106400,C,0,1,0,-,none,contact position unconfirmed
+09_03_21_A.pk2,7160,6000,117000,KOUT,0,0,1,KOUT,bypass,transfer contact
+09_03_21_A.pk2,7160,6000,168500,KIN,1,1,1,KIN+KOUT,selected,transfer contact
+09_03_21_A.pk2,7160,6000,168500,KOUT,1,1,1,KIN+KOUT,bypass+pa,transfer contact
+09_03_21_A.pk2,7160,12000,92500,KIN,0,1,0,KIN,selected,transfer contact
+09_03_21_A.pk2,7160,12000,106100,L,0,1,0,KOUT,bypass,forward path without independent hold
+09_03_21_A.pk2,7160,12000,106400,C,0,1,0,KOUT,bypass,forward path without independent hold
+09_03_21_A.pk2,7160,12000,117000,KOUT,0,0,1,KOUT,bypass,transfer contact
+09_03_21_A.pk2,7160,12000,168500,KIN,1,1,1,KIN+KOUT,selected,transfer contact
+09_03_21_A.pk2,7160,12000,168500,KOUT,1,1,1,KIN+KOUT,bypass+pa,transfer contact
+09_03_21_A.pk2,14060,3000,97000,KIN,0,1,0,KIN,selected,transfer contact
+09_03_21_A.pk2,14060,3000,105600,filter,0,1,0,-,none,contact position unconfirmed
+09_03_21_A.pk2,14060,3000,106100,L,0,1,0,-,none,contact position unconfirmed
+09_03_21_A.pk2,14060,3000,106400,C,0,1,0,-,none,contact position unconfirmed
+09_03_21_A.pk2,14060,3000,106400,side,0,1,0,-,none,contact position unconfirmed
+09_03_21_A.pk2,14060,3000,121500,KOUT,0,0,1,KOUT,bypass,transfer contact
+09_03_21_A.pk2,14060,3000,173000,KIN,1,1,1,KIN+KOUT,selected,transfer contact
+09_03_21_A.pk2,14060,3000,173000,KOUT,1,1,1,KIN+KOUT,bypass+pa,transfer contact
+09_03_21_A.pk2,14060,6000,97000,KIN,0,1,0,KIN,selected,transfer contact
+09_03_21_A.pk2,14060,6000,105600,filter,0,1,0,-,none,contact position unconfirmed
+09_03_21_A.pk2,14060,6000,106100,L,0,1,0,-,none,contact position unconfirmed
+09_03_21_A.pk2,14060,6000,106400,C,0,1,0,-,none,contact position unconfirmed
+09_03_21_A.pk2,14060,6000,106400,side,0,1,0,-,none,contact position unconfirmed
+09_03_21_A.pk2,14060,6000,121500,KOUT,0,0,1,KOUT,bypass,transfer contact
+09_03_21_A.pk2,14060,6000,173000,KIN,1,1,1,KIN+KOUT,selected,transfer contact
+09_03_21_A.pk2,14060,6000,173000,KOUT,1,1,1,KIN+KOUT,bypass+pa,transfer contact
+09_03_21_A.pk2,14060,12000,97000,KIN,0,1,0,KIN,selected,transfer contact
+09_03_21_A.pk2,14060,12000,105600,filter,0,1,0,KIN,pa,forward path without independent hold
+09_03_21_A.pk2,14060,12000,106100,L,0,1,0,KIN,pa,forward path without independent hold
+09_03_21_A.pk2,14060,12000,106400,C,0,1,0,KIN,pa,forward path without independent hold
+09_03_21_A.pk2,14060,12000,106400,side,0,1,0,KIN,pa,forward path without independent hold
+09_03_21_A.pk2,14060,12000,121500,KOUT,0,0,1,KOUT,bypass,transfer contact
+09_03_21_A.pk2,14060,12000,173000,KIN,1,1,1,KIN+KOUT,selected,transfer contact
+09_03_21_A.pk2,14060,12000,173000,KOUT,1,1,1,KIN+KOUT,bypass+pa,transfer contact
+09_11_21_C_V3.pk2,7160,3000,187000,KIN,0,1,0,KIN,selected,transfer contact
+09_11_21_C_V3.pk2,7160,3000,196000,KOUT,0,0,1,KOUT,bypass,transfer contact
+09_11_21_C_V3.pk2,7160,3000,201300,L,0,0,1,-,bypass,forward path without independent hold
+09_11_21_C_V3.pk2,7160,3000,201700,C,0,0,1,-,bypass,forward path without independent hold
+09_11_21_C_V3.pk2,7160,3000,263000,KOUT,0,1,1,KIN+KOUT,bypass+pa,transfer contact
+09_11_21_C_V3.pk2,7160,3000,265000,KIN,1,1,1,KIN+KOUT,selected,transfer contact
+09_11_21_C_V3.pk2,7160,6000,187000,KIN,0,1,0,KIN,selected,transfer contact
+09_11_21_C_V3.pk2,7160,6000,196000,KOUT,0,0,1,KOUT,bypass,transfer contact
+09_11_21_C_V3.pk2,7160,6000,201300,L,0,0,1,KOUT,bypass,forward path without independent hold
+09_11_21_C_V3.pk2,7160,6000,201700,C,0,0,1,KOUT,bypass,forward path without independent hold
+09_11_21_C_V3.pk2,7160,6000,263000,KOUT,0,1,1,KIN+KOUT,bypass+pa,transfer contact
+09_11_21_C_V3.pk2,7160,6000,265000,KIN,1,1,1,KIN+KOUT,selected,transfer contact
+09_11_21_C_V3.pk2,7160,12000,187000,KIN,0,1,0,KIN+KOUT,selected,transfer contact
+09_11_21_C_V3.pk2,7160,12000,196000,KOUT,0,0,1,KIN+KOUT,bypass+pa,transfer contact
+09_11_21_C_V3.pk2,7160,12000,201300,L,0,0,1,KOUT,bypass,forward path without independent hold
+09_11_21_C_V3.pk2,7160,12000,201700,C,0,0,1,KOUT,bypass,forward path without independent hold
+09_11_21_C_V3.pk2,7160,12000,263000,KOUT,0,1,1,KIN+KOUT,bypass+pa,transfer contact
+09_11_21_C_V3.pk2,7160,12000,265000,KIN,1,1,1,KIN+KOUT,selected,transfer contact
+09_11_21_C_V3.pk2,14060,3000,187000,KIN,0,1,0,KIN,selected,transfer contact
+09_11_21_C_V3.pk2,14060,3000,196000,KOUT,0,0,1,KOUT,bypass,transfer contact
+09_11_21_C_V3.pk2,14060,3000,200600,filter,0,0,1,-,none,contact position unconfirmed
+09_11_21_C_V3.pk2,14060,3000,201300,L,0,0,1,-,bypass,forward path without independent hold
+09_11_21_C_V3.pk2,14060,3000,201600,side,0,0,1,-,bypass,forward path without independent hold
+09_11_21_C_V3.pk2,14060,3000,201700,C,0,0,1,-,bypass,forward path without independent hold
+09_11_21_C_V3.pk2,14060,3000,263000,KOUT,0,1,1,KIN+KOUT,bypass+pa,transfer contact
+09_11_21_C_V3.pk2,14060,3000,265000,KIN,1,1,1,KIN+KOUT,selected,transfer contact
+09_11_21_C_V3.pk2,14060,6000,187000,KIN,0,1,0,KIN,selected,transfer contact
+09_11_21_C_V3.pk2,14060,6000,196000,KOUT,0,0,1,KOUT,bypass,transfer contact
+09_11_21_C_V3.pk2,14060,6000,200600,filter,0,0,1,KOUT,none,contact position unconfirmed
+09_11_21_C_V3.pk2,14060,6000,201300,L,0,0,1,KOUT,bypass,forward path without independent hold
+09_11_21_C_V3.pk2,14060,6000,201600,side,0,0,1,KOUT,bypass,forward path without independent hold
+09_11_21_C_V3.pk2,14060,6000,201700,C,0,0,1,KOUT,bypass,forward path without independent hold
+09_11_21_C_V3.pk2,14060,6000,263000,KOUT,0,1,1,KIN+KOUT,bypass+pa,transfer contact
+09_11_21_C_V3.pk2,14060,6000,265000,KIN,1,1,1,KIN+KOUT,selected,transfer contact
+09_11_21_C_V3.pk2,14060,12000,187000,KIN,0,1,0,KIN+KOUT,selected,transfer contact
+09_11_21_C_V3.pk2,14060,12000,196000,KOUT,0,0,1,KIN+KOUT,bypass+pa,transfer contact
+09_11_21_C_V3.pk2,14060,12000,200600,filter,0,0,1,KOUT,none,contact position unconfirmed
+09_11_21_C_V3.pk2,14060,12000,201300,L,0,0,1,KOUT,bypass,forward path without independent hold
+09_11_21_C_V3.pk2,14060,12000,201600,side,0,0,1,KOUT,bypass,forward path without independent hold
+09_11_21_C_V3.pk2,14060,12000,201700,C,0,0,1,KOUT,bypass,forward path without independent hold
+09_11_21_C_V3.pk2,14060,12000,263000,KOUT,0,1,1,KIN+KOUT,bypass+pa,transfer contact
+09_11_21_C_V3.pk2,14060,12000,265000,KIN,1,1,1,KIN+KOUT,selected,transfer contact
+21_09_22_A_V3.pk2,7160,3000,100200,L,1,1,1,-,pa,forward path without independent hold
+21_09_22_A_V3.pk2,7160,3000,100600,C,1,1,1,-,pa,forward path without independent hold
+21_09_22_A_V3.pk2,7160,6000,100200,L,1,1,1,-,pa,forward path without independent hold
+21_09_22_A_V3.pk2,7160,6000,100600,C,1,1,1,-,pa,forward path without independent hold
+21_09_22_A_V3.pk2,7160,12000,100200,L,1,1,1,-,pa,forward path without independent hold
+21_09_22_A_V3.pk2,7160,12000,100600,C,1,1,1,-,pa,forward path without independent hold
+21_09_22_A_V3.pk2,14060,3000,99500,filter,1,1,1,-,pa,forward path without independent hold
+21_09_22_A_V3.pk2,14060,3000,100200,L,1,1,1,-,pa,forward path without independent hold
+21_09_22_A_V3.pk2,14060,3000,100500,side,1,1,1,-,pa,forward path without independent hold
+21_09_22_A_V3.pk2,14060,3000,100600,C,1,1,1,-,pa,forward path without independent hold
+21_09_22_A_V3.pk2,14060,6000,99500,filter,1,1,1,-,pa,forward path without independent hold
+21_09_22_A_V3.pk2,14060,6000,100200,L,1,1,1,-,pa,forward path without independent hold
+21_09_22_A_V3.pk2,14060,6000,100500,side,1,1,1,-,pa,forward path without independent hold
+21_09_22_A_V3.pk2,14060,6000,100600,C,1,1,1,-,pa,forward path without independent hold
+21_09_22_A_V3.pk2,14060,12000,99500,filter,1,1,1,-,pa,forward path without independent hold
+21_09_22_A_V3.pk2,14060,12000,100200,L,1,1,1,-,pa,forward path without independent hold
+21_09_22_A_V3.pk2,14060,12000,100500,side,1,1,1,-,pa,forward path without independent hold
+21_09_22_A_V3.pk2,14060,12000,100600,C,1,1,1,-,pa,forward path without independent hold
+19_09_23_A_V3.pk2,7160,3000,220200,L,1,1,0,-,pa,forward path without independent hold
+19_09_23_A_V3.pk2,7160,3000,220600,C,1,1,0,-,pa,forward path without independent hold
+19_09_23_A_V3.pk2,7160,6000,220200,L,1,1,0,-,pa,forward path without independent hold
+19_09_23_A_V3.pk2,7160,6000,220600,C,1,1,0,-,pa,forward path without independent hold
+19_09_23_A_V3.pk2,7160,12000,220200,L,1,1,0,-,pa,forward path without independent hold
+19_09_23_A_V3.pk2,7160,12000,220600,C,1,1,0,-,pa,forward path without independent hold
+19_09_23_A_V3.pk2,14060,3000,241500,filter,1,1,0,-,pa,forward path without independent hold
+19_09_23_A_V3.pk2,14060,3000,262000,filter,1,1,0,-,pa,forward path without independent hold
+19_09_23_A_V3.pk2,14060,3000,262700,L,1,1,0,-,pa,forward path without independent hold
+19_09_23_A_V3.pk2,14060,3000,263000,side,1,1,0,-,pa,forward path without independent hold
+19_09_23_A_V3.pk2,14060,3000,263100,C,1,1,0,-,pa,forward path without independent hold
+19_09_23_A_V3.pk2,14060,6000,241500,filter,1,1,0,-,pa,forward path without independent hold
+19_09_23_A_V3.pk2,14060,6000,262000,filter,1,1,0,-,pa,forward path without independent hold
+19_09_23_A_V3.pk2,14060,6000,262700,L,1,1,0,-,pa,forward path without independent hold
+19_09_23_A_V3.pk2,14060,6000,263000,side,1,1,0,-,pa,forward path without independent hold
+19_09_23_A_V3.pk2,14060,6000,263100,C,1,1,0,-,pa,forward path without independent hold
+19_09_23_A_V3.pk2,14060,12000,241500,filter,1,1,0,-,pa,forward path without independent hold
+19_09_23_A_V3.pk2,14060,12000,262000,filter,1,1,0,-,pa,forward path without independent hold
+19_09_23_A_V3.pk2,14060,12000,262700,L,1,1,0,-,pa,forward path without independent hold
+19_09_23_A_V3.pk2,14060,12000,263000,side,1,1,0,-,pa,forward path without independent hold
+19_09_23_A_V3.pk2,14060,12000,263100,C,1,1,0,-,pa,forward path without independent hold
+26_07_24_A_V3.pk2,7160,3000,220200,L,1,1,0,-,pa,forward path without independent hold
+26_07_24_A_V3.pk2,7160,3000,220600,C,1,1,0,-,pa,forward path without independent hold
+26_07_24_A_V3.pk2,7160,6000,220200,L,1,1,0,-,pa,forward path without independent hold
+26_07_24_A_V3.pk2,7160,6000,220600,C,1,1,0,-,pa,forward path without independent hold
+26_07_24_A_V3.pk2,7160,12000,220200,L,1,1,0,-,pa,forward path without independent hold
+26_07_24_A_V3.pk2,7160,12000,220600,C,1,1,0,-,pa,forward path without independent hold
+26_07_24_A_V3.pk2,14060,3000,241500,filter,1,1,0,-,pa,forward path without independent hold
+26_07_24_A_V3.pk2,14060,3000,262000,filter,1,1,0,-,pa,forward path without independent hold
+26_07_24_A_V3.pk2,14060,3000,262700,L,1,1,0,-,pa,forward path without independent hold
+26_07_24_A_V3.pk2,14060,3000,263000,side,1,1,0,-,pa,forward path without independent hold
+26_07_24_A_V3.pk2,14060,3000,263100,C,1,1,0,-,pa,forward path without independent hold
+26_07_24_A_V3.pk2,14060,6000,241500,filter,1,1,0,-,pa,forward path without independent hold
+26_07_24_A_V3.pk2,14060,6000,262000,filter,1,1,0,-,pa,forward path without independent hold
+26_07_24_A_V3.pk2,14060,6000,262700,L,1,1,0,-,pa,forward path without independent hold
+26_07_24_A_V3.pk2,14060,6000,263000,side,1,1,0,-,pa,forward path without independent hold
+26_07_24_A_V3.pk2,14060,6000,263100,C,1,1,0,-,pa,forward path without independent hold
+26_07_24_A_V3.pk2,14060,12000,241500,filter,1,1,0,-,pa,forward path without independent hold
+26_07_24_A_V3.pk2,14060,12000,262000,filter,1,1,0,-,pa,forward path without independent hold
+26_07_24_A_V3.pk2,14060,12000,262700,L,1,1,0,-,pa,forward path without independent hold
+26_07_24_A_V3.pk2,14060,12000,263000,side,1,1,0,-,pa,forward path without independent hold
+26_07_24_A_V3.pk2,14060,12000,263100,C,1,1,0,-,pa,forward path without independent hold
+22_10_24_A_V3.pk2,7160,3000,220200,L,1,1,0,-,pa,forward path without independent hold
+22_10_24_A_V3.pk2,7160,3000,220600,C,1,1,0,-,pa,forward path without independent hold
+22_10_24_A_V3.pk2,7160,6000,220200,L,1,1,0,-,pa,forward path without independent hold
+22_10_24_A_V3.pk2,7160,6000,220600,C,1,1,0,-,pa,forward path without independent hold
+22_10_24_A_V3.pk2,7160,12000,220200,L,1,1,0,-,pa,forward path without independent hold
+22_10_24_A_V3.pk2,7160,12000,220600,C,1,1,0,-,pa,forward path without independent hold
+22_10_24_A_V3.pk2,14060,3000,241500,filter,1,1,0,-,pa,forward path without independent hold
+22_10_24_A_V3.pk2,14060,3000,262000,filter,1,1,0,-,pa,forward path without independent hold
+22_10_24_A_V3.pk2,14060,3000,262700,L,1,1,0,-,pa,forward path without independent hold
+22_10_24_A_V3.pk2,14060,3000,263000,side,1,1,0,-,pa,forward path without independent hold
+22_10_24_A_V3.pk2,14060,3000,263100,C,1,1,0,-,pa,forward path without independent hold
+22_10_24_A_V3.pk2,14060,6000,241500,filter,1,1,0,-,pa,forward path without independent hold
+22_10_24_A_V3.pk2,14060,6000,262000,filter,1,1,0,-,pa,forward path without independent hold
+22_10_24_A_V3.pk2,14060,6000,262700,L,1,1,0,-,pa,forward path without independent hold
+22_10_24_A_V3.pk2,14060,6000,263000,side,1,1,0,-,pa,forward path without independent hold
+22_10_24_A_V3.pk2,14060,6000,263100,C,1,1,0,-,pa,forward path without independent hold
+22_10_24_A_V3.pk2,14060,12000,241500,filter,1,1,0,-,pa,forward path without independent hold
+22_10_24_A_V3.pk2,14060,12000,262000,filter,1,1,0,-,pa,forward path without independent hold
+22_10_24_A_V3.pk2,14060,12000,262700,L,1,1,0,-,pa,forward path without independent hold
+22_10_24_A_V3.pk2,14060,12000,263000,side,1,1,0,-,pa,forward path without independent hold
+22_10_24_A_V3.pk2,14060,12000,263100,C,1,1,0,-,pa,forward path without independent hold
+29_07_19_A.pk3,7160,3000,114400,L,1,1,1,-,pa,forward path without independent hold
+29_07_19_A.pk3,7160,3000,114700,C,1,1,1,-,pa,forward path without independent hold
+29_07_19_A.pk3,7160,6000,114400,L,1,1,1,-,pa,forward path without independent hold
+29_07_19_A.pk3,7160,6000,114700,C,1,1,1,-,pa,forward path without independent hold
+29_07_19_A.pk3,7160,12000,114400,L,1,1,1,-,pa,forward path without independent hold
+29_07_19_A.pk3,7160,12000,114700,C,1,1,1,-,pa,forward path without independent hold
+29_07_19_A.pk3,14060,3000,118500,filter,1,1,1,-,pa,forward path without independent hold
+29_07_19_A.pk3,14060,3000,118900,L,1,1,1,-,pa,forward path without independent hold
+29_07_19_A.pk3,14060,3000,119200,C,1,1,1,-,pa,forward path without independent hold
+29_07_19_A.pk3,14060,3000,119200,side,1,1,1,-,pa,forward path without independent hold
+29_07_19_A.pk3,14060,6000,118500,filter,1,1,1,-,pa,forward path without independent hold
+29_07_19_A.pk3,14060,6000,118900,L,1,1,1,-,pa,forward path without independent hold
+29_07_19_A.pk3,14060,6000,119200,C,1,1,1,-,pa,forward path without independent hold
+29_07_19_A.pk3,14060,6000,119200,side,1,1,1,-,pa,forward path without independent hold
+29_07_19_A.pk3,14060,12000,118500,filter,1,1,1,-,pa,forward path without independent hold
+29_07_19_A.pk3,14060,12000,118900,L,1,1,1,-,pa,forward path without independent hold
+29_07_19_A.pk3,14060,12000,119200,C,1,1,1,-,pa,forward path without independent hold
+29_07_19_A.pk3,14060,12000,119200,side,1,1,1,-,pa,forward path without independent hold
+01_07_21_A.pk3,7160,3000,186500,KIN,0,1,0,KIN,selected,transfer contact
+01_07_21_A.pk3,7160,3000,200000,filter,0,1,0,-,none,contact position unconfirmed
+01_07_21_A.pk3,7160,3000,200100,filter,0,1,0,-,none,contact position unconfirmed
+01_07_21_A.pk3,7160,3000,200600,L,0,1,0,-,none,contact position unconfirmed
+01_07_21_A.pk3,7160,3000,200900,C,0,1,0,-,none,contact position unconfirmed
+01_07_21_A.pk3,7160,3000,211000,KOUT,0,0,1,KOUT,bypass,transfer contact
+01_07_21_A.pk3,7160,3000,262500,KIN,1,1,1,KIN+KOUT,selected,transfer contact
+01_07_21_A.pk3,7160,3000,262500,KOUT,1,1,1,KIN+KOUT,bypass+pa,transfer contact
+01_07_21_A.pk3,7160,6000,186500,KIN,0,1,0,KIN,selected,transfer contact
+01_07_21_A.pk3,7160,6000,200000,filter,0,1,0,-,none,contact position unconfirmed
+01_07_21_A.pk3,7160,6000,200100,filter,0,1,0,-,none,contact position unconfirmed
+01_07_21_A.pk3,7160,6000,200600,L,0,1,0,-,none,contact position unconfirmed
+01_07_21_A.pk3,7160,6000,200900,C,0,1,0,-,none,contact position unconfirmed
+01_07_21_A.pk3,7160,6000,211000,KOUT,0,0,1,KOUT,bypass,transfer contact
+01_07_21_A.pk3,7160,6000,262500,KIN,1,1,1,KIN+KOUT,selected,transfer contact
+01_07_21_A.pk3,7160,6000,262500,KOUT,1,1,1,KIN+KOUT,bypass+pa,transfer contact
+01_07_21_A.pk3,7160,12000,186500,KIN,0,1,0,KIN,selected,transfer contact
+01_07_21_A.pk3,7160,12000,200000,filter,0,1,0,KOUT,none,contact position unconfirmed
+01_07_21_A.pk3,7160,12000,200100,filter,0,1,0,KOUT,none,contact position unconfirmed
+01_07_21_A.pk3,7160,12000,200600,L,0,1,0,KOUT,bypass,forward path without independent hold
+01_07_21_A.pk3,7160,12000,200900,C,0,1,0,KOUT,bypass,forward path without independent hold
+01_07_21_A.pk3,7160,12000,211000,KOUT,0,0,1,KOUT,bypass,transfer contact
+01_07_21_A.pk3,7160,12000,262500,KIN,1,1,1,KIN+KOUT,selected,transfer contact
+01_07_21_A.pk3,7160,12000,262500,KOUT,1,1,1,KIN+KOUT,bypass+pa,transfer contact
+01_07_21_A.pk3,14060,3000,186500,KIN,0,1,0,KIN,selected,transfer contact
+01_07_21_A.pk3,14060,3000,200000,filter,0,1,0,-,none,contact position unconfirmed
+01_07_21_A.pk3,14060,3000,200100,filter,0,1,0,-,none,contact position unconfirmed
+01_07_21_A.pk3,14060,3000,200600,L,0,1,0,-,none,contact position unconfirmed
+01_07_21_A.pk3,14060,3000,200800,side,0,1,0,-,none,contact position unconfirmed
+01_07_21_A.pk3,14060,3000,200900,C,0,1,0,-,none,contact position unconfirmed
+01_07_21_A.pk3,14060,3000,211000,KOUT,0,0,1,KOUT,bypass,transfer contact
+01_07_21_A.pk3,14060,3000,262500,KIN,1,1,1,KIN+KOUT,selected,transfer contact
+01_07_21_A.pk3,14060,3000,262500,KOUT,1,1,1,KIN+KOUT,bypass+pa,transfer contact
+01_07_21_A.pk3,14060,6000,186500,KIN,0,1,0,KIN,selected,transfer contact
+01_07_21_A.pk3,14060,6000,200000,filter,0,1,0,-,none,contact position unconfirmed
+01_07_21_A.pk3,14060,6000,200100,filter,0,1,0,-,none,contact position unconfirmed
+01_07_21_A.pk3,14060,6000,200600,L,0,1,0,-,none,contact position unconfirmed
+01_07_21_A.pk3,14060,6000,200800,side,0,1,0,-,none,contact position unconfirmed
+01_07_21_A.pk3,14060,6000,200900,C,0,1,0,-,none,contact position unconfirmed
+01_07_21_A.pk3,14060,6000,211000,KOUT,0,0,1,KOUT,bypass,transfer contact
+01_07_21_A.pk3,14060,6000,262500,KIN,1,1,1,KIN+KOUT,selected,transfer contact
+01_07_21_A.pk3,14060,6000,262500,KOUT,1,1,1,KIN+KOUT,bypass+pa,transfer contact
+01_07_21_A.pk3,14060,12000,186500,KIN,0,1,0,KIN,selected,transfer contact
+01_07_21_A.pk3,14060,12000,200000,filter,0,1,0,KOUT,none,contact position unconfirmed
+01_07_21_A.pk3,14060,12000,200100,filter,0,1,0,KOUT,none,contact position unconfirmed
+01_07_21_A.pk3,14060,12000,200600,L,0,1,0,KOUT,bypass,forward path without independent hold
+01_07_21_A.pk3,14060,12000,200800,side,0,1,0,KOUT,bypass,forward path without independent hold
+01_07_21_A.pk3,14060,12000,200900,C,0,1,0,KOUT,bypass,forward path without independent hold
+01_07_21_A.pk3,14060,12000,211000,KOUT,0,0,1,KOUT,bypass,transfer contact
+01_07_21_A.pk3,14060,12000,262500,KIN,1,1,1,KIN+KOUT,selected,transfer contact
+01_07_21_A.pk3,14060,12000,262500,KOUT,1,1,1,KIN+KOUT,bypass+pa,transfer contact
+28_09_21_A_V3.pk3,7160,3000,187000,KIN,0,1,0,KIN,selected,transfer contact
+28_09_21_A_V3.pk3,7160,3000,201000,L,0,1,0,-,none,contact position unconfirmed
+28_09_21_A_V3.pk3,7160,3000,201400,C,0,1,0,-,none,contact position unconfirmed
+28_09_21_A_V3.pk3,7160,3000,211000,KOUT,0,0,1,KOUT,bypass,transfer contact
+28_09_21_A_V3.pk3,7160,3000,263000,KOUT,0,1,1,KIN+KOUT,bypass+pa,transfer contact
+28_09_21_A_V3.pk3,7160,3000,265000,KIN,1,1,1,KIN+KOUT,selected,transfer contact
+28_09_21_A_V3.pk3,7160,6000,187000,KIN,0,1,0,KIN,selected,transfer contact
+28_09_21_A_V3.pk3,7160,6000,201000,L,0,1,0,-,none,contact position unconfirmed
+28_09_21_A_V3.pk3,7160,6000,201400,C,0,1,0,-,none,contact position unconfirmed
+28_09_21_A_V3.pk3,7160,6000,211000,KOUT,0,0,1,KOUT,bypass,transfer contact
+28_09_21_A_V3.pk3,7160,6000,263000,KOUT,0,1,1,KIN+KOUT,bypass+pa,transfer contact
+28_09_21_A_V3.pk3,7160,6000,265000,KIN,1,1,1,KIN+KOUT,selected,transfer contact
+28_09_21_A_V3.pk3,7160,12000,187000,KIN,0,1,0,KIN,selected,transfer contact
+28_09_21_A_V3.pk3,7160,12000,201000,L,0,1,0,KOUT,bypass,forward path without independent hold
+28_09_21_A_V3.pk3,7160,12000,201400,C,0,1,0,KOUT,bypass,forward path without independent hold
+28_09_21_A_V3.pk3,7160,12000,211000,KOUT,0,0,1,KOUT,bypass,transfer contact
+28_09_21_A_V3.pk3,7160,12000,263000,KOUT,0,1,1,KIN+KOUT,bypass+pa,transfer contact
+28_09_21_A_V3.pk3,7160,12000,265000,KIN,1,1,1,KIN+KOUT,selected,transfer contact
+28_09_21_A_V3.pk3,14060,3000,187000,KIN,0,1,0,KIN,selected,transfer contact
+28_09_21_A_V3.pk3,14060,3000,200600,filter,0,1,0,-,none,contact position unconfirmed
+28_09_21_A_V3.pk3,14060,3000,201000,L,0,1,0,-,none,contact position unconfirmed
+28_09_21_A_V3.pk3,14060,3000,201300,side,0,1,0,-,none,contact position unconfirmed
+28_09_21_A_V3.pk3,14060,3000,201400,C,0,1,0,-,none,contact position unconfirmed
+28_09_21_A_V3.pk3,14060,3000,211000,KOUT,0,0,1,KOUT,bypass,transfer contact
+28_09_21_A_V3.pk3,14060,3000,263000,KOUT,0,1,1,KIN+KOUT,bypass+pa,transfer contact
+28_09_21_A_V3.pk3,14060,3000,265000,KIN,1,1,1,KIN+KOUT,selected,transfer contact
+28_09_21_A_V3.pk3,14060,6000,187000,KIN,0,1,0,KIN,selected,transfer contact
+28_09_21_A_V3.pk3,14060,6000,200600,filter,0,1,0,-,none,contact position unconfirmed
+28_09_21_A_V3.pk3,14060,6000,201000,L,0,1,0,-,none,contact position unconfirmed
+28_09_21_A_V3.pk3,14060,6000,201300,side,0,1,0,-,none,contact position unconfirmed
+28_09_21_A_V3.pk3,14060,6000,201400,C,0,1,0,-,none,contact position unconfirmed
+28_09_21_A_V3.pk3,14060,6000,211000,KOUT,0,0,1,KOUT,bypass,transfer contact
+28_09_21_A_V3.pk3,14060,6000,263000,KOUT,0,1,1,KIN+KOUT,bypass+pa,transfer contact
+28_09_21_A_V3.pk3,14060,6000,265000,KIN,1,1,1,KIN+KOUT,selected,transfer contact
+28_09_21_A_V3.pk3,14060,12000,187000,KIN,0,1,0,KIN,selected,transfer contact
+28_09_21_A_V3.pk3,14060,12000,200600,filter,0,1,0,KOUT,none,contact position unconfirmed
+28_09_21_A_V3.pk3,14060,12000,201000,L,0,1,0,KOUT,bypass,forward path without independent hold
+28_09_21_A_V3.pk3,14060,12000,201300,side,0,1,0,KOUT,bypass,forward path without independent hold
+28_09_21_A_V3.pk3,14060,12000,201400,C,0,1,0,KOUT,bypass,forward path without independent hold
+28_09_21_A_V3.pk3,14060,12000,211000,KOUT,0,0,1,KOUT,bypass,transfer contact
+28_09_21_A_V3.pk3,14060,12000,263000,KOUT,0,1,1,KIN+KOUT,bypass+pa,transfer contact
+28_09_21_A_V3.pk3,14060,12000,265000,KIN,1,1,1,KIN+KOUT,selected,transfer contact
+18_10_21_B_V3.pk3,7160,3000,187000,KIN,0,1,0,KIN,selected,transfer contact
+18_10_21_B_V3.pk3,7160,3000,196000,KOUT,0,0,1,KOUT,bypass,transfer contact
+18_10_21_B_V3.pk3,7160,3000,201000,L,0,0,1,-,bypass,forward path without independent hold
+18_10_21_B_V3.pk3,7160,3000,201300,C,0,0,1,-,bypass,forward path without independent hold
+18_10_21_B_V3.pk3,7160,3000,263000,KOUT,0,1,1,KIN+KOUT,bypass+pa,transfer contact
+18_10_21_B_V3.pk3,7160,3000,265000,KIN,1,1,1,KIN+KOUT,selected,transfer contact
+18_10_21_B_V3.pk3,7160,6000,187000,KIN,0,1,0,KIN,selected,transfer contact
+18_10_21_B_V3.pk3,7160,6000,196000,KOUT,0,0,1,KOUT,bypass,transfer contact
+18_10_21_B_V3.pk3,7160,6000,201000,L,0,0,1,KOUT,bypass,forward path without independent hold
+18_10_21_B_V3.pk3,7160,6000,201300,C,0,0,1,KOUT,bypass,forward path without independent hold
+18_10_21_B_V3.pk3,7160,6000,263000,KOUT,0,1,1,KIN+KOUT,bypass+pa,transfer contact
+18_10_21_B_V3.pk3,7160,6000,265000,KIN,1,1,1,KIN+KOUT,selected,transfer contact
+18_10_21_B_V3.pk3,7160,12000,187000,KIN,0,1,0,KIN+KOUT,selected,transfer contact
+18_10_21_B_V3.pk3,7160,12000,196000,KOUT,0,0,1,KIN+KOUT,bypass+pa,transfer contact
+18_10_21_B_V3.pk3,7160,12000,201000,L,0,0,1,KOUT,bypass,forward path without independent hold
+18_10_21_B_V3.pk3,7160,12000,201300,C,0,0,1,KOUT,bypass,forward path without independent hold
+18_10_21_B_V3.pk3,7160,12000,263000,KOUT,0,1,1,KIN+KOUT,bypass+pa,transfer contact
+18_10_21_B_V3.pk3,7160,12000,265000,KIN,1,1,1,KIN+KOUT,selected,transfer contact
+18_10_21_B_V3.pk3,14060,3000,187000,KIN,0,1,0,KIN,selected,transfer contact
+18_10_21_B_V3.pk3,14060,3000,196000,KOUT,0,0,1,KOUT,bypass,transfer contact
+18_10_21_B_V3.pk3,14060,3000,200600,filter,0,0,1,-,none,contact position unconfirmed
+18_10_21_B_V3.pk3,14060,3000,201000,L,0,0,1,-,bypass,forward path without independent hold
+18_10_21_B_V3.pk3,14060,3000,201300,C,0,0,1,-,bypass,forward path without independent hold
+18_10_21_B_V3.pk3,14060,3000,201300,side,0,0,1,-,bypass,forward path without independent hold
+18_10_21_B_V3.pk3,14060,3000,263000,KOUT,0,1,1,KIN+KOUT,bypass+pa,transfer contact
+18_10_21_B_V3.pk3,14060,3000,265000,KIN,1,1,1,KIN+KOUT,selected,transfer contact
+18_10_21_B_V3.pk3,14060,6000,187000,KIN,0,1,0,KIN,selected,transfer contact
+18_10_21_B_V3.pk3,14060,6000,196000,KOUT,0,0,1,KOUT,bypass,transfer contact
+18_10_21_B_V3.pk3,14060,6000,200600,filter,0,0,1,KOUT,none,contact position unconfirmed
+18_10_21_B_V3.pk3,14060,6000,201000,L,0,0,1,KOUT,bypass,forward path without independent hold
+18_10_21_B_V3.pk3,14060,6000,201300,C,0,0,1,KOUT,bypass,forward path without independent hold
+18_10_21_B_V3.pk3,14060,6000,201300,side,0,0,1,KOUT,bypass,forward path without independent hold
+18_10_21_B_V3.pk3,14060,6000,263000,KOUT,0,1,1,KIN+KOUT,bypass+pa,transfer contact
+18_10_21_B_V3.pk3,14060,6000,265000,KIN,1,1,1,KIN+KOUT,selected,transfer contact
+18_10_21_B_V3.pk3,14060,12000,187000,KIN,0,1,0,KIN+KOUT,selected,transfer contact
+18_10_21_B_V3.pk3,14060,12000,196000,KOUT,0,0,1,KIN+KOUT,bypass+pa,transfer contact
+18_10_21_B_V3.pk3,14060,12000,200600,filter,0,0,1,KOUT,none,contact position unconfirmed
+18_10_21_B_V3.pk3,14060,12000,201000,L,0,0,1,KOUT,bypass,forward path without independent hold
+18_10_21_B_V3.pk3,14060,12000,201300,C,0,0,1,KOUT,bypass,forward path without independent hold
+18_10_21_B_V3.pk3,14060,12000,201300,side,0,0,1,KOUT,bypass,forward path without independent hold
+18_10_21_B_V3.pk3,14060,12000,263000,KOUT,0,1,1,KIN+KOUT,bypass+pa,transfer contact
+18_10_21_B_V3.pk3,14060,12000,265000,KIN,1,1,1,KIN+KOUT,selected,transfer contact
+17_05_11_A.pk1,7160,3000,135700,L,1,1,1,-,pa,forward path without independent hold
+17_05_11_A.pk1,7160,3000,136000,C,1,1,1,-,pa,forward path without independent hold
+17_05_11_A.pk1,7160,6000,135700,L,1,1,1,-,pa,forward path without independent hold
+17_05_11_A.pk1,7160,6000,136000,C,1,1,1,-,pa,forward path without independent hold
+17_05_11_A.pk1,7160,12000,135700,L,1,1,1,-,pa,forward path without independent hold
+17_05_11_A.pk1,7160,12000,136000,C,1,1,1,-,pa,forward path without independent hold
+17_05_11_A.pk1,14060,3000,135500,filter,1,1,1,-,pa,forward path without independent hold
+17_05_11_A.pk1,14060,3000,135700,L,1,1,1,-,pa,forward path without independent hold
+17_05_11_A.pk1,14060,3000,136000,C,1,1,1,-,pa,forward path without independent hold
+17_05_11_A.pk1,14060,3000,136100,side,1,1,1,-,pa,forward path without independent hold
+17_05_11_A.pk1,14060,6000,135500,filter,1,1,1,-,pa,forward path without independent hold
+17_05_11_A.pk1,14060,6000,135700,L,1,1,1,-,pa,forward path without independent hold
+17_05_11_A.pk1,14060,6000,136000,C,1,1,1,-,pa,forward path without independent hold
+17_05_11_A.pk1,14060,6000,136100,side,1,1,1,-,pa,forward path without independent hold
+17_05_11_A.pk1,14060,12000,135500,filter,1,1,1,-,pa,forward path without independent hold
+17_05_11_A.pk1,14060,12000,135700,L,1,1,1,-,pa,forward path without independent hold
+17_05_11_A.pk1,14060,12000,136000,C,1,1,1,-,pa,forward path without independent hold
+17_05_11_A.pk1,14060,12000,136100,side,1,1,1,-,pa,forward path without independent hold
+08_06_26_A_T.pk5,14060,3000,241500,filter,1,1,1,-,pa,forward path without independent hold
+08_06_26_A_T.pk5,14060,3000,262000,filter,1,1,1,-,pa,forward path without independent hold
+08_06_26_A_T.pk5,14060,6000,241500,filter,1,1,1,-,pa,forward path without independent hold
+08_06_26_A_T.pk5,14060,6000,262000,filter,1,1,1,-,pa,forward path without independent hold
+08_06_26_A_T.pk5,14060,12000,241500,filter,1,1,1,-,pa,forward path without independent hold
+08_06_26_A_T.pk5,14060,12000,262000,filter,1,1,1,-,pa,forward path without independent hold
+16_03_16_A_3s.pk1,7160,3000,142100,L,1,1,1,-,pa,forward path without independent hold
+16_03_16_A_3s.pk1,7160,3000,153200,C,1,1,1,-,pa,forward path without independent hold
+16_03_16_A_3s.pk1,7160,6000,142100,L,1,1,1,-,pa,forward path without independent hold
+16_03_16_A_3s.pk1,7160,6000,153200,C,1,1,1,-,pa,forward path without independent hold
+16_03_16_A_3s.pk1,7160,12000,142100,L,1,1,1,-,pa,forward path without independent hold
+16_03_16_A_3s.pk1,7160,12000,153200,C,1,1,1,-,pa,forward path without independent hold
+16_03_16_A_3s.pk1,14060,3000,113500,filter,1,1,1,-,pa,forward path without independent hold
+16_03_16_A_3s.pk1,14060,3000,146100,L,1,1,1,-,pa,forward path without independent hold
+16_03_16_A_3s.pk1,14060,3000,157200,C,1,1,1,-,pa,forward path without independent hold
+16_03_16_A_3s.pk1,14060,3000,168000,side,1,1,1,-,pa,forward path without independent hold
+16_03_16_A_3s.pk1,14060,6000,113500,filter,1,1,1,-,pa,forward path without independent hold
+16_03_16_A_3s.pk1,14060,6000,146100,L,1,1,1,-,pa,forward path without independent hold
+16_03_16_A_3s.pk1,14060,6000,157200,C,1,1,1,-,pa,forward path without independent hold
+16_03_16_A_3s.pk1,14060,6000,168000,side,1,1,1,-,pa,forward path without independent hold
+16_03_16_A_3s.pk1,14060,12000,113500,filter,1,1,1,-,pa,forward path without independent hold
+16_03_16_A_3s.pk1,14060,12000,146100,L,1,1,1,-,pa,forward path without independent hold
+16_03_16_A_3s.pk1,14060,12000,157200,C,1,1,1,-,pa,forward path without independent hold
+16_03_16_A_3s.pk1,14060,12000,168000,side,1,1,1,-,pa,forward path without independent hold
+11_10_17_C_3s.pk1,7160,3000,142100,L,1,1,1,-,pa,forward path without independent hold
+11_10_17_C_3s.pk1,7160,3000,153200,C,1,1,1,-,pa,forward path without independent hold
+11_10_17_C_3s.pk1,7160,6000,142100,L,1,1,1,-,pa,forward path without independent hold
+11_10_17_C_3s.pk1,7160,6000,153200,C,1,1,1,-,pa,forward path without independent hold
+11_10_17_C_3s.pk1,7160,12000,142100,L,1,1,1,-,pa,forward path without independent hold
+11_10_17_C_3s.pk1,7160,12000,153200,C,1,1,1,-,pa,forward path without independent hold
+11_10_17_C_3s.pk1,14060,3000,113500,filter,1,1,1,-,pa,forward path without independent hold
+11_10_17_C_3s.pk1,14060,3000,146100,L,1,1,1,-,pa,forward path without independent hold
+11_10_17_C_3s.pk1,14060,3000,157200,C,1,1,1,-,pa,forward path without independent hold
+11_10_17_C_3s.pk1,14060,3000,168000,side,1,1,1,-,pa,forward path without independent hold
+11_10_17_C_3s.pk1,14060,6000,113500,filter,1,1,1,-,pa,forward path without independent hold
+11_10_17_C_3s.pk1,14060,6000,146100,L,1,1,1,-,pa,forward path without independent hold
+11_10_17_C_3s.pk1,14060,6000,157200,C,1,1,1,-,pa,forward path without independent hold
+11_10_17_C_3s.pk1,14060,6000,168000,side,1,1,1,-,pa,forward path without independent hold
+11_10_17_C_3s.pk1,14060,12000,113500,filter,1,1,1,-,pa,forward path without independent hold
+11_10_17_C_3s.pk1,14060,12000,146100,L,1,1,1,-,pa,forward path without independent hold
+11_10_17_C_3s.pk1,14060,12000,157200,C,1,1,1,-,pa,forward path without independent hold
+11_10_17_C_3s.pk1,14060,12000,168000,side,1,1,1,-,pa,forward path without independent hold
+02_05_24_A_T.pk4,7160,3000,220200,L,1,1,0,-,pa,forward path without independent hold
+02_05_24_A_T.pk4,7160,3000,220600,C,1,1,0,-,pa,forward path without independent hold
+02_05_24_A_T.pk4,7160,6000,220200,L,1,1,0,-,pa,forward path without independent hold
+02_05_24_A_T.pk4,7160,6000,220600,C,1,1,0,-,pa,forward path without independent hold
+02_05_24_A_T.pk4,7160,12000,220200,L,1,1,0,-,pa,forward path without independent hold
+02_05_24_A_T.pk4,7160,12000,220600,C,1,1,0,-,pa,forward path without independent hold
+02_05_24_A_T.pk4,14060,3000,241500,filter,1,1,0,-,pa,forward path without independent hold
+02_05_24_A_T.pk4,14060,3000,262000,filter,1,1,0,-,pa,forward path without independent hold
+02_05_24_A_T.pk4,14060,3000,262700,L,1,1,0,-,pa,forward path without independent hold
+02_05_24_A_T.pk4,14060,3000,263000,side,1,1,0,-,pa,forward path without independent hold
+02_05_24_A_T.pk4,14060,3000,263100,C,1,1,0,-,pa,forward path without independent hold
+02_05_24_A_T.pk4,14060,6000,241500,filter,1,1,0,-,pa,forward path without independent hold
+02_05_24_A_T.pk4,14060,6000,262000,filter,1,1,0,-,pa,forward path without independent hold
+02_05_24_A_T.pk4,14060,6000,262700,L,1,1,0,-,pa,forward path without independent hold
+02_05_24_A_T.pk4,14060,6000,263000,side,1,1,0,-,pa,forward path without independent hold
+02_05_24_A_T.pk4,14060,6000,263100,C,1,1,0,-,pa,forward path without independent hold
+02_05_24_A_T.pk4,14060,12000,241500,filter,1,1,0,-,pa,forward path without independent hold
+02_05_24_A_T.pk4,14060,12000,262000,filter,1,1,0,-,pa,forward path without independent hold
+02_05_24_A_T.pk4,14060,12000,262700,L,1,1,0,-,pa,forward path without independent hold
+02_05_24_A_T.pk4,14060,12000,263000,side,1,1,0,-,pa,forward path without independent hold
+02_05_24_A_T.pk4,14060,12000,263100,C,1,1,0,-,pa,forward path without independent hold
+17_04_20_E.pk3,7160,3000,115400,L,1,1,1,-,pa,forward path without independent hold
+17_04_20_E.pk3,7160,3000,115700,C,1,1,1,-,pa,forward path without independent hold
+17_04_20_E.pk3,7160,6000,115400,L,1,1,1,-,pa,forward path without independent hold
+17_04_20_E.pk3,7160,6000,115700,C,1,1,1,-,pa,forward path without independent hold
+17_04_20_E.pk3,7160,12000,115400,L,1,1,1,-,pa,forward path without independent hold
+17_04_20_E.pk3,7160,12000,115700,C,1,1,1,-,pa,forward path without independent hold
+17_04_20_E.pk3,14060,3000,115000,filter,1,1,1,-,pa,forward path without independent hold
+17_04_20_E.pk3,14060,3000,115400,L,1,1,1,-,pa,forward path without independent hold
+17_04_20_E.pk3,14060,3000,115700,C,1,1,1,-,pa,forward path without independent hold
+17_04_20_E.pk3,14060,3000,115700,side,1,1,1,-,pa,forward path without independent hold
+17_04_20_E.pk3,14060,6000,115000,filter,1,1,1,-,pa,forward path without independent hold
+17_04_20_E.pk3,14060,6000,115400,L,1,1,1,-,pa,forward path without independent hold
+17_04_20_E.pk3,14060,6000,115700,C,1,1,1,-,pa,forward path without independent hold
+17_04_20_E.pk3,14060,6000,115700,side,1,1,1,-,pa,forward path without independent hold
+17_04_20_E.pk3,14060,12000,115000,filter,1,1,1,-,pa,forward path without independent hold
+17_04_20_E.pk3,14060,12000,115400,L,1,1,1,-,pa,forward path without independent hold
+17_04_20_E.pk3,14060,12000,115700,C,1,1,1,-,pa,forward path without independent hold
+17_04_20_E.pk3,14060,12000,115700,side,1,1,1,-,pa,forward path without independent hold
+09_04_21_B.pk3,7160,3000,92500,KIN,0,1,0,KIN,selected,transfer contact
+09_04_21_B.pk3,7160,3000,105500,filter,0,1,0,-,none,contact position unconfirmed
+09_04_21_B.pk3,7160,3000,105600,filter,0,1,0,-,none,contact position unconfirmed
+09_04_21_B.pk3,7160,3000,106100,L,0,1,0,-,none,contact position unconfirmed
+09_04_21_B.pk3,7160,3000,106400,C,0,1,0,-,none,contact position unconfirmed
+09_04_21_B.pk3,7160,3000,117000,KOUT,0,0,1,KOUT,bypass,transfer contact
+09_04_21_B.pk3,7160,3000,168500,KIN,1,1,1,KIN+KOUT,selected,transfer contact
+09_04_21_B.pk3,7160,3000,168500,KOUT,1,1,1,KIN+KOUT,bypass+pa,transfer contact
+09_04_21_B.pk3,7160,6000,92500,KIN,0,1,0,KIN,selected,transfer contact
+09_04_21_B.pk3,7160,6000,105500,filter,0,1,0,-,none,contact position unconfirmed
+09_04_21_B.pk3,7160,6000,105600,filter,0,1,0,-,none,contact position unconfirmed
+09_04_21_B.pk3,7160,6000,106100,L,0,1,0,-,none,contact position unconfirmed
+09_04_21_B.pk3,7160,6000,106400,C,0,1,0,-,none,contact position unconfirmed
+09_04_21_B.pk3,7160,6000,117000,KOUT,0,0,1,KOUT,bypass,transfer contact
+09_04_21_B.pk3,7160,6000,168500,KIN,1,1,1,KIN+KOUT,selected,transfer contact
+09_04_21_B.pk3,7160,6000,168500,KOUT,1,1,1,KIN+KOUT,bypass+pa,transfer contact
+09_04_21_B.pk3,7160,12000,92500,KIN,0,1,0,KIN,selected,transfer contact
+09_04_21_B.pk3,7160,12000,105500,filter,0,1,0,KOUT,none,contact position unconfirmed
+09_04_21_B.pk3,7160,12000,105600,filter,0,1,0,KOUT,none,contact position unconfirmed
+09_04_21_B.pk3,7160,12000,106100,L,0,1,0,KOUT,bypass,forward path without independent hold
+09_04_21_B.pk3,7160,12000,106400,C,0,1,0,KOUT,bypass,forward path without independent hold
+09_04_21_B.pk3,7160,12000,117000,KOUT,0,0,1,KOUT,bypass,transfer contact
+09_04_21_B.pk3,7160,12000,168500,KIN,1,1,1,KIN+KOUT,selected,transfer contact
+09_04_21_B.pk3,7160,12000,168500,KOUT,1,1,1,KIN+KOUT,bypass+pa,transfer contact
+09_04_21_B.pk3,14060,3000,97000,KIN,0,1,0,KIN,selected,transfer contact
+09_04_21_B.pk3,14060,3000,105500,filter,0,1,0,-,none,contact position unconfirmed
+09_04_21_B.pk3,14060,3000,105600,filter,0,1,0,-,none,contact position unconfirmed
+09_04_21_B.pk3,14060,3000,106100,L,0,1,0,-,none,contact position unconfirmed
+09_04_21_B.pk3,14060,3000,106300,side,0,1,0,-,none,contact position unconfirmed
+09_04_21_B.pk3,14060,3000,106400,C,0,1,0,-,none,contact position unconfirmed
+09_04_21_B.pk3,14060,3000,121500,KOUT,0,0,1,KOUT,bypass,transfer contact
+09_04_21_B.pk3,14060,3000,173000,KIN,1,1,1,KIN+KOUT,selected,transfer contact
+09_04_21_B.pk3,14060,3000,173000,KOUT,1,1,1,KIN+KOUT,bypass+pa,transfer contact
+09_04_21_B.pk3,14060,6000,97000,KIN,0,1,0,KIN,selected,transfer contact
+09_04_21_B.pk3,14060,6000,105500,filter,0,1,0,-,none,contact position unconfirmed
+09_04_21_B.pk3,14060,6000,105600,filter,0,1,0,-,none,contact position unconfirmed
+09_04_21_B.pk3,14060,6000,106100,L,0,1,0,-,none,contact position unconfirmed
+09_04_21_B.pk3,14060,6000,106300,side,0,1,0,-,none,contact position unconfirmed
+09_04_21_B.pk3,14060,6000,106400,C,0,1,0,-,none,contact position unconfirmed
+09_04_21_B.pk3,14060,6000,121500,KOUT,0,0,1,KOUT,bypass,transfer contact
+09_04_21_B.pk3,14060,6000,173000,KIN,1,1,1,KIN+KOUT,selected,transfer contact
+09_04_21_B.pk3,14060,6000,173000,KOUT,1,1,1,KIN+KOUT,bypass+pa,transfer contact
+09_04_21_B.pk3,14060,12000,97000,KIN,0,1,0,KIN,selected,transfer contact
+09_04_21_B.pk3,14060,12000,105500,filter,0,1,0,KIN,pa,forward path without independent hold
+09_04_21_B.pk3,14060,12000,105600,filter,0,1,0,KIN,pa,forward path without independent hold
+09_04_21_B.pk3,14060,12000,106100,L,0,1,0,KIN,pa,forward path without independent hold
+09_04_21_B.pk3,14060,12000,106300,side,0,1,0,KIN,pa,forward path without independent hold
+09_04_21_B.pk3,14060,12000,106400,C,0,1,0,KIN,pa,forward path without independent hold
+09_04_21_B.pk3,14060,12000,121500,KOUT,0,0,1,KOUT,bypass,transfer contact
+09_04_21_B.pk3,14060,12000,173000,KIN,1,1,1,KIN+KOUT,selected,transfer contact
+09_04_21_B.pk3,14060,12000,173000,KOUT,1,1,1,KIN+KOUT,bypass+pa,transfer contact
+17_04_20_A.pk3,7160,3000,205400,L,1,1,1,-,pa,forward path without independent hold
+17_04_20_A.pk3,7160,3000,205700,C,1,1,1,-,pa,forward path without independent hold
+17_04_20_A.pk3,7160,6000,205400,L,1,1,1,-,pa,forward path without independent hold
+17_04_20_A.pk3,7160,6000,205700,C,1,1,1,-,pa,forward path without independent hold
+17_04_20_A.pk3,7160,12000,205400,L,1,1,1,-,pa,forward path without independent hold
+17_04_20_A.pk3,7160,12000,205700,C,1,1,1,-,pa,forward path without independent hold
+17_04_20_A.pk3,14060,3000,205000,filter,1,1,1,-,pa,forward path without independent hold
+17_04_20_A.pk3,14060,3000,205400,L,1,1,1,-,pa,forward path without independent hold
+17_04_20_A.pk3,14060,3000,205700,C,1,1,1,-,pa,forward path without independent hold
+17_04_20_A.pk3,14060,3000,205700,side,1,1,1,-,pa,forward path without independent hold
+17_04_20_A.pk3,14060,6000,205000,filter,1,1,1,-,pa,forward path without independent hold
+17_04_20_A.pk3,14060,6000,205400,L,1,1,1,-,pa,forward path without independent hold
+17_04_20_A.pk3,14060,6000,205700,C,1,1,1,-,pa,forward path without independent hold
+17_04_20_A.pk3,14060,6000,205700,side,1,1,1,-,pa,forward path without independent hold
+17_04_20_A.pk3,14060,12000,205000,filter,1,1,1,-,pa,forward path without independent hold
+17_04_20_A.pk3,14060,12000,205400,L,1,1,1,-,pa,forward path without independent hold
+17_04_20_A.pk3,14060,12000,205700,C,1,1,1,-,pa,forward path without independent hold
+17_04_20_A.pk3,14060,12000,205700,side,1,1,1,-,pa,forward path without independent hold
+30_09_20_D.pk3,7160,3000,93500,KIN,0,1,0,KIN,selected,transfer contact
+30_09_20_D.pk3,7160,3000,101600,L,0,1,0,-,none,contact position unconfirmed
+30_09_20_D.pk3,7160,3000,101900,C,0,1,0,-,none,contact position unconfirmed
+30_09_20_D.pk3,7160,3000,118000,KIN,1,1,1,KIN,selected,transfer contact
+30_09_20_D.pk3,7160,6000,93500,KIN,0,1,0,KIN,selected,transfer contact
+30_09_20_D.pk3,7160,6000,101600,L,0,1,0,-,none,contact position unconfirmed
+30_09_20_D.pk3,7160,6000,101900,C,0,1,0,-,none,contact position unconfirmed
+30_09_20_D.pk3,7160,6000,118000,KIN,1,1,1,KIN,selected,transfer contact
+30_09_20_D.pk3,7160,12000,93500,KIN,0,1,0,KIN,selected,transfer contact
+30_09_20_D.pk3,7160,12000,101600,L,0,1,0,KIN,pa,forward path without independent hold
+30_09_20_D.pk3,7160,12000,101900,C,0,1,0,KIN,pa,forward path without independent hold
+30_09_20_D.pk3,7160,12000,118000,KIN,1,1,1,KIN,selected,transfer contact
+30_09_20_D.pk3,14060,3000,93500,KIN,0,1,0,KIN,selected,transfer contact
+30_09_20_D.pk3,14060,3000,101100,filter,0,1,0,-,none,contact position unconfirmed
+30_09_20_D.pk3,14060,3000,101600,L,0,1,0,-,none,contact position unconfirmed
+30_09_20_D.pk3,14060,3000,101900,C,0,1,0,-,none,contact position unconfirmed
+30_09_20_D.pk3,14060,3000,101900,side,0,1,0,-,none,contact position unconfirmed
+30_09_20_D.pk3,14060,3000,118000,KIN,1,1,1,KIN,selected,transfer contact
+30_09_20_D.pk3,14060,6000,93500,KIN,0,1,0,KIN,selected,transfer contact
+30_09_20_D.pk3,14060,6000,101100,filter,0,1,0,-,none,contact position unconfirmed
+30_09_20_D.pk3,14060,6000,101600,L,0,1,0,-,none,contact position unconfirmed
+30_09_20_D.pk3,14060,6000,101900,C,0,1,0,-,none,contact position unconfirmed
+30_09_20_D.pk3,14060,6000,101900,side,0,1,0,-,none,contact position unconfirmed
+30_09_20_D.pk3,14060,6000,118000,KIN,1,1,1,KIN,selected,transfer contact
+30_09_20_D.pk3,14060,12000,93500,KIN,0,1,0,KIN,selected,transfer contact
+30_09_20_D.pk3,14060,12000,101100,filter,0,1,0,KIN,pa,forward path without independent hold
+30_09_20_D.pk3,14060,12000,101600,L,0,1,0,KIN,pa,forward path without independent hold
+30_09_20_D.pk3,14060,12000,101900,C,0,1,0,KIN,pa,forward path without independent hold
+30_09_20_D.pk3,14060,12000,101900,side,0,1,0,KIN,pa,forward path without independent hold
+30_09_20_D.pk3,14060,12000,118000,KIN,1,1,1,KIN,selected,transfer contact
+02_12_20_C.pk3,7160,3000,93500,KIN,0,1,0,KIN,selected,transfer contact
+02_12_20_C.pk3,7160,3000,109500,filter,0,1,0,-,none,contact position unconfirmed
+02_12_20_C.pk3,7160,3000,109600,filter,0,1,0,-,none,contact position unconfirmed
+02_12_20_C.pk3,7160,3000,110100,L,0,1,0,-,none,contact position unconfirmed
+02_12_20_C.pk3,7160,3000,110400,C,0,1,0,-,none,contact position unconfirmed
+02_12_20_C.pk3,7160,3000,118000,KOUT,0,0,1,KOUT,bypass,transfer contact
+02_12_20_C.pk3,7160,3000,129500,KIN,1,1,1,KIN+KOUT,selected,transfer contact
+02_12_20_C.pk3,7160,3000,129500,KOUT,1,1,1,KIN+KOUT,bypass+pa,transfer contact
+02_12_20_C.pk3,7160,6000,93500,KIN,0,1,0,KIN,selected,transfer contact
+02_12_20_C.pk3,7160,6000,109500,filter,0,1,0,-,none,contact position unconfirmed
+02_12_20_C.pk3,7160,6000,109600,filter,0,1,0,-,none,contact position unconfirmed
+02_12_20_C.pk3,7160,6000,110100,L,0,1,0,-,none,contact position unconfirmed
+02_12_20_C.pk3,7160,6000,110400,C,0,1,0,-,none,contact position unconfirmed
+02_12_20_C.pk3,7160,6000,118000,KOUT,0,0,1,KOUT,bypass,transfer contact
+02_12_20_C.pk3,7160,6000,129500,KIN,1,1,1,KIN+KOUT,selected,transfer contact
+02_12_20_C.pk3,7160,6000,129500,KOUT,1,1,1,KIN+KOUT,bypass+pa,transfer contact
+02_12_20_C.pk3,7160,12000,93500,KIN,0,1,0,KIN,selected,transfer contact
+02_12_20_C.pk3,7160,12000,109500,filter,0,1,0,KOUT,none,contact position unconfirmed
+02_12_20_C.pk3,7160,12000,109600,filter,0,1,0,KOUT,none,contact position unconfirmed
+02_12_20_C.pk3,7160,12000,110100,L,0,1,0,KOUT,bypass,forward path without independent hold
+02_12_20_C.pk3,7160,12000,110400,C,0,1,0,KOUT,bypass,forward path without independent hold
+02_12_20_C.pk3,7160,12000,118000,KOUT,0,0,1,KIN+KOUT,bypass+pa,transfer contact
+02_12_20_C.pk3,7160,12000,129500,KIN,1,1,1,KIN+KOUT,selected,transfer contact
+02_12_20_C.pk3,7160,12000,129500,KOUT,1,1,1,KIN+KOUT,bypass+pa,transfer contact
+02_12_20_C.pk3,14060,3000,93500,KIN,0,1,0,KIN,selected,transfer contact
+02_12_20_C.pk3,14060,3000,109500,filter,0,1,0,-,none,contact position unconfirmed
+02_12_20_C.pk3,14060,3000,109600,filter,0,1,0,-,none,contact position unconfirmed
+02_12_20_C.pk3,14060,3000,110100,L,0,1,0,-,none,contact position unconfirmed
+02_12_20_C.pk3,14060,3000,110300,side,0,1,0,-,none,contact position unconfirmed
+02_12_20_C.pk3,14060,3000,110400,C,0,1,0,-,none,contact position unconfirmed
+02_12_20_C.pk3,14060,3000,118000,KOUT,0,0,1,KOUT,bypass,transfer contact
+02_12_20_C.pk3,14060,3000,129500,KIN,1,1,1,KIN+KOUT,selected,transfer contact
+02_12_20_C.pk3,14060,3000,129500,KOUT,1,1,1,KIN+KOUT,bypass+pa,transfer contact
+02_12_20_C.pk3,14060,6000,93500,KIN,0,1,0,KIN,selected,transfer contact
+02_12_20_C.pk3,14060,6000,109500,filter,0,1,0,-,none,contact position unconfirmed
+02_12_20_C.pk3,14060,6000,109600,filter,0,1,0,-,none,contact position unconfirmed
+02_12_20_C.pk3,14060,6000,110100,L,0,1,0,-,none,contact position unconfirmed
+02_12_20_C.pk3,14060,6000,110300,side,0,1,0,-,none,contact position unconfirmed
+02_12_20_C.pk3,14060,6000,110400,C,0,1,0,-,none,contact position unconfirmed
+02_12_20_C.pk3,14060,6000,118000,KOUT,0,0,1,KOUT,bypass,transfer contact
+02_12_20_C.pk3,14060,6000,129500,KIN,1,1,1,KIN+KOUT,selected,transfer contact
+02_12_20_C.pk3,14060,6000,129500,KOUT,1,1,1,KIN+KOUT,bypass+pa,transfer contact
+02_12_20_C.pk3,14060,12000,93500,KIN,0,1,0,KIN,selected,transfer contact
+02_12_20_C.pk3,14060,12000,109500,filter,0,1,0,KOUT,none,contact position unconfirmed
+02_12_20_C.pk3,14060,12000,109600,filter,0,1,0,KOUT,none,contact position unconfirmed
+02_12_20_C.pk3,14060,12000,110100,L,0,1,0,KOUT,bypass,forward path without independent hold
+02_12_20_C.pk3,14060,12000,110300,side,0,1,0,KOUT,bypass,forward path without independent hold
+02_12_20_C.pk3,14060,12000,110400,C,0,1,0,KOUT,bypass,forward path without independent hold
+02_12_20_C.pk3,14060,12000,118000,KOUT,0,0,1,KIN+KOUT,bypass+pa,transfer contact
+02_12_20_C.pk3,14060,12000,129500,KIN,1,1,1,KIN+KOUT,selected,transfer contact
+02_12_20_C.pk3,14060,12000,129500,KOUT,1,1,1,KIN+KOUT,bypass+pa,transfer contact
+28_03_25_A_T.pk4,7160,3000,220200,L,1,1,0,-,pa,forward path without independent hold
+28_03_25_A_T.pk4,7160,3000,220600,C,1,1,0,-,pa,forward path without independent hold
+28_03_25_A_T.pk4,7160,6000,220200,L,1,1,0,-,pa,forward path without independent hold
+28_03_25_A_T.pk4,7160,6000,220600,C,1,1,0,-,pa,forward path without independent hold
+28_03_25_A_T.pk4,7160,12000,220200,L,1,1,0,-,pa,forward path without independent hold
+28_03_25_A_T.pk4,7160,12000,220600,C,1,1,0,-,pa,forward path without independent hold
+28_03_25_A_T.pk4,14060,3000,241500,filter,1,1,0,-,pa,forward path without independent hold
+28_03_25_A_T.pk4,14060,3000,262000,filter,1,1,0,-,pa,forward path without independent hold
+28_03_25_A_T.pk4,14060,3000,262700,L,1,1,0,-,pa,forward path without independent hold
+28_03_25_A_T.pk4,14060,3000,263000,side,1,1,0,-,pa,forward path without independent hold
+28_03_25_A_T.pk4,14060,3000,263100,C,1,1,0,-,pa,forward path without independent hold
+28_03_25_A_T.pk4,14060,6000,241500,filter,1,1,0,-,pa,forward path without independent hold
+28_03_25_A_T.pk4,14060,6000,262000,filter,1,1,0,-,pa,forward path without independent hold
+28_03_25_A_T.pk4,14060,6000,262700,L,1,1,0,-,pa,forward path without independent hold
+28_03_25_A_T.pk4,14060,6000,263000,side,1,1,0,-,pa,forward path without independent hold
+28_03_25_A_T.pk4,14060,6000,263100,C,1,1,0,-,pa,forward path without independent hold
+28_03_25_A_T.pk4,14060,12000,241500,filter,1,1,0,-,pa,forward path without independent hold
+28_03_25_A_T.pk4,14060,12000,262000,filter,1,1,0,-,pa,forward path without independent hold
+28_03_25_A_T.pk4,14060,12000,262700,L,1,1,0,-,pa,forward path without independent hold
+28_03_25_A_T.pk4,14060,12000,263000,side,1,1,0,-,pa,forward path without independent hold
+28_03_25_A_T.pk4,14060,12000,263100,C,1,1,0,-,pa,forward path without independent hold
+29_04_25_A_T.pk4,7160,3000,220200,L,1,1,0,-,pa,forward path without independent hold
+29_04_25_A_T.pk4,7160,3000,220600,C,1,1,0,-,pa,forward path without independent hold
+29_04_25_A_T.pk4,7160,6000,220200,L,1,1,0,-,pa,forward path without independent hold
+29_04_25_A_T.pk4,7160,6000,220600,C,1,1,0,-,pa,forward path without independent hold
+29_04_25_A_T.pk4,7160,12000,220200,L,1,1,0,-,pa,forward path without independent hold
+29_04_25_A_T.pk4,7160,12000,220600,C,1,1,0,-,pa,forward path without independent hold
+29_04_25_A_T.pk4,14060,3000,241500,filter,1,1,0,-,pa,forward path without independent hold
+29_04_25_A_T.pk4,14060,3000,262000,filter,1,1,0,-,pa,forward path without independent hold
+29_04_25_A_T.pk4,14060,3000,262700,L,1,1,0,-,pa,forward path without independent hold
+29_04_25_A_T.pk4,14060,3000,263000,side,1,1,0,-,pa,forward path without independent hold
+29_04_25_A_T.pk4,14060,3000,263100,C,1,1,0,-,pa,forward path without independent hold
+29_04_25_A_T.pk4,14060,6000,241500,filter,1,1,0,-,pa,forward path without independent hold
+29_04_25_A_T.pk4,14060,6000,262000,filter,1,1,0,-,pa,forward path without independent hold
+29_04_25_A_T.pk4,14060,6000,262700,L,1,1,0,-,pa,forward path without independent hold
+29_04_25_A_T.pk4,14060,6000,263000,side,1,1,0,-,pa,forward path without independent hold
+29_04_25_A_T.pk4,14060,6000,263100,C,1,1,0,-,pa,forward path without independent hold
+29_04_25_A_T.pk4,14060,12000,241500,filter,1,1,0,-,pa,forward path without independent hold
+29_04_25_A_T.pk4,14060,12000,262000,filter,1,1,0,-,pa,forward path without independent hold
+29_04_25_A_T.pk4,14060,12000,262700,L,1,1,0,-,pa,forward path without independent hold
+29_04_25_A_T.pk4,14060,12000,263000,side,1,1,0,-,pa,forward path without independent hold
+29_04_25_A_T.pk4,14060,12000,263100,C,1,1,0,-,pa,forward path without independent hold
+29_07_25_A_V3.pk3,7160,3000,220200,L,1,1,1,-,pa,forward path without independent hold
+29_07_25_A_V3.pk3,7160,3000,220600,C,1,1,1,-,pa,forward path without independent hold
+29_07_25_A_V3.pk3,7160,6000,220200,L,1,1,1,-,pa,forward path without independent hold
+29_07_25_A_V3.pk3,7160,6000,220600,C,1,1,1,-,pa,forward path without independent hold
+29_07_25_A_V3.pk3,7160,12000,220200,L,1,1,1,-,pa,forward path without independent hold
+29_07_25_A_V3.pk3,7160,12000,220600,C,1,1,1,-,pa,forward path without independent hold
+29_07_25_A_V3.pk3,14060,3000,241500,filter,1,1,1,-,pa,forward path without independent hold
+29_07_25_A_V3.pk3,14060,3000,262000,filter,1,1,1,-,pa,forward path without independent hold
+29_07_25_A_V3.pk3,14060,3000,262700,L,1,1,1,-,pa,forward path without independent hold
+29_07_25_A_V3.pk3,14060,3000,263000,side,1,1,1,-,pa,forward path without independent hold
+29_07_25_A_V3.pk3,14060,3000,263100,C,1,1,1,-,pa,forward path without independent hold
+29_07_25_A_V3.pk3,14060,6000,241500,filter,1,1,1,-,pa,forward path without independent hold
+29_07_25_A_V3.pk3,14060,6000,262000,filter,1,1,1,-,pa,forward path without independent hold
+29_07_25_A_V3.pk3,14060,6000,262700,L,1,1,1,-,pa,forward path without independent hold
+29_07_25_A_V3.pk3,14060,6000,263000,side,1,1,1,-,pa,forward path without independent hold
+29_07_25_A_V3.pk3,14060,6000,263100,C,1,1,1,-,pa,forward path without independent hold
+29_07_25_A_V3.pk3,14060,12000,241500,filter,1,1,1,-,pa,forward path without independent hold
+29_07_25_A_V3.pk3,14060,12000,262000,filter,1,1,1,-,pa,forward path without independent hold
+29_07_25_A_V3.pk3,14060,12000,262700,L,1,1,1,-,pa,forward path without independent hold
+29_07_25_A_V3.pk3,14060,12000,263000,side,1,1,1,-,pa,forward path without independent hold
+29_07_25_A_V3.pk3,14060,12000,263100,C,1,1,1,-,pa,forward path without independent hold

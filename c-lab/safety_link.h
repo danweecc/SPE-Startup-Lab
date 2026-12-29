@@ -1,7 +1,7 @@
 /* Private simulator SPI extension. No access to PA enable pins.
  * 3C: marker, PTT generation[23:16], sequence[15:8], release[3], input[2], supply[1:0].
  * 07: fault[25], marker[24], echo[23:16], mask[13:12], command[11:10],
- *     qualified[9:8], state[6:4], reason[3:1], alive[0]. Mask 3 inhibits both. */
+ *     qualified[9:8], AUTO analog quiet[7], state[6:4], reason[3:1], alive[0]. Mask 3 inhibits both. */
 #pragma once
 #define SAFE_TAG (1u << 24)
 #define SAFE_MS 10u
@@ -9,7 +9,12 @@
 static u32 intent_sends, owner_epoch;
 static u32 serial_no, previous, armed, last_ack, echoed;
 #if AUTONOMOUS
-static u32 fence, awaiting, confirmed;
+static u32 fence, awaiting, confirmed, analog_ok, analog_ms;
+static u32 intent(void);
+u32 switching_quiet(void) {
+  return analog_ok && status.ms-analog_ms<=SAFE_MS && sim_read(1008) &&
+         sim_read(988)==3 && previous==intent() && !(previous&8);
+}
 void require_new_mute(void) {
   fence=serial_no;
   awaiting=1;
@@ -41,6 +46,12 @@ static void observe_ack(u32 w) {
     echoed = seq;
     last_ack = status.ms;
     u32 match = ((w >> 10) & 3) == (intent() & 3);
+#if AUTONOMOUS
+    analog_ok = match && (w & 128) && !(w & (1u<<25)) &&
+                previous==intent() && ((serial_no-seq)&255)<intent_sends;
+    analog_ms = status.ms;
+    if (!analog_ok) confirmed=0;
+#endif
     sim_out(1000, (w >> 4) & 7);
     sim_out(1004, match ? (w >> 8) & 3 : 0);
     /* A default mask of 3 is not an acknowledgement. Require a reply
@@ -52,7 +63,7 @@ static void observe_ack(u32 w) {
 #if AUTONOMOUS
       /* Reject responses to commands sent before the settling interval. */
       u32 distance=(seq-fence)&255;
-      if (awaiting && distance && distance<128 && sim_read(1008) &&
+      if (analog_ok && awaiting && distance && distance<128 && sim_read(1008) &&
           (intent()&3) && sim_read(1004)==(intent()&3) && !(w&(1u<<25))) {
         awaiting=0;
         confirmed=1;
@@ -76,7 +87,7 @@ static void observe_ack(u32 w) {
 static u32 safety_word(void) {
   if (previous != intent()) {
 #if AUTONOMOUS
-    confirmed=0;
+    confirmed=analog_ok=0;
 #endif
     sim_out(988, 3);
     sim_out(1008, 0);
@@ -197,7 +208,11 @@ static u32 link_report(u32 active) {
   gpio(5,1, (!!rail_request && !status.fault) == big_board(PEER_ID));
 #endif
   sim_out(988, inhibit_mask);
-  return SAFE_TAG | (board_reason << 1) | (seen_seq << 16) | (inhibit_mask << 12) |
+  return SAFE_TAG |
+#if AUTONOMOUS
+         (analog_quiet << 7) |
+#endif
+         (board_reason << 1) | (seen_seq << 16) | (inhibit_mask << 12) |
          (cmd << 10) | (ok << 8) | (rail_phase << 4);
 }
 #endif

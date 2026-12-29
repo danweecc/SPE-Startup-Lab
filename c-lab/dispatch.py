@@ -8,6 +8,7 @@ from guest import IDLE
 
 SOURCES = (
     (0, 1, 0),
+    (5, 32, 0),
     (15, 1 << 15, 0),
     (19, 1 << 19, 0),
     (24, 3 << 27, 0),
@@ -48,6 +49,9 @@ class Dispatch:
         self.profiling = False
         # A zero baud selects the existing accelerated LAB transport.
         # In timed mode each direction carries ten serial bits per octet.
+        self.serial_until=0
+        self.coalesced_uart=0
+        self.event_uart = False  # opt-in until full peripheral trace equivalence
         self.baud = [0, 0]
         self.incoming = [deque(), deque()]
         self.rx_fraction = [0, 0]
@@ -149,7 +153,12 @@ class Dispatch:
         s = m.cp[12, 0]
         if s & 7 != 1:
             return None
-        p = [m.c.get(IO + 0x81030 + k) & m.c.get(IO + 0x81060 + k) for k in (0, 16)]
+        if m.auto_native:
+            w=m.c.words
+            p=[w[0x81030//4]&w[0x81060//4],w[0x81040//4]&w[0x81070//4]]
+            if not (p[0] or p[1]):return None
+        else:
+            p = [m.c.get(IO + 0x81030 + k) & m.c.get(IO + 0x81060 + k) for k in (0, 16)]
         for ch, bit in ((0, 1 << 28), (1, 1024)):
             if self.baud[ch] and not self.credit[ch]:
                 p[ch] &= ~bit
@@ -214,7 +223,11 @@ class Dispatch:
         m = self.m
         for _ in range(256):
             self.paused = False
-            m.u.emu_start(m.u.reg_read(PC), 0 if m.autonomous else BASE + IDLE, count=budget)
+            if m.auto_native and not self.profiling and not self.hooks:
+                from auto_speed import execute
+                execute(m,budget)
+            else:
+                m.u.emu_start(m.u.reg_read(PC), 0 if m.autonomous else BASE + IDLE, count=budget)
             if self.paused:
                 fn = self.paused
                 self.paused = False
@@ -231,6 +244,31 @@ class Dispatch:
             return
         raise RuntimeError("too many injections")
 
+    def uart_quantum(self, remaining):
+        # UART events retain the old 125 us observation grid. The timed
+        # peripheral model owns its finer deadlines and stays in fixed mode.
+        if not any(self.baud):
+            return remaining
+        m=self.m
+        if (not self.event_uart or m.timing or m.domain or self.timeline
+                or not m.peer or m.panel_bus or any(m.rx) or not m.autonomous):
+            return min(remaining,4500)
+        # A pending TX ISR can refill the UART on the next credit. Retain
+        # the original service interval whenever its interrupt is enabled.
+        if (m.c.get(IO+0x81060)&(1<<28) or m.c.get(IO+0x81070)&1024):
+            return min(remaining,4500)
+        # Keep the response window paced after the final RX octet.
+        if m.now<self.serial_until:
+            return min(remaining,4500)
+        due=remaining
+        for ch,q in enumerate(self.incoming):
+            if q:
+                rate=self.baud[ch]*4500
+                slots=(360000000-self.rx_fraction[ch]+rate-1)//rate if rate else 1
+                due=min(due,slots*4500)
+        self.coalesced_uart+=max(0,(due-1)//4500)
+        return due
+
     def step(self, delta):
         m = self.m
         start = self.clock
@@ -239,7 +277,7 @@ class Dispatch:
         self.remaining = self.limit
         remaining = delta
         while remaining:
-            quantum = min(remaining, 4500) if any(self.baud) else remaining
+            quantum = self.uart_quantum(remaining)
             if m.domain is not None:
                 due=(m.cp[11,0]-m.cp[9,0])&0xffffffff
                 quantum=min(quantum,due or quantum)
@@ -275,6 +313,8 @@ class Dispatch:
                     min(n if rate else len(self.incoming[ch]), len(self.incoming[ch]))
                 ):
                     b = self.incoming[ch].popleft()
+                    if self.event_uart and rate:
+                        self.serial_until=m.now+delta+36000
                     if m.timing:
                         m.timing.rx(ch, b)
                     else:

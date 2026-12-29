@@ -1,5 +1,15 @@
 # AUTO Full and CPU2 integration
 
+[80 and 250 ms switching, lost ATU requests, queue capacity and 2K filter model](../hardware/SWITCH-PERIOD.md)
+
+[CPU1 lost band request, filter response and replacement readback](../hardware/FILTER-REQUEST.md)
+
+[Retained destinations and stale filter selection](../hardware/DESTINATION.md)
+
+[RF pickup mode, expired requests and the limits of silence detection](../hardware/NO-ACK.md)
+
+[IC1 interrupt load, burst timing and the RF diagnostics panel](../hardware/IC1-LOAD.md)
+
 For the subsequent scheduling changes, current LCD measurements and remaining hardware gaps, see the [peripheral audit](PERIPHERAL-INIT.md).
 
 **Simulator only.** This is replacement code for two simulated PIC32s. The 37 profiles cover 13 1.3K-FA, 13 1.5K-FA, four 1.5K Taurus, one 1K Taurus and six 2K-FA applications. The early non-Taurus 1K-FA is outside this set. Profile names identify the archived builds used as references. These tests execute our compiled pair with different board data. No original firmware image is required.

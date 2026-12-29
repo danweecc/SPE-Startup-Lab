@@ -2,23 +2,43 @@
 
 Run both PIC32 processors of an SPE Expert amplifier on your computer. Change the radio frequency, press a front-panel key or interrupt the link between the processors. Watch the LCD, relay commands and SPI traffic respond together.
 
-**[Open the browser simulator](docs/WEB-LAB.md)** with [Start-Web.cmd](Start-Web.cmd) or `python web_lab.py` after installing the [requirements](requirements.txt). Choose **Load firmware** from the [37 bundled packages](firmware/), then press **ON**. The board starts powered off. Auto-match follows the package. Manual lets you choose the amplifier model independently. Smooth LCD is the default. The clock shows simulation speed relative to real time. Use **Transmit** and **Release** to switch the selected RF drive and PTT signals together.
+**[Open the browser simulator](docs/WEB-LAB.md)** with [Start-Web.cmd](Start-Web.cmd) or `python web_lab.py` after installing the [requirements](requirements.txt). Select **Experimental AUTO · v0.21.0** or one of the [37 stock firmware packages](firmware/) in **Firmware**, then press **ON**. Use **Open file…** for a local package. The board starts powered off. Auto-match follows the package. Uncheck Auto-match beside Amplifier to choose a model independently. Smooth LCD is the default. The clock shows simulation speed relative to real time. Use **Transmit** and **Release** to switch the selected RF drive and PTT signals together.
 
-[![Startup Lab browser panel](docs/images/web-lab.png)](docs/WEB-LAB.md)
+[![Experimental AUTO running in standby with Vector view on a simulated silver 1.3K-FA](docs/images/experimental.png)](docs/WEB-LAB.md)
 
-The v0.20.2 release archive predates the web interface and library. [Download the current repository ZIP](https://github.com/danweecc/SPE-Startup-Lab/archive/refs/heads/main.zip) for both.
+**Try our replacement firmware** by choosing Experimental AUTO and pressing **ON**. The graphical CPU1 and radio CPU2 are precompiled for the simulator. Select **Vector** under LCD View to reproduce the screenshot above. AUTO uses the selected amplifier model, initially the 1.3K-FA. To compare models, uncheck **Auto-match**, select another amplifier and choose **Apply hardware**. This starts a fresh virtual EEPROM. Use **Restart** to keep your settings on the same board.
+
+The ZIP includes [SPE application packages and their usage notice](firmware/README.md) and the [experimental build manifest](c-lab/bundled/v0_21_0/manifest.json). SPE retains its rights in the stock firmware.
 
 [Original firmware issues by model and build](hardware/STOCK-FIRMWARE-ISSUES.md) · [CPU1 timing, RF sensing and full EEPROM rollback](hardware/SAVE-TIMING.md)
 
 [37-profile endurance and RF timeout results](hardware/PANEL-AND-RF.md#endurance-across-37-profiles)
 
-**[Download v0.20.2 ZIP](https://github.com/danweecc/SPE-Startup-Lab/releases/download/v0.20.2/SPE-Startup-Lab-v0.20.2.zip)** · [Changelog](docs/REFERENCE.md#change-history) · [Quick start](#quick-start) · [CPU block diagrams](#how-the-two-processors-work-together) · [Hardware discoveries](#what-we-have-learned-about-the-hardware) · [Replacement firmware](#replacement-firmware-in-development) · [Test SPE-dash](docs/DASH-CHECK.md) · [Research library](docs/README.md)
+**[Download v0.21.0 ZIP](https://github.com/danweecc/SPE-Startup-Lab/releases/download/v0.21.0/SPE-Startup-Lab-v0.21.0.zip)** · [Changelog](docs/REFERENCE.md#change-history) · [Quick start](#quick-start) · [CPU block diagrams](#how-the-two-processors-work-together) · [Hardware discoveries](#what-we-have-learned-about-the-hardware) · [Replacement firmware](#replacement-firmware-in-development) · [Test SPE-dash](docs/DASH-CHECK.md) · [Research library](docs/README.md)
 
 ![Simulated 1.3K-FA showing the 40 m power meter, front-panel buttons and both directions of SPI2 traffic](docs/images/live.png)
 
 *The desktop panel is paused during a simulated transmission. The lower pane shows CPU2 reporting PTT1 and CPU1 sending a release command. Pause and step through an exchange to compare the bus with the LCD.*
 
 > **For offline experiments only.** Keep the amplifier disconnected. The stock applications are vendor firmware. Bootloaders, service packages and private EEPROM images are excluded. The simulator cannot certify RF protection, relay timing or recovery after a failed update. Never flash the experimental programs to a board.
+
+## Amplifier gallery
+
+These browser captures show five simulated amplifier models. The 1.3K-FA has two selectable faceplates. The panel style is independent of its firmware date and PA version. Open the [browser guide](docs/WEB-LAB.md) for phone layouts and controls.
+
+| 1.3K-FA Classic | 1.3K-FA Silver |
+| --- | --- |
+| ![Classic dark grey panel](docs/13k-classic-panel.png) | ![Silver panel](docs/13k-silver-panel.png) |
+| **1.5K-FA** | **1.5K-FA Taurus** |
+| ![Standard blue trim](docs/15k-standard-panel.png) | ![Yellow Taurus trim and Dual LDMOS marking](docs/taurus-15k-panel.png) |
+| **1K-FA Taurus** | **2K-FA** |
+| ![Green Taurus trim](docs/taurus-1k-panel.png) | ![Four-column 2K keypad](docs/2k-fa-panel.png) |
+
+## What changed in v0.21.0
+
+* The [firmware manager](docs/WEB-LAB.md) can stage each processor separately, simulate interrupted programming and run [mixed stock and replacement SPI tests](docs/MIXED-SPI.md) in receive-only mode.
+* Compare the exact 240 × 64 LCD with Smooth LCD or AUTO's vector view. Listen for beeps and relay clicks, or mute them separately. Release keeps your PTT and RF selections. The remote input persists across power cycles.
+* The bench now models PA gain by hardware version, key-down spikes, delayed ALC response and standby power metering. Inspect [input overdrive](hardware/INPUT-OVERDRIVE.md), [level-dependent output protection](hardware/OUTPUT-LEVELS.md) and [AUTO under sustained ATU and serial traffic](docs/AUTO-ATU-STRESS.md). Some analog parameters are estimates.
 
 ## What changed in v0.20.2
 
@@ -53,9 +73,10 @@ Extract the ZIP first. Run commands from the folder containing this README with 
 python -m pip install -r requirements.txt
 python verify.py
 python module_lab.py
+python web_lab.py
 ~~~
 
-The verification command checks **42,976 recorded SPI transfers** across eight scenarios. The second runs a small MIPS program and checks 160 frequency-window comparisons. Neither needs a firmware file.
+The last command opens the browser simulator. The two optional checks above it run offline. The verification command checks **42,976 recorded SPI transfers** across eight scenarios. The second runs a small MIPS program and checks 160 frequency-window comparisons. Neither needs a firmware file.
 
 Run `python c-lab/check_stability.py` to verify the recorded results from the latest study. This checks the tables without rerunning the processors.
 

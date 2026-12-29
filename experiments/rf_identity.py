@@ -101,7 +101,7 @@ def run(task):
 
 
 def tasks(root):
-    matrix = read("../hardware-matrix")
+    matrix = read("../evidence/hardware-matrix")
     for j in jobs(root):
         codes = {
             int(x["code"])

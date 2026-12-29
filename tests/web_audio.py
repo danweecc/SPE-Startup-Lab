@@ -32,6 +32,9 @@ if __name__=="__main__":
             page.goto(url)
             page.click("#sound")
             page.click("#sound")
+            assert page.get_attribute("#clicks","aria-pressed")=="true"
+            page.click("#clicks")
+            page.reload()
             assert page.get_attribute("#clicks","aria-pressed")=="false"
             page.click("#clicks")
             page.set_input_files("#file",sys.argv[1])
@@ -59,7 +62,7 @@ if __name__=="__main__":
                 tones=page.evaluate("played")
                 print(mute,len(tones))
                 assert not tones if mute else len(tones)>=10 and all(t[1]=="running" for t in tones)
-            page.select_option("#target","manual")
+            page.uncheck("#target")
             page.select_option("#model","1")
             page.set_input_files("#file",sys.argv[1])
             page.wait_for_selector("#targetInfo:visible")

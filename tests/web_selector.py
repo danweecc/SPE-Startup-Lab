@@ -17,20 +17,39 @@ if __name__=="__main__":
             page.goto(url)
             page.wait_for_selector("#left button")
             assert page.locator("#model option").count()==5
-            assert page.locator("#target option").all_text_contents()==["Auto-match","Manual"]
+            assert page.is_checked("#target") and not page.is_visible("#paChoice")
             assert page.input_value("#lcdView")=="smooth"
-            assert page.is_disabled("#model")
-            assert page.locator("#library option").count()==38
+            assert page.is_disabled("#model") and not page.is_visible("#applyBoard")
+            with page.expect_file_chooser():
+                page.click("#upload")
+            assert page.locator("#library option").count()==39
+            page.select_option("#library","-1000")
+            page.wait_for_selector('[data-key="0"]:enabled')
+            assert page.evaluate("last.auto && !last.live && last.family===2")
+            assert page.evaluate("last.active.every(n=>n.endsWith('@'+bundle))")
+            page.click('[data-key="0"]')
+            page.wait_for_selector("#play:enabled")
+            assert page.evaluate("last.live")
+            page.click("#unload")
+            page.wait_for_selector("#unload:disabled")
             name="08_06_26_A_V3.pk2"
-            page.click("#upload")
-            assert page.locator("#packageList option").count()==37
-            page.select_option("#packageList",label="1.3K-FA · "+name)
-            page.click("#loadPackage")
+            page.select_option("#library",label="1.3K-FA · "+name)
             page.wait_for_selector('[data-key="0"]:enabled')
             assert page.evaluate("!last.live && !last.running && last.ms===0 && !last.words")
+            assert page.locator("#gain").count()==0
+            assert page.locator("#paVersion option").count()==2
+            assert not page.is_visible("#applyBoard")
+            for width in (1440,390):
+                page.set_viewport_size({"width":width,"height":920})
+                assert page.evaluate("document.querySelector('.toolbar').scrollWidth<=document.querySelector('.toolbar').clientWidth")
+            page.set_viewport_size({"width":1440,"height":1024})
+            page.select_option("#paVersion","FCC")
+            page.evaluate("async()=>{await queue(async()=>{})}")
+            assert page.evaluate("last.paVersion==='FCC'")
             page.click('[data-key="0"]')
             page.wait_for_selector("#play:enabled")
             assert page.input_value("#model")=="2"
+            assert page.is_disabled("#paVersion") and page.input_value("#paVersion")=="FCC"
             page.wait_for_timeout(4000)
             print("Stock startup",page.inner_text("#speed"))
             assert "× real time" in page.inner_text("#speed")
@@ -52,22 +71,47 @@ if __name__=="__main__":
             assert not page.is_checked("#rf") and page.is_checked("#ptt")
             page.click("#play")
             page.locator("#speed").filter(has_text="Paused").wait_for()
-            page.select_option("#target","manual")
+            page.uncheck("#target")
             page.select_option("#model","1")
             assert page.evaluate("last.family===2")
             page.on("dialog",lambda d:d.accept())
-            page.click("#reloadPackage")
+            page.click("#applyBoard")
             page.wait_for_selector("#targetInfo:visible")
             assert page.input_value("#model")=="1"
             assert page.evaluate("last.wiring==='2K-FA'&&last.active[0].endsWith('.pk2')")
-            page.select_option("#target","auto")
-            page.click("#reloadPackage")
+            page.check("#target")
+            page.click("#applyBoard")
             page.wait_for_selector("#targetInfo",state="hidden")
             assert page.input_value("#model")=="2"
-            page.select_option("#target","manual")
+            page.uncheck("#target")
             page.click("#unload")
             page.wait_for_selector("#unload:disabled")
-            assert page.locator("#library option").count()==38
+            assert page.locator("#library option").count()==39
+            page.select_option("#model","5")
+            assert not page.is_visible("#panelStyle")
+            assert page.inner_text("#mark")=="TAURUS"
+            assert page.locator(".bezel").evaluate("e=>getComputedStyle(e).outlineColor")=="rgb(0, 133, 94)"
+            assert page.locator("#left .keys").evaluate("e=>getComputedStyle(e).borderColor")=="rgb(0, 133, 94)"
+            page.select_option("#model","4")
+            assert page.locator("#left .keyFrame").evaluate("e=>getComputedStyle(e).borderColor")=="rgb(214, 185, 51)"
+            assert page.locator(".ldmos").is_visible()
+            assert page.locator(".bezel").evaluate("e=>getComputedStyle(e).outlineColor")=="rgb(214, 185, 51)"
+            page.select_option("#model","3")
+            assert not page.locator(".ldmos").is_visible()
+            assert page.locator("#left .keys").evaluate("e=>getComputedStyle(e).borderColor")=="rgb(80, 118, 150)"
+            assert page.locator(".bezel").evaluate("e=>getComputedStyle(e).borderColor")=="rgb(80, 118, 150)"
+            assert not page.is_visible("#panelStyle")
+            assert page.inner_text("#name")=="Expert 1.5K-FA"
+            page.select_option("#model","1")
+            for side,expected in (("left",[1,4,5,6,2,3,7,8,9]),("right",[12,15,16,0,11,14,17,10,13])):
+                assert page.locator("#"+side+" button").evaluate_all("xs=>xs.map(b=>+b.dataset.key)")==expected
+            for width in (1440,390):
+                page.set_viewport_size({"width":width,"height":920})
+                assert page.evaluate("""()=>{
+                  const rect=s=>document.querySelector(s).getBoundingClientRect();
+                  return rect('[data-key="9"]').left>rect('#left .leds').right &&
+                    rect('[data-key="13"]').right<rect('#right .leds').left;
+                }""")
             assert not errors,errors
             print("Five models, 37 packages, two matching modes, automatic load, manual reload and unload passed")
             browser.close()

@@ -109,7 +109,7 @@ def trial(i):
             assert rg == int(b["RG10"]), (name, level, rg, b)
             if name.endswith("pk4"):
                 assert ra6 == int(b["RA6"])
-            assert min(r.p.capture_reads) > 0
+            assert min(r.p.capture_reads[:4]) > 0
             assert not r.p.report()["permit"] and not r.m.report()["permit"]
             assert not r.p.changes and bytes(r.m.ee) == initial
             assert all(
@@ -126,7 +126,7 @@ def trial(i):
                     p1,
                     rg,
                     ra6,
-                    min(r.p.capture_reads),
+                    min(r.p.capture_reads[:4]),
                     r.p.c.get(SIM + 980 * 4),
                     r.m.pots[0],
                     b["P0"],

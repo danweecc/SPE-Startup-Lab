@@ -16,6 +16,7 @@ class Comparators:
     pin_hold_ms: float = 0
     bias_hold_ms: float = 0
     sense_passthrough: bool = False
+    sense_swr: bool = True
     raw: set = field(default_factory=set, init=False)
     pins: set = field(default_factory=set, init=False)
     elapsed: dict = field(default_factory=dict, init=False)
@@ -47,7 +48,7 @@ class Comparators:
         if active and (operate or self.sense_passthrough):
             if drive > self.watts_limit:
                 self.raw.add(DRIVE)
-            if ratio > self.swr_limit:
+            if self.sense_swr and ratio > self.swr_limit:
                 self.raw.add(SWR)
         self.remaining = (
             self.bias_hold_ms if self.raw else max(0, self.remaining - dt_ms)

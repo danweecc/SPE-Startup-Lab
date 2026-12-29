@@ -1,6 +1,7 @@
 /* Virtual CAT replacement CPU2. One UART per input, with the UARTs reversed.
  * SPI group 33/34 carries rate, interface and option. Never issues a grant. */
 #include "supervisor.h"
+#include "stock_monitor.h"
 volatile struct report status __attribute__((section(".report")));
 #define REG(a) (*(volatile u32 *)(0xbf800000u + (a)))
 struct parser {
@@ -472,13 +473,39 @@ void on_timer(void) {
 #include "pair_boot.h"
 #endif
 #include "safety_link.h"
+#if AUTONOMOUS
+volatile unsigned stock_rx[16];
+static u32 duty_ic5(void) {
+  static u32 rising, width, stage, seen, duty;
+  REG(0x2808)=0x8286;
+  if (REG(0x2800)&8) {
+    u32 stamp=REG(0x2810)&65535;
+    u32 elapsed=(stamp-rising)&65535;
+    if (pins(3)&4096) {
+      if (stage==2 && elapsed && width<=elapsed) duty=10000*width/elapsed;
+      rising=stamp;
+      stage=1;
+    } else if (stage==1) {
+      width=elapsed;
+      stage=2;
+    }
+    seen=status.ms;
+    REG(0x81034)=1u<<21;
+  }
+  if (status.ms-seen>250) {
+    stage=0;
+    duty=(pins(3)&4096)?10000:0;
+  }
+  return duty;
+}
+#endif
 void foreground(void) {
   if (!STRICT_PEER && sim_read(950)) board_probe();
   u32 w = spi_read(), type = w >> 26;
 #if STRICT_PEER
-  peer_handshake(w);
+  if (!stock_monitor()) peer_handshake(w);
 #endif
-  receive_command(w);
+  if (!stock_monitor()) receive_command(w);
 #if STRICT_PEER
   if (pair_off || !pair_good || status.fault) {
     command_bits=rail_request=0;
@@ -486,27 +513,29 @@ void foreground(void) {
   }
 #endif
 #if AUTONOMOUS
-  if (w==((54u<<26)|SAFE_TAG|PEER_ID)) status.fault|=LINK;
-  if (type==48 || type==49) {
-    struct power_session *x=power+(type&1);
-    if (w==x->offer) x->ack=w;
-  }
-  if ((type==52 || type==53) && status.fault && !radio_keyed() &&
-      inhibit_mask==3 && !command_bits && !rail_request) {
-    u32 side=type&1, mode=power_mode(side,port+side);
-    struct power_session *x=power+side;
-    if (mode && x->verify!=PC_CONFLICT && x->verify!=PC_RETURNED) {
-      if (!x->overridden && ((w>>16)&255)==mode) {
-        x->original=(w>>8)&255;
-        x->expected=w&255;
-        x->overridden=1;
-        x->verify=PC_RETURN_PENDING;
-        x->sent=status.ms-100;
-        x->queried=x->changed=0;
-      }
-      if (x->overridden) {
-        x->recovery=1;
-        x->permission=status.ms;
+  if (!stock_monitor()) {
+    if (w==((54u<<26)|SAFE_TAG|PEER_ID)) status.fault|=LINK;
+    if (type==48 || type==49) {
+      struct power_session *x=power+(type&1);
+      if (w==x->offer) x->ack=w;
+    }
+    if ((type==52 || type==53) && status.fault && !radio_keyed() &&
+        inhibit_mask==3 && !command_bits && !rail_request) {
+      u32 side=type&1, mode=power_mode(side,port+side);
+      struct power_session *x=power+side;
+      if (mode && x->verify!=PC_CONFLICT && x->verify!=PC_RETURNED) {
+        if (!x->overridden && ((w>>16)&255)==mode) {
+          x->original=(w>>8)&255;
+          x->expected=w&255;
+          x->overridden=1;
+          x->verify=PC_RETURN_PENDING;
+          x->sent=status.ms-100;
+          x->queried=x->changed=0;
+        }
+        if (x->overridden) {
+          x->recovery=1;
+          x->permission=status.ms;
+        }
       }
     }
   }
@@ -539,7 +568,7 @@ void foreground(void) {
       p->n = p->bad = p->khz = 0;
       sim_out(39 + type - 33, p->config);
     }
-  } else if (type == 50) {
+  } else if (type == 50 && !stock_monitor()) {
     for (u32 j = 0; j < 2; j++) {
       u32 value = (w >> (8 * j)) & 255;
 #if AUTONOMOUS
@@ -555,6 +584,74 @@ void foreground(void) {
     port[0].evidence = port[1].evidence = 0;
   receive(0);
   receive(1);
+#if AUTONOMOUS
+  if (stock_monitor()) {
+    /* Stock monitoring only. Keep both radios inhibited, never energize
+     * the supply and never issue CAT power commands. */
+    u32 big=big_board(PEER_ID), early=PEER_ID==9 || PEER_ID==11;
+    if (type==35) {
+      stock_rx[8]=w&0x3ffffff;
+      remote_heat=(((w>>16)&255)*1000+161)/322;
+    } else if (type==50) stock_rx[9]=w&65535;
+    else if (type==48) { ++stock_rx[10]; ++stock_rx[13]; }
+    else if (type==53) ++stock_rx[11]; /* never enter service mode */
+    else if (w && type!=33 && type!=34) ++stock_rx[12];
+    u32 duty=early ? duty_ic5() : 0;
+    status.fault|=peer_protection()|board_supervise(PEER_ID);
+    board_finish(3);
+    stock_rx[14]=board_reason;
+    stock_rx[15]=fan_duty;
+    gpio(5,1,!big);
+    /* Let the legacy slave finish its peripheral initialization. */
+    if (status.ms<750) return;
+    static u32 before, last;
+    if (type>=33 && type<=35) { last=status.ms; status.received=w; }
+    if (last && status.ms-last>400) status.fault|=LINK;
+    /* Six 2K and two early 1.3K slaves alias both receive slots. */
+    u32 id=PEER_ID;
+    int shared=id==4 || id==5 || (id>=9 && id<=11) ||
+               id==24 || id==26 || id==27;
+    u32 bits=ptt_levels(), now=(bits&1)?1:bits;
+    if (before && before!=now) now=0; /* release before changing inputs */
+    u32 reply=0, fans=0;
+    /* Legacy wire freshness, separate from the 250 ms AUTO fault policy.
+     * The newer second pair needs cooling demand in the stock image.
+     * Approximate its enable by OPERATE and the remote thermal demand. */
+    u32 recent=id==1 || id==2 || (id>=6 && id<=8) || (id>=17 && id<=19) ||
+               id==25 || id==28 || (id>=34 && id<=36);
+    static u32 captured, qualified[4], edge[4];
+    for (u32 j=0;j<4;j++) {
+      if (edge[j]!=last_edge[j]) {
+        edge[j]=last_edge[j];
+        if (!recent || j<2 || ((stock_rx[8]&64) && remote_heat>=135)) {
+          captured|=1u<<j;
+          qualified[j]=status.ms;
+        }
+      }
+      if ((captured&(1u<<j)) && status.ms-qualified[j]<(recent?100u:1000u))
+        fans|=1u<<j;
+    }
+    if (before!=now) { before=now; reply=(16u<<26)|now; }
+    else switch (phase%40) {
+      case 0: reply=(7u<<26)|fans|(((~pins(6))>>11)&16); break;
+      case 1: if (big) reply=(1u<<26)|(adc(0)&1023)|((adc(8)&1023)<<16);
+        break;
+      case 2: if (big) reply=(3u<<26)|(adc(3)&1023)|((adc(4)&1023)<<16);
+        break;
+      case 3:
+        if (big || early) reply=(4u<<26)|(big?(adc(5)&1023):duty);
+        break;
+      case 4: reply=(2u<<26)|(adc(1)&1023)|((adc(2)&1023)<<16); break;
+      case 8: reply=(5u<<26)|(port[shared ? active : 0].khz&0xffffff); break;
+      case 12:
+        if (!shared) reply=(6u<<26)|(port[1].khz&0xffffff);
+        break;
+    }
+    spi_send(reply);
+    status.state=status.fault ? FAULT : last ? READY : SYNC;
+    return;
+  }
+#endif
   static u32 last_config;
   if ((type >= 33 && type <= 35) || type == 60)
     last_config = status.ms;
