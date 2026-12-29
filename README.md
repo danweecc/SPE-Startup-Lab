@@ -2,13 +2,13 @@
 
 Run both PIC32 processors of an SPE Expert amplifier on your computer. Change the radio frequency, press a front-panel key or interrupt the link between the processors. Watch the LCD, relay commands and SPI traffic respond together.
 
-**[Open the browser simulator](docs/WEB-LAB.md)** with [Start-Web.cmd](Start-Web.cmd) or `python web_lab.py` after installing the [requirements](requirements.txt). Select **Experimental AUTO · v0.21.0** or one of the [37 stock firmware packages](firmware/) in **Firmware**, then press **ON**. Use **Open file…** for a local package. The board starts powered off. Auto-match follows the package. Uncheck Auto-match beside Amplifier to choose a model independently. Smooth LCD is the default. The clock shows simulation speed relative to real time. Use **Transmit** and **Release** to switch the selected RF drive and PTT signals together.
+**[Open the browser simulator](docs/WEB-LAB.md)** with [Start-Web.cmd](Start-Web.cmd) or `python web_lab.py` after installing the [requirements](requirements.txt). Select **Experimental AUTO · v0.21.3** or one of the [37 stock firmware packages](firmware/) in **Firmware**, then press **ON**. Use **Open file…** for a local package. The board starts powered off. Auto-match follows the package. Uncheck Auto-match beside Amplifier to choose a model independently. Smooth LCD is the default. The clock shows simulation speed relative to real time. Use **Transmit** and **Release** to switch the selected RF drive and PTT signals together.
 
-[![Experimental AUTO running in standby with Vector view on a simulated silver 1.3K-FA](docs/images/experimental.png)](docs/WEB-LAB.md)
+[![Experimental AUTO running in operate with Vector view on a simulated silver 1.3K-FA](docs/images/experimental.png)](docs/WEB-LAB.md)
 
-**Try our replacement firmware** by choosing Experimental AUTO and pressing **ON**. The graphical CPU1 and radio CPU2 are precompiled for the simulator. Select **Vector** under LCD View to reproduce the screenshot above. AUTO uses the selected amplifier model, initially the 1.3K-FA. To compare models, uncheck **Auto-match**, select another amplifier and choose **Apply hardware**. This starts a fresh virtual EEPROM. Use **Restart** to keep your settings on the same board.
+**Try our replacement firmware** by choosing Experimental AUTO and pressing **ON**. The graphical CPU1 and radio CPU2 are precompiled for the simulator. Select **Vector** under LCD View to reproduce the screenshot above. The compact generator below the front panel keeps Transmit and Release beside frequency and drive. Solid blocks on the power and SWR bars show the reading, and dithered blocks show the remaining range. Press **DISP** to switch layouts. Leave **Wait for AUTO TX ready** checked for a normal transmission. [See the meter views and RF sequencing tests](docs/WEB-LAB.md#try-the-meters-and-protection). AUTO uses the selected amplifier model, initially the 1.3K-FA. To compare models, uncheck **Auto-match**, select another amplifier and choose **Apply hardware**. This starts a fresh virtual EEPROM. Use **Restart** to keep your settings on the same board.
 
-The ZIP includes [SPE application packages and their usage notice](firmware/README.md) and the [experimental build manifest](c-lab/bundled/v0_21_0/manifest.json). SPE retains its rights in the stock firmware.
+The published v0.21.0 ZIP contains the earlier AUTO build. This checkout includes [SPE application packages and their usage notice](firmware/README.md) and the [experimental v0.21.3 build manifest](c-lab/bundled/v0_21_3/manifest.json). SPE retains its rights in the stock firmware.
 
 [Original firmware issues by model and build](hardware/STOCK-FIRMWARE-ISSUES.md) · [CPU1 timing, RF sensing and full EEPROM rollback](hardware/SAVE-TIMING.md)
 
@@ -33,6 +33,12 @@ These browser captures show five simulated amplifier models. The 1.3K-FA has two
 | ![Standard blue trim](docs/15k-standard-panel.png) | ![Yellow Taurus trim and Dual LDMOS marking](docs/taurus-15k-panel.png) |
 | **1K-FA Taurus** | **2K-FA** |
 | ![Green Taurus trim](docs/taurus-1k-panel.png) | ![Four-column 2K keypad](docs/2k-fa-panel.png) |
+
+## Browser, cooling and qualification updates
+
+[Resume a local stock board](docs/WEB-LAB.md#resume-a-local-stock-board), watch two fan pairs behind the grille and compare [continuous carriers across all 37 profiles](hardware/CARRIER-THERMAL.md). The offline trace viewer covers all 110 starting levels. Experimental AUTO v0.21.3 still differs from stock under sustained drive. See the [AUTO comparison](hardware/CARRIER-THERMAL.md#replacement-auto-comparison) before interpreting an alarm.
+
+The [keyed alarm check](c-lab/INTEGRATION.md#with-ptt-held) now measures transfer relay commands after PTT release and verifies that both transmit inhibits remain asserted.
 
 ## What changed in v0.21.0
 
@@ -60,6 +66,7 @@ The first standalone release introduced 37 profiles, an interactive tuner and th
 
 | Question | What the simulator showed |
 |---|---|
+| Why did MAX drop to MID or LOW? | Compare [carrier timers, fan speeds and thermal protection](hardware/CARRIER-THERMAL.md) or open the [offline trace viewer](hardware/carrier-view.html). |
 | Why did tuning stop on a steady carrier? | One counter step could cancel a search. After the [frequency stability fix](c-lab/STABILITY.md), all 106 affected cases at −50 ppm matched their zero-offset controls. |
 | What happens at an ATU memory boundary? | In [111 restart trials](hardware/stability-study/edge.csv), the optional checkpoint recovered the match without writing either slot. A borrowed match blocks tuning and manual saves. |
 | Can the radio recover its original power? | Across 37 profiles, the [CAT recovery tests](c-lab/STABILITY.md#cat-power) verified 74 returns and respected 37 independent edits. Recovery uses a private host file and keeps transmission inhibited. |

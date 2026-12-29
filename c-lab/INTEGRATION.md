@@ -52,12 +52,14 @@ CPU2 RA14 high models the 2K supply alarm. The replacement reacts even in standb
 
 [Keyed alarm measurements](../hardware/auto-integrated/keyed_alarm.csv) use a stable virtual OPERATE state, PTT1 down and no applied exciter drive. Times are first observations at 0.5 ms resolution. The two rows use different stimuli.
 
-| Injected condition | Both inhibit outputs asserted | RF1 withdrawn from transmit | KIN opens | K_OUT opens after PTT release |
+| Injected condition | Both inhibit outputs asserted | RF1 withdrawn from transmit | KIN opens after PTT release | K_OUT opens after PTT release |
 |---|---:|---:|---:|---:|
-| 2K RA14 high | 0.5 ms | 3 ms | 5.5 ms | 32.5 ms |
-| Smaller boards, all tach edges stop | 243 ms | 247 ms | 249.5 ms | 32.5 ms |
+| 2K RA14 high, 6 profiles | 0.5 ms | 3 ms | 32.5 ms | 46.5 ms |
+| Smaller boards, all tach edges stop, 31 profiles | 243 ms | 247 ms | 32.5 ms | 46.5 ms |
 
-K_OUT stays asserted throughout the rest of the 350 ms observation while PTT remains down. Tach timing includes the age of the last edge. These are simulated output commands. They cannot establish actual bias decay, contact motion or RF suppression.
+The first two delays start at fault injection. During the full 350 ms keyed observation both transfer commands remain asserted (mask 3). The final two delays start at PTT release. The [park handshake](RECOVERY.md) requires fresh idle notices and 30 ms of quiet. KIN opens first (mask 1), then K_OUT after another 14 ms (mask 0). The test verifies that both inhibit outputs and RF1 remain asserted throughout release, both faults remain latched and CPU1 records no EEPROM changes.
+
+Qualification runs 9 and 10 used an older test that expected KIN to open while keyed. The quiet gate in v0.21.0 no longer permits that transition in this trial. The updated test measures the two phases separately. Tach timing includes the age of the last edge. These are simulated commands. Physical bias decay, contact movement and RF suppression remain unmeasured.
 
 ## LCD and protection under load
 

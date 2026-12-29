@@ -30,12 +30,33 @@ if __name__=="__main__":
             page.click('[data-key="0"]')
             page.wait_for_selector("#play:enabled")
             assert page.evaluate("last.live")
+            assert page.is_disabled('[data-key="0"]')
+            for w,h in [(1440,900),(1366,768),(1280,720),(1024,768),(820,820),(390,844),(360,720),(320,568)]:
+                page.set_viewport_size(dict(width=w,height=h))
+                page.evaluate("window.scrollTo(0,0)")
+                page.wait_for_timeout(130)
+                if w<900:page.evaluate("frameBench()")
+                assert page.evaluate("""()=>{
+                    const a=$('lcd').getBoundingClientRect(),b=$('transmit').getBoundingClientRect();
+                    return a.top>=0 && a.bottom<b.top && b.bottom<=innerHeight+1 &&
+                        b.right<=innerWidth && document.documentElement.scrollWidth<=innerWidth;
+                }"""),(w,h)
+            page.set_viewport_size(dict(width=1440,height=1024))
+            page.select_option("#lcdView","vector")
+            page.locator("#lcdVector").filter(has_text="STANDBY").wait_for()
+            assert page.is_hidden("#lcd") and page.inner_text("#viewNote")=="Vector active"
+            page.select_option("#lcdView","exact")
+            assert page.is_visible("#lcd") and page.is_hidden("#lcdVector")
+            page.select_option("#lcdView","vector")
             page.click("#unload")
             page.wait_for_selector("#unload:disabled")
             name="08_06_26_A_V3.pk2"
             page.select_option("#library",label="1.3K-FA · "+name)
             page.wait_for_selector('[data-key="0"]:enabled')
             assert page.evaluate("!last.live && !last.running && last.ms===0 && !last.words")
+            assert page.input_value("#lcdView")=="smooth"
+            assert page.locator('#lcdView option[value="vector"]').evaluate("o=>o.disabled")
+            assert page.is_disabled("#vectorLayout") and page.is_visible("#lcd")
             assert page.locator("#gain").count()==0
             assert page.locator("#paVersion option").count()==2
             assert not page.is_visible("#applyBoard")

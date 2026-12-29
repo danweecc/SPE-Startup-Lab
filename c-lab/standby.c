@@ -551,7 +551,7 @@ void route_deadline(void) {
     plan.phase=PLAN_NONE;
 #endif
     sim_out(130, phase_rf);
-    fail(PROTECT);
+    fail(HARD_PROTECT);
   }
 #if AUTONOMOUS
   else if (phase_rf==REQUEST_RF) cancel_vanished_target();
@@ -594,13 +594,13 @@ static u32 guard_route(u32 input, u32 changing, u32 rf, u32 dirty) {
       phase_rf = keyed ? RELEASE_RF : IDLE_RF;
   }
   if (phase_rf == FAILED_RF) {
-    status.fault |= PROTECT;
+    status.fault |= HARD_PROTECT;
     status.state = FAULT;
   }
   sim_out(130, phase_rf);
   return phase_rf == ROUTE_RF;
 }
-void instruments(void) {
+void sample_meters(void) {
   if (!profile)
     return;
   u32 f = adc(2);
@@ -613,8 +613,13 @@ void instruments(void) {
   swr2 = swr(f, adc(4));
 #endif
   volts = adc(6);
-  amps = adc(7);
+  amps = current_tenths();
   temp = adc(5) / 3;
+}
+void instruments(void) {
+  if (!profile) return;
+  sample_meters();
+  u32 f=adc(2);
   /* Feedback bit 1 represents residual RF after inhibition. */
   u32 feedback = sim_read(63) ? relay_feedback() : 0;
   /* Private quiet-window experiment. Never treat PA inhibition alone as

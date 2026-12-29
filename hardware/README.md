@@ -85,6 +85,8 @@ Compare [original and replacement peripheral access](PERIPHERAL-AUDIT.md) for bo
 
 ## 1. Power, standby and thermal control
 
+- [Continuous carriers, cooling and thermal protection across 37 builds](CARRIER-THERMAL.md) · [Offline trace viewer](carrier-view.html)
+
 Follow the wake sources through CPU2 supply control. Distinguish a requested supply level from voltage feedback during settling and discharge.
 
 - [Remote shutdown arming, ADC timing and power control](ARMING.md) · [Per-build wiring](wiring.csv)

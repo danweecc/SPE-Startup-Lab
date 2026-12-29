@@ -14,6 +14,7 @@ from unicorn.mips_const import (
     UC_MIPS_REG_V0,
 )
 
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"simulator"))
 from core_matrix import jobs
 from fw import dis
 from lab import BASE
@@ -25,7 +26,7 @@ def imm(v):
     return int(v.split()[-1].split("(")[0], 0)
 
 
-def assess(job, *, levels=False):
+def assess(job, *, levels=False, gaps=False):
     i, n, b, _ = job
     d = dis(b)
     cfg = layout(sha256(b).hexdigest())
@@ -77,7 +78,7 @@ def assess(job, *, levels=False):
     def put(a, x, width=1):
         u.mem_write(a, x.to_bytes(width, "little"))
 
-    def probe(power, elapsed, peak_val=0, initial=2):
+    def probe(power, elapsed, peak_val=0, initial=2, sequence=None):
         u.mem_write(0, bytes(0x6000))
         u.reg_write(UC_MIPS_REG_GP, 0xA0000000 + gp)
         u.reg_write(UC_MIPS_REG_SP, 0xA000F000)
@@ -88,7 +89,9 @@ def assess(job, *, levels=False):
             put(selector, code)
         put(src, power, 2)
         put(peak, peak_val, 2)
-        for t in (10, 10 + elapsed):
+        for t,mean,tx in (sequence or [(10,power,1),(10+elapsed,power,1)]):
+            put(src,mean,2)
+            put(cfg["tx"],tx)
             put(ticks, t, 4)
             u.reg_write(UC_MIPS_REG_RA, BASE + 0x60000)
             u.emu_start(BASE + entry, BASE + 0x60000, count=3000)
@@ -132,7 +135,12 @@ def assess(job, *, levels=False):
             and d[pin + 20].startswith("sltu ")
         )
         condition = "uncorrected_mean>=reverse"
-    for code in [0, 1, 2, 3, 24, 25, 26, 27, 255] if selector else [0]:
+    codes=[0, 1, 2, 3, 24, 25, 26, 27, 255]
+    if gaps and selector:
+        with (Path(__file__).resolve().parents[1]/"evidence/carrier-mean.csv").open() as f:
+            actual=int(next(r["code"] for r in csv.DictReader(f) if r["build"]==n))
+        if actual not in codes:codes.append(actual)
+    for code in codes if selector else [0]:
         limit = (16000 if code == 3 else 12000) if i == 5 else imm(d[k + 4])
         assert probe(limit - 1, 999999, 30000) == 2 and probe(limit, 999999) == 1, (
             i,
@@ -157,7 +165,7 @@ def assess(job, *, levels=False):
                 assert after(0,999999,65535)==initial
                 if after(65535,999999)==initial:
                     assert all(after(x,999999)==initial for x in (limit-1,limit,limit+1,30000))
-                    yield [n,hex(entry),hex(level),code if selector else "",initial,"","",initial]
+                    if not gaps:yield [n,hex(entry),hex(level),code if selector else "",initial,"","",initial]
                     continue
                 def first(test,top):
                     bottom=0
@@ -170,6 +178,17 @@ def assess(job, *, levels=False):
                 tick=first(lambda t:after(edge,t)!=initial,999999)
                 assert after(edge-1,999999,65535)==after(edge,tick-1)==initial
                 assert after(edge,tick)==after(edge,tick,65535)==initial-1
+                if gaps:
+                    # Test exactly one observation below threshold or out of TX.
+                    # An unsampled interval controls for elapsed time alone.
+                    for kind,value,keyed in (("control",edge,1),("dip",edge-1,1),
+                                             ("zero",0,1),("unkey",edge,0),("both",0,0)):
+                        events=[(10,edge,1),(10+tick//2,value,keyed),(11+tick//2,edge,1),
+                                (10+tick,edge,1)]
+                        old=probe(edge,tick,0,initial,events)
+                        new=probe(edge,tick,0,initial,events+[(11+tick//2+tick,edge,1)])
+                        yield [n,hex(entry),code if selector else "",initial,edge,tick,kind,old,new]
+                    continue
                 yield [n,hex(entry),hex(level),code if selector else "",initial,edge,tick,initial-1]
             continue
 
@@ -205,9 +224,10 @@ def assess(job, *, levels=False):
 if __name__ == "__main__":
     with open(sys.argv[2], "w", newline="") as f:
         w = csv.writer(f, lineterminator="\n")
-        levels="--levels" in sys.argv
-        w.writerow("build routine level_ram selector_code initial first_dW first_tick after".split() if levels else
+        gaps="--gaps" in sys.argv
+        levels=gaps or "--levels" in sys.argv
+        w.writerow("build routine selector_code initial first_dW first_tick event at_original_deadline at_new_deadline".split() if gaps else "build routine level_ram selector_code initial first_dW first_tick after".split() if levels else
             "build routine mean peak selector code limit_dW first_reduction_tick MID_after swr_pin qualification mean_sites peak_sites".split()
         )
         for job in jobs(Path(sys.argv[1])):
-            w.writerows(assess(job,levels=levels))
+            w.writerows(assess(job,levels=levels,gaps=gaps))

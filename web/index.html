@@ -46,32 +46,37 @@
 </div>
 <div class="grille"><i></i><i></i></div>
 </section>
+<section id="generator" aria-label="Signal generator">
+<div class="generatorFields">
+<label>FREQUENCY · MHz<input id="freq" type="number" min="1" max="60" step=".001" value="7.140"></label>
+<label>DRIVE · W<input id="power" type="number" min="0" max="400" value="5" step=".5"></label>
+<label>RADIO<select id="port"><option value="1">Input 1</option><option value="2">Input 2</option></select></label>
+<label>ANTENNA<select id="ant"></select></label>
+<label>R · Ω<input type="number" id="r" value="50" min=".1" max="5000" step=".1"></label>
+<label>X · Ω<input type="number" id="x" value="0" min="-5000" max="5000" step=".1"></label>
+<button id="transmit" class="primary" aria-pressed="false">Transmit</button>
+</div>
+<div class="generatorOptions">
+<strong>Signal generator</strong><span id="source">RF OFF</span>
+<label class="switch"><input type="checkbox" id="rf" checked>RF drive</label><label class="switch"><input type="checkbox" id="ptt" checked>PTT</label><label id="sequenceRow" class="switch" hidden><input type="checkbox" id="sequence" checked>Wait for AUTO TX ready</label>
+<span id="feedback">Exciter off</span>
+</div>
+</section>
 <div class="transport bar"><span id="clock">0.000 s</span><span id="speed" title="Simulated seconds per wall-clock second over the last three seconds">—</span><button id="play">Pause</button><button id="step">+10 ms</button><button id="restart">Restart</button>
 <label class="inline"><input type="checkbox" id="hold"> Long press</label>
 <div class="space"></div><label id="panelChoice">1.3K PANEL<select id="panelStyle"><option value="silver">Silver</option><option value="classic">Classic</option></select></label><label>LCD VIEW<select id="lcdView"><option value="exact">LCD · 240 × 64</option><option value="smooth" selected>Smooth LCD</option><option value="vector">Vector · AUTO</option></select></label>
 <label>VECTOR LAYOUT<select id="vectorLayout"><option value="modern">Instrument</option><option value="classic">Classic</option><option value="large">Large digits</option></select></label>
 <label class="inline"><input id="antialias" type="checkbox" checked>Anti-alias</label><span id="viewNote" role="status"></span><button id="lcdZoom">Enlarge LCD</button><button id="sound" aria-pressed="true">Sound on</button><button id="clicks" aria-pressed="true">Relay clicks on</button><button id="invert">Invert LCD</button><button id="unload">Unload</button></div>
 <section class="bench">
-<article><h2>Signal generator <span id="source">RF OFF</span></h2>
-<div class="group">
-<label>FREQUENCY · MHz<input id="freq" type="number" min="1" max="60" step=".001" value="7.140"></label>
-<label>DRIVE · W<input id="power" type="number" min="0" max="400" value="5" step=".5"></label>
-
-</div>
-<div class="group"><label>RADIO<select id="port"><option value="1">Input 1</option><option value="2">Input 2</option></select></label>
-<label class="switch"><input type="checkbox" id="rf" checked>RF drive</label><label class="switch"><input type="checkbox" id="ptt" checked>PTT</label></div>
-<div class="group"><label class="switch"><input type="checkbox" id="alc">ALC cable</label>
-<label>ALC DELAY · ms<input id="alcDelay" type="number" min="0" max="1000" step=".5" value="3"></label></div>
-<p id="feedback">Exciter off</p>
+<article><h2>Exciter and antenna options</h2>
+<div class="group"><label class="switch"><input type="checkbox" id="alc">ALC cable</label><label>ALC DELAY · ms<input id="alcDelay" type="number" min="0" max="1000" step=".5" value="3"></label></div>
 <details><summary>Key-down spike</summary><div class="group">
 <label>PEAK · W<input id="peakW" type="number" min="0" max="400" value="0"></label>
 <label>DURATION · ms<input id="peakMs" type="number" min="0" max="1000" step=".5" value="0"></label></div>
 <p>Use RF and PTT together. Zero disables the spike. The comparator uses the 2K drawing’s 85 W reference as a simulation assumption. Other models’ limits are unknown. Never use this as a drive recommendation.</p></details>
-<h3>Antenna load</h3><div class="group"><label>PORT<select id="ant"></select></label>
-<label>R · Ω<input type="number" id="r" value="50" min=".1" max="5000" step=".1"></label>
-<label>X · Ω<input type="number" id="x" value="0" min="-5000" max="5000" step=".1"></label></div>
+<h3>Antenna sweep</h3>
 <div class="bar files"><button id="s1p">Load .s1p</button><input id="sample" type="file" hidden accept=".s1p"><label class="inline"><input type="checkbox" id="useSweep"><span id="sweepName">Use sweep</span></label></div>
-<div class="bar"><button id="transmit" class="primary grow" aria-pressed="false">Transmit</button></div>
+<p>Choose the antenna in Signal generator above. Each antenna keeps its own impedance or sweep.</p>
 </article>
 <article><h2>Measurements <span id="route">INPUT — · ANT —</span></h2>
 <div class="meters"><div>RF OUTPUT<br><strong id="watts">—</strong><small> W</small></div><div>ATU SWR<br><strong id="swr">—</strong></div><div>HEATSINK<br><strong id="temp">—</strong><small> °C</small></div></div>
@@ -80,7 +85,7 @@
 <div class="readings"><div>L code <b id="ind">—</b></div><div>C code <b id="cap">—</b></div><div>Filter <b id="filter">—</b></div><div>SPI words <b id="words">—</b></div><div>EEPROM writes <b id="writes">—</b></div><div>ADC 0–4 / 8 <b id="adc">—</b></div></div>
 </article></section>
 <section id="tools">
-<nav class="bar" aria-label="Test bench"><button data-tab="diagram">Signal path</button><button data-tab="compare">Compare</button><button data-tab="wiring">Connections</button><button data-tab="meters">Instruments</button><button data-tab="monitor">Hardware</button><button data-tab="storage">EEPROM</button><button data-tab="scripts">Automation</button></nav>
+<nav class="bar" aria-label="Test bench"><button data-tab="diagram">Signal path</button><button data-tab="compare">Compare</button><button data-tab="wiring">Connections</button><button data-tab="meters">Instruments</button><button data-tab="monitor">Hardware</button><button data-tab="storage">State &amp; EEPROM</button><button data-tab="scripts">Automation</button></nav>
 <article id="meters" hidden>
 <div class="scopeGrid">
 <div><h2>RF meter <select id="quantity"><option value="peak">Sampled PEP</option><option value="average">Mean power</option><option value="swr">SWR</option></select></h2>
@@ -143,6 +148,11 @@
 <p>Values reflect the selected simulation fixture. RF1 indicates the bias command. Expander words show coil commands, without physical contact feedback. A dash means unavailable.</p>
 </article>
 <article id="storage" hidden>
+<section id="localStates" hidden>
+<h2>Save &amp; resume <span>LOCAL STOCK PAIR</span></h2>
+<p>Release PTT and RF first. One save per hardware and firmware pair includes both processors, LCD, virtual EEPROM and signal settings. Select the same pair later and load before pressing ON.</p>
+<div class="bar"><button id="saveState">Save state</button><button id="loadState">Load state</button><output id="stateResult"></output></div>
+</section>
 <h2>Virtual EEPROM <span>DISPOSABLE BOARD</span></h2>
 <p>Release RF and both PTTs first. Snapshot and comparison pause the board. Import loads a comparison baseline. Restore reboots the board with that baseline.</p>
 <div class="bar"><button id="backup" class="primary">Take snapshot</button><button id="diff">Compare</button><button id="dump">Export current</button><button id="import">Import snapshot</button><input type="file" id="eeFile" hidden accept=".json"><button id="restore" class="danger">Restore &amp; reboot</button></div>

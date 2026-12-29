@@ -22,8 +22,9 @@ function vectorPanel(canvas,s,enabled,negative,layout="modern"){
   svg.removeAttribute("hidden");
   const lines=s.lines.map(x=>x.trim());
   const fault=v.faults||v.trips||v.mode===6;
+  const rfWarning=v.faults===1032&&!v.trips?"HIGH SWR":v.faults===8&&v.trips===1?"OVERDRIVE":"";
   const menu=v.mode===8&&!fault;
-  const mode=fault?"FAULT":v.monitor&&!menu?"RX MONITOR":
+  const mode=rfWarning?rfWarning:fault?"FAULT":v.monitor&&!menu?"RX MONITOR":
     ["STARTING","STANDBY","OPERATE","TRANSMIT","TUNING","OFF","FAULT","HOLD","SET / CAT","BYPASS"][v.mode]||"UNKNOWN";
   const key=JSON.stringify([layout,negative,mode,s.ptt,...Object.keys(v).filter(k=>k!=="ms").map(k=>v[k]),lines]);
   if(svg.signature===key)return;
@@ -57,7 +58,33 @@ function vectorPanel(canvas,s,enabled,negative,layout="modern"){
   text(658,40,power,26,accent);
   text(938,40,ptt,25,s.ptt?warn:muted,700,"end");
   rect(20,61,920,2,rule);
-  if(menu||fault||v.mode===5||v.monitor){
+  if(rfWarning || (layout==="modern" && v.page===0 && !menu && !fault &&
+                   !v.monitor && v.mode!==4 && v.mode!==5 && !lines.includes("MANUAL / TUNE SAVE"))){
+    const max=v.mode===9||v.mode===1?100:[0,2000,1300,1500,1500,1000][s.family]||1500;
+    const patternId=canvas.id+"Track";
+    const defs=node("defs",{});
+    const track=node("g",{id:patternId,fill:muted});
+    for(let y=0;y<5;y++)for(let x=0;x<4;x++)
+      track.append(node("rect",{x:x*8,y:y*7,width:4,height:3}));
+    defs.append(track);
+    fragment.append(defs);
+    function bar(y,label,value,fraction,color){
+      text(22,y,label,30,muted);
+      const filled=Math.round(14*Math.min(1,Math.max(0,fraction)));
+      for(let i=0;i<14;i++){
+        const x=187+i*36;
+        if(i<filled)rect(x,y-28,28,31,color);
+        else fragment.append(node("use",{href:"#"+patternId,x,y:y-28}));
+      }
+      text(938,y+2,value,44,color,700,"end",231);
+    }
+    bar(112,v.mode===9?"BYPASS":"POWER",num(v.watts)+" W",v.watts/max,accent);
+    bar(175,"ANT SWR",num(v.swrAnt,100,2),(v.swrAnt-100)/200,rfWarning||v.swrAnt>200?warn:accent);
+    rect(20,196,920,2,rule);
+    text(22,235,rfWarning?"PA OFF  /  RELEASE RF":freq+" MHz",30,rfWarning?warn:ink,650,"start",360);
+    text(406,235,"ATU SWR  "+num(v.swrAtu,100,2),26,muted);
+    text(938,235,num(v.temperature)+" °C",27,ink,600,"end");
+  }else if(menu||fault||v.mode===5||v.monitor){
     const rows=lines.filter(t=>t&&!/^PTT /.test(t));
     if(fault){
       text(22,104,"PROTECTION   /   0x"+(v.faults||0).toString(16).toUpperCase()+"     TRIP   /   0x"+(v.trips||0).toString(16).toUpperCase(),31,warn);

@@ -193,7 +193,7 @@ u32 remote_key(void) {
     struct point *p = &table[status.band - 1][sim_read(118) % 3];
     u32 f = adc(2);
     p->watts = (f * f + 256) / 512;
-    p->amps = adc(7);
+    p->amps = current_tenths();
     p->drive = sim_read(122);
   }
 #endif

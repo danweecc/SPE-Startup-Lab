@@ -25,10 +25,23 @@ def check(name):
     key(95)
     lab.advance(30)
     assert lab.drive_seen and r.g.get(110)==6 and r.g.get(115)&1 and not r.g.get(960),name
-    # After a trip the operator must release and restart in standby.
+    # DISPLAY while keyed, or while the detector is decaying, is ignored.
+    def display():
+        r.press(12)
+        lab.advance(120)
+    display()
+    assert r.g.get(110)==6 and not r.g.get(960),name
     lab.command(dict(op="release"))
-    lab.advance(30)
-    assert r.g.get(110)==6 and not r.g.get(960)
+    display()
+    assert r.g.get(110)==6 and not r.g.get(960),name
+    lab.advance(2000)
+    history=lab.snapshot()["protection"]["events"]
+    assert history and history[-1]["source"]=="Drive",name
+    assert r.g.get(110)==1 and not r.g.get(960) and not r.g.get(115),name
+    assert not r.m.report()["fault"] and r.m.lines[5]&2,name
+    r.press(13)
+    lab.advance(1100)
+    assert r.g.get(110)==2 and r.g.get(960),name
     lab.command(dict(op="restart"))
     r=lab.r
     lab.advance(800)

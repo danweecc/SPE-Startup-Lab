@@ -74,7 +74,7 @@ void protection_service(void) {
     return;
   }
   if (history.lost) {
-    status.fault |= PROTECT;
+    status.fault |= HARD_PROTECT;
     status.state = FAULT;
   }
   u32 observed = irq | low;

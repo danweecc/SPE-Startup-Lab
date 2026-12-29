@@ -60,8 +60,10 @@ def check(root):
                    for r in matrix('full_tune'))
         for r in matrix('keyed_alarm'):
             assert r['source']==('RA14' if boards[int(r['id'])]['fan']=='shared' else 'tach')
-            assert float(r['inhibit_ms'])<=float(r['rf1_ms'])<=float(r['kin_open_ms'])
-            assert r['held_contacts']=='1' and float(r['kout_after_release_ms'])>0
+            assert 0<float(r['inhibit_ms'])<=float(r['rf1_ms'])<=350
+            kin=float(r['kin_after_release_ms'])
+            assert r['held_contacts']=='3' and kin>=30
+            assert kin+14<=float(r['kout_after_release_ms'])<=80
         assert all(r['vector1']==r['vector2']=='0xbfc00000' and
                    int(r['feeds1']) and int(r['feeds2'])
                    for r in matrix('entry',key='fill',variants=('0x55','0xaa','0xff')))

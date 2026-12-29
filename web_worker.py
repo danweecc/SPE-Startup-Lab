@@ -8,6 +8,7 @@ def serve(pipe):
         while True:
             if not pipe.poll(3):
                 if lab.r:
+                    lab.key_sequence=None
                     lab.r.setptt(0)
                     lab.r.plant.drive.enabled=False
                 continue

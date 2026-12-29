@@ -6,6 +6,14 @@ from radio_alc import RadioALC
 LEVELS = {1:(800,1100,2000), 2:(500,900,1300), 3:(500,1000,1500),
           4:(500,1000,1500), 5:(500,1000)}
 
+class Load:
+    def __init__(self,r,x):
+        self.z = complex(r,x)
+
+    def impedance(self,f):
+        return self.z
+
+
 class FrontEnd:
     def __init__(self, family):
         self.levels=LEVELS[family]

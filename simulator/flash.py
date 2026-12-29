@@ -51,6 +51,22 @@ def catalog():
     return json.loads((Path(__file__).resolve().parents[1] / "evidence" / ("builds-lab.json")).read_text())
 
 
+# Observed by pressing INPUT on the stock SET > DISPLAY page.
+# Match the executing CPU1 even when the target board is a different model.
+_CONTRAST_113 = {
+    "08_06_26_A.pk1", "11_10_17_C_3s.pk1", "13_08_20_A.pk1",
+    "13_08_20_D.pk1", "16_03_16_A_3s.pk1", "08_06_26_A_T.pk4",
+    "28_03_25_A_T.pk4", "29_04_25_A_T.pk4", "08_06_26_A_T.pk5",
+}
+
+
+def seed_display(ee, cpu1):
+    sha = digest(cpu1)
+    match = next((row for row in catalog() if row["images"][0]["sha"] == sha), None)
+    if match and ee[0x7FFF:0x8001] == b"\xff\xff":
+        ee[0x7FFF:0x8001] = bytes((16, 113 if match["name"] in _CONTRAST_113 else 108))
+
+
 def profile(x, path=None):
     """A digest may have several release labels. Prefer the matching name."""
     h = digest(x)

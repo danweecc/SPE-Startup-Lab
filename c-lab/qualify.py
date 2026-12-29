@@ -9,7 +9,7 @@ from pair_audit import audit
 
 HEADERS={
     'full_tune':'id commit_ms pulses L C side overlap overruns',
-    'keyed_alarm':'id source inhibit_ms rf1_ms kin_open_ms held_contacts kout_after_release_ms',
+    'keyed_alarm':'id source inhibit_ms rf1_ms kin_after_release_ms held_contacts kout_after_release_ms',
     'entry':'id fill vector1 vector2 feeds1 feeds2 scan1 scan2',
     'full':'id dark persisted_bytes cat_khz next_flip_upper_ms fault_upper_ms flips overruns telemetry_frames',
     'cpu2':'id build scan PR3 OC1 OC2 stopped_tach RA14 RA15 aux_trips module_trip',

@@ -19,6 +19,7 @@ MAX = 128 * 1024 * 1024
 
 
 def classes():
+    from web_rf import FrontEnd, Load
     from comparators import Comparators
     from buzzer import Buzzer
     from detector import Detector
@@ -39,7 +40,7 @@ def classes():
     from sweep import Sweep
     from feedback import Dummy
     return {t.__name__: t for t in (
-        Network, Detector, AnalogRF, Pickup, Peak, Buzzer, Connectors, Bus, MCP, Fans, Loads, Divider, EdgeCapture, InterruptBudget, CaptureBudget, FilterBoard,
+        Load, FrontEnd, Network, Detector, AnalogRF, Pickup, Peak, Buzzer, Connectors, Bus, MCP, Fans, Loads, Divider, EdgeCapture, InterruptBudget, CaptureBudget, FilterBoard,
         Motherboard, Settings, Supply, Drive, Plant, RadioALC, Contacts,
         Timing, Capture, Sweep, Dummy, SpiRestart, Comparators,
     )}

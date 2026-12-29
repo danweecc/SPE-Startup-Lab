@@ -16,13 +16,13 @@ from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "simulator"))
-from flash import Pair, profile, catalog
+from flash import Pair, profile, catalog, seed_display
 from web_bench import AutoRig, Slot, guest, uploaded, program, instrumentation, image_snapshot, FAULTS
 from web_worker import Worker
 import web_state
 from web_builds import versions,selected,BUNDLED
 from plant import swr
-from web_rf import FrontEnd
+from web_rf import FrontEnd, Load
 from rx28 import configured
 from timeline import apply
 from sweep import Sweep
@@ -34,14 +34,6 @@ PA_GAINS = {1: {"Rated": 14.5}, 2: {"Standard / EU (estimate)": 23, "FCC": 15},
 MODELS = ["", "2K-FA", "1.3K-FA", "1.5K-FA", "1.5K-FA Taurus", "1K-FA Taurus"]
 ASSETS = {"/": ("index.html","text/html"), "/style.css": ("style.css","text/css"),
           "/instruments.js": ("instruments.js","text/javascript"), "/audio.js": ("audio.js","text/javascript"), "/vector.js": ("vector.js","text/javascript"), "/compare.js": ("compare.js","text/javascript"), "/bench.js": ("bench.js","text/javascript"), "/app.js": ("app.js","text/javascript")}
-
-
-class Load:
-    def __init__(self,r,x):
-        self.z = complex(r,x)
-
-    def impedance(self,f):
-        return self.z
 
 
 def number(v,lo,hi):
@@ -137,7 +129,7 @@ class Lab:
                 result['state']=self.snapshot()
         return result
 
-    def boot(self,job,ee=None,variant=None,*,off=False):
+    def boot(self,job,ee=None,variant=None,*,off=False,keep_loads=False):
         if variant and variant.startswith('mixed'):
             from mixed_spi import MixedRig
             r=MixedRig(job,int(variant[5]),variant.endswith('graphic.elf'),ee)
@@ -145,6 +137,8 @@ class Lab:
             r=AutoRig(job,variant=='cpu1graphic.elf',ee) if variant else configured(job,tuner=True)
         if ee is not None:
             r.m.ee[:]=ee
+        elif variant in (None,"mixed2"):
+            seed_display(r.m.ee,job[2])
         if not variant:
             # Use the measured reference conversion for this stock CPU1.
             # This changes detector input, never the firmware or its EEPROM.
@@ -167,6 +161,7 @@ class Lab:
             r.io.level[:2]=self.cables[:2]
         self.spike=None
         self.drive_seen=False
+        self.key_sequence=None
         self.generation+=1
         self.sp_request=None
         self.forward=deque(maxlen=1000)  # 500 ms of half-millisecond samples
@@ -181,12 +176,21 @@ class Lab:
         r.board.gain_db=choices[r.board.pa_version]
         r.board.front=FrontEnd(int(job[1][-1]))
         r.plant.drive.enabled=False
-        r.plant.loads.profiles={n:Load(50,0) for n in range(1,7)}
+        # Restart the processors without unplugging the virtual antennas.
+        # Retain the generator frequency for sweep lookup, never its RF enable.
+        if keep_loads:
+            r.plant.loads.profiles=self.r.plant.loads.profiles.copy()
+            r.plant.drive.khz=self.r.plant.drive.khz
+            r.plant.loads.last=None
+            r.setptt(0)
+        else:
+            r.plant.loads.profiles={n:Load(50,0) for n in range(1,7)}
         if variant and variant!='mixed2':
             r.operating_address=web_state.locate(variant.endswith("graphic.elf"))
+            r.page_address=web_state.locate(variant.endswith("graphic.elf"),"display_page",4)
         self.variant=variant
         self.r,self.job,self.running=r,job,True
-        self.sweeps={}
+        if not keep_loads:self.sweeps={}
         self.pending=[]
         if off:
             r.plant.loads.route=(1,0,1)
@@ -205,6 +209,37 @@ class Lab:
         filters=(1<<((b>>10)&7)) if two else r.m.i2c.word(34)
         return a|((b&1023)<<16)|(filters<<26)|((r.m.lines.get(3,0)&192)<<36)
 
+    def sequence_drive(self,r):
+        # The AUTO fixture supplies the counter frequency independently.
+        # Wait for the guest to finish routing, then key, then wait for
+        # actual release. Never force a relay or write the guest state.
+        seq=self.key_sequence
+        d=r.plant.drive
+        g=r.g
+        mode=g.get(110)
+        if r.time>=seq["deadline"] or not r.board.live or mode in (5,6):
+            self.key_sequence=None
+            r.setptt(0)
+            d.enabled=False
+            return
+        if not r.ptt:
+            ready=(mode in (1,2) and g.get(108)==d.khz and not g.get(130)
+                   and not g.get(151) and (mode==1 or g.get(1000)==3))
+            if not ready:
+                seq["since"]=r.time
+                return
+            if r.time-seq["since"]<20:return
+            seq["operate"]=mode==2
+            r.setptt(d.port)
+            return
+        if seq["operate"] and not (mode==3 and g.contacts()==3 and not r.m.lines[5]&2):
+            return
+        self.key_sequence=None
+        d.enabled=True
+        if seq["duration"] and seq["peak"]>d.power:
+            self.spike=(r.time+seq["duration"],d.power)
+            d.power=seq["peak"]
+
     def advance(self,ms):
         r=self.r
         with (r.cores(False) if not self.variant and r.m.backend=="native" else nullcontext()):
@@ -212,6 +247,7 @@ class Lab:
                 if self.pending and not r.m.key and r.board.live:
                     key,hold=self.pending.pop(0)
                     r.press(key,hold=hold)
+                if self.key_sequence:self.sequence_drive(r)
                 if self.spike and r.time>=self.spike[0]:
                     r.plant.drive.power=self.spike[1]
                     self.spike=None
@@ -236,8 +272,53 @@ class Lab:
                     break
         if not r.board.live:
             self.running=False
+            self.key_sequence=None
             r.setptt(0)
             r.plant.drive.enabled=False
+
+    _bench_fields = ('sweeps','cables','drive_seen','forward','relay_word','clicks',
+                     'click_count','sp_request','tones','pitch','tone_start','backup')
+
+    def checkpoint(self,d):
+        import hashlib, tempfile, rig_state
+        r=self.r
+        if self.variant or hasattr(r,'replacement'):
+            raise ValueError("Use EEPROM export for AUTO and mixed pairs")
+        if r.ptt or r.plant.drive.enabled or self.key_sequence or self.pending or r.m.key:
+            raise ValueError("Release RF, PTT and panel keys first")
+        profile=self.job[1]
+        key=json.dumps([profile,rig_state.identity(r.images)]).encode()
+        folder=Path(os.environ.get("SPE_STATE_DIR",Path.home()/".spe-startup-lab"/"states"))
+        path=folder/(hashlib.sha256(key).hexdigest()+".sperig")
+        if d['op']=='saveState':
+            if not r.board.live:raise ValueError("Press ON before saving")
+            controls=dict(version=1,profile=profile,ui=d.get('ui',{}),
+                          bench={k:getattr(self,k) for k in self._bench_fields})
+            data=rig_state.capture(r,controls)
+            folder.mkdir(mode=0o700,parents=True,exist_ok=True)
+            with tempfile.NamedTemporaryFile(dir=folder,delete=False) as f:
+                tmp=Path(f.name)
+            try:
+                tmp.write_bytes(data)
+                tmp.replace(path)
+            finally:
+                tmp.unlink(missing_ok=True)
+            self.t0=time.monotonic()
+            return dict(ms=int(r.time))
+        if not path.is_file():raise ValueError("No local state saved for this board and firmware pair")
+        restored,c=rig_state.load(r.images,path)
+        if (c.get('version')!=1 or c.get('profile')!=profile or
+            restored.ptt or restored.plant.drive.enabled or not restored.board.live):
+            raise ValueError("Incompatible web state")
+        bench={k:c['bench'][k] for k in self._bench_fields}
+        self.r=restored
+        vars(self).update(bench)
+        self.region=restored.board.pa_version
+        self.spike=self.key_sequence=None
+        self.generation+=1
+        self.running=False
+        self.t0=time.monotonic()
+        return dict(state=self.snapshot(),ui=c['ui'])
 
     def command(self,d):
         r=self.r
@@ -262,7 +343,9 @@ class Lab:
         if op in ('stage','program','discard','slots','cycle','recover'):
             return self.manager(d)
         if r is None:
+            if op=="release":return {}  # pagehide can unload before visibilitychange
             raise ValueError("Load a package first")
+        if op in ("saveState","loadState"):return self.checkpoint(d)
         if not r.board.live and op in ("run","advance","step","key","signal","reset","serial","railtest"):
             raise ValueError("Press ON first")
         if hasattr(r,'replacement'):
@@ -276,7 +359,7 @@ class Lab:
             r.board.gain_db=choices[self.region]
             return self.snapshot()
         if op=='restart':
-            self.boot(self.job,bytes(r.m.ee),self.variant)
+            self.boot(self.job,bytes(r.m.ee),self.variant,keep_loads=True)
         elif op=='railtest':
             if not hasattr(r,'replacement'):raise ValueError('Stage a mixed pair first')
             from mixed_supply import SupplyProbe,Mode
@@ -390,11 +473,18 @@ class Lab:
             q.drive.enabled=bool(d['enabled'])
             self.spike=None
             self.drive_seen=False
+            self.key_sequence=None
+            if isinstance(r,AutoRig) and d.get("sequence") and d["ptt"] and q.drive.enabled:
+                q.drive.enabled=False
+                r.setptt(0)
+                self.key_sequence=dict(since=r.time,deadline=r.time+3000,peak=peak,duration=duration)
+                return self.snapshot()
             if duration and peak>power and q.drive.enabled and d['ptt']:
                 self.spike=(r.time+duration,power)
                 q.drive.power=peak
             r.setptt(inp if d['ptt'] else 0)
         elif op=='release':
+            self.key_sequence=None
             if self.spike:
                 r.plant.drive.power=self.spike[1]
                 self.spike=None
@@ -440,10 +530,11 @@ class Lab:
                     name=self.job[1],family=family,ms=int(r.time),running=self.running,
                     pepADC=m.adc[8],clipped=r.board.front.clipped,inputW=r.board.front.actual,alcV=r.board.front.radio.volts,
                     ceiling=r.board.front.ceiling,driveSeen=self.drive_seen,paVersions=PA_GAINS[family],paVersion=r.board.pa_version,
+                    backlight=min(16,m.ee[0x7FFF]) if self.variant in (None,"mixed2") else None,
                     live=r.board.live,lcd=bits,operating=web_state.snapshot(r),led=m.led if self.variant or m.writes else 255,
                     bench=instrumentation(r),auto=bool(self.variant),
                     active=[self.active[i].name+(" @"+self.active[i].version if self.active[i].version!="current" else "") for i in (1,2)],
-                    lines=m.screen(),ptt=r.ptt,enabled=q.drive.enabled,route=q.loads.route,
+                    lines=m.screen(),ptt=r.ptt,sequencing=bool(self.key_sequence),enabled=q.drive.enabled,route=q.loads.route,
                     valid=q.loads.valid,watts=round(q.forward,2),temp=round(q.temp,1),
                     swr=round(swr(q.z),2) if q.forward and q.z.real>0 else None,
                     state=q.state,network=m.i2c.decode(),words=r.n,
@@ -493,7 +584,8 @@ class Server(ThreadingHTTPServer):
                             continue
                         if (lab.r is None and not lab.slots and not lab.interrupted and age>1) or age>900:
                             del self.labs[key]
-                        elif lab.r is not None and age>3 and (lab.r.ptt or lab.r.plant.drive.enabled):
+                        elif lab.r is not None and age>3 and (lab.r.ptt or lab.r.plant.drive.enabled or lab.key_sequence):
+                            lab.key_sequence=None
                             lab.r.setptt(0)
                             lab.r.plant.drive.enabled=False
                     finally:
@@ -537,8 +629,10 @@ class Handler(BaseHTTPRequestHandler):
             if self.path=='/api':
                 d=json.loads(raw)
                 if not isinstance(d,dict):raise ValueError("Expected control object")
+                if server.isolate and d.get("op") in ("loadState","saveState"):
+                    raise ValueError("State files require a local non-isolated session")
                 if d.get("op")=="catalog":
-                    return self.reply(200,dict(experimental=BUNDLED,packages=list(server.packages),versions=versions(),models=MODELS,builds=[x['name'] for x in catalog()]))
+                    return self.reply(200,dict(localStates=not server.isolate,experimental=BUNDLED,packages=list(server.packages),versions=versions(),models=MODELS,builds=[x['name'] for x in catalog()]))
             local=self.path=="/api" and d.get("op")=="local"
             if local:
                 path=server.packages.get(d.get("name"))

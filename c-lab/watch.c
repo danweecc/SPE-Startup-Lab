@@ -35,7 +35,7 @@ static void latch(u32 cause) {
   }
   status.fault |= cause;
 }
-void fail(u32 cause) { latch(cause); }
+void fail(u32 cause) { latch(cause == PROTECT ? HARD_PROTECT : cause); }
 void state(u32 next) { status.state = next; }
 #include "mx_reset.h"
 #if AUTONOMOUS
@@ -410,7 +410,7 @@ static void service(void) {
   if (faults)
     latch(faults);
   if (sim_read(63) && sim_read(128) == 2)
-    latch(PROTECT);
+    latch(HARD_PROTECT);
   if (sim_read(V_ENABLE))
     latch(INVALID);
   if (sim_read(63) && sim_read(117)) {
@@ -441,7 +441,7 @@ static void service(void) {
   if (sim_read(V_TUNE) || sim_read(8)) {
     if (status.state != READY || sim_read(37) || adc(2) || !sim_read(60) ||
         sim_read(57) || sim_read(42) || sim_read(V_TUNE) != 2)
-      latch(PROTECT);
+      latch(HARD_PROTECT);
     if (!status.fault)
       plateau_tick(OFF | KEYED);
     return;

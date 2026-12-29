@@ -2,6 +2,8 @@
 
 [Hardware index](README.md) · [Output comparison and timer CSV](../evidence/output-levels.csv) · [Calibration and detector paths](POWER-CALIBRATION.md) · [Input drive protection](INPUT-OVERDRIVE.md)
 
+See [the carrier and thermal study](CARRIER-THERMAL.md) for timed MAX, MID and LOW runs, fan response, interruptions and AUTO differences.
+
 ## What causes a power reduction?
 
 The sustained-carrier routine reads CPU1's corrected mean PA power in deciwatts. It can lower the power setting without entering standby. The digital drive comparator, excessive current, temperature, mismatch and other faults have separate paths. An empty threshold in the CSV says only that this routine did not reduce that particular level.
@@ -40,9 +42,19 @@ All 110 had nonzero output and current, then zero direct forward reading and a d
 
 ## AUTO drive events
 
-Open Hardware monitor → AUTO protection history. The firmware retains the latest 16 events in volatile RAM. The interrupt withdraws permission immediately. Foreground processing marks completed drive reports shorter than 100 ms transient, reports lasting at least 100 ms persistent and onsets within one second of the previous drive onset repeated. These are replacement policy choices. A brief idle indication can clear without a latch. A persistent or repeated indication also latches in idle. During transmission or tuning the existing immediate trip takes priority over classification. No automatic return to transmit occurs. Release PTT and RF, clear injected faults and restart the simulation in standby. A restart clears the volatile log. No new EEPROM writes are required.
+Open Hardware monitor → AUTO protection history. The firmware retains the latest 16 events in volatile RAM. The interrupt withdraws permission immediately. Foreground processing marks completed drive reports shorter than 100 ms transient, reports lasting at least 100 ms persistent and onsets within one second of the previous drive onset repeated. These are replacement policy choices. A brief idle indication can clear without a latch. A persistent or repeated indication also latches in idle. During transmission or tuning the existing immediate trip takes priority over classification. No automatic return to transmit occurs. Release PTT and RF, then clear any injected faults. In AUTO v0.21.3 an isolated keyed drive or analog SWR trip clears automatically after detector decay and 50 simulated ms of quiet. The tone repeats at 500 ms intervals while the signal persists. An idle-only drive latch still requires DISP after quiet. A normal analog SWR trip requires a forward sample of at least 26 counts and reverse above one third of forward on either bridge. This corresponds to above 2.00 in the idealized detector model. The ATU probe and digital protection paths remain separate. See [stock firmware thresholds](../docs/PROTECTION.md). This returns to standby with the log intact. Other latched faults still require resolving the cause and restarting. A restart clears the volatile log. No new EEPROM writes are required.
 
-The [37-profile regression](../tests/web_auto_overdrive.py) checks standby bypass, active drive shutdown, retained fault after release, manual restart, two 10 ms idle events and a 130 ms event. The second short event trips before the long event. The latter checks classification with an existing latch.
+### AUTO timing and measurement checks
+
+[The AUTO browser regression](../tests/web_swr_ack.py) ran the same replacement CPU pair on 37 simulated board profiles. It changed from 7.140 to 14.200 MHz with 5 W into 50 Ω, checked the DISP page, repeated at 85 Ω and returned to 7.140 MHz into 30 + j30 Ω. All 37 showed amplification on the matched load and returned to standby automatically after releasing the mismatch.
+
+On the June 2026 1.3K-FA profile at LOW, 50, 85, 90, 95, 99 and 100 Ω yielded 1.00, 1.70, 1.79, 1.90, 1.97 and 1.99 on the antenna bridge with 498 W displayed. At 101 Ω the PA was inhibited. Once the output fell to 5 W the quantized bridge reading was 2.00. The displayed post-trip reading can differ from the sample that triggered the comparison. SWR at the PA and antenna can also differ when the ATU is active.
+
+Early drive on a band change can still trigger a separate RF switching timeout with a perfect match. The browser normally waits for the new frequency and routing, then asserts PTT and waits for PA release in OPERATE. This uses the simulator's independent frequency input. A physical RF-only frequency counter would need a signal to measure. Disabling this sequencing permits immediate-drive experiments.
+
+CPU2 sends raw current counts. CPU1 now subtracts the 512-count zero point on Taurus profiles for display and uses the sensor slope when comparing against the conventional 600-count limit. Saturated centered readings remain a fault. See [sensor conversions](RF-CHAIN.md). The numerical drive readout now uses AN4 directly, since the RF activity flag combines multiple channels.
+
+The [37-profile regression](../tests/web_auto_overdrive.py) checks standby bypass, active drive shutdown, retained fault after release, early DISPLAY rejection and automatic return to standby, preserved history, manual restart, two 10 ms idle events and a 130 ms event. The second short event trips before the long event. The latter checks classification with an existing latch.
 
 ## UART experiment
 

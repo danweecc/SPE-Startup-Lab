@@ -37,9 +37,22 @@ if __name__=="__main__":
             raw=page.evaluate("last.lcd")
             def capture(label):
                 img=page.locator("#lcd").screenshot()
-                if "--save" in sys.argv:
+                if "--save" in sys.argv and label in ("aa","smooth"):
                     (root/"docs/images"/("standby-"+label+".png")).write_bytes(img)
                 return img
+            # An L at fractional pitch retains its square corner. Coverage
+            # at the shared vertex adds up once, with no bright seam.
+            assert page.evaluate("""()=>{
+              const c=document.createElement('canvas');
+              c.width=604;c.height=164;
+              const ctx=c.getContext('2d');
+              const bits=new Uint8Array(240*64);
+              bits[0]=bits[1]=bits[240]=1;
+              const f=squareLCD(ctx,String.fromCharCode(...bits),2.5,2,2,['#000000','#ffffff'],true);
+              const at=(x,y)=>f.data[4*(y*c.width+x)];
+              return at(2,2)===255 && at(4,3)===255 && at(3,4)===255 &&
+                     at(4,4)===191 && at(5,4)===128 && at(5,5)===0;
+            }""")
             assert page.is_checked("#antialias")
             aa=capture("aa")
             assert page.input_value("#panelStyle")=="silver"

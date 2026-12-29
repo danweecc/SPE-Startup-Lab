@@ -445,7 +445,7 @@ void expander(u32 dev, u32 reg, u8 value) {
 #if WATCH && ROLE == 1
   extern u32 protection_pending(void);
   if (protection_pending()) {
-    status.fault |= PROTECT;
+    status.fault |= HARD_PROTECT;
     status.state = FAULT;
     return;
   }

@@ -166,6 +166,23 @@ Run both PIC32 applications on a virtual board, watch SPI2 and LCD activity and 
 
 ## Change history
 
+### Unreleased · Experimental AUTO v0.21.3 and Smooth LCD
+
+* The keyed alarm qualification checks both transfer commands during PTT and measures KIN and K_OUT separately after release. See [measured timings](../c-lab/INTEGRATION.md#with-ptt-held).
+* Smooth LCD respects bezel borders at fractional scales. The grille obscures more of the blades.
+* [Continuous carrier and thermal results](../hardware/CARRIER-THERMAL.md) cover 37 profiles, including observed AUTO protection differences.
+
+* Local stock pairs can save and resume both processors, the virtual EEPROM and the signal bench from **State & EEPROM**. See [how to resume](WEB-LAB.md#resume-a-local-stock-board).
+* The front grille displays two fan pairs and simulated RPM. AUTO now feeds modeled fan speed into cooling and tachometer feedback.
+* Fresh stock boards use firmware-specific display defaults. Backlight adjusts both LCD views. Contrast changes only its indicator.
+
+* The compact generator below the front panel keeps Transmit and Release beside frequency and drive. On small screens the view brings the controls and LCD together.
+* Power and SWR bars use 14 evenly spaced whole segments with a consistent dot grid on the LCD and Vector instrument page. DISP toggles the alternate frequency and numeric views. Keyed drive and analog SWR warnings retain metering, beep and clear after release and detector decay. Independent interlocks still latch.
+* The AUTO browser generator now sequences frequency, PTT and RF by default. Uncheck **Wait for AUTO TX ready** to inject early RF. Corrected Taurus current sensor offset and the input drive reading on the numeric page.
+* ON is disabled while the board is live. Restart preserves antenna loads and sweeps while releasing PTT and RF.
+* Vector shows its active status and is disabled on stock CPU1. A saved Vector preference resumes with Experimental AUTO.
+* Smooth LCD now computes fractional coverage of square dots at the display resolution. Anti-aliasing preserves right angles and leaves the original bitmap untouched.
+
 ### 0.21.0 · Browser panels and bundled experimental firmware
 
 [Download ZIP and checksum](https://github.com/danweecc/SPE-Startup-Lab/releases/tag/v0.21.0) · [Panel gallery](../README.md#amplifier-gallery) · [Browser guide](WEB-LAB.md)

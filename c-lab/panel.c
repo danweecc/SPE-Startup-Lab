@@ -4,6 +4,8 @@
 
 #include "build/panel.inc"
 static Operating view;
+extern u32 display_page;
+static u32 page;
 static char menu_lines[6][25];
 static u8 panel[2][1920] __attribute__((section(".panel")));
 static u32 y, back, frame, drive, committing, manual, inverted;
@@ -58,6 +60,47 @@ static void small(u32 x, u32 top, u32 value, u32 len, u32 places) {
   if (places)
     b[len - places] = '.';
   text(x, top, b);
+}
+/* Two segmented, linear scales. Keep labels outside the bars. */
+static void bar(u32 top,u32 value,u32 limit) {
+  u32 row=y-top;
+  if (row>=9) return;
+  /* Fourteen identical 7x9 cells on a nine-dot pitch. Restart the
+   * dot grid in each cell so both edges stay in the same place. */
+  u32 filled=value>=limit ? 14 : (14*value+limit/2)/limit;
+  for (u32 i=0;i<14;i++) {
+    if (i>=filled && (row&1)) break;
+    for (u32 x=0;x<7;x+=i<filled?1:2)
+      pixel(39+9*i+x);
+  }
+}
+static void meters(const u32 *v,u32 warning) {
+  u32 bypass=v[MODE]==9 || v[MODE]==1;
+  u32 max=bypass?100:v[PROFILE_ID]==25?1000:
+    (v[MODEL]&255)=='2'?2000:v[MODEL]==0x4b3331?1300:1500;
+  u32 ratio=v[SWR_ANT];
+  text(3,16,"WATTS");
+  bar(14,v[WATTS],max);
+  number(166,10,v[WATTS],4,0,3);
+  text(3,38,"SWR");
+  bar(36,ratio>100?ratio-100:0,200);
+  if (!v[WATTS] || !ratio) text(195,38,"--.--");
+  else if (ratio>999) text(192,38,">9.99");
+  else number(176,32,ratio,3,2,3);
+  if (warning) {
+    text(3,56,v[TRIP_BITS]==1 ? "OVERDRIVE" : "HIGH SWR");
+    text(74,56,"PA OFF / RELEASE RF");
+  } else {
+    text(3,56,v[MODE]==3?"TX":v[MODE]==9?"BYPASS":v[MODE]==2?"OPERATE":
+              v[MODE]==7?"HOLD":"STANDBY");
+    small(56,56,v[FREQ]/1000,5,3);
+    text(94,56,"MHz");
+    text(124,56,"ATU");
+    if (v[WATTS] && v[SWR_ATU]) small(147,56,v[SWR_ATU],4,2);
+    else text(147,56,"--.--");
+    small(202,56,v[TEMP],3,0);
+    text(224,56,"C");
+  }
 }
 static void render(const u32 *v) {
   u32 tx = v[MODE] == 3 || v[MODE] == 9, rf = tx || v[MODE] == 4;
@@ -188,12 +231,17 @@ static void render(const u32 *v) {
                            : "LOW");
     return;
   }
+  if (rf_ack_allowed(v[FAULTS],v[TRIP_BITS])) {
+    meters(v,1);
+    return;
+  }
   if (v[FAULTS] || v[MODE] == 6) {
     text(6, 16, "PROTECTION / PA INHIBITED");
     text(6, 30,
          v[TRIP_BITS] == 3   ? "DRIVE AND SWR"
          : v[TRIP_BITS] == 2 ? "HIGH SWR"
          : v[TRIP_BITS] == 1 ? "OVERDRIVE"
+         : AUTONOMOUS && v[FAULTS]==BRIDGE_SWR ? "HIGH SWR"
          : (v[FAULTS] & PEER) && peer_reason == 1 ? "CPU2 FAN FEEDBACK LOST"
          : (v[FAULTS] & PEER) && peer_reason == 2 ? "CPU2 TEMPERATURE HIGH"
          : (v[FAULTS] & PEER) && peer_reason == 3 ? "CPU2 MODULE SENSOR"
@@ -242,6 +290,9 @@ static void render(const u32 *v) {
     text(180, 14, "CARRIER");
     small(180, 28, v[WATTS], 4, 0);
     text(210, 28, "W");
+  } else if (AUTONOMOUS && !page && v[MODE]!=5 && v[MODE]!=8) {
+    meters(v,0);
+    return;
   } else if (rf) {
     /* Three independent meters. The left column follows the active path. */
     u32 bypass = v[MODE] == 9;
@@ -332,6 +383,7 @@ void draw_step(void) {
     y = changed = 0;
     restarted = 1;
   }
+  if (!status.fault) alarm = 0;
   if (status.fault && !alarm) {
     y = 0;
     alarm = 1;
@@ -354,6 +406,8 @@ void draw_step(void) {
   if (!y) {
     for (u32 j = 0; j < FIELD_COUNT; j++)
       view.value[j] = state_now.value[j];
+    if (page!=display_page) reusable=0;
+    page=display_page;
     view.valid = state_now.valid;
     peer_reason = (sim_read(32) >> 1) & 7;
     inverted = sim_read(152);
@@ -371,7 +425,7 @@ void draw_step(void) {
       for (u32 j = 0; j < 8; j++)
         fields[j] = sim_read(160 + j);
     manual = sim_read(116);
-    u32 an4 = sim_read(151);
+    u32 an4 = AUTONOMOUS ? adc(4) : sim_read(151);
     drive = (an4 * an4 * 242u + 523264u) / 1046529u;
     committing = sim_read(137) == 1;
     // Never reuse across screen layouts, polarity changes or protection.
@@ -382,6 +436,7 @@ void draw_step(void) {
       else if (mode == 3 || mode == 9) simple = 2;
       else if (!manual && (mode == 1 || mode == 2 || mode == 7)) simple = 1;
     }
+    if (AUTONOMOUS && !page && (simple==1 || simple==2)) simple=4;
     split1 = simple == 1 ? 16 : 9;
     split2 = simple == 1 ? 44 : simple == 2 ? 42 : 34;
     split3 = simple == 1 ? 64 : 50;
@@ -391,7 +446,11 @@ void draw_step(void) {
       if (v[BAND] != saved[BAND] || v[INPUT] != saved[INPUT] ||
           v[ANT] != saved[ANT] || v[ATU] != saved[ATU] ||
           v[POWER_IDX] != saved[POWER_IDX] || mode != saved[MODE]) dirty |= 1;
-      if (simple == 1) {
+      if (simple == 4) {
+        if (mode!=saved[MODE] || v[WATTS]!=saved[WATTS] ||
+            v[SWR_ANT]!=saved[SWR_ANT] || v[SWR_ATU]!=saved[SWR_ATU] ||
+            v[FREQ]!=saved[FREQ] || v[TEMP]!=saved[TEMP]) dirty |= 14;
+      } else if (simple == 1) {
         if (v[FREQ] != saved[FREQ] || mode != saved[MODE] ||
             v[MUTE] != saved[MUTE]) dirty |= 2;
         if (v[VOLTS] != saved[VOLTS] || v[AMPS] != saved[AMPS] ||

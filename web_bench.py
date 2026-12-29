@@ -106,6 +106,8 @@ class AutoRig:
         self.probe=Probe(job[0],50+0j)
         self.trace=dict(points=[],count=0,best=None)
         self.tracking=False
+        from thermal_rig import Cooling
+        self.cooler=Cooling()
         self.plant=q=Plant()
         q.drive=Drive(1,7140,5,12)
         q.loads.route=(1,0,1)
@@ -225,8 +227,10 @@ class AutoRig:
         self.board.amps=q.forward/(.55*voltage) if amplified and voltage>1 and not self.probe.on else 0.
         centered=g.family in (4,5)
         self.p.adc[2]=min(1023,(512 if centered else 0)+round(self.board.amps*10/(.8695 if centered else .8064)))
-        q.heat(.0005,q.forward*(1/.55-1) if amplified else 0,0)
-        self.m.adc[5]=round(q.temp/.322)
+        self.cooler.spin(g,us)
+        q.cooling=sum(self.cooler.rpm)/12000
+        q.heat(g.delta/36e6,q.forward*(1/.55-1) if amplified else 0,q.cooling)
+        self.m.adc[5]=self.p.adc[0]=min(1023,round(q.temp/.322))
 
 
 def image_snapshot(r,graphics):
@@ -241,7 +245,7 @@ def image_snapshot(r,graphics):
 def instrumentation(r):
     auto=isinstance(r,AutoRig)
     mixed=hasattr(r,"replacement")
-    fans=getattr(r.plant,'fans',None)
+    fans=r.cooler if auto else getattr(r.plant,'fans',None)
     return dict(mixed=r.summary() if mixed else None,volts=round(r.board.vout,2),amps=None if r.board.amps is None else round(r.board.amps,3),
                 alc=None if r.board.alc is None else round(r.board.alc,3),
                 supply="RX monitor" if mixed else "AUTO selector" if auto else "PA model" if r.board.pa_model else "Fixed source",

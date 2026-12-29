@@ -6,7 +6,7 @@ import sys, time, gc
 from lab import *
 from bridge import Bridge
 from sweep import Sweep
-from flash import Pair, profile, parse, halves, require, PF
+from flash import Pair, profile, parse, halves, require, PF, seed_display
 from feedback import Fans
 from plant import Plant, swr
 
@@ -610,6 +610,8 @@ class Panel:
         self.r = Rig(self.images, ee, package_name=self.spec["name"])
         if getattr(self, 'scope_win', None):
             self.scope_win.attach()
+        if fixture and ee is None:
+            seed_display(self.r.m.ee, self.images[0])
         if fixture and ee is None and "fixture_identity" in self.spec:
             self.r.m.ee[156] = self.spec["fixture_identity"]
         self.attach_flash(self.r)
@@ -709,7 +711,14 @@ class Panel:
             text=f"{r.time:8.1f} ticks   "
             + ("RUN" if self.running else "HALT" if self.failed else "PAUSE")
         )
-        self.img = tk.PhotoImage(data=picture(m), format="PPM").zoom(3)
+        raster = picture(m)
+        level = min(16, m.ee[0x7FFF])
+        if level < 16:
+            header, data = raster.rsplit(b"255\n", 1)
+            scale = 0.35 + 0.65 * level / 16
+            table = bytes(round(i * scale) for i in range(256))
+            raster = header + b"255\n" + data.translate(table)
+        self.img = tk.PhotoImage(data=raster, format="PPM").zoom(3)
         if not r.board.live:
             self.img.blank()
         self.display.config(image=self.img)

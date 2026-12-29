@@ -6,6 +6,7 @@ void reset_search(void);
 void trim(u32 k);
 int manual_save(u32 f);
 static u32 initialized, dirty_since;
+u32 display_page;
 #if AUTONOMOUS
 extern void request_level(u32), drop_level(void);
 extern u32 next_level(void), commit_level(u32), take_search(void), search_owned(void), finish_unchanged_search(void);
@@ -96,6 +97,18 @@ void buzzer_config(u32 enabled) {
 }
 
 static void buzzer_tick(void) {
+#if AUTONOMOUS
+  static u32 next_beep;
+  if (rf_ack_allowed(status.fault,sim_read(115))) {
+    if (!alarm_seen || (int)(status.ms-next_beep)>=0) {
+      if (adc(2) || sim_read(37) || (pins(0)&0xc000)!=0xc000) {
+        tone(CLICK,1600,90);
+        next_beep=status.ms+500;
+      }
+      alarm_seen=1;
+    }
+  }
+#endif
   if (status.fault && !alarm_seen) {
     alarm_seen = 1;
     tone(ALERT, 1600, 80);
@@ -149,7 +162,7 @@ enum {
   U_MENU,
   U_THROUGH
 };
-static u32 search_started, mode, operate, active, side, blocked, redraw, page;
+static u32 search_started, mode, operate, active, side, blocked, redraw;
 static void show(u32 next) {
 #if AUTONOMOUS
   static u32 preparing, bias_at;
@@ -345,7 +358,7 @@ void combined(u32 tick) {
   else if (!dirty_since)
     dirty_since = status.ms;
   else if (status.ms - dirty_since > 100)
-    fail(PROTECT);
+    fail(HARD_PROTECT);
   extern int config_busy(void);
   if (config_busy()) {
     if (sim_read(111)==10 || keypad()==10) sim_out(946,1);
@@ -372,16 +385,54 @@ void combined(u32 tick) {
   if (status.fault) {
     if (active)
       cancel();
+#if AUTONOMOUS
+    operate=0;
+    extern void sample_meters(void);
+    if (tick) sample_meters();
+    // A keyed RF trip clears only after all quiet checks pass. Keep the
+    // history, require fresh peer reports and never restore the OP request.
+    static u32 idle_start, keyed_warning;
+    if (sim_read(37) || adc(2) || adc(4)) keyed_warning=1;
+    u32 idle=rf_ack_allowed(status.fault,sim_read(115)) &&
+      !sim_read(37) && !sim_read(109) && !sim_read(992) &&
+      !sim_read(151) && !adc(0) && !adc(1) && !adc(2) && !adc(3) && !adc(4) &&
+      (pins(0)&0xc000)==0xc000 && !protection_pending() &&
+      !relay_pending() && !relay_feedback() && status.good>=2;
+    if (!idle) idle_start=0;
+    else if (!idle_start) idle_start=status.ms;
+    u32 ready=idle && status.ms-idle_start>=50;
+    if (ready && (keyed_warning || key==12)) {
+      keyed_warning=idle_start=displayed_trip=alarm_seen=0;
+      tone(QUIET,0,0);
+      cancel();
+      sim_out(115,0);
+      status.good=0;
+      status.state=SYNC;
+      status.fault=0;
+      blocked=1;
+      lcd(0,"STANDBY");
+      lcd(1,"");
+      lcd(2,"");
+      show(U_STANDBY);
+      return;
+    }
+#endif
     wake_pending=0;
     sim_out(940,0);
     sim_out(941,power_phase=0);
     sim_out(945,0);
     show(U_FAULT);
-    if (sim_read(115) && sim_read(115) != displayed_trip) {
-      displayed_trip = sim_read(115);
+    u32 cause=sim_read(115);
+    u32 warning=(status.fault<<2)|cause;
+    if ((cause || (AUTONOMOUS && status.fault==BRIDGE_SWR)) && warning!=displayed_trip) {
+      displayed_trip=warning;
       lcd(0, "SYSTEM WARNING");
-      lcd(1, sim_read(115) == 3   ? "BOTH PROTECTION INPUTS"
-             : sim_read(115) == 1 ? "INPUT OVERDRIVING"
+#if AUTONOMOUS
+      lcd(2, rf_ack_allowed(status.fault,cause) ?
+             (keyed_warning ? "RELEASE PTT + RF" : "CHECK INPUT / DISP") : "CHECK FAULT");
+#endif
+      lcd(1, cause == 3   ? "BOTH PROTECTION INPUTS"
+             : cause == 1 ? "INPUT OVERDRIVING"
                                   : "SWR EXCEEDING LIMITS");
     }
     return;
@@ -622,7 +673,7 @@ void combined(u32 tick) {
   }
 #endif
   if (key == 12 && mode != U_MENU)
-    page ^= 1;
+    display_page ^= 1;
   if (key == 1 && !busy && !sim_read(53)) {
     sim_out(41, sim_read(41) ^ 1);
     invalidate_route();
@@ -668,7 +719,7 @@ void combined(u32 tick) {
       lcd(1, "HOLD / PA INHIBITED");
     if (sim_read(116))
       lcd(1, "MANUAL / TUNE SAVE");
-    if (page)
+    if (display_page)
       lcd(3, sim_read(V_KHZ) ? "COUNTER / SPI ACTIVE" : "CAT / SPI ACTIVE");
     redraw = 0;
   }

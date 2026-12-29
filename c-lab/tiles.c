@@ -296,6 +296,7 @@ int tile_pending(void) {
   }
   if (phase == LOST)
     return 0;
+  if (!status.fault) alarm=0;
   if (status.fault && !alarm) {
     alarm = urgent = 1;
     wake();

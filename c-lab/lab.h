@@ -34,6 +34,21 @@ enum {
   BUS = 32,
   PEER = 64
 };
+/* Keep the legacy PROTECT bit. Independent interlocks must never
+ * become acknowledgeable just because a drive edge also occurred. */
+#if AUTONOMOUS && ROLE == 1
+#define HARD_PROTECT (PROTECT | 512u)
+#define BRIDGE_SWR (PROTECT | 1024u)
+#else
+#define HARD_PROTECT PROTECT
+#define BRIDGE_SWR PROTECT
+#endif
+/* An analog ratio trip has no INT3/INT4 cause. Only isolated RF trips
+ * can be acknowledged. A second interlock must remain latched. */
+static inline u32 rf_ack_allowed(u32 faults, u32 trips) {
+  return AUTONOMOUS && ((faults==PROTECT && trips==1) ||
+                        (faults==BRIDGE_SWR && !trips));
+}
 enum { GOOD = 1, OFF = 2, TRIP = 4, REQUEST = 8, GRANT = 16, KEYED = 32 };
 enum { V_POWER, V_KHZ, V_KEY, V_MODEL, V_ENABLE, V_LOGIC, V_PA, V_TUNE };
 enum { SMALL, TWO_K, TAURUS_1K };
@@ -106,6 +121,33 @@ static inline u32 adc(u32 channel) {
 #else
 u32 adc(u32 channel);
 #endif
+/* CPU2 sends raw AN2. Taurus uses a centered sensor. CPU1 profile
+ * numbers match the 37-entry board catalogue. Keep the raw SPI word. */
+static inline u32 centered_current(void) {
+#if AUTONOMOUS && ROLE == 1
+  u32 id=sim_read(50);
+  return id==6 || id==25 || id==28 || id==34 || id==35;
+#else
+  return 0;
+#endif
+}
+static inline u32 current_tenths(void) {
+  u32 n=adc(7);
+#if AUTONOMOUS && ROLE == 1
+  if (centered_current()) return n>512 ? (n-512)*8695/10000 : 0;
+  return (n*8064+5000)/10000;
+#else
+  return n;
+#endif
+}
+static inline u32 over_current(void) {
+  u32 n=adc(7);
+  if (!centered_current()) return n>=600;
+  /* Compare against the conventional 600-count current, fail closed
+   * at either rail even when that current is beyond the ADC span. */
+  u32 delta=n>512 ? n-512 : 512-n;
+  return !n || n>=1023 || delta*8695>=600*8064;
+}
 u32 pins(u32 port);
 void gpio(u32 port, u32 mask, u32 high);
 u32 keypad(void);

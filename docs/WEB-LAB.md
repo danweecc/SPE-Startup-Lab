@@ -4,11 +4,73 @@ Run the same two virtual processors from a browser on Windows, macOS or Linux. A
 
 ![Browser showing the stock 1.3K-FA standby screen and RF bench](images/web-lab.png)
 
+## Resume a local stock board
+
+1. Release RF, both PTTs and panel keys. Pause for an exact stopping point.
+2. Choose **State & EEPROM → Save state**. Each hardware profile and exact stock CPU1/CPU2 image pair has one local slot. Saving again replaces it.
+3. After reopening Startup Lab, select the same firmware and hardware. Choose **Load state** before pressing ON. Loading replaces the current session and pauses on the saved LCD. Press **Resume**.
+
+This preserves both processors, RAM, peripherals, LCD, virtual EEPROM, comparison baseline, cable inputs, antenna sweeps and generator settings. Browser preferences and plot history remain separate. Saves are manual. The server stores checksummed files under `~/.spe-startup-lab/states` by default. Set `SPE_STATE_DIR` to change that folder. Use the same simulator version and processor backend. Keep these files private. A local slot is shared between tabs using that server account.
+
+For AUTO, mixed pairs, isolated workers and proxy sessions, use **Export current** to keep the virtual EEPROM. **Import snapshot** sets a comparison baseline. **Restore & reboot** applies it to a compatible board. Export before changing firmware if you want a separate copy.
+
+## Cooling and fan speeds
+
+[Compare continuous carriers and thermal trips](../hardware/CARRIER-THERMAL.md) or open the [interactive traces](../hardware/carrier-view.html) locally.
+
+![Stock 1.3K-FA showing pair A at 893 RPM and pair B stopped](images/stock-fans.png)
+
+The grille illustrates two simulated fan pairs. A represents tachometers 1 and 2, B represents 3 and 4. Different speeds within a pair appear separately. **Hardware** shows all four readings. Rotation runs at 1/60 of simulated speed for visibility. Pause stops motion. Reduced-motion mode retains speed labels. Physical positions, airflow and RPM are illustrative. A board without fan telemetry has no speed labels.
+
+Stock firmware uses the existing fan model with a 4,000 RPM reference per rotor. AUTO uses CPU2 PWM, a 3,000 RPM reference and an 80 ms motor time constant. Each rotor supplies two tachometer pulses per revolution. AUTO sends the modeled temperature to CPU1 AN5 and CPU2 AN0. Both models use a single thermal mass of 500 J/K. Thermal conductance rises from 2 to 12 W/K as average normalized rotor speed rises from zero to full speed. These estimates are for simulator comparisons only.
+
+## Stock display controls
+
+Open **SET → DISPLAY**. L− and L+ adjust backlight on the panel and enlarged LCD. The simulated brightness ranges from 35% to 100% to keep text readable. C− and C+ move the contrast indicator without altering the rendered contrast.
+
+Fresh synthetic boards start at backlight 16 and the firmware-specific contrast default of 108 or 113. Previously both bytes could start at 255, making the first decreases invisible. Existing EEPROM images are preserved. On an older board, **INPUT** on this screen restores both display defaults.
+
+[Full backlight](images/stock-backlight-full.png) · [Backlight at 5](images/stock-backlight-dim.png)
+
 ## Experimental firmware
 
-Choose **Experimental AUTO · v0.21.0** in **Firmware**, then press **ON**. This loads the bundled graphical CPU1 and radio CPU2 together. No compiler or local build is required. AUTO uses the June 2026 profile for the selected model. Uncheck **Auto-match** to pick another model. Selecting a different firmware or applying a new model replaces the virtual EEPROM. Use Firmware manager for a specific historical profile, the text guest or independent CPU selection.
+Choose **Experimental AUTO · v0.21.3** in **Firmware**, then press **ON**. This loads the bundled graphical CPU1 and radio CPU2 together. No compiler or local build is required. AUTO uses the June 2026 profile for the selected model. Uncheck **Auto-match** to pick another model. Selecting a different firmware or applying a new model replaces the virtual EEPROM. Use Firmware manager for a specific historical profile, the text guest or independent CPU selection.
 
-![AUTO with Vector view in standby](images/experimental.png)
+![AUTO with Vector view in operate](images/experimental.png)
+
+### Signal generator
+
+Frequency, drive, radio input, antenna, impedance and **Transmit / Release** sit just below the amplifier. The button stays in place when its label changes. On narrow screens the first row keeps frequency, drive and the button together. [View the phone layout](images/generator-390.png). ALC timing, key-down spikes and sweep files are under **Exciter and antenna options**.
+
+![Amplifier and compact signal generator during a simulated transmission](images/generator-panel.png)
+
+### Try the meters and protection
+
+Choose 1.3K-FA, press ON, wait for standby, then press OP. Set 14.200 MHz, 5 W, ANT1 and a 50 Ω load. Keep **Wait for AUTO TX ready** checked. Press **Transmit**. On the simulated standard 1.3K-FA at LOW the meter reads about 498 W. The bars round to the nearest of 14 whole segments. Solid and dotted segments occupy identical spaces. Small readings can leave the entire bar dotted, so use the numbers on the right for precision. The antenna SWR scale starts at 1.00 and fills at 3.00. Press **DISP** on the main screen for the alternate layout. In receive this emphasizes frequency. During transmission it shows watts and both SWR readings.
+
+| Default LCD | DISP during transmission |
+| --- | --- |
+| ![Power and antenna SWR](images/auto-power.png) | ![Numeric power and bridge readings](images/auto-numeric.png) |
+
+| Vector instrument view | 85 Ω test load |
+| --- | --- |
+| ![Vector meters](images/auto-power-vector.png) | ![1.70 SWR without a trip](images/auto-170.png) |
+
+The browser feeds the new frequency to the simulated counter before keying. After the route settles it asserts PTT, then waits for transmit mode, closed contacts and bias release in OPERATE. **Release** cancels the sequence. The request expires after three simulated seconds. Uncheck the option to test immediate RF and PTT, including the switching timeout. Scripted signal commands can opt in with `sequence: true`. Stock timing is unchanged.
+
+For a mismatch, release, set 7.140 MHz and 30 + j30 Ω, then transmit again. The PA is inhibited on a trip. The LCD continues to meter the remaining signal and the tone repeats during the warning. Press **Release**. The display returns to standby after the RF detectors decay and 50 ms of quiet. There is no automatic return to OPERATE. A simultaneous or unrelated interlock can require a restart.
+
+| During the warning | After release |
+| --- | --- |
+| ![High SWR with live readings](images/auto-warning.png) | ![Automatic return to standby](images/auto-recovered.png) |
+
+An isolated keyed overdrive warning also clears automatically. The 95 W reading below is a simulated fault injection with the PA inhibited.
+
+![AUTO overdrive showing power and SWR](images/auto-drive.png)
+
+**ON** starts a powered-off board. **Restart** keeps the EEPROM, antenna impedances and uploaded sweeps. PTT and RF start released. Loading a different firmware starts a new bench.
+
+[Replay the mismatch across the 37 AUTO profiles](../tests/web_swr_ack.py) or [check fixed loads and sweep assignments through restarts](../tests/web_load_restart.py).
 
 ## Firmware and target selection
 
@@ -51,7 +113,7 @@ The override also applies when programming two stock halves in Firmware manager.
 
 Click in the page once to enable browser audio. **Sound on** follows completed CPU1 buzzer events on the primary board. The stock source is OC4 PWM. AUTO uses its tone output and its own BEEP setting. A muted or background tab skips tones. On returning, missed tones are discarded. The browser synthesizes the pitch and duration, so speaker timbre and exact real-time synchronization can differ.
 
-* **AUTO protection history** in Hardware monitor shows the latest 16 volatile events. Release PTT and remove simulated RF before restarting after a latched fault. See [protection and detector behaviour](../hardware/OUTPUT-LEVELS.md).
+* **AUTO protection history** in Hardware monitor shows the latest 16 volatile events. Keyed drive warnings clear after release and detector decay. The log survives. See [protection and detector behaviour](../hardware/OUTPUT-LEVELS.md).
 * **Relay clicks** defaults to on and remembers a saved mute choice. Enable Sound and interact with the page to hear short synthesized impacts on changes to the modeled CPU1 ATU, antenna, filter and RF switching outputs. The server samples commands every 0.5 ms. Simultaneous changes share a louder impact. A click reflects a command and cannot confirm mechanical contact movement. Sound off mutes both effects and beeps.
 * **Vector layout** selects Instrument, Classic or Large digits for replacement CPU1. The exact LCD and smooth LCD modes remain available.
 * **Instruments** shows simulated forward power sampled every 0.5 ms. Sampled PEP and mean use the last 500 ms. SWR shows the current network ratio with RF present. The amber marker holds for one simulated second and then falls. This is a simulator measurement, not a calibrated RF envelope measurement.
@@ -78,9 +140,15 @@ The full printed link includes a secret that changes whenever the server starts.
 
 ## LCD display
 
-Smooth LCD is the default. **Anti-alias** smooths diagonal steps in the original dot patterns before fitting them to the canvas. Switch it off to compare, or choose **LCD · 240 × 64** for exact pixels. The guest RAM, raw capture and LCD comparisons stay unchanged.
+Smooth LCD is the default. **Anti-alias** blends only the fraction of each screen pixel covered by lit LCD squares. This preserves right angles and avoids seams between adjacent dots at fractional zoom. Switch it off to compare, or choose **LCD · 240 × 64** for exact pixels. The guest RAM, raw capture and LCD comparisons stay unchanged.
 
 ![Stock 1.3K-FA at 5 W with anti-aliasing](images/standby-aa.png)
+
+Vector uses AUTO CPU1 telemetry. With stock CPU1 the browser disables Vector and switches a saved Vector preference to Smooth LCD until AUTO is loaded again. Look for **Vector active** when AUTO is running.
+
+| LCD 240 × 64 | Vector with AUTO CPU1 |
+| --- | --- |
+| ![Original dots](images/auto-exact.png) | ![Independent vector layout](images/auto-vector.png) |
 
 The browser remembers subsequent **LCD VIEW** selections. Switching is local to the browser and works while paused. It does not send a key, restart a processor or alter EEPROM.
 
@@ -170,7 +238,7 @@ Two replacements use the private paired protocol. With one replacement the stock
 
 ### Build the replacement pair
 
-The bundled version is **v0_21_0**. To develop a new pair, install the root requirements, then run the following from the repository root. Select **current** in Firmware manager to stage your local builds. The first build makes the text variant and the second makes the graphical variant. Both build the radio processor.
+The bundled version is **v0_21_3**. To develop a new pair, install the root requirements, then run the following from the repository root. Select **current** in Firmware manager to stage your local builds. The first build makes the text variant and the second makes the graphical variant. Both build the radio processor.
 
 ~~~sh
 cd c-lab

@@ -5,7 +5,7 @@ sessionStorage.labToken=token;
 history.replaceState(null,"","/");
 const headers={Authorization:"Bearer "+token,"X-Lab":crypto.randomUUID()};
 const AUTO_PAIR=-1000;
-let bundle="";
+let bundle="",localStates=false;
 let models=[],packages=[],files=[],current=-1,last=null,inverted=false,chain=Promise.resolve(),samples=[];
 const loads=new Map();
 function notice(text,error=false){
@@ -32,7 +32,7 @@ function queue(fn){
 function command(op,extra={}){
   return queue(async()=>{
     const state=await request({op,...extra});
-    if(op==="restart") reset();
+    if(op==="restart") samples=[];
     if(op==="unload"){$("cutReport").hidden=true;files=[];current=-1;reset();options();showSlots({slots:[]})}
     render(state.name?state:null);
   });
@@ -63,7 +63,12 @@ function face(id){
       const btn=document.createElement("button");
       btn.textContent=(wide&&({11:"POWER",12:"DISPLAY",13:"OPERATE",15:"◀ ▲",16:"▼ ▶"})[k])||labels[k];
       btn.dataset.key=k;
-      btn.onclick=()=>k?command("key",{key:k,hold:$("hold").checked?3500:null}):command("restart");
+      btn.onclick=()=>{
+        if(k)return command("key",{key:k,hold:$("hold").checked?3500:null});
+        if(!last?.live) return queue(async()=>{
+          if(last && !last.live)render(await request({op:"restart"}));
+        });
+      };
       grid.append(btn);
     }
     for(const [mask,name] of lights){
@@ -95,26 +100,38 @@ function face(id){
 }
 // Align the 240 x 64 dot matrix to whole physical pixels, even at fractional
 // OS scaling. Leave the native framebuffer alone for LCD comparisons.
-const savedView=localStorage.getItem("lcdView");
+let savedView=localStorage.getItem("lcdView");
 $("lcdView").value=["exact","smooth","vector"].includes(savedView)?savedView:"smooth";
-const supersample=document.createElement("canvas");
-supersample.width=240*8;
-supersample.height=64*8;
-// Reconstruct diagonal stair steps at 4x before area sampling. The four
-// corners are independent. Straight edges and isolated dots stay intact.
-function refineDots(src,width,height){
-  const dst=new Uint8Array(src.length*4);
-  for(let y=0;y<height;y++)for(let x=0;x<width;x++){
-    const i=y*width+x,j=y*4*width+x*2,p=src[i];
-    const up=y?src[i-width]:p,down=y+1<height?src[i+width]:p;
-    const left=x?src[i-1]:p,right=x+1<width?src[i+1]:p;
-    const corner=up!==down&&left!==right;
-    dst[j]=corner&&left===up?up:p;
-    dst[j+1]=corner&&right===up?up:p;
-    dst[j+2*width]=corner&&left===down?down:p;
-    dst[j+2*width+1]=corner&&right===down?down:p;
+// Integrate the original square cells over each physical display pixel.
+// Adjacent lit cells contribute to the same coverage before blending once.
+function squareLCD(ctx,bits,dot,x,y,colors,aa){
+  const {width:w,height:h}=ctx.canvas;
+  const cover=new Float32Array(w*h);
+  const edge=aa?v=>v:Math.round;
+  for(let row=0;row<64;row++){
+    const top=edge(y+row*dot),bottom=edge(y+(row+1)*dot);
+    for(let col=0;col<240;){
+      if(!bits.charCodeAt(row*240+col)){col++;continue}
+      const left=edge(x+col*dot);
+      while(col<240&&bits.charCodeAt(row*240+col))col++;
+      const right=edge(x+col*dot);
+      for(let j=Math.max(0,Math.floor(top));j<bottom&&j<h;j++){
+        const dy=Math.min(j+1,bottom)-Math.max(j,top);
+        for(let i=Math.max(0,Math.floor(left));i<right&&i<w;i++)
+          cover[j*w+i]+=dy*(Math.min(i+1,right)-Math.max(i,left));
+      }
+    }
   }
-  return dst;
+  const frame=ctx.createImageData(w,h),data=frame.data;
+  const [bg,fg]=colors.map(c=>parseInt(c.slice(1),16));
+  const r=bg>>16,g=bg>>8&255,b=bg&255;
+  const dr=(fg>>16)-r,dg=(fg>>8&255)-g,db=(fg&255)-b;
+  for(let i=0;i<cover.length;i++){
+    const a=cover[i],p=4*i;
+    data[p]=r+a*dr;data[p+1]=g+a*dg;data[p+2]=b+a*db;data[p+3]=255;
+  }
+  ctx.putImageData(frame,0,0);
+  return frame;
 }
 $("antialias").checked=localStorage.getItem("lcdAA")!=="off";
 $("antialias").onchange=()=>{
@@ -124,7 +141,10 @@ $("antialias").onchange=()=>{
 function sizeLCD(canvas){
   const box=canvas.parentElement;
   const css=getComputedStyle(box);
-  const available=box.getBoundingClientRect().width-parseFloat(css.paddingLeft)-parseFloat(css.paddingRight);
+  // The bounding rectangle includes the metal trim. Reserve its actual
+  // width on both sides before snapping the LCD to device pixels.
+  const available=box.getBoundingClientRect().width-parseFloat(css.paddingLeft)-parseFloat(css.paddingRight)
+    -parseFloat(css.borderLeftWidth)-parseFloat(css.borderRightWidth);
   if(available<=0)return;
   const ratio=window.devicePixelRatio||1;
   // Fit the backing store to integer CSS bounds as well as device pixels.
@@ -139,7 +159,7 @@ function sizeLCD(canvas){
     }
     return start;
   };
-  const w=span(240),h=span(64);
+  const w=smooth?Math.min(span(240),Math.floor(available-1/ratio)):span(240),h=span(64);
   const width=Math.round(w*ratio),height=Math.round(h*ratio);
   if(canvas.width!==width||canvas.height!==height||canvas.dot!==dot||canvas.smooth!==smooth){
     canvas.smooth=smooth;
@@ -167,14 +187,31 @@ function trackScale(){
   matchMedia("(resolution: "+window.devicePixelRatio+"dppx)").addEventListener("change",trackScale,{once:true});
 }
 trackScale();
+function syncDisplay(s){
+  const select=$("lcdView"),option=select.querySelector('[value="vector"]');
+  const stock=!!s && (!s.auto||s.bench?.mixed?.replacement===2);
+  if(option.disabled===stock)return;
+  option.disabled=stock;
+  option.textContent=stock?"Vector requires AUTO CPU1":"Vector · AUTO";
+  $("vectorLayout").disabled=stock;
+  if(savedView==="vector"){
+    select.value=stock?"smooth":"vector";
+    for(const c of matrices)sizeLCD(c);
+  }
+}
 function lcd(s,id="lcd"){
   if(id==="lcd" && $("lcdViewer").open)lcd(s,"lcdLarge");
   const canvas=$(id);
   canvas.frame=s;
+  // Scale emitted light only. Contrast and the original LCD bitmap stay intact.
+  const level=s?.live ? (s.backlight??16) : 16;
+  canvas.style.filter=level===16?"":"brightness("+(0.35+0.65*level/16)+")";
   const vector=$("lcdView").value==="vector";
   vectorPanel(canvas,s,vector,inverted,$("vectorLayout").value);
-  if(id==="lcd")$("viewNote").textContent=vector&&!s?.operating?
-    (s?.auto&&s.bench?.mixed?.replacement!==2?"Waiting for CPU1":"Vector needs AUTO CPU1 · LCD shown"):"";
+  if(id==="lcd")$("viewNote").textContent=vector?
+    (!s?"Load Experimental AUTO":!s.live?"Press ON for Vector":s.operating?"Vector active":
+      "Waiting for CPU1 telemetry · LCD shown"):
+    ($("vectorLayout").disabled&&savedView==="vector"?"Stock CPU1 · Smooth LCD":"");
   if(id==="lcd")$("antialias").disabled=canvas.hidden||!canvas.smooth;
   if(canvas.hidden)return;
   const ctx=$(id).getContext("2d");
@@ -195,33 +232,11 @@ function lcd(s,id="lcd"){
   }else if(s.live){
     const bits=atob(s.lcd);
     if(canvas.smooth){
-      // Draw a continuous foreground run once. The supersampled source
-      // avoids seams where two adjacent lit dots meet at fractional scale.
       const aa=$("antialias").checked;
-      if(supersample.background!==colors[0]||supersample.bits!==s.lcd||supersample.negative!==inverted||supersample.aa!==aa){
-        let mask=new Uint8Array(bits.length);
-        for(let i=0;i<bits.length;i++)mask[i]=bits.charCodeAt(i)?1:0;
-        if(aa)mask=refineDots(refineDots(mask,240,64),480,128);
-        const w=aa?960:240,h=aa?256:64,step=aa?2:8;
-        supersample.aa=aa;
-        const hi=supersample.getContext("2d");
-        hi.fillStyle=colors[0];hi.fillRect(0,0,1920,512);
-        hi.fillStyle=colors[1];
-        for(let row=0;row<h;row++){
-          let col=0;
-          while(col<w){
-            if(!mask[row*w+col]){col++;continue}
-            const left=col++;
-            while(col<w&&mask[row*w+col])col++;
-            hi.fillRect(left*step,row*step,(col-left)*step,step);
-          }
-        }
-        supersample.background=colors[0];supersample.bits=s.lcd;supersample.negative=inverted;
-      }
-      ctx.setTransform(1,0,0,1,0,0);
-      ctx.imageSmoothingEnabled=true;
-      ctx.imageSmoothingQuality="high";
-      ctx.drawImage(supersample,x,y,240*dot,64*dot);
+      const cache=canvas.square;
+      const key=[canvas.width,canvas.height,dot,...colors,aa].join("/");
+      if(cache?.key===key && cache.lcd===s.lcd)ctx.putImageData(cache.frame,0,0);
+      else canvas.square={key,lcd:s.lcd,frame:squareLCD(ctx,bits,dot,x,y,colors,aa)};
     }else{
       for(let i=0;i<bits.length;i++)if(bits.charCodeAt(i))ctx.fillRect(i%240,i/240|0,1,1);
     }
@@ -258,7 +273,63 @@ function updateSpeed(s){
   out.textContent=now-start>=500?((s.ms-ticks)/(now-start)).toFixed(2)+"× real time":"Measuring…";
 }
 $("paVersion").onchange=e=>command("region",{region:e.target.value});
+function frameBench(){
+  const lcd=$("lcd").hidden?$("lcdVector"):$("lcd");
+  if(!lcd)return;
+  const top=lcd.getBoundingClientRect().top;
+  const button=$("transmit").getBoundingClientRect();
+  const bottom=$("generator").getBoundingClientRect().bottom;
+  const end=bottom-top+32<=innerHeight?bottom:button.bottom;
+  if(end-top+20<=innerHeight && (top<10 || end>innerHeight-10))
+    window.scrollBy(0,top<10?top-10:end-innerHeight+10);
+}
+// Preserve the tachometer order. Slow the animation by 60 to avoid strobing.
+const fanPanel=(()=>{
+  const grille=document.querySelector(".grille");
+  const layer=document.createElement("div");
+  layer.className="rotors";
+  grille.append(layer);
+  const blades=Array.from({length:7},(_,i)=>
+    `<path transform="rotate(${i*360/7} 50 50)" d="M45 42 Q30 16 48 5 Q58 2 68 9 Q44 15 53 42Z"/>`).join("");
+  const wheels=Array.from({length:4},()=>{
+    const wheel=document.createElement("div");
+    wheel.innerHTML=`<svg viewBox="0 0 100 100" aria-hidden="true">${blades}<circle cx="50" cy="50" r="12"/></svg>`;
+    layer.append(wheel);
+    return wheel.firstChild;
+  });
+  const tags=["A","B"].map(group=>{
+    const tag=document.createElement("span");
+    tag.className="fanSpeed";
+    tag.title="Simulated fan pair "+group+" · rotation shown at 1/60 speed";
+    grille.append(tag);
+    return tag;
+  });
+  const angles=[0,0,0,0];
+  let stamp,board;
+  return s=>{
+    const rpm=s?.bench?.fan||[],live=!!s?.live&&rpm.length===4;
+    const dt=board===s?.audio?.board?Math.max(0,(s?.ms||0)-(stamp||0)):0;
+    board=s?.audio?.board;
+    stamp=s?.ms;
+    for(const [i,w] of wheels.entries()){
+      const speed=live?rpm[i]:0;
+      if(speed&&dt)angles[i]+=dt*speed/10000;
+      w.style.transitionDuration=s?.running&&speed?"90ms":"0ms";
+      w.style.transform="rotate("+angles[i]+"deg)";
+      w.classList.toggle("spinning",speed>0);
+    }
+    tags.forEach((tag,i)=>{
+      tag.hidden=!live;
+      if(!live)return;
+      const [a,b]=rpm.slice(2*i,2*i+2);
+      const text=(i?"B":"A")+" · "+(!a&&!b?"OFF":(s.auto?"≈":"")+(a===b?a:a+"/"+b)+" RPM");
+      if(tag.textContent!==text)tag.textContent=text;
+      tag.classList.toggle("active",!!(a||b));
+    });
+  };
+})();
 function render(s){
+  fanPanel(s);
   $("feedback").textContent=s?.inputW!=null&&s.live?
     "Input "+s.inputW.toFixed(2)+" W · ALC "+s.alcV.toFixed(2)+" V"+(s.bench?.peer?.[2]===1023?" · Current ADC at full scale":s.clipped||s.adc?.includes(1023)?" · RF ADC at full scale":""):"Exciter off";
   $("tripLog").hidden=!s?.protection;
@@ -277,22 +348,31 @@ function render(s){
   if(typeof panelAudio!=="undefined")panelAudio.update(s?.audio);
   if(typeof instruments!=="undefined")instruments(s);
   updateSpeed(s);
-  const sending=!!(s?.enabled||s?.ptt);
+  $("sequenceRow").hidden=!s?.auto||!!s?.bench?.mixed;
+  const sending=!!(s?.enabled||s?.ptt||s?.sequencing);
   const tx=$("transmit");
   tx.disabled=!s?.live||txBusy;
   tx.classList.toggle("danger",sending);
   tx.classList.toggle("primary",!sending);
   tx.setAttribute("aria-pressed",String(sending));
   tx.textContent=sending?"Release":"Transmit";
-  if(s?.live && last && !last.live)notice(s.active.join(" + ")+" · Powered on");
+  if(s?.live && last && !last.live){
+    notice(s.active.join(" + ")+" · Powered on");
+    requestAnimationFrame(frameBench);
+  }
+  if(last?.audio?.board!==s?.audio?.board)$("stateResult").textContent="";
+  $("localStates").hidden=!localStates||!s||s.auto;
+  $("loadState").disabled=!!(s?.ptt||s?.enabled||s?.pending);
+  $("saveState").disabled=!s?.live||$("loadState").disabled;
   last=s;
+  syncDisplay(s);
   const live=s?.live;
   const crossed=s?.wiring&&s.active.some(n=>n!==s.name);
   $("targetInfo").hidden=!crossed;
   if(crossed)$("targetInfo").textContent="Experimental · "+s.wiring+" board ("+s.name+") · CPU1 "+s.active[0]+" · CPU2 "+s.active[1]+" · Assumed flash success. Bootloader checks unknown.";
   updateBoardChoice();
   if(s&&+$("case").dataset.family!==s.family)face(s.family);
-  for(const el of document.querySelectorAll("[data-key]"))el.disabled=+el.dataset.key?!live:!s;
+  for(const el of document.querySelectorAll("[data-key]"))el.disabled=+el.dataset.key?!live:(!s||live);
   for(const el of document.querySelectorAll("[data-mask]")){
     const mask=+el.dataset.mask;
     el.classList.toggle("lit",!!live&&(!mask||!(s.led&mask)));
@@ -303,7 +383,7 @@ function render(s){
   const values={
     clock:((s?.ms||0)/1000).toFixed(3)+" s",status:!s?"Preview":!live?"Power off":s.running?"Running":"Paused",
     route:s?"INPUT "+s.route[0]+" · ANT "+s.route[2]:"INPUT — · ANT —",
-    source:(s?.driveSeen?"OVERDRIVE SEEN · ":"")+(s?.enabled?"RF ON":"RF OFF")+(s?.ptt?" · PTT "+s.ptt:""),
+    source:s?.sequencing?"WAITING FOR TX":(s?.driveSeen?"OVERDRIVE SEEN · ":"")+(s?.enabled?"RF ON":"RF OFF")+(s?.ptt?" · PTT "+s.ptt:""),
     watts:s?.watts.toFixed(1),temp:s?.temp.toFixed(1),swr:s?.swr?.toFixed(2),
     state:s?(s.valid?s.state:"No antenna sample at this frequency"):"No simulation running",
     ind:s?.network.L,cap:s?.network.C,filter:s?"0x"+s.filter.toString(16).toUpperCase():null,
@@ -324,6 +404,27 @@ function options(){
 
   $("library").disabled=files.length+packages.length+Number(!!bundle)<(current===-1?1:2);
 }
+const stateValues=["freq","power","port","ant","peakW","peakMs","alcDelay","r","x"];
+const stateChecks=["rf","ptt","alc","useSweep"];
+$("saveState").onclick=()=>queue(async()=>{
+  if(!confirm("Save the current board? This replaces any previous local state for this firmware pair and hardware."))return;
+  const ui={values:stateValues.map(id=>$(id).value),checks:stateChecks.map(id=>$(id).checked),loads:[...loads]};
+  const result=await request({op:"saveState",ui});
+  $("stateResult").textContent="Saved locally at "+(result.ms/1000).toFixed(3)+" s";
+});
+$("loadState").onclick=()=>queue(async()=>{
+  if(!confirm("Replace the current session, including virtual EEPROM, with the saved state?"))return;
+  const {state,ui}=await request({op:"loadState"});
+  reset();
+  for(const [ant,a] of ui.loads)loads.set(ant,a);
+  render(state);
+  stateValues.forEach((id,i)=>$(id).value=ui.values[i]);
+  antenna();
+  for(const id of ["r","x"])$(id).value=ui.values[stateValues.indexOf(id)];
+  stateChecks.forEach((id,i)=>$(id).checked=ui.checks[i]);
+  $("stateResult").textContent="Restored at "+(state.ms/1000).toFixed(3)+" s · Press Resume to continue";
+  notice("Board restored and paused. Press Resume to continue.");
+});
 function antenna(){
   const a=loads.get($("ant").value);
   $("r").value=a?.r??50;$("x").value=a?.x??0;
@@ -398,7 +499,8 @@ $("vectorLayout").onchange=()=>{
 };
 $("lcdView").onchange=()=>{
 
-  localStorage.setItem("lcdView",$("lcdView").value);
+  savedView=$("lcdView").value;
+  localStorage.setItem("lcdView",savedView);
   for(const c of matrices){sizeLCD(c);lcd(c.frame||null,c.id)}
 };
 $("lcd").onclick=$("lcdZoom").onclick=()=>{
@@ -406,6 +508,12 @@ $("lcd").onclick=$("lcdZoom").onclick=()=>{
   sizeLCD($("lcdLarge"));
   lcd(last,"lcdLarge");
 };
+// Remember edits even if the user changes antennas before keying up.
+for(const id of ["r","x","useSweep"])$(id).addEventListener("change",()=>{
+  const ant=$("ant").value;
+  loads.set(ant,{...loads.get(ant),r:$("r").valueAsNumber,x:$("x").valueAsNumber,
+    sweep:$("useSweep").checked});
+});
 $("ant").onchange=antenna;
 $("s1p").onclick=()=>$("sample").click();
 $("sample").onchange=e=>{
@@ -422,14 +530,15 @@ $("sample").onchange=e=>{
 function releaseSignals(){return command("release")}
 $("transmit").onclick=async()=>{
   if(txBusy||!last?.live)return;
+  requestAnimationFrame(frameBench);
   txBusy=true;
   $("transmit").disabled=true;
   try{
-    if(last.enabled||last.ptt)return await releaseSignals();
+    if(last.enabled||last.ptt||last.sequencing)return await releaseSignals();
     const ant=$("ant").value;
     const v=id=>$(id).valueAsNumber;
     const a={r:v("r"),x:v("x"),sweep:$("useSweep").checked};
-    const d={op:"signal",khz:Math.round(v("freq")*1000),watts:v("power"),alc:$("alc").checked,alcDelay:v("alcDelay"),peakW:v("peakW"),peakMs:v("peakMs"),
+    const d={op:"signal",sequence:$("sequence").checked,khz:Math.round(v("freq")*1000),watts:v("power"),alc:$("alc").checked,alcDelay:v("alcDelay"),peakW:v("peakW"),peakMs:v("peakMs"),
       port:+$("port").value,enabled:$("rf").checked,ptt:$("ptt").checked,ant:+ant,...a};
     if(!d.enabled&&!d.ptt)return notice("Select RF drive or PTT first.",true);
     await queue(async()=>{
@@ -471,6 +580,7 @@ queue(async()=>{
     const li=document.createElement("li");li.textContent=name;$("supported").append(li);
   }
   for(let i=1;i<=6;i++)$("ant").add(new Option("ANT "+i,i));
+  localStates=!!info.localStates;
   bundle=info.experimental||"";
   packages=info.packages||[];
   options();
