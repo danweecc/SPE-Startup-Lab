@@ -168,6 +168,7 @@ Run both PIC32 applications on a virtual board, watch SPI2 and LCD activity and 
 
 ### 0.23.0 - Recorded amplifier sounds and EFHW antenna sweep
 
+- Updated Start-Web.cmd to find an installed Python environment or offer a per-user dependency installation when Unicorn or other required modules are missing.
 - Added ten short [amplifier recordings](../web/sounds) to the [web bench](WEB-LAB.md). Power, transmit, routing and ATU relays have separate pickup and release sounds. Replaced two band samples that also contained buzzer tones. Firmware controls beep timing and pitch.
 - Added a saved volume setting and optional fan sound driven by simulated RPM. Fan audio defaults to off. The original recorder file stays local.
 - Added a [measured EFHW example](../web/sweeps/EFHW.s1p) for any antenna port. Its 5,001 complex S11 points cover 1 to 60 MHz at 11.8 kHz intervals. Fixed the profile path in the isolated stock tuner and [compared capacitor placement at four frequencies](../README.md#try-a-measured-antenna-and-recorded-panel-audio).

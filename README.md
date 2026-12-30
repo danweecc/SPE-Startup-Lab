@@ -46,7 +46,7 @@ python -m pip install -r requirements.txt
 python web_lab.py
 ~~~
 
-The server opens a private local browser tab. Keep the terminal open and the link private. Stop with Ctrl+C. On Windows, **Start-Web.cmd** runs the second command. No amplifier, serial driver or cloud account is required. See [private remote access](docs/WEB-LAB.md#private-remote-access) before using another computer.
+The server opens a private local browser tab. Keep the terminal open and the link private. Stop with Ctrl+C. On Windows, double-click **Start-Web.cmd**. It checks your active virtual environment, the project .venv, the per-user Startup Lab environment and system Python. If dependencies such as Unicorn are missing, press **Y** to install them under `%LOCALAPPDATA%\SPE-Startup-Lab\venv`. Each computer needs its own environment, even when the project folder is synced. No amplifier, serial driver or cloud account is required. See [private remote access](docs/WEB-LAB.md#private-remote-access) before using another computer.
 
 | [Firmware manager](docs/WEB-LAB.md#independent-cpu-images) | [Hardware monitor](docs/WEB-LAB.md#cooling-and-fan-speeds) |
 |---|---|
@@ -87,6 +87,8 @@ These browser captures show five simulated amplifier models. The 1.3K-FA has two
 | ![Green Taurus trim](docs/taurus-1k-panel.png) | ![Four-column 2K keypad](docs/2k-fa-panel.png) |
 
 ## What changed in v0.23.0
+
+* **Windows setup.** Start-Web.cmd can install missing Python dependencies into a per-user environment on first launch.
 
 * **Hear the amplifier.** Power, transmit, band and ATU changes use [recorded relay sounds](web/sounds) with distinct pickup and release samples. CPU1 controls the timing of the recorded buzzer, including the shutdown Morse 73. Relay clicks start enabled. **Fan audio** is optional and starts off.
 * **Try a real antenna sweep.** Select an antenna, choose **EFHW example** and start at 7.140 MHz. The 5,001 measured points span 1 to 60 MHz, including the 6 metre band. [Compare the antenna impedance and simulated tuning results](#try-a-measured-antenna-and-recorded-panel-audio).

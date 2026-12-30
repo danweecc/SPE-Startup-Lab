@@ -162,7 +162,7 @@ Click the page once to enable audio. **Sound** mutes or enables all panel audio.
 
 ## Start locally
 
-From the repository root with the normal Startup Lab Python environment, run the following commands. Windows users who already have the dependencies can double-click [Start-Web.cmd](../Start-Web.cmd).
+From the repository root with the normal Startup Lab Python environment, run the following commands. On Windows with 64-bit Python 3.12, you can instead double-click [Start-Web.cmd](../Start-Web.cmd). If dependencies are missing, press **Y** to install them in a per-user environment. The initial install requires access to the Python packages. Repeat on each PC.
 
 ~~~sh
 python -m pip install -r requirements.txt
