@@ -45,7 +45,7 @@ For 29_07_19_A the following chain explains both clocks.
 
 The first different image in this collection is **30_09_20_D.pk3**. At 9D002D7C–9D002D98 CPU1 commands the transfer and starts a two-tick counter. The decrement and test are at 9D002DA4–9D002DC0. The call at 9D002DC8 reaches a short helper at 9D014810 that clears LATF bit 1 at 9D014820. The five-flag extension is absent from this path. The same replay gave K_IN at 2.5 ms and RF1 low at 3.5 ms.
 
-All ten later non-Taurus 1.5K builds requested bias within 2.5–7 ms on the original sequence. The exact release that introduced the redesign and SPE's intent remain unknown. CPU2 is a separate question. On 30_09_20_D and 02_12_20_C the observed RB mask stayed at 3 through the one-second no-drive window. A fast RF1 edge alone does not demonstrate exciter release.
+All ten later non-Taurus 1.5K builds requested bias within 2.5–7 ms on the original sequence. The exact release that introduced the redesign and SPE's intent remain unknown. The [CPU2 inhibit investigation](CPU2-INHIBIT.md) traced the separate SPI release path. On 30_09_20_D and 02_12_20_C the observed RB mask stayed at 3 through the one-second no-drive window. A fast RF1 edge alone does not demonstrate exciter release.
 
 ## Implications for AUTO
 

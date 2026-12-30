@@ -1,5 +1,7 @@
 # Transmitter inhibit during switching and protection
 
+[1.5K-FA CPU2 release logic, the 2020 gap and filter timing across 13 builds](auto-normal/CPU2-INHIBIT.md)
+
 [CPU2 hang tests, framed SPI2 and guest watchdog lockout](CPU2-HANG.md)
 
 [PTT overlap and SO2R](PTT-OVERLAP.md) · [Input selection and inhibit timing](PTT-SELECTOR.md) · [Filter writes, RA7 and cooling](BOARD-EVENTS.md)
