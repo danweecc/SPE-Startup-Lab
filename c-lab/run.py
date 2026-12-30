@@ -64,6 +64,9 @@ def install(pair, images, cut=None):
 class Core(Guest):
     def __init__(self, buf, side, model, *, strict=False, retained=None, wdt_reset=False, attach=None, domain=None):
         self.domain=domain
+        self.register_timing = getattr(domain,'register_timing',False)
+        self.adc_ticks = 512
+        self.scan_index = 0
         self.defer_start=domain is not None
         if self.defer_start:
             from mx_io import Pins,SerialLine
@@ -202,15 +205,23 @@ class Core(Guest):
         count=1+((mode>>2)&15)
         if mode&0x402!=0x402 or count>8 or css.bit_count()!=count or css&self.pads.b.digital:
             raise RuntimeError("invalid split ADC scan")
-        period=count*2*((timing&255)+1)*(12+((timing>>8)&31))
+        if self.register_timing:
+            from mx_timing import conversion_ticks
+            self.adc_ticks = conversion_ticks(timing, self.domain.pb_div)
+            period = self.adc_ticks
+        else:
+            period=count*2*((timing&255)+1)*(12+((timing>>8)&31))
         groups,self.scan_ticks=divmod(self.scan_ticks+delta,period)
         for _ in range(groups):
             base=0x90f0 if mode&128 else 0x9070
-            for ch in range(16):
-                if css>>ch&1:
-                    self.c.put(IO+base,self.adc[ch])
-                    self.scan_log[ch]+=1
-                    base+=16
+            channels = [ch for ch in range(16) if css>>ch&1]
+            for _ in range(1 if self.register_timing else count):
+                ch = channels[self.scan_index]
+                self.c.put(IO+base+16*self.scan_index,self.adc[ch])
+                self.scan_log[ch]+=1
+                self.scan_index = (self.scan_index+1)%count
+            if self.scan_index:
+                continue
             mode^=128
             self.c.put(IO+0x9010,mode)
             if self.c.get(IO+0x81040)&2:
@@ -254,7 +265,10 @@ class Core(Guest):
             if not cfg&0x8000 or self.pads.b.digital & (1<<ch) or self.adc_due:
                 raise RuntimeError(f"invalid conversion AN{ch}")
             self.c.put(IO+0x9000,cfg&~1)
-            self.adc_due=(self.now+512,ch,self.adc[ch])
+            if self.register_timing:
+                from mx_timing import conversion_ticks
+                self.adc_ticks = conversion_ticks(self.c.get(IO+0x9020), self.domain.pb_div)
+            self.adc_due=(self.now+self.adc_ticks,ch,self.adc[ch])
             return
         if self.autonomous and k==0x9000 and op==UC_MEM_READ and self.adc_due:
             due,ch,result=self.adc_due

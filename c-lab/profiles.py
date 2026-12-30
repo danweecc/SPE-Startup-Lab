@@ -11,6 +11,22 @@ def generate(path):
         with (ROOT / name).open() as f:
             return list(csv.DictReader(f))
 
+    # CPU1 may resolve a shared stock application pair to more than one
+    # board. Only explicit, non-erased EEPROM codes are evidence.
+    entries = json.loads((ROOT / "builds-lab.json").read_text())
+    with (ROOT.parent / "hardware/admission-study/identities.csv").open() as f:
+        identities = list(csv.DictReader(f))
+    with (path.parent / "identity.inc").open("w") as f:
+        for entry in entries:
+            pair = tuple(x["sha"] for x in entry["images"])
+            siblings = [r for r in entries if tuple(x["sha"] for x in r["images"]) == pair]
+            choices = [(int(x["identity"]), r["id"]) for r in siblings for x in identities
+                       if x["build"] == r["name"] and int(x["identity"]) != 255]
+            assert 0 < len(choices) <= 8
+            address = 179 if entry["name"].endswith(".pk1") else 156
+            print("{%d,%d,{" % (address,len(choices)) +
+                  ",".join("{%d,%d}" % c for c in choices) + "}},", file=f)
+
     with (ROOT.parent / "hardware/power-study/power-path.csv").open() as f:
         defaults = {
             r["build"]: r

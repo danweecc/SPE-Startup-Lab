@@ -8,11 +8,17 @@ from radio_alc import RadioALC
 from relay_bank import Contacts, Timing
 
 
-def trial(task,observer=None):
+def trial(task,observer=None,*,electrical=False,floating="low"):
     i,case,obeys=task
-    r=keyed(i)
+    r=keyed(i,register_timing=electrical)
     radio=RadioALC('Connected' if obeys else 'Open cable')
-    relay=Contacts(Timing(5,3,.5))
+    if electrical:
+        from coil_driver import Winding
+        from transfer_retention import Transfer
+        transfer=Transfer(floating,winding=Winding())
+        relay=transfer.bank
+    else:
+        relay=Contacts(Timing(5,3,.5))
     relay.actual.update({1:True,2:True})
     envelope=Envelope(r.profile)
     gain=1.
@@ -33,9 +39,13 @@ def trial(task,observer=None):
                 r.m.port[0]&=~0xc000
         if n==40 and case.startswith('rail'):r.rail(int(case[-1]),3300)
         if n>=0 and case=='spi':r.wire.drop_next=True
-        for bit in (1,2):relay.set(t,bit,r.contacts()&bit)
+        at=t+10 if electrical else t
         count=len(relay.history)
-        relay.advance(t)
+        if electrical:
+            transfer.sample(at,r.pad(1,3,6),r.contacts()&1)
+        else:
+            for bit in (1,2):relay.set(at,bit,r.contacts()&bit)
+            relay.advance(at)
         mute=all(r.pad(2,1,b)=='H' for b in (14,15))
         drive=radio.step(.5,0 if obeys and mute else 10,1,r.m.lines[6],r.m.pots[0])
         # Unknown or floating RF1 is conservatively treated as requesting gain.

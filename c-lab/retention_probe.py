@@ -6,12 +6,13 @@ from active_faults import keyed
 from transfer_retention import Transfer
 
 
-def trial(i):
-    r = keyed(i)
+def trial(i, electrical=False):
+    from coil_driver import Winding
+    r = keyed(i,register_timing=electrical)
     bus = r.m.i2c
     saved = bytes(r.m.ee)
     assert r.pad(1,3,6) == 'H' and r.contacts() == 3
-    cases = [Transfer('low'), Transfer('high')]
+    cases = [Transfer(level,winding=Winding() if electrical else None) for level in ('low','high')]
     r.rail(1,0)
     first_driven = first_inhibit = changed = None
     z = 0
@@ -46,6 +47,6 @@ if __name__ == '__main__':
     with ProcessPoolExecutor(5) as pool, open(sys.argv[1], 'w', newline='') as f:
         w = csv.writer(f, lineterminator='\n')
         w.writerow('id build before after z_samples driven_ms inhibit_ms kout_low_ms k15_edge_ms k3_float_low_ms k3_float_high_ms'.split())
-        for row in pool.map(trial,range(37)):
+        for row in pool.map(trial,range(37),['--electrical' in sys.argv]*37):
             w.writerow(row)
             f.flush()

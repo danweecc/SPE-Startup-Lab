@@ -1,5 +1,7 @@
 # Does CPU1 reset hold the RF relays?
 
+[K3 and K15 driver circuits, reset tests and timing estimates](../coil-study/README.md)
+
 **There is no demonstrated independent interlock that keeps both transfer relays in position until RF disappears.** The 2K-FA drawing supports retention of the output command when the expander stays powered. The input relay has a separate, unlatched control path. Whether a particular physical contact changes under RF remains unknown.
 
 The electrical source is the [36-page 2011 2K-FA schematic exhibit](https://speexpertamps.groups.io/g/main/attachment/18266/0/Expert+Exhibit+2K-FA_+Schematics.pdf). The locally examined copy has SHA-256 C2FBA90CED11A15184CC519DA890613E258E9FFE9BD4D6BA6B62C802BC424B87. Page numbers below refer to the PDF. Board component numbers repeat. Smaller models share software roles in these tests. Their physical nets have not been verified.

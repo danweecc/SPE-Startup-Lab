@@ -3,8 +3,8 @@ import csv,sys
 from concurrent.futures import ProcessPoolExecutor
 from autonomous import Pair
 from oscillator import PLL
-def keyed(i):
-    r=Pair(i,graphics=True,journal=True,events=True,clocks=(PLL(ppm=-30),PLL(ppm=30)))
+def keyed(i, *, register_timing=False):
+    r=Pair(i,graphics=True,journal=True,events=True,register_timing=register_timing,clocks=(PLL(ppm=-30),PLL(ppm=30)))
     r.advance(340)
     r.key(13)
     r.advance(40)

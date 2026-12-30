@@ -29,6 +29,7 @@ class PanelBus:
         self.d.wr = 584
         self.latched = 0
         self.address = 0
+        self.mode = 0x2e3
         self.outputs = None
         self.refreshes = 0
         self.until = 0
@@ -75,7 +76,13 @@ class PanelBus:
     def access(self, a, op, value):
         m = self.m
         d = self.d
-        if getattr(m,"autonomous",False):
+        if getattr(m,'register_timing',False):
+            from mx_timing import cycles_ns
+            if a == IO+0x7010 and op != UC_MEM_READ:
+                self.mode = value & 0x7fff
+            d.rd,d.wr = cycles_ns(self.mode,m.domain.pb_hz)
+            d.now=max(d.now,int(m.now*1e9/m.domain.count_hz))
+        elif getattr(m,"autonomous",False):
             d.now=max(d.now,m.now*1000//36)
         if a == IO + 0x7040:
             # PMADDR alone does not change U9. A bus cycle latches all 8 bits.
@@ -91,7 +98,7 @@ class PanelBus:
             if a == IO + 0x7010:
                 # Model an intervening SFR access at the PMP boundary.
                 d.now += d.rd
-                m.c.put(a, 0x02E3 | (32768 if self.hold or d.now < self.until else 0))
+                m.c.put(a, self.mode | (32768 if self.hold or d.now < self.until else 0))
             elif a == IO + 0x7040:
                 m.c.put(a, self.latched)
                 if self.address & 1:

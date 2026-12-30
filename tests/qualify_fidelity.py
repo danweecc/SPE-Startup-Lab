@@ -31,6 +31,7 @@ def main():
     if args.work is None:
         run('tests/test_fidelity.py')
         run('tests/test_retention.py')
+        run('tests/test_coils.py')
         return
     work = args.work.resolve()
     work.mkdir(parents=True,exist_ok=False)

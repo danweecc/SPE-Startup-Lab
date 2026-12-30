@@ -9,6 +9,26 @@ static struct {
 } io;
 static u8 settings_image[768];
 static u32 loaded, missing, replacement;
+/* The stock pair narrows the search. CPU1 checks its own EEPROM data
+ * independently of the host preflight before declaring storage ready. */
+static const struct {
+  u8 address, count;
+  struct { u8 code, profile; } candidate[8];
+} revisions[] = {
+#include "build/identity.inc"
+};
+static void identify_revision(void) {
+  u32 id=board_id[1];
+  if (id>=sizeof revisions/sizeof revisions[0]) { status.fault|=INVALID; return; }
+  u32 value=settings_image[revisions[id].address], selected=255, matches=0;
+  for (u32 k=0;k<revisions[id].count;k++) {
+    if (revisions[id].candidate[k].code==value) {
+      selected=revisions[id].candidate[k].profile;
+      matches++;
+    }
+  }
+  if (matches!=1 || selected!=id) status.fault|=INVALID;
+}
 static struct { u32 tag; u8 data[16]; } lines[8];
 
 static u8 *resident(u32 a) {
@@ -157,7 +177,10 @@ void storage_tick(void) {
         if ((lines[j].tag&~63u)==io.a) lines[j].tag=0;
     }
     local_write(141,io.result);
-  } else if (io.owner==LOAD_E && io.result==4) loaded+=64;
+  } else if (io.owner==LOAD_E && io.result==4) {
+    loaded+=64;
+    if (loaded==sizeof settings_image && (board_id[4]&1024u)) identify_revision();
+  }
   else if (io.owner==CACHE_E && io.result==4) {
     lines[replacement].tag=missing; missing=0; replacement=(replacement+1)&7;
   }

@@ -4,11 +4,15 @@ from relay_bank import Contacts, Timing
 
 class Transfer:
     """For a keyed start. Do not silently interpret an undriven pad as low."""
-    def __init__(self, floating, timing=Timing(5, 3, .5)):
+    def __init__(self, floating, timing=Timing(5, 3, .5), *, winding=None):
         if floating not in ('low', 'high'):
             raise ValueError('Choose an explicit floating-input hypothesis')
         self.floating = floating
-        self.bank = Contacts(timing)
+        if winding is not None:
+            from coil_driver import ElectricalContacts
+            self.bank = ElectricalContacts(timing, winding, energized=True)
+        else:
+            self.bank = Contacts(timing)
         self.bank.actual.update({1: True, 2: True})
         self.bank.command.update(self.bank.actual)
 

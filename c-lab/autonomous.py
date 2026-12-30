@@ -17,14 +17,18 @@ class Pair:
             raise ValueError("No unique AUTO profile for this stock pair and identity")
         return cls(choices[0].index, cold=True, readonly_image=snapshot)
 
-    def __init__(self,i,page_test=False,*,journal=False,restart=None,seeds=None,cat_power=False,radio_modes=(0,0),cold=False,store=None,graphics=False,dark=False,clocks=None,events=False,rf_pickup=False,images=None,raw_bridge=False,readonly_image=None):
+    def __init__(self,i,page_test=False,*,journal=False,restart=None,seeds=None,cat_power=False,radio_modes=(0,0),cold=False,store=None,graphics=False,dark=False,clocks=None,events=False,rf_pickup=False,images=None,raw_bridge=False,readonly_image=None,register_timing=False):
         from oscillator import domains
         self.clocks=domains(clocks) if clocks is not None else None
         self.supply_mv=[3300,3300]
         self.brownout=[False,False]
         self.events=events
         if events and not self.clocks: raise ValueError("Event scheduling requires clocks")
+        if register_timing and not events:
+            raise ValueError("Register timing requires the clocked event scheduler")
         if self.clocks:
+            for domain in self.clocks:
+                domain.register_timing = register_timing
             cold=True
         if (graphics and page_test) or (dark and not graphics):
             raise ValueError("Invalid graphical profile")
@@ -64,7 +68,7 @@ class Pair:
         struct.pack_into("<I",a,0x1f0c,seeds[0])
         if len(radio_modes)!=2 or any(v not in range(5) for v in radio_modes):
             raise ValueError("invalid radio modes")
-        struct.pack_into("<I",a,0x1f10,int(bool(cat_power))|radio_modes[0]<<1|radio_modes[1]<<4|int(bool(dark))<<7|int(bool(rf_pickup))<<8|int(bool(raw_bridge))<<9)
+        struct.pack_into("<I",a,0x1f10,int(bool(cat_power))|radio_modes[0]<<1|radio_modes[1]<<4|int(bool(dark))<<7|int(bool(rf_pickup))<<8|int(bool(raw_bridge))<<9|int(readonly_image is not None)<<10)
         struct.pack_into("<5I",b,0x1f00,0x53504332,i,int(not(layout(i)&255)),self.family,seeds[1])
         self.images=(bytes(a),bytes(b))
         def primary(m):
