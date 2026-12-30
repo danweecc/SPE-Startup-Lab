@@ -23,5 +23,197 @@
     ],
     "fixture_identity": 25,
     "stock_only": true
+  },
+  {
+    "id": 38,
+    "name": "14_10_11_D.pk1",
+    "sha256": "01614d5a0650b182a2225aac5a0437a8f369343c8a9855aa12f6a1ccc459a131",
+    "images": [
+      {
+        "sha": "56ca83d8f6ac34bad1147bda285d95bd8885051dba72b3fdacab2d41461a4940",
+        "irq": 72748,
+        "end": 89388,
+        "lat": [
+          53452
+        ],
+        "entry": 61960,
+        "pen": [
+          12424,
+          12552
+        ]
+      },
+      {
+        "sha": "4eaf0c5733544cb02a8819c688d82341ddfb6230e0b00e5c778356293426ca95",
+        "irq": 20432,
+        "end": 23100,
+        "lat": [],
+        "entry": 17464
+      }
+    ],
+    "stock_only": true
+  },
+  {
+    "id": 39,
+    "name": "12_05_12_G.pk1",
+    "sha256": "4034644413eef09a8953d4be6931bd691704eca35637ab105a3ea318ca16e202",
+    "images": [
+      {
+        "sha": "27bd3d702981e65c6b2a94c4128747b83d9426edeeacfa0be6016a0308bd35c6",
+        "irq": 75200,
+        "end": 92084,
+        "lat": [
+          23644
+        ],
+        "entry": 63204,
+        "pen": [
+          12716,
+          12844
+        ]
+      },
+      {
+        "sha": "a8fc200166fba71af7633dbd22e28996857de9103b67056c106fb0be9d5b3f1b",
+        "irq": 20676,
+        "end": 23344,
+        "lat": [],
+        "entry": 17584
+      }
+    ],
+    "stock_only": true
+  },
+  {
+    "id": 40,
+    "name": "120512_I.pk1",
+    "sha256": "96cd056236058fdacb5752c2f2e0915387d1675f23e15ffdaab060823f321e9d",
+    "images": [
+      {
+        "sha": "a723fed4146b7e8126a4ea60b495dbb4d926d456aa87fdf2bd068a30da8104b6",
+        "irq": 75208,
+        "end": 92092,
+        "lat": [
+          23644
+        ],
+        "entry": 63212,
+        "pen": [
+          12716,
+          12844
+        ]
+      },
+      {
+        "sha": "a8fc200166fba71af7633dbd22e28996857de9103b67056c106fb0be9d5b3f1b",
+        "irq": 20676,
+        "end": 23344,
+        "lat": [],
+        "entry": 17584
+      }
+    ],
+    "stock_only": true
+  },
+  {
+    "id": 41,
+    "name": "120512_Jq.pk1",
+    "sha256": "5aa22de6e4466ebc6b79423036d0c9a8c103794258ae4cabe8d85c863608ffb0",
+    "images": [
+      {
+        "sha": "59d8d6fe49c6112a5999674618d508c1e29c158c300a85f14dd2b99adc4ddfd6",
+        "irq": 75764,
+        "end": 92652,
+        "lat": [
+          23644
+        ],
+        "entry": 63768,
+        "pen": [
+          12716,
+          12844
+        ]
+      },
+      {
+        "sha": "a8fc200166fba71af7633dbd22e28996857de9103b67056c106fb0be9d5b3f1b",
+        "irq": 20676,
+        "end": 23344,
+        "lat": [],
+        "entry": 17584
+      }
+    ],
+    "stock_only": true
+  },
+  {
+    "id": 42,
+    "name": "10_11_12_B.pk1",
+    "sha256": "ea54847be639a48e02c0eceb6ed02455a2fc4c876561cd99f87b905ee6124410",
+    "images": [
+      {
+        "sha": "2d448bb3033af90fef265cd661e39aabc99d39f0866e329bdc72c35d1be4d46b",
+        "irq": 75832,
+        "end": 92716,
+        "lat": [
+          23644
+        ],
+        "entry": 63836,
+        "pen": [
+          12716,
+          12844
+        ]
+      },
+      {
+        "sha": "a8fc200166fba71af7633dbd22e28996857de9103b67056c106fb0be9d5b3f1b",
+        "irq": 20676,
+        "end": 23344,
+        "lat": [],
+        "entry": 17584
+      }
+    ],
+    "stock_only": true
+  },
+  {
+    "id": 43,
+    "name": "231112_H.pk1",
+    "sha256": "e91cbc8461c297b76188b324e7f8186a11a62eec63ff6b375c3ab21783cfec18",
+    "images": [
+      {
+        "sha": "33cb5f5f38a38384a0a58d43ffd17a17bc8d3774c996ee9d0b97b2f874035e37",
+        "irq": 75292,
+        "end": 92180,
+        "lat": [
+          23716
+        ],
+        "entry": 63432,
+        "pen": [
+          12788,
+          12916
+        ]
+      },
+      {
+        "sha": "a8fc200166fba71af7633dbd22e28996857de9103b67056c106fb0be9d5b3f1b",
+        "irq": 20676,
+        "end": 23344,
+        "lat": [],
+        "entry": 17584
+      }
+    ],
+    "stock_only": true
+  },
+  {
+    "id": 44,
+    "name": "19_03_13_R.pk1",
+    "sha256": "258b5a1214b82731f4d193a4ca81b95436fe54fc17c2b5da5c5a9921c5778e0a",
+    "images": [
+      {
+        "sha": "f370f8349eaefd7eba83e023b37b363f5d8b6d777951d6631c656bfcac7933f3",
+        "irq": 76944,
+        "end": 95596,
+        "lat": [
+          24104
+        ],
+        "entry": 65148
+      },
+      {
+        "sha": "45c5216654f3a8376688401766d6ce4c5e74ad16e6919093320b2264eaed97b7",
+        "irq": 20824,
+        "end": 23500,
+        "lat": [],
+        "entry": 17712
+      }
+    ],
+    "stock_only": true
   }
 ]

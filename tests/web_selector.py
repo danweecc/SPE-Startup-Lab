@@ -17,7 +17,7 @@ if __name__=="__main__":
             page.goto(url)
             page.wait_for_selector("#left button")
             package_count=page.evaluate("packages.length")
-            assert package_count in (37,38)
+            assert 37 <= package_count <= 45
             assert page.locator("#model option").count()==5
             assert page.is_checked("#target") and not page.is_visible("#paChoice")
             assert page.input_value("#lcdView")=="smooth"
@@ -52,7 +52,7 @@ if __name__=="__main__":
             page.select_option("#lcdView","vector")
             page.click("#unload")
             page.wait_for_selector("#unload:disabled")
-            if package_count==38:
+            if page.locator('#library option').filter(has_text="13_02_19_B.pk3").count():
                 page.select_option("#library",label="1.5K-FA \u00b7 13_02_19_B.pk3")
                 page.wait_for_selector('[data-key="0"]:enabled')
                 assert page.input_value("#model")=="3" and not page.evaluate("last.live")

@@ -51,7 +51,7 @@ def compare(folder,out):
     write(out/"curve.csv",curve)
     raw=[]
     data={}
-    for spec in stock_catalog():
+    for spec in stock_catalog()[:38]:
         i=spec["id"]
         for mode in (["stock"] if i==37 else ["stock","auto","bundled"]):
             with (folder/f"{mode}-{i:02d}.csv").open() as src:

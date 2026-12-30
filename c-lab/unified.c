@@ -647,6 +647,13 @@ void combined(u32 tick) {
         show(U_FAULT);
         return;
       }
+#if AUTONOMOUS
+      if (sim_read(72) == 4) {
+        cancel(); /* invalidate the temporary route and recall saved settings */
+        show(U_HOLD);
+        return;
+      }
+#endif
       if (sim_read(72) == 3) {
 #if AUTONOMOUS
         if (!finish_unchanged_search()) { cancel(); show(U_FAULT); return; }

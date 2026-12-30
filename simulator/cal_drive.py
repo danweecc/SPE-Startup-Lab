@@ -20,7 +20,10 @@ def sweep(b,t,live):
         for temp in range(151):
             for reg in range(UC_MIPS_REG_1,UC_MIPS_REG_31+1):u.reg_write(reg,0)
             u.reg_write(UC_MIPS_REG_GP,0xa0008170)
-            if direct:u.reg_write(UC_MIPS_REG_T4,0xa0000000+addr+8)
+            if direct:
+                # March 2013 2K uses t5 for the MAX table pointer.
+                reg=d[k].split('(')[1].split(')')[0][1:].upper()
+                u.reg_write(globals()['UC_MIPS_REG_'+reg],0xa0000000+addr+8)
             else:
                 u.mem_write(0x8170+imm(d[j]),temp.to_bytes(2,'little'))
                 u.mem_write(0x3000,bytes([2])*40)

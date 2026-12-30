@@ -2,6 +2,12 @@
 
 [Quick start](../README.md) · [Research guide](README.md) · [Batch setup](../experiments/README.md)
 
+## Unreleased
+
+- Added seven local [early 2K-FA revisions](../hardware/early-2k/README.md), including the different ATU activation order, calibration defaults, EEPROM layout and March 2013 band table. Existing profile numbers stay fixed.
+- Repeated the [fidelity audit](../hardware/FIDELITY.md) with 45 stock labels and 37 AUTO profiles. Earlier studies retain their original cohorts.
+- Updated the [AUTO development source](../hardware/auto-45/README.md) with conservative detector admission, a bounded 6 m search, explicit no-match handling and verified full virtual EEPROM rollback. The bundled binary remains v0.26.0.
+
 Earlier release notes refer to their original ZIP layouts. In this checkout prepare the batch environment before running experiment or test commands.
 
 [SPI scheduling and stale commands](../hardware/SPI-ARBITRATION.md) · [Hardware confidence](../hardware/SIGNAL-CONFIDENCE.md) · [37-build signal matrix](../hardware/signals.csv)

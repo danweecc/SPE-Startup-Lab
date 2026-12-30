@@ -184,6 +184,21 @@ static void trim_match(void) {
   /* On 40 m the inductive step is often the dominant residual error.
    * Sample both directions, then center the C sweep on the best measured L.
    * Stop before consuming the verification and fallback slots. */
+  if (f >= 50000 && f <= 54000 && center.rho >= 1950) {
+    /* Discrete 6 m capacitance can straddle the 1.50 acceptance limit.
+     * Keep two slots for the independent verification and return. */
+    static const int dc6[] = {1,-1,2,-2,3,-3};
+    while (best.rho > 1950 && idx < 6 && probes < 38) {
+      int c = center.c + dc6[idx++];
+      if (c >= 0 && c <= 1023) {
+        apply(candidate(center.l,c,center.side));
+        return;
+      }
+    }
+    phase = VERIFY;
+    apply(best);
+    return;
+  }
   if (trim40()) {
     static const int offset[] = {1, -1, 2, -2, 3, -3};
     while (best.rho > 90 && idx < 12 && probes < 38) {
@@ -215,7 +230,9 @@ static void trim_match(void) {
 #endif
 static void verify_match(struct setting chosen) {
 #if AUTONOMOUS
-  if (pulse && chosen.rho > (trim40() ? 135 : 230) && chosen.rho <= 476 && probes < 36) {
+  if (pulse && probes < 36 &&
+      ((f >= 50000 && f <= 54000 && chosen.rho >= 1950 && chosen.rho <= 2300) ||
+       (chosen.rho > (trim40() ? 135 : 230) && chosen.rho <= 476))) {
     best = center = chosen;
     idx = 0;
     phase = TRIM;
@@ -475,9 +492,11 @@ evaluate:
   if (phase == PROBE) {
     if (!idx) {
 #if AUTONOMOUS
-      /* Sixty active samples. Keep the conservative 350 ceiling. */
+      /* At admission also test one extra normalized reverse count.
+       * Rounding can put 3.50+ in the 3.48 bin. Keep instantaneous
+       * supervision and the original ceiling independent of this guard. */
       if (af < 26*60 || antenna_code(sim_read(26),sim_read(27),0,
-                                     (af+30)/60,(ar+30)/60,0)>=350) {
+                                     (af+30)/60,(ar+30)/60+1,0)>=350) {
 #else
       /* Legacy virtual standby antenna path uses a 1.11 reverse correction.
        * Reject SWR >=3.5 (rho >=5/9) independently of the input bridge. */
@@ -553,7 +572,7 @@ evaluate:
     advance_search();
 #if AUTONOMOUS
   } else if (phase == TRIM) {
-    if (current.rho + 40 < best.rho)
+    if (current.rho + (f >= 50000 && center.rho >= 1950 ? 6 : 40) < best.rho)
       best = current;
     trim_match();
 #endif
@@ -561,8 +580,25 @@ evaluate:
     if (current.rho + 6 < best.rho)
       best = current;
     advance_search();
-  } else if (fast && (current.rho > 2000 || current.rho > initial.rho + 12)) {
+  } else if (fast && (current.rho >
+#if AUTONOMOUS
+      /* Leave one normalized ADC count of headroom on 6 m. */
+      (pulse && f >= 50000 && f <= 54000 ? 1900 : 2000)
+#else
+      2000
+#endif
+      || current.rho > initial.rho + 12)) {
     if (phase == RETURN) {
+#if AUTONOMOUS
+      /* A repeatable return to a poor baseline is a completed search
+       * without a match. Never save it or mask an inconsistent return. */
+      if (pulse && f >= 50000 && f <= 54000 && same(current,initial) &&
+          current.rho <= initial.rho + 12) {
+        phase = DONE;
+        sim_out(8, 4);
+        return;
+      }
+#endif
       fail(INVALID);
       return;
     }

@@ -41,8 +41,9 @@ def seed_board(r,i,n,cat=False,tuner=False,identity=None):
     if identity is not None:
         m.ee[0xB3 if n.endswith(".pk1") else 0x9C] = identity
     two = n.endswith("pk1")
-    base = 0x8001 if i == 24 else 0x8100
-    size = 40 if i == 24 else 44 if two else 48
+    legacy = two and m.rf["bands"] == 10
+    base = 0x8001 if legacy else 0x8100
+    size = 40 if legacy else 44 if two else 48
     m.ee[base : base + size] = bytes([0x21, 3] if two else [0x31, 0]) * (size // 2)
     if two:
         m.ee[0x80DA] = 251

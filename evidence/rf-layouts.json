@@ -733,5 +733,152 @@
   "ptt_first": false,
   "antenna_swr": 782,
   "fast_swr": 738
+ },
+ "56ca83d8f6ac34bad1147bda285d95bd8885051dba72b3fdacab2d41461a4940": {
+  "tx": 781,
+  "op": 779,
+  "lc": 1648,
+  "bypass": 405,
+  "input": 948,
+  "freq": [
+   964,
+   964
+  ],
+  "band": 3606,
+  "stride": 16,
+  "table": 3480,
+  "bank": null,
+  "bands": 10,
+  "state": 643,
+  "enable": 778,
+  "ptt_first": true,
+  "antenna_swr": 708,
+  "fast_swr": 670
+ },
+ "27bd3d702981e65c6b2a94c4128747b83d9426edeeacfa0be6016a0308bd35c6": {
+  "tx": 782,
+  "op": 780,
+  "lc": 1660,
+  "bypass": 405,
+  "input": 960,
+  "freq": [
+   976,
+   976
+  ],
+  "band": 3618,
+  "stride": 16,
+  "table": 3492,
+  "bank": null,
+  "bands": 10,
+  "state": 639,
+  "enable": 779,
+  "ptt_first": false,
+  "antenna_swr": 708,
+  "fast_swr": 670
+ },
+ "a723fed4146b7e8126a4ea60b495dbb4d926d456aa87fdf2bd068a30da8104b6": {
+  "tx": 782,
+  "op": 780,
+  "lc": 1660,
+  "bypass": 405,
+  "input": 960,
+  "freq": [
+   976,
+   976
+  ],
+  "band": 3618,
+  "stride": 16,
+  "table": 3492,
+  "bank": null,
+  "bands": 10,
+  "state": 639,
+  "enable": 779,
+  "ptt_first": false,
+  "antenna_swr": 708,
+  "fast_swr": 670
+ },
+ "59d8d6fe49c6112a5999674618d508c1e29c158c300a85f14dd2b99adc4ddfd6": {
+  "tx": 782,
+  "op": 780,
+  "lc": 1660,
+  "bypass": 405,
+  "input": 960,
+  "freq": [
+   976,
+   976
+  ],
+  "band": 3618,
+  "stride": 16,
+  "table": 3492,
+  "bank": null,
+  "bands": 10,
+  "state": 639,
+  "enable": 779,
+  "ptt_first": false,
+  "antenna_swr": 708,
+  "fast_swr": 670
+ },
+ "2d448bb3033af90fef265cd661e39aabc99d39f0866e329bdc72c35d1be4d46b": {
+  "tx": 782,
+  "op": 780,
+  "lc": 1660,
+  "bypass": 405,
+  "input": 960,
+  "freq": [
+   976,
+   976
+  ],
+  "band": 3618,
+  "stride": 16,
+  "table": 3492,
+  "bank": null,
+  "bands": 10,
+  "state": 639,
+  "enable": 779,
+  "ptt_first": false,
+  "antenna_swr": 708,
+  "fast_swr": 670
+ },
+ "33cb5f5f38a38384a0a58d43ffd17a17bc8d3774c996ee9d0b97b2f874035e37": {
+  "tx": 790,
+  "op": 788,
+  "lc": 1668,
+  "bypass": 405,
+  "input": 968,
+  "freq": [
+   984,
+   984
+  ],
+  "band": 3626,
+  "stride": 16,
+  "table": 3500,
+  "bank": null,
+  "bands": 10,
+  "state": 647,
+  "enable": 787,
+  "ptt_first": false,
+  "antenna_swr": 716,
+  "fast_swr": 678
+ },
+ "f370f8349eaefd7eba83e023b37b363f5d8b6d777951d6631c656bfcac7933f3": {
+  "tx": 790,
+  "op": 788,
+  "lc": 1668,
+  "bypass": 405,
+  "input": 968,
+  "freq": [
+   984,
+   984
+  ],
+  "band": 3642,
+  "stride": 20,
+  "table": 3504,
+  "bank": null,
+  "bands": 11,
+  "state": 647,
+  "enable": 787,
+  "ptt_first": false,
+  "antenna_swr": 716,
+  "fast_swr": 678
  }
 }

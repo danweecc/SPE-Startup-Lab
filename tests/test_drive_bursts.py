@@ -15,7 +15,7 @@ def records(stem, per_build):
     with (Path(__file__).resolve().parents[1] / 'hardware' / 'response-study' /
           (stem+'.csv')).open() as f:
         data = list(csv.DictReader(f))
-    expected = Counter({(str(x['id']), x['name']): per_build for x in stock_catalog()})
+    expected = Counter({(str(x['id']), x['name']): per_build for x in stock_catalog()[:38]})  # archived 38-build cohort
     if Counter((x['id'], x['name']) for x in data) != expected:
         raise AssertionError(stem)
     return data

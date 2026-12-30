@@ -19,7 +19,7 @@ def read(path):
 def measured(folder, engines=("shared","normalized","bundled","auto")):
     sweep = Sweep(SWEEP)
     assert len(sweep.freq) == 5001 and not sweep.invalid
-    for spec in stock_catalog():
+    for spec in stock_catalog()[:38]:
         i = spec["id"]
         modes = ["stock"] if i == 37 else ["stock", *engines]
         for mode in modes:

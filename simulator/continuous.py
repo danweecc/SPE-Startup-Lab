@@ -117,13 +117,15 @@ class Chip(Board):
             begin=BASE + j,
             end=BASE + j,
         )
-        # 2011 2K CPU1 uses I2C PEN in two JAL delay slots. A Unicorn slice
+        # Early 2K CPU1 uses I2C PEN in two JAL delay slots. A Unicorn slice
         # ending there can leave a pending branch across exception injection.
         # Keep the call, issue the identical MMIO write before JAL in the
         # execution copy only. Neither store uses the link register.
-        for slot,src,base in [(0x2f60,UC_MIPS_REG_V0,UC_MIPS_REG_S2),
-                              (0x2fe0,UC_MIPS_REG_S2,UC_MIPS_REG_S1)]:
-            if not peer and z.get(slot-4)=='jal 0xd011044' and '0x5208(' in z.get(slot,''):
+        slots = spec.get("pen", (0x2f60, 0x2fe0))
+        for slot,(src,base) in zip(slots,[(UC_MIPS_REG_V0,UC_MIPS_REG_S2),
+                                            (UC_MIPS_REG_S2,UC_MIPS_REG_S1)]):
+            if not peer and ("pen" in spec or z.get(slot-4)=='jal 0xd011044') and '0x5208(' in z.get(slot,''):
+                assert z[slot-4].startswith("jal ")
                 w=int.from_bytes(buf[slot:slot+4],'little')
                 assert w>>26==43 and UC_MIPS_REG_0+((w>>21)&31)==base and UC_MIPS_REG_0+((w>>16)&31)==src
                 u.mem_write(0x1d000000+slot,bytes(4))

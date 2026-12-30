@@ -1,6 +1,7 @@
 """Offline unit and evidence checks for the fidelity audit."""
 import csv
 import io
+import json
 import math
 import struct
 import unittest
@@ -15,6 +16,37 @@ from pa_supply import profiles, current_code, sample10, Settings, Supply
 
 
 class Coverage(unittest.TestCase):
+    def test_early_2k(self):
+        folder = ROOT / 'hardware/early-2k'
+        layouts = json.loads((ROOT / 'evidence/rf-layouts.json').read_text())
+        builds = stock_catalog()[38:45]
+        pairs = read(folder / 'web.diff.csv')
+        self.assertEqual([r['build'] for r in pairs], [s['name'] for s in builds])
+        self.assertEqual(len(set(r['cpu2_sha256'] for r in pairs[1:6])), 1)
+        for spec, row in zip(builds, pairs):
+            for cpu in (1, 2):
+                self.assertEqual(spec['images'][cpu-1]['sha'], row[f'cpu{cpu}_sha256'])
+        trials = read(folder / 'sequence.csv')
+        self.assertEqual(len({(r['id'], r['order'], r['khz']) for r in trials}), 42)
+        for r in trials:
+            spec = builds[int(r['id'])-38]
+            first = layouts[spec['images'][0]['sha']]['ptt_first']
+            matched = first == (r['order'] == 'ptt-first')
+            self.assertEqual((r['state'],r['writes']), ('9','3') if matched else ('15','0'))
+
+    def test_auto_recovery_and_edges(self):
+        folder = ROOT / 'hardware/auto-45'
+        rows = read(folder / 'rollback.csv')
+        self.assertEqual({int(r['profile']) for r in rows}, set(range(37)))
+        self.assertTrue(all(r['snapshot_match']=='1' and r['cut_recoveries']=='2' for r in rows))
+        outcomes = {'29143':'fault', '50100':'saved', '53062':'no-match'}
+        rows = read(folder / 'matrix.csv')
+        self.assertEqual({(int(r['id']),r['khz']) for r in rows},
+                         {(i,f) for i in range(37) for f in outcomes})
+        for r in rows:
+            self.assertEqual(r['outcome'], outcomes[r['khz']])
+            self.assertEqual(int(r['writes']) > 0, r['outcome']=='saved')
+
     def test_rules(self):
         self.assertEqual(classify(1,0x7040,4,'R'),'fixed-ready')
         self.assertEqual(classify(1,0x7040,4,'W'),'device')
@@ -72,10 +104,10 @@ class Coverage(unittest.TestCase):
         folder=ROOT/'hardware/fidelity'
         stock=read(folder/'stock.csv')
         self.assertEqual([r['name'] for r in stock],[r['name'] for r in stock_catalog()])
-        self.assertEqual(len(stock),38)
+        self.assertEqual(len(stock),45)
         self.assertTrue(all(r['flagged']=='0' and r['rf1_high_1800']=='1' for r in stock))
         self.assertEqual(Counter(r['phase'] for r in read(folder/'phases.csv')),
-                         Counter({phase:38 for phase in PHASES}))
+                         Counter({phase:45 for phase in PHASES}))
         self.assertEqual(sum(int(r['hits']) for r in stock),
                          sum(int(r['hits']) for r in read(folder/'access.csv')))
         snapshots = read(folder/'phases.csv')

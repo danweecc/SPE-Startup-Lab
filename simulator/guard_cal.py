@@ -16,6 +16,15 @@ def calibration(name,b):
     calls=set(imm(d[k])&0x7ffff for k in range(start,end,4) if d[k].startswith('jal '))
     write=next((k for k in calls if k<read),None)
     assert len(calls)==2+bool(write)
+    # Some early 2K loaders only read. The separate voltage editor still
+    # calls the byte writer twice, once via a tail jump.
+    if write is None and name.endswith('.pk1'):
+        for pc,ins in d.items():
+            if (ins.endswith('$zero, 0x80dd') and d[pc-4].startswith('jal ')
+                    and d[pc+12].endswith('$zero, 0x80de') and d[pc+20].startswith('j ')
+                    and imm(d[pc-4])==imm(d[pc+20])):
+                write=imm(d[pc-4])&0x7ffff
+                break
     u=Uc(UC_ARCH_MIPS,UC_MODE_MIPS32)
     u.mem_map(0,0x10000)
     u.mem_map(0x1d000000,0x80000)

@@ -17,7 +17,9 @@ class Load:
 def pa_forward_gain(name, operate, series=0):
     """Stock CPU1 mean AN0 multiplier, in percent. Never applied to AUTO."""
     if name.endswith(".pk1"):
-        if operate or name in ("17_05_11_A.pk1", "16_03_16_A_3s.pk1"):
+        if operate or name in ("17_05_11_A.pk1", "16_03_16_A_3s.pk1",
+                               "14_10_11_D.pk1", "12_05_12_G.pk1", "120512_I.pk1",
+                               "120512_Jq.pk1", "10_11_12_B.pk1", "231112_H.pk1", "19_03_13_R.pk1"):
             return 150
         return 135
     if operate or name == "14_10_15_A_15s.pk2":

@@ -97,6 +97,8 @@ def replacement(i,f,z,stuck=(),noisy=False,*,ppm=0,seed=None,replay=False,graphi
             result='fault'
         elif r.get(132):
             result='saved'
+        elif r.get(72)==4:
+            result='no-match'
         elif r.get(72)==3:
             result='matched'
         elif first and r.get(110)==7 and r.get(72)==1 and not q.on:

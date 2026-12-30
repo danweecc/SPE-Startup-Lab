@@ -10,11 +10,11 @@ Use this audit to answer two questions. Did the firmware reach the state under t
 
 ## What worked
 
-Both processors ran for all 38 stock package labels, including the February 2019 standard 1.5K-FA. Three labels duplicate other images. Each run returned a 371-byte LCD response to command 0x80, changed the displayed band from 40 m to 20 m after a CI-V message, opened SET, returned to standby with DISPLAY and showed PA OUT after OPERATE. Both UART receive registers on both chips were read in the supplementary run. This checks reception and application state under the selected fixtures. It does not qualify physical USB, bit timing or every CAT protocol.
+Both processors ran for all 45 stock package labels, including the February 2019 standard 1.5K-FA. Three labels duplicate other images. Each run returned a 371-byte LCD response to command 0x80, changed the displayed band from 40 m to 20 m after a CI-V message, opened SET, returned to standby with DISPLAY and showed PA OUT after OPERATE. Both UART receive registers on both chips were read in the supplementary run. This checks reception and application state under the selected fixtures. It does not qualify physical USB, bit timing or every CAT protocol.
 
 ### Protection timing matters
 
-RF1 was low at the keyed sample. The fixture then asserted CPU1 RA14 low and kept PTT asserted. At 500 simulated ms, 29 profiles showed RF1 high. Nine still showed it low, including all six 2K packages, the October 2015 and July 2018 1.3K releases and February 2019 standard 1.5K. At 1,800 ms all 38 showed RF1 high. The test then removed the fault, RF input and PTT. These snapshots do not give exact trip times or rule out intermediate transitions. RF1 is a digital command. The test cannot establish when physical bias or RF disappears.
+RF1 was low at the keyed sample. The fixture then asserted CPU1 RA14 low and kept PTT asserted. At 500 simulated ms, 29 profiles showed RF1 high. Sixteen still showed it low, including all thirteen 2K packages, the October 2015 and July 2018 1.3K releases and February 2019 standard 1.5K. At 1,800 ms all 45 showed RF1 high. The test then removed the fault, RF input and PTT. These snapshots do not give exact trip times or rule out intermediate transitions. RF1 is a digital command. The test cannot establish when physical bias or RF disappears.
 
 A warning screen is a poor substitute for the pin trace. Four labels (12, 13, 32, 33) displayed standby at the held sample while others showed an input warning. Compare the LCD, RF1, RA14 and EEPROM columns together. The EEPROM column counts observed write requests per phase, including same-value writes.
 
@@ -39,13 +39,13 @@ These labels come from [review rules](../simulator/fidelity_report.py) for [peri
 
 The [direct-reference scan](../simulator/fidelity_static.py) follows a MIPS LUI for up to eight straight-line instructions. It groups candidate accesses within each application by offset, width and direction. A match means the address combination appeared somewhere in that application. It does not prove the listed instruction executed. Indirect addressing, other instruction sequences, data embedded in code and untested operating states limit the scan.
 
-Of 6,622 candidate combinations, 800 were absent from these traces. Flash and reset registers account for 593. UART transmit accounts for 112, Timer4 and IC5 capture for 70 and I2C1 for 25. See [unseen references](fidelity/unseen.csv). A simulated capture interrupt alone need not make the firmware consume a timer or FIFO value. The next tests should exercise actual gated RF samples and tachometer sequences, outbound CAT requests, I2C busy and missing-ACK cases and a separately isolated reset scenario.
+Of 7,657 candidate combinations, 963 were absent from these traces. Flash and reset registers account for 705. UART transmit accounts for 121, Timer4 and IC5 capture for 77 and I2C1 for 60. See [unseen references](fidelity/unseen.csv). A simulated capture interrupt alone need not make the firmware consume a timer or FIFO value. The next tests should exercise actual gated RF samples and tachometer sequences, outbound CAT requests, I2C busy and missing-ACK cases and a separately isolated reset scenario.
 
 ## Host dependencies and replacement firmware
 
 The [execution-copy audit](fidelity/host.csv) compares both in-memory application images with their package contents before execution. It records CP0 emulation hooks, interrupt and LATG delay-slot handling, and two I2C sites in the 2011 2K CPU1. These substitutions are in the simulator's execution copy only. Guest memory hooks exclude host memory operations, including assisted delay-slot stores. The scheduler supplies time and interrupts. Fixture EEPROM, virtual contacts, synthetic ADC levels and input queues remain external dependencies.
 
-The separate AUTO tests cover 37 profiles. They compare WATCH and AUTO state at boot, band change and input selection, check both CAT frequencies, exercise settings commits and recovery, and check an analog tuning scenario. WATCH uses private simulator memory. Neither AUTO processor accessed that monitored region during the paired observation window. This finding cannot rule out every host dependency or establish installability. The 2019 profile 37 has no compiled AUTO profile.
+The separate AUTO tests cover 37 profiles. They compare WATCH and AUTO state at boot, band change and input selection, check both CAT frequencies, exercise settings commits and recovery, and check an analog tuning scenario. WATCH uses private simulator memory. Neither AUTO processor accessed that monitored region during the paired observation window. This finding cannot rule out every host dependency or establish installability. IDs 37 to 44 run stock only. See [AUTO dependencies and recovery](auto-45/README.md).
 
 The 99 synthetic hardware identity cases retain one known difference. For June 2026 2K profile 5, identity 23, stock uses an ATU admission limit of 5.00 and AUTO uses 3.50. These are comparisons in firmware, not recommended physical operating limits. [ATU study](../c-lab/ADMISSION.md)
 
@@ -63,7 +63,7 @@ Install the simulator and C development dependencies. From the repository root, 
 python tests/qualify_fidelity.py
 ~~~
 
-For a fresh full audit, choose a new output folder. Provide the directory containing the additional 2019 package. The simulator also checks the bundled files by digest. No path is written into the public report.
+For a fresh full audit, choose a new output folder. Provide the directory containing the 2019 PK3 and [seven early 2K-FA packages](early-2k/README.md). The simulator also checks the bundled files by digest. No path is written into the public report.
 
 ~~~sh
 python tests/qualify_fidelity.py --work results/fidelity-run --library /path/to/firmware --workers 4

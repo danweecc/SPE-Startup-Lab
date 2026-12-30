@@ -25,7 +25,7 @@ if __name__=="__main__":
     extra,folder=map(Path,sys.argv[1:3])
     files={p.name:p for p in (ROOT/"firmware").rglob("*.pk?")}
     files[extra.name]=extra
-    tasks=[(spec["id"],files[spec["name"]]) for spec in stock_catalog()]
+    tasks=[(spec["id"],files[spec["name"]]) for spec in stock_catalog()[:38]]
     with ProcessPoolExecutor(int(sys.argv[3])) as pool, (folder/"radio.csv").open("w",newline="") as out:
         w=csv.writer(out,lineterminator="\n")
         w.writerow([*FIELDS,"min_W","max_W"])

@@ -68,7 +68,7 @@ if __name__ == "__main__":
     files = {p.name:p for p in (ROOT/"firmware").rglob("*.pk?")}
     files[extra.name] = extra
     tasks = []
-    for spec in reversed(stock_catalog()):
+    for spec in reversed(stock_catalog()[:38]):
         i = spec["id"]
         p = files[spec["name"]]
         assert next(jobs(p))[0] == i

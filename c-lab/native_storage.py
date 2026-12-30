@@ -59,8 +59,22 @@ def trial(i,audit=False):
         prior=r.base
         assert len(image)==len(prior)
         residual=sum(a!=b for a,b in zip(image,prior))
-        rebuilt=image[:0xc000]+prior[0xc000:0xe900]+image[0xe900:]
-        assert rebuilt==prior
+        # Exercise the actual durable snapshot path, including the journal,
+        # opaque bytes and spare bank, in a disposable workspace.
+        from tempfile import TemporaryDirectory
+        from pathlib import Path
+        from types import SimpleNamespace
+        from auto_snapshot import Workspace, export, restore
+        name=catalog()[i]["name"]
+        with TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            src=Workspace(root,i,name)
+            src.checkpoint(SimpleNamespace(ee=prior,changes=[]))
+            digest=export(root,i,root/"before.bin")
+            src.checkpoint(r.m)
+            restored=restore(root/"before.bin",root/"rollback")
+            assert restored==digest and Workspace(root/"rollback",i,name).image==prior
+            assert Workspace(root,i,name).image==image
         extra=[len(pages),last-0xc000,hex(last-1),residual,1]
     return [i,catalog()[i]["name"],link.fields,len(raw)-link.fields,r.get(132),len(cuts),r.m.eeops["pages"]]+extra
 

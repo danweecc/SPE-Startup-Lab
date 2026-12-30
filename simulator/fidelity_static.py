@@ -58,7 +58,7 @@ def execution_copy(row,images):
                 why = 'IRQ_delay'
             elif cpu==1 and k==meta['lat'][0]:
                 why = 'LATG_delay'
-            elif row['id']==24 and cpu==1 and k in (0x2f60,0x2fe0):
+            elif cpu==1 and k in meta.get('pen', (0x2f60,0x2fe0) if row['id']==24 else ()):
                 why = 'I2C_delay'
             elif word == bytes([0x21,0,0,0]):
                 why = 'CP0_hook'

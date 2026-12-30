@@ -2,9 +2,9 @@
 
 [Revision notes by model and date](HISTORY-37.md#calibration-by-family) · [Release-by-release tables](history-timeline.md) · [Field changes](../evidence/history-changes.csv)
 
-This inventory covers **38 stock application labels** grouped by model and sorted by release date. The 37 bundled labels have 34 distinct package hashes. The locally supplied [February 2019 1.5K-FA package](PK3-2019.md) adds a 35th distinct hash. SPE may have issued other versions. The [original CSV](../evidence/firmware-index-37.csv) records 37 labels and their sources. The [stock supplement](../evidence/stock-only.json) records the user-supplied package and both processor hashes. The [firmware changelog](https://github.com/danweecc/SPE-dash/blob/main/tools/menu-lab/FIRMWARE.md) describes observed differences.
+This inventory covers **45 stock application labels** grouped by model and sorted by release date. The 37 bundled labels have 34 distinct package hashes. The locally supplied [February 2019 1.5K-FA package](PK3-2019.md) adds a 35th distinct hash. Seven local 2K-FA additions bring the total to 42 distinct package hashes. SPE may have issued other versions. The [original CSV](../evidence/firmware-index-37.csv) records 37 labels and their sources. The [stock supplement](../evidence/stock-only.json) records each local package and its two processor hashes. The [firmware changelog](https://github.com/danweecc/SPE-dash/blob/main/tools/menu-lab/FIRMWARE.md) describes observed differences.
 
-[The six new profiles and April 2020 A/E comparison](APRIL-2020.md) cover IDs 31–36. ID 37 runs the two original applications only. AUTO profiles cover IDs 0 through 36. Preserve the original filename when two models share the same bytes. This inventory describes the source checkout. The v0.18.0 release archive has 31 labels.
+[The six new profiles and April 2020 A/E comparison](APRIL-2020.md) cover IDs 31–36. IDs 37 through 44 run the two original applications only. AUTO profiles cover IDs 0 through 36. Preserve the original filename when two models share the same bytes. This inventory describes the source checkout. The v0.18.0 release archive has 31 labels.
 
 **How to interpret menu support**
 
@@ -69,6 +69,13 @@ The [built-in index](https://github.com/danweecc/SPE-dash/blob/main/core/menu-li
 | Date | Package | Lab ID | SPE-dash settings |
 |---|---|---:|---|
 | 2011-05-17 | `17_05_11_A.pk1` | 24 | Built in · 17_05_11_A |
+| 2011-10-14 | [14_10_11_D.pk1](../hardware/early-2k/README.md) | 38 | SET entry tested only, restore unverified |
+| 2012-05-12 | [12_05_12_G.pk1](../hardware/early-2k/README.md) | 39 | SET entry tested only, restore unverified |
+| 2012-05-12 | [120512_I.pk1](../hardware/early-2k/README.md) | 40 | SET entry tested only, restore unverified |
+| 2012-05-12 | [120512_Jq.pk1](../hardware/early-2k/README.md) | 41 | SET entry tested only, restore unverified |
+| 2012-11-10 | [10_11_12_B.pk1](../hardware/early-2k/README.md) | 42 | SET entry tested only, restore unverified |
+| 2012-11-23 | [231112_H.pk1](../hardware/early-2k/README.md) | 43 | SET entry tested only, restore unverified |
+| 2013-03-19 | [19_03_13_R.pk1](../hardware/early-2k/README.md) | 44 | SET entry tested only, restore unverified |
 | 2016-03-16 | `16_03_16_A_3s.pk1` | 26 | Partial · 13_08_20_D |
 | 2017-10-11 | `11_10_17_C_3s.pk1` | 27 | Partial · 13_08_20_D |
 | 2020-08-13 | `13_08_20_A.pk1` | 10 | Built in · 13_08_20_A |
@@ -80,4 +87,4 @@ The [built-in index](https://github.com/danweecc/SPE-dash/blob/main/core/menu-li
 - The March 2021 PK2 filename ends in A but the application reports B. Display suffixes can vary with hardware identity.
 - The 2016 and 2017 2K-FA menu surveys differed on OTHER SETTINGS. That also blocked verification of the dependent antenna pages. Neither version is cleared for unrestricted use.
 - The 2024 PK4 and 2026 PK5 reached the dashboard, which could not select a settings library in these tests. The original non-Taurus 1K-FA has no firmware image in this collection.
-- The separate 1.5K-FA service file `recovery_nm.pk3` identifies itself as `06_08_18_A/primer`. It is a single-processor EEPROM recovery utility and is excluded from the 38 application labels.
+- The separate 1.5K-FA service file `recovery_nm.pk3` identifies itself as `06_08_18_A/primer`. It is a single-processor EEPROM recovery utility and is excluded from the 45 application labels.

@@ -14,7 +14,7 @@ class StockSWR(unittest.TestCase):
     def test_observed_registers(self):
         with (DATA / "comparison.csv").open() as f:
             rows = list(csv.DictReader(f))
-        names = {s["name"]: s["images"][0]["sha"] for s in stock_catalog()}
+        names = {s["name"]: s["images"][0]["sha"] for s in stock_catalog()[:38]}  # archived 38-build cohort
         self.assertEqual(len(rows), 76)
         self.assertEqual({(r["build"], r["load"]) for r in rows},
                          {(name, load) for name in names for load in ("manual", "efhw")})

@@ -1,130 +1,130 @@
 cpu,offset,register,size,op,treatment,builds,hits,phases,ids
-1,0x800,T2CON,4,W,configuration,38,2310,boot setup display operate fault held release reboot band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-1,0x810,TMR2,4,W,configuration,38,1155,boot setup display operate fault held release reboot band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-1,0x820,PR2,4,W,configuration,38,1155,boot setup display operate fault held release reboot band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-1,0xa00,T3CON,4,W,configuration,38,76,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-1,0xa10,TMR3,4,W,configuration,38,76,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-1,0xa20,PR3,4,W,configuration,38,76,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-1,0xc00,T4CON,4,W,configuration,38,76,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-1,0xc10,TMR4,4,W,configuration,38,89997,boot status cat setup display operate ptt fault held release reboot uart captures band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-1,0xc20,PR4,4,W,configuration,38,76,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-1,0x2000,IC1CON,4,W,configuration,38,76,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-1,0x3200,OC2CON,4,W,configuration,38,76,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-1,0x3204,OC2CON,4,W,configuration,38,76,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-1,0x3210,OC2R,4,W,configuration,38,76,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-1,0x3220,OC2RS,4,W,configuration,38,76,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-1,0x3400,OC3CON,4,W,configuration,38,76,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-1,0x3404,OC3CON,4,W,configuration,38,76,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-1,0x3410,OC3R,4,W,configuration,38,76,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-1,0x3420,OC3RS,4,W,configuration,38,76,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-1,0x3600,OC4CON,4,W,configuration,38,1155,boot setup display operate fault held release reboot band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-1,0x3604,OC4CON,4,W,configuration,38,1155,boot setup display operate fault held release reboot band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-1,0x3610,OC4R,4,W,configuration,38,1155,boot setup display operate fault held release reboot band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-1,0x3620,OC4RS,4,W,configuration,38,1155,boot setup display operate fault held release reboot band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
+1,0x800,T2CON,4,W,configuration,45,2562,boot setup display operate fault held release reboot band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+1,0x810,TMR2,4,W,configuration,45,1281,boot setup display operate fault held release reboot band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+1,0x820,PR2,4,W,configuration,45,1281,boot setup display operate fault held release reboot band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+1,0xa00,T3CON,4,W,configuration,45,90,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+1,0xa10,TMR3,4,W,configuration,45,90,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+1,0xa20,PR3,4,W,configuration,45,90,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+1,0xc00,T4CON,4,W,configuration,45,90,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+1,0xc10,TMR4,4,W,configuration,45,108736,boot status cat setup display operate ptt fault held release reboot uart captures band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+1,0xc20,PR4,4,W,configuration,45,90,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+1,0x2000,IC1CON,4,W,configuration,45,90,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+1,0x3200,OC2CON,4,W,configuration,45,90,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+1,0x3204,OC2CON,4,W,configuration,45,90,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+1,0x3210,OC2R,4,W,configuration,45,90,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+1,0x3220,OC2RS,4,W,configuration,45,90,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+1,0x3400,OC3CON,4,W,configuration,45,90,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+1,0x3404,OC3CON,4,W,configuration,45,90,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+1,0x3410,OC3R,4,W,configuration,45,90,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+1,0x3420,OC3RS,4,W,configuration,45,90,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+1,0x3600,OC4CON,4,W,configuration,45,1281,boot setup display operate fault held release reboot band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+1,0x3604,OC4CON,4,W,configuration,45,1281,boot setup display operate fault held release reboot band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+1,0x3610,OC4R,4,W,configuration,45,1281,boot setup display operate fault held release reboot band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+1,0x3620,OC4RS,4,W,configuration,45,1281,boot setup display operate fault held release reboot band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
 1,0x5000,I2C1CON,1,R,simplified,32,64,boot reboot,0 1 2 3 6 7 8 9 11 12 13 14 15 16 17 18 19 20 21 22 23 25 28 29 30 31 32 33 34 35 36 37
 1,0x5000,I2C1CON,1,W,configuration,32,64,boot reboot,0 1 2 3 6 7 8 9 11 12 13 14 15 16 17 18 19 20 21 22 23 25 28 29 30 31 32 33 34 35 36 37
-1,0x5000,I2C1CON,4,R,simplified,38,407287,boot cat display ptt fault held release reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-1,0x5000,I2C1CON,4,W,configuration,38,76,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-1,0x5008,I2C1CON,4,W,simplified,38,5994,boot cat display ptt fault held release reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
+1,0x5000,I2C1CON,4,R,simplified,45,446513,boot cat display ptt fault held release reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+1,0x5000,I2C1CON,4,W,configuration,45,90,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+1,0x5008,I2C1CON,4,W,simplified,45,6664,boot cat display ptt fault held release reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
 1,0x5010,I2C1STAT,1,R,readback,32,64,boot reboot,0 1 2 3 6 7 8 9 11 12 13 14 15 16 17 18 19 20 21 22 23 25 28 29 30 31 32 33 34 35 36 37
 1,0x5010,I2C1STAT,1,W,configuration,32,64,boot reboot,0 1 2 3 6 7 8 9 11 12 13 14 15 16 17 18 19 20 21 22 23 25 28 29 30 31 32 33 34 35 36 37
-1,0x5010,I2C1STAT,4,R,readback,38,35772,boot cat display ptt fault held release reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-1,0x5040,I2C1BRG,4,W,configuration,38,76,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-1,0x5050,I2C1TRN,4,W,device,38,8895,boot cat display ptt fault held release reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
+1,0x5010,I2C1STAT,4,R,readback,45,39792,boot cat display ptt fault held release reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+1,0x5040,I2C1BRG,4,W,configuration,45,90,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+1,0x5050,I2C1TRN,4,W,device,45,9900,boot cat display ptt fault held release reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
 1,0x5060,I2C1RCV,4,R,device,32,64,boot reboot,0 1 2 3 6 7 8 9 11 12 13 14 15 16 17 18 19 20 21 22 23 25 28 29 30 31 32 33 34 35 36 37
-1,0x5200,I2C2CON,1,R,simplified,38,33788,boot cat ptt fault held release reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-1,0x5200,I2C2CON,1,W,configuration,38,33788,boot cat ptt fault held release reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-1,0x5200,I2C2CON,4,R,simplified,38,1363620,boot cat ptt fault held release reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-1,0x5200,I2C2CON,4,W,configuration,38,76,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-1,0x5208,I2C2CON,4,W,simplified,38,128906,boot cat ptt fault held release reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-1,0x5210,I2C2STAT,1,R,readback,38,33788,boot cat ptt fault held release reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-1,0x5210,I2C2STAT,1,W,configuration,38,33788,boot cat ptt fault held release reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-1,0x5210,I2C2STAT,4,R,readback,38,753210,boot cat ptt fault held release reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-1,0x5240,I2C2BRG,4,W,configuration,38,76,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-1,0x5250,I2C2TRN,4,W,device,38,169682,boot cat ptt fault held release reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-1,0x5260,I2C2RCV,4,R,device,38,33788,boot cat ptt fault held release reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-1,0x5800,SPI1CON,4,W,configuration,38,76,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-1,0x5804,SPI1CON,4,W,configuration,38,76,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-1,0x5814,SPI1STAT,4,W,configuration,38,76,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-1,0x5820,SPI1BUF,4,R,readback,38,76,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-1,0x5820,SPI1BUF,4,W,simplified,38,279,operate ptt,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-1,0x5830,SPI1BRG,4,W,configuration,38,76,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-1,0x5a00,SPI2CON,4,W,configuration,38,760400,boot status cat setup display operate ptt fault held release reboot uart captures band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-1,0x5a04,SPI2CON,4,W,configuration,38,1520724,boot status cat setup display operate ptt fault held release reboot uart captures band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-1,0x5a10,SPI2STAT,1,R,simplified,37,1520648,boot status cat setup display operate ptt fault held release reboot uart captures band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 25 26 27 28 29 30 31 32 33 34 35 36 37
-1,0x5a14,SPI2STAT,4,W,configuration,38,760400,boot status cat setup display operate ptt fault held release reboot uart captures band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-1,0x5a20,SPI2BUF,4,R,device,38,1541876,boot status cat setup display operate ptt fault held release reboot uart captures band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-1,0x5a20,SPI2BUF,4,W,device,38,781476,boot status cat setup display operate ptt fault held release reboot uart captures band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-1,0x5a30,SPI2BRG,4,W,configuration,38,760400,boot status cat setup display operate ptt fault held release reboot uart captures band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-1,0x6000,U1MODE,4,W,configuration,38,76,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-1,0x6004,U1MODE,4,W,configuration,38,76,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-1,0x6010,U1STA,4,R,simplified,38,76,uart,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-1,0x6010,U1STA,4,W,configuration,38,76,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-1,0x6030,U1RXREG,4,R,device,38,38,uart,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-1,0x6040,U1BRG,4,W,configuration,38,76,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-1,0x6200,U2MODE,1,R,readback,37,2551,boot display operate ptt fault held release reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 25 26 27 28 29 30 31 32 33 34 35 36 37
-1,0x6200,U2MODE,1,W,configuration,37,2551,boot display operate ptt fault held release reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 25 26 27 28 29 30 31 32 33 34 35 36 37
-1,0x6200,U2MODE,4,W,configuration,38,2553,boot display operate ptt fault held release reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-1,0x6204,U2MODE,4,W,configuration,38,2553,boot display operate ptt fault held release reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-1,0x6210,U2STA,4,R,simplified,38,492,status uart,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-1,0x6210,U2STA,4,W,configuration,38,2553,boot display operate ptt fault held release reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-1,0x6220,U2TXREG,4,W,device,38,14098,status,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-1,0x6230,U2RXREG,4,R,device,38,342,status uart,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-1,0x6240,U2BRG,4,W,configuration,38,2553,boot display operate ptt fault held release reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-1,0x7000,PMCON,4,W,configuration,38,76,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-1,0x7004,PMCON,4,W,configuration,38,76,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-1,0x7010,PMMODE,4,R,fixed-ready,38,22043211,boot status cat setup display operate ptt fault held release reboot uart captures band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-1,0x7010,PMMODE,4,W,configuration,38,76,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-1,0x7020,PMADDR,4,W,device,38,8817165,boot status cat setup display operate ptt fault held release reboot uart captures band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-1,0x7040,PMDIN,4,R,fixed-ready,38,8817838,boot status cat setup display operate ptt fault held release reboot uart captures band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-1,0x7040,PMDIN,4,W,device,38,4408208,boot status cat setup display operate ptt fault held release reboot uart captures band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-1,0x7050,PMAEN,4,W,configuration,38,76,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-1,0x9000,AD1CON1,4,R,simplified,38,2757610,boot status cat setup display operate ptt fault held release reboot uart captures band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-1,0x9000,AD1CON1,4,W,configuration,38,76,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-1,0x9004,AD1CON1,4,W,simplified,38,5515220,boot status cat setup display operate ptt fault held release reboot uart captures band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-1,0x9008,AD1CON1,4,W,simplified,38,5515220,boot status cat setup display operate ptt fault held release reboot uart captures band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-1,0x9010,AD1CON2,4,W,configuration,38,76,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-1,0x9020,AD1CON3,4,W,configuration,38,76,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-1,0x9040,AD1CHS,4,W,simplified,38,2757610,boot status cat setup display operate ptt fault held release reboot uart captures band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-1,0x9050,AD1CSSL,4,W,configuration,38,76,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-1,0x9060,AD1PCFG,4,W,configuration,38,76,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-1,0x9068,AD1PCFG,4,W,configuration,38,114,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-1,0x9070,ADC1BUF0,4,R,simplified,38,2757610,boot status cat setup display operate ptt fault held release reboot uart captures band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-1,0xf004,OSCCON,4,W,configuration,38,228,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-1,0xf008,OSCCON,4,W,configuration,38,228,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-1,0xf230,SYSKEY,4,W,configuration,38,1520,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-1,0x81030,IFS0,4,R,device,38,114,uart,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-1,0x81034,IFS0,4,W,simplified,38,891815,boot status cat setup display operate ptt fault held release reboot uart captures band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-1,0x81040,IFS1,4,R,device,38,2386950,boot status cat setup display operate ptt fault held release reboot uart captures band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-1,0x81044,IFS1,4,W,simplified,38,3079479,boot status cat setup display operate ptt fault held release reboot uart captures band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-1,0x81064,IEC0,4,W,simplified,38,2690,boot setup display operate fault held release reboot band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-1,0x81068,IEC0,4,W,simplified,38,2690,boot setup display operate fault held release reboot band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-1,0x81074,IEC1,4,W,simplified,38,2281276,boot status cat setup display operate ptt fault held release reboot uart captures band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-1,0x81078,IEC1,4,W,simplified,38,763105,boot status cat setup display operate ptt fault held release reboot uart captures band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-1,0x81094,IPC0,4,W,simplified,38,152,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-1,0x81098,IPC0,4,W,simplified,38,152,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-1,0x810a4,IPC1,4,W,simplified,38,152,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-1,0x810a8,IPC1,4,W,simplified,38,152,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-1,0x810f4,IPC6,4,W,simplified,38,152,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-1,0x810f8,IPC6,4,W,simplified,38,152,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-1,0x81104,IPC7,4,W,simplified,38,1520952,boot status cat setup display operate ptt fault held release reboot uart captures band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-1,0x81108,IPC7,4,W,simplified,38,1520952,boot status cat setup display operate ptt fault held release reboot uart captures band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-1,0x81114,IPC8,4,W,simplified,38,5106,boot display operate ptt fault held release reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-1,0x81118,IPC8,4,W,simplified,38,5106,boot display operate ptt fault held release reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-1,0x82004,BMXCON,4,W,configuration,38,152,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-1,0x83000,DMACON,4,R,readback,38,760,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-1,0x83004,DMACON,4,W,configuration,38,228,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-1,0x83008,DMACON,4,W,configuration,38,228,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-1,0x84000,CHECON,4,R,readback,38,76,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-1,0x84000,CHECON,4,W,configuration,38,228,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
+1,0x5200,I2C2CON,1,R,simplified,45,37317,boot cat ptt fault held release reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+1,0x5200,I2C2CON,1,W,configuration,45,37317,boot cat ptt fault held release reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+1,0x5200,I2C2CON,4,R,simplified,45,1490553,boot cat ptt fault held release reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+1,0x5200,I2C2CON,4,W,configuration,45,90,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+1,0x5208,I2C2CON,4,W,simplified,45,140165,boot cat ptt fault held release reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+1,0x5210,I2C2STAT,1,R,readback,45,37317,boot cat ptt fault held release reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+1,0x5210,I2C2STAT,1,W,configuration,45,37317,boot cat ptt fault held release reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+1,0x5210,I2C2STAT,4,R,readback,45,822843,boot cat ptt fault held release reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+1,0x5240,I2C2BRG,4,W,configuration,45,90,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+1,0x5250,I2C2TRN,4,W,device,45,185253,boot cat ptt fault held release reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+1,0x5260,I2C2RCV,4,R,device,45,37317,boot cat ptt fault held release reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+1,0x5800,SPI1CON,4,W,configuration,45,90,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+1,0x5804,SPI1CON,4,W,configuration,45,90,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+1,0x5814,SPI1STAT,4,W,configuration,45,90,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+1,0x5820,SPI1BUF,4,R,readback,45,90,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+1,0x5820,SPI1BUF,4,W,simplified,45,307,operate ptt,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+1,0x5830,SPI1BRG,4,W,configuration,45,90,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+1,0x5a00,SPI2CON,4,W,configuration,45,887326,boot status cat setup display operate ptt fault held release reboot uart captures band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+1,0x5a04,SPI2CON,4,W,configuration,45,1774562,boot status cat setup display operate ptt fault held release reboot uart captures band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+1,0x5a10,SPI2STAT,1,R,simplified,43,1774472,boot status cat setup display operate ptt fault held release reboot uart captures band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 25 26 27 28 29 30 31 32 33 34 35 36 37 39 40 41 42 43 44
+1,0x5a14,SPI2STAT,4,W,configuration,45,887326,boot status cat setup display operate ptt fault held release reboot uart captures band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+1,0x5a20,SPI2BUF,4,R,device,45,1816866,boot status cat setup display operate ptt fault held release reboot uart captures band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+1,0x5a20,SPI2BUF,4,W,device,45,929540,boot status cat setup display operate ptt fault held release reboot uart captures band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+1,0x5a30,SPI2BRG,4,W,configuration,45,887326,boot status cat setup display operate ptt fault held release reboot uart captures band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+1,0x6000,U1MODE,4,W,configuration,45,90,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+1,0x6004,U1MODE,4,W,configuration,45,90,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+1,0x6010,U1STA,4,R,simplified,45,90,uart,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+1,0x6010,U1STA,4,W,configuration,45,90,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+1,0x6030,U1RXREG,4,R,device,45,45,uart,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+1,0x6040,U1BRG,4,W,configuration,45,90,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+1,0x6200,U2MODE,1,R,readback,39,2561,boot status display operate ptt fault held release reboot uart,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 25 26 27 28 29 30 31 32 33 34 35 36 37 43 44
+1,0x6200,U2MODE,1,W,configuration,39,2561,boot status display operate ptt fault held release reboot uart,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 25 26 27 28 29 30 31 32 33 34 35 36 37 43 44
+1,0x6200,U2MODE,4,W,configuration,45,2567,boot display operate ptt fault held release reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+1,0x6204,U2MODE,4,W,configuration,45,2567,boot display operate ptt fault held release reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+1,0x6210,U2STA,4,R,simplified,45,569,status uart,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+1,0x6210,U2STA,4,W,configuration,45,2567,boot display operate ptt fault held release reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+1,0x6220,U2TXREG,4,W,device,45,16695,status,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+1,0x6230,U2RXREG,4,R,device,45,405,status uart,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+1,0x6240,U2BRG,4,W,configuration,45,2567,boot display operate ptt fault held release reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+1,0x7000,PMCON,4,W,configuration,45,90,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+1,0x7004,PMCON,4,W,configuration,45,90,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+1,0x7010,PMMODE,4,R,fixed-ready,45,25783683,boot status cat setup display operate ptt fault held release reboot uart captures band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+1,0x7010,PMMODE,4,W,configuration,45,90,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+1,0x7020,PMADDR,4,W,device,45,10313344,boot status cat setup display operate ptt fault held release reboot uart captures band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+1,0x7040,PMDIN,4,R,fixed-ready,45,10314080,boot status cat setup display operate ptt fault held release reboot uart captures band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+1,0x7040,PMDIN,4,W,device,45,5156259,boot status cat setup display operate ptt fault held release reboot uart captures band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+1,0x7050,PMAEN,4,W,configuration,45,90,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+1,0x9000,AD1CON1,4,R,simplified,45,3313642,boot status cat setup display operate ptt fault held release reboot uart captures band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+1,0x9000,AD1CON1,4,W,configuration,45,90,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+1,0x9004,AD1CON1,4,W,simplified,45,6627284,boot status cat setup display operate ptt fault held release reboot uart captures band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+1,0x9008,AD1CON1,4,W,simplified,45,6627284,boot status cat setup display operate ptt fault held release reboot uart captures band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+1,0x9010,AD1CON2,4,W,configuration,45,90,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+1,0x9020,AD1CON3,4,W,configuration,45,90,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+1,0x9040,AD1CHS,4,W,simplified,45,3313642,boot status cat setup display operate ptt fault held release reboot uart captures band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+1,0x9050,AD1CSSL,4,W,configuration,45,90,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+1,0x9060,AD1PCFG,4,W,configuration,45,90,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+1,0x9068,AD1PCFG,4,W,configuration,45,128,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+1,0x9070,ADC1BUF0,4,R,simplified,45,3313642,boot status cat setup display operate ptt fault held release reboot uart captures band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+1,0xf004,OSCCON,4,W,configuration,45,270,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+1,0xf008,OSCCON,4,W,configuration,45,270,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+1,0xf230,SYSKEY,4,W,configuration,45,1800,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+1,0x81030,IFS0,4,R,device,45,135,uart,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+1,0x81034,IFS0,4,W,simplified,45,1060591,boot status cat setup display operate ptt fault held release reboot uart captures band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+1,0x81040,IFS1,4,R,device,45,2838975,boot status cat setup display operate ptt fault held release reboot uart captures band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+1,0x81044,IFS1,4,W,simplified,45,3610960,boot status cat setup display operate ptt fault held release reboot uart captures band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+1,0x81064,IEC0,4,W,simplified,45,3012,boot setup display operate fault held release reboot band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+1,0x81068,IEC0,4,W,simplified,45,3012,boot setup display operate fault held release reboot band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+1,0x81074,IEC1,4,W,simplified,45,2662068,boot status cat setup display operate ptt fault held release reboot uart captures band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+1,0x81078,IEC1,4,W,simplified,45,890073,boot status cat setup display operate ptt fault held release reboot uart captures band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+1,0x81094,IPC0,4,W,simplified,45,180,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+1,0x81098,IPC0,4,W,simplified,45,180,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+1,0x810a4,IPC1,4,W,simplified,45,180,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+1,0x810a8,IPC1,4,W,simplified,45,180,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+1,0x810f4,IPC6,4,W,simplified,45,180,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+1,0x810f8,IPC6,4,W,simplified,45,180,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+1,0x81104,IPC7,4,W,simplified,45,1774832,boot status cat setup display operate ptt fault held release reboot uart captures band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+1,0x81108,IPC7,4,W,simplified,45,1774832,boot status cat setup display operate ptt fault held release reboot uart captures band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+1,0x81114,IPC8,4,W,simplified,45,5134,boot display operate ptt fault held release reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+1,0x81118,IPC8,4,W,simplified,45,5134,boot display operate ptt fault held release reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+1,0x82004,BMXCON,4,W,configuration,45,180,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+1,0x83000,DMACON,4,R,readback,45,900,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+1,0x83004,DMACON,4,W,configuration,45,270,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+1,0x83008,DMACON,4,W,configuration,45,270,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+1,0x84000,CHECON,4,R,readback,45,90,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+1,0x84000,CHECON,4,W,configuration,45,270,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
 1,0x86004,TRISA,4,W,configuration,19,38,boot reboot,0 1 2 6 7 8 15 16 17 18 19 21 22 23 25 28 34 35 36
-1,0x86008,TRISA,4,W,configuration,38,76,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-1,0x86010,PORTA,4,R,fixture,38,60037,ptt fault held,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
+1,0x86008,TRISA,4,W,configuration,45,90,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+1,0x86010,PORTA,4,R,fixture,45,81872,ptt fault held,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
 1,0x86020,LATA,4,R,readback,19,81,boot display ptt reboot,0 1 2 6 7 8 15 16 17 18 19 21 22 23 25 28 34 35 36
 1,0x86020,LATA,4,W,output,19,109,boot display ptt reboot,0 1 2 6 7 8 15 16 17 18 19 21 22 23 25 28 34 35 36
 1,0x86044,TRISB,4,W,configuration,19,38,boot reboot,0 1 2 6 7 8 15 16 17 18 19 21 22 23 25 28 34 35 36
-1,0x86048,TRISB,4,W,configuration,38,76,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-1,0x86050,PORTB,4,R,fixture,38,1731264,boot status cat setup display operate ptt fault held release reboot uart captures band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
+1,0x86048,TRISB,4,W,configuration,45,90,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+1,0x86050,PORTB,4,R,fixture,45,2061536,boot status cat setup display operate ptt fault held release reboot uart captures band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
 1,0x86060,LATB,4,R,readback,19,40,boot fault reboot,0 1 2 6 7 8 15 16 17 18 19 21 22 23 25 28 34 35 36
 1,0x86060,LATB,4,W,output,19,40,boot fault reboot,0 1 2 6 7 8 15 16 17 18 19 21 22 23 25 28 34 35 36
 1,0x86084,TRISC,4,W,configuration,19,38,boot reboot,0 1 2 6 7 8 15 16 17 18 19 21 22 23 25 28 34 35 36
@@ -132,153 +132,153 @@ cpu,offset,register,size,op,treatment,builds,hits,phases,ids
 1,0x86090,PORTC,4,R,fixture,3,7966,operate ptt fault,13 14 33
 1,0x860a0,LATC,4,R,readback,21,42,boot reboot,0 1 2 6 7 8 13 15 16 17 18 19 21 22 23 25 28 33 34 35 36
 1,0x860a0,LATC,4,W,output,21,42,boot reboot,0 1 2 6 7 8 13 15 16 17 18 19 21 22 23 25 28 33 34 35 36
-1,0x860c4,TRISD,4,W,configuration,38,152,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
+1,0x860c4,TRISD,4,W,configuration,45,180,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
 1,0x860d0,PORTD,4,R,fixture,2,3126,ptt fault held,9 11
-1,0x860d0,PORTD,4,W,output,38,889596,boot status cat setup display operate ptt fault held release reboot uart captures band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-1,0x860e0,LATD,4,R,readback,38,4352428,boot status cat setup display operate ptt fault held release reboot uart captures band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-1,0x860e0,LATD,4,W,output,38,3462908,boot status cat setup display operate ptt fault held release reboot uart captures band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-1,0x860f8,ODCD,4,W,configuration,38,76,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
+1,0x860d0,PORTD,4,W,output,45,1058050,boot status cat setup display operate ptt fault held release reboot uart captures band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+1,0x860e0,LATD,4,R,readback,45,5181482,boot status cat setup display operate ptt fault held release reboot uart captures band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+1,0x860e0,LATD,4,W,output,45,4123522,boot status cat setup display operate ptt fault held release reboot uart captures band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+1,0x860f8,ODCD,4,W,configuration,45,90,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
 1,0x86104,TRISE,4,W,configuration,19,38,boot reboot,0 1 2 6 7 8 15 16 17 18 19 21 22 23 25 28 34 35 36
 1,0x86120,LATE,4,R,readback,19,38,boot reboot,0 1 2 6 7 8 15 16 17 18 19 21 22 23 25 28 34 35 36
 1,0x86120,LATE,4,W,output,19,38,boot reboot,0 1 2 6 7 8 15 16 17 18 19 21 22 23 25 28 34 35 36
-1,0x86144,TRISF,4,W,configuration,38,228,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-1,0x86148,TRISF,4,W,configuration,38,76,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-1,0x86160,LATF,4,R,readback,38,54123,boot display ptt fault held release reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-1,0x86160,LATF,4,W,output,38,54199,boot display ptt fault held release reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-1,0x86184,TRISG,4,W,configuration,38,760476,boot status cat setup display operate ptt fault held release reboot uart captures band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-1,0x86188,TRISG,4,W,configuration,38,2281200,boot status cat setup display operate ptt fault held release reboot uart captures band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-1,0x861a0,LATG,4,R,readback,38,2752,boot status cat setup display operate ptt fault held release reboot uart captures band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-1,0x861a0,LATG,4,W,output,38,2677,boot status cat setup display operate ptt fault held release reboot uart captures band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
+1,0x86144,TRISF,4,W,configuration,45,270,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+1,0x86148,TRISF,4,W,configuration,45,90,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+1,0x86160,LATF,4,R,readback,45,85567,boot display ptt fault held release reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+1,0x86160,LATF,4,W,output,45,85657,boot display ptt fault held release reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+1,0x86184,TRISG,4,W,configuration,45,887416,boot status cat setup display operate ptt fault held release reboot uart captures band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+1,0x86188,TRISG,4,W,configuration,45,2661978,boot status cat setup display operate ptt fault held release reboot uart captures band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+1,0x861a0,LATG,4,R,readback,45,2892,boot status cat setup display operate ptt fault held release reboot uart captures band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+1,0x861a0,LATG,4,W,output,45,2803,boot status cat setup display operate ptt fault held release reboot uart captures band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
 2,0x800,T2CON,4,W,configuration,32,64,boot reboot,0 1 2 3 6 7 8 9 11 12 13 14 15 16 17 18 19 20 21 22 23 25 28 29 30 31 32 33 34 35 36 37
 2,0x810,TMR2,4,R,readback,32,480,captures,0 1 2 3 6 7 8 9 11 12 13 14 15 16 17 18 19 20 21 22 23 25 28 29 30 31 32 33 34 35 36 37
 2,0x810,TMR2,4,W,configuration,32,66,boot reboot band,0 1 2 3 6 7 8 9 11 12 13 14 15 16 17 18 19 20 21 22 23 25 28 29 30 31 32 33 34 35 36 37
 2,0x820,PR2,4,W,configuration,32,64,boot reboot,0 1 2 3 6 7 8 9 11 12 13 14 15 16 17 18 19 20 21 22 23 25 28 29 30 31 32 33 34 35 36 37
-2,0xa00,T3CON,4,W,configuration,38,76,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-2,0xa10,TMR3,4,W,configuration,38,76,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-2,0xa20,PR3,4,W,configuration,38,76,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-2,0x2000,IC1CON,4,W,configuration,38,76,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-2,0x2200,IC2CON,4,W,configuration,38,76,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-2,0x2400,IC3CON,4,W,configuration,38,76,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-2,0x2600,IC4CON,4,W,configuration,38,76,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
+2,0xa00,T3CON,4,W,configuration,45,90,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+2,0xa10,TMR3,4,W,configuration,45,90,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+2,0xa20,PR3,4,W,configuration,45,90,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+2,0x2000,IC1CON,4,W,configuration,45,90,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+2,0x2200,IC2CON,4,W,configuration,45,90,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+2,0x2400,IC3CON,4,W,configuration,45,90,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+2,0x2600,IC4CON,4,W,configuration,45,90,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
 2,0x2800,IC5CON,1,R,readback,32,64,boot reboot,0 1 2 3 6 7 8 9 11 12 13 14 15 16 17 18 19 20 21 22 23 25 28 29 30 31 32 33 34 35 36 37
 2,0x2800,IC5CON,1,W,configuration,32,64,boot reboot,0 1 2 3 6 7 8 9 11 12 13 14 15 16 17 18 19 20 21 22 23 25 28 29 30 31 32 33 34 35 36 37
 2,0x2800,IC5CON,4,R,readback,32,608,boot reboot captures,0 1 2 3 6 7 8 9 11 12 13 14 15 16 17 18 19 20 21 22 23 25 28 29 30 31 32 33 34 35 36 37
 2,0x2800,IC5CON,4,W,configuration,32,128,boot reboot,0 1 2 3 6 7 8 9 11 12 13 14 15 16 17 18 19 20 21 22 23 25 28 29 30 31 32 33 34 35 36 37
 2,0x2801,IC5CON,1,R,readback,32,192,boot reboot,0 1 2 3 6 7 8 9 11 12 13 14 15 16 17 18 19 20 21 22 23 25 28 29 30 31 32 33 34 35 36 37
 2,0x2801,IC5CON,1,W,configuration,32,192,boot reboot,0 1 2 3 6 7 8 9 11 12 13 14 15 16 17 18 19 20 21 22 23 25 28 29 30 31 32 33 34 35 36 37
-2,0x3000,OC1CON,4,W,configuration,38,525,boot status cat display operate ptt fault held release reboot uart captures band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
+2,0x3000,OC1CON,4,W,configuration,45,539,boot status cat display operate ptt fault held release reboot uart captures band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
 2,0x3004,OC1CON,4,W,configuration,32,449,boot status cat display operate ptt fault held release reboot uart captures band,0 1 2 3 6 7 8 9 11 12 13 14 15 16 17 18 19 20 21 22 23 25 28 29 30 31 32 33 34 35 36 37
-2,0x3010,OC1R,4,W,configuration,38,525,boot status cat display operate ptt fault held release reboot uart captures band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-2,0x3020,OC1RS,4,W,configuration,38,525,boot status cat display operate ptt fault held release reboot uart captures band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
+2,0x3010,OC1R,4,W,configuration,45,539,boot status cat display operate ptt fault held release reboot uart captures band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+2,0x3020,OC1RS,4,W,configuration,45,539,boot status cat display operate ptt fault held release reboot uart captures band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
 2,0x3200,OC2CON,4,W,configuration,32,927,boot status operate ptt fault held reboot uart,0 1 2 3 6 7 8 9 11 12 13 14 15 16 17 18 19 20 21 22 23 25 28 29 30 31 32 33 34 35 36 37
 2,0x3204,OC2CON,4,W,configuration,32,863,boot status operate ptt fault held reboot uart,0 1 2 3 6 7 8 9 11 12 13 14 15 16 17 18 19 20 21 22 23 25 28 29 30 31 32 33 34 35 36 37
 2,0x3210,OC2R,4,W,configuration,32,927,boot status operate ptt fault held reboot uart,0 1 2 3 6 7 8 9 11 12 13 14 15 16 17 18 19 20 21 22 23 25 28 29 30 31 32 33 34 35 36 37
 2,0x3220,OC2RS,4,W,configuration,32,927,boot status operate ptt fault held reboot uart,0 1 2 3 6 7 8 9 11 12 13 14 15 16 17 18 19 20 21 22 23 25 28 29 30 31 32 33 34 35 36 37
-2,0x5000,I2C1CON,4,R,simplified,38,28061350,boot status cat setup display operate ptt fault held release reboot uart captures band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-2,0x5000,I2C1CON,4,W,configuration,38,76,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-2,0x5008,I2C1CON,4,W,simplified,38,2244908,boot status cat setup display operate ptt fault held release reboot uart captures band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-2,0x5010,I2C1STAT,4,R,readback,38,13469448,boot status cat setup display operate ptt fault held release reboot uart captures band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-2,0x5040,I2C1BRG,4,W,configuration,38,76,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-2,0x5050,I2C1TRN,4,W,device,38,3367362,boot status cat setup display operate ptt fault held release reboot uart captures band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-2,0x5a00,SPI2CON,4,W,configuration,38,76,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-2,0x5a04,SPI2CON,4,W,configuration,38,76,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-2,0x5a10,SPI2STAT,1,R,simplified,37,1520722,boot status cat setup display operate ptt fault held release reboot uart captures band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 25 26 27 28 29 30 31 32 33 34 35 36 37
-2,0x5a14,SPI2STAT,4,W,configuration,38,76,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-2,0x5a20,SPI2BUF,4,R,device,38,781552,boot status cat setup display operate ptt fault held release reboot uart captures band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-2,0x5a20,SPI2BUF,4,W,device,38,781552,boot status cat setup display operate ptt fault held release reboot uart captures band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-2,0x5a30,SPI2BRG,4,W,configuration,38,76,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-2,0x6000,U1MODE,4,W,configuration,38,76,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-2,0x6004,U1MODE,4,W,configuration,38,76,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-2,0x6010,U1STA,4,R,simplified,38,76,uart,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-2,0x6010,U1STA,4,W,configuration,38,76,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-2,0x6011,U1STA,1,R,readback,37,148,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 25 26 27 28 29 30 31 32 33 34 35 36 37
-2,0x6011,U1STA,1,W,configuration,37,148,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 25 26 27 28 29 30 31 32 33 34 35 36 37
-2,0x6020,U1TXREG,4,W,device,1,2,boot reboot,24
-2,0x6030,U1RXREG,4,R,device,38,38,uart,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-2,0x6040,U1BRG,4,W,configuration,38,76,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-2,0x6200,U2MODE,4,W,configuration,38,76,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-2,0x6204,U2MODE,4,W,configuration,38,76,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-2,0x6210,U2STA,4,R,simplified,38,532,cat uart,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-2,0x6210,U2STA,4,W,configuration,38,76,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-2,0x6211,U2STA,1,R,readback,37,148,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 25 26 27 28 29 30 31 32 33 34 35 36 37
-2,0x6211,U2STA,1,W,configuration,37,148,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 25 26 27 28 29 30 31 32 33 34 35 36 37
-2,0x6220,U2TXREG,4,W,device,1,2,boot reboot,24
-2,0x6230,U2RXREG,4,R,device,38,456,cat uart,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-2,0x6240,U2BRG,4,W,configuration,38,76,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-2,0x9000,AD1CON1,4,R,simplified,38,1759320,boot status cat setup display operate ptt fault held release reboot uart captures band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-2,0x9000,AD1CON1,4,W,configuration,38,76,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-2,0x9004,AD1CON1,4,W,simplified,38,3518640,boot status cat setup display operate ptt fault held release reboot uart captures band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-2,0x9008,AD1CON1,4,W,simplified,38,3518640,boot status cat setup display operate ptt fault held release reboot uart captures band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-2,0x9010,AD1CON2,4,W,configuration,38,76,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-2,0x9020,AD1CON3,4,W,configuration,38,76,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-2,0x9040,AD1CHS,4,W,simplified,38,1759320,boot status cat setup display operate ptt fault held release reboot uart captures band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-2,0x9050,AD1CSSL,4,W,configuration,38,76,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-2,0x9060,AD1PCFG,4,W,configuration,38,76,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-2,0x9068,AD1PCFG,4,W,configuration,38,76,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-2,0x9070,ADC1BUF0,4,R,simplified,38,1759320,boot status cat setup display operate ptt fault held release reboot uart captures band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-2,0xf004,OSCCON,4,W,configuration,38,228,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-2,0xf008,OSCCON,4,W,configuration,38,228,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-2,0xf230,SYSKEY,4,W,configuration,38,1520,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-2,0x81030,IFS0,4,R,device,38,114,uart,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-2,0x81034,IFS0,4,W,simplified,38,900334,boot status cat setup display operate ptt fault held release reboot uart captures band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-2,0x81040,IFS1,4,R,device,38,2344656,boot status cat setup display operate ptt fault held release reboot uart captures band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-2,0x81044,IFS1,4,W,simplified,38,781780,boot status cat setup display operate ptt fault held release reboot uart captures band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-2,0x81064,IEC0,4,W,simplified,38,1756,boot status cat display operate ptt fault held release reboot uart captures band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-2,0x81068,IEC0,4,W,simplified,38,1832,boot status cat display operate ptt fault held release reboot uart captures band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-2,0x81074,IEC1,4,W,simplified,38,152,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-2,0x81078,IEC1,4,W,simplified,38,152,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-2,0x81094,IPC0,4,W,simplified,38,152,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-2,0x81098,IPC0,4,W,simplified,38,152,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-2,0x810a4,IPC1,4,W,simplified,38,152,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-2,0x810a8,IPC1,4,W,simplified,38,152,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-2,0x810b4,IPC2,4,W,simplified,38,152,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-2,0x810b8,IPC2,4,W,simplified,38,152,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-2,0x810c4,IPC3,4,W,simplified,38,152,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-2,0x810c8,IPC3,4,W,simplified,38,152,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-2,0x810d4,IPC4,4,W,simplified,38,152,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-2,0x810d8,IPC4,4,W,simplified,38,152,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
+2,0x5000,I2C1CON,4,R,simplified,45,28064500,boot status cat setup display operate ptt fault held release reboot uart captures band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+2,0x5000,I2C1CON,4,W,configuration,45,90,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+2,0x5008,I2C1CON,4,W,simplified,45,2245160,boot status cat setup display operate ptt fault held release reboot uart captures band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+2,0x5010,I2C1STAT,4,R,readback,45,13470960,boot status cat setup display operate ptt fault held release reboot uart captures band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+2,0x5040,I2C1BRG,4,W,configuration,45,90,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+2,0x5050,I2C1TRN,4,W,device,45,3367740,boot status cat setup display operate ptt fault held release reboot uart captures band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+2,0x5a00,SPI2CON,4,W,configuration,45,90,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+2,0x5a04,SPI2CON,4,W,configuration,45,90,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+2,0x5a10,SPI2STAT,1,R,simplified,43,1774558,boot status cat setup display operate ptt fault held release reboot uart captures band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 25 26 27 28 29 30 31 32 33 34 35 36 37 39 40 41 42 43 44
+2,0x5a14,SPI2STAT,4,W,configuration,45,90,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+2,0x5a20,SPI2BUF,4,R,device,45,929630,boot status cat setup display operate ptt fault held release reboot uart captures band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+2,0x5a20,SPI2BUF,4,W,device,45,929630,boot status cat setup display operate ptt fault held release reboot uart captures band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+2,0x5a30,SPI2BRG,4,W,configuration,45,90,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+2,0x6000,U1MODE,4,W,configuration,45,90,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+2,0x6004,U1MODE,4,W,configuration,45,90,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+2,0x6010,U1STA,4,R,simplified,45,90,uart,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+2,0x6010,U1STA,4,W,configuration,45,90,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+2,0x6011,U1STA,1,R,readback,38,152,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 25 26 27 28 29 30 31 32 33 34 35 36 37 44
+2,0x6011,U1STA,1,W,configuration,38,152,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 25 26 27 28 29 30 31 32 33 34 35 36 37 44
+2,0x6020,U1TXREG,4,W,device,7,14,boot reboot,24 38 39 40 41 42 43
+2,0x6030,U1RXREG,4,R,device,45,45,uart,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+2,0x6040,U1BRG,4,W,configuration,45,90,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+2,0x6200,U2MODE,4,W,configuration,45,90,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+2,0x6204,U2MODE,4,W,configuration,45,90,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+2,0x6210,U2STA,4,R,simplified,45,630,cat uart,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+2,0x6210,U2STA,4,W,configuration,45,90,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+2,0x6211,U2STA,1,R,readback,38,152,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 25 26 27 28 29 30 31 32 33 34 35 36 37 44
+2,0x6211,U2STA,1,W,configuration,38,152,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 25 26 27 28 29 30 31 32 33 34 35 36 37 44
+2,0x6220,U2TXREG,4,W,device,7,14,boot reboot,24 38 39 40 41 42 43
+2,0x6230,U2RXREG,4,R,device,45,540,cat uart,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+2,0x6240,U2BRG,4,W,configuration,45,90,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+2,0x9000,AD1CON1,4,R,simplified,45,2277544,boot status cat setup display operate ptt fault held release reboot uart captures band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+2,0x9000,AD1CON1,4,W,configuration,45,90,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+2,0x9004,AD1CON1,4,W,simplified,45,4555088,boot status cat setup display operate ptt fault held release reboot uart captures band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+2,0x9008,AD1CON1,4,W,simplified,45,4555088,boot status cat setup display operate ptt fault held release reboot uart captures band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+2,0x9010,AD1CON2,4,W,configuration,45,90,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+2,0x9020,AD1CON3,4,W,configuration,45,90,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+2,0x9040,AD1CHS,4,W,simplified,45,2277544,boot status cat setup display operate ptt fault held release reboot uart captures band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+2,0x9050,AD1CSSL,4,W,configuration,45,90,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+2,0x9060,AD1PCFG,4,W,configuration,45,90,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+2,0x9068,AD1PCFG,4,W,configuration,45,90,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+2,0x9070,ADC1BUF0,4,R,simplified,45,2277544,boot status cat setup display operate ptt fault held release reboot uart captures band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+2,0xf004,OSCCON,4,W,configuration,45,270,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+2,0xf008,OSCCON,4,W,configuration,45,270,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+2,0xf230,SYSKEY,4,W,configuration,45,1800,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+2,0x81030,IFS0,4,R,device,45,135,uart,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+2,0x81034,IFS0,4,W,simplified,45,1069951,boot status cat setup display operate ptt fault held release reboot uart captures band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+2,0x81040,IFS1,4,R,device,45,2788890,boot status cat setup display operate ptt fault held release reboot uart captures band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+2,0x81044,IFS1,4,W,simplified,45,929900,boot status cat setup display operate ptt fault held release reboot uart captures band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+2,0x81064,IEC0,4,W,simplified,45,1826,boot status cat display operate ptt fault held release reboot uart captures band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+2,0x81068,IEC0,4,W,simplified,45,1916,boot status cat display operate ptt fault held release reboot uart captures band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+2,0x81074,IEC1,4,W,simplified,45,180,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+2,0x81078,IEC1,4,W,simplified,45,180,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+2,0x81094,IPC0,4,W,simplified,45,180,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+2,0x81098,IPC0,4,W,simplified,45,180,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+2,0x810a4,IPC1,4,W,simplified,45,180,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+2,0x810a8,IPC1,4,W,simplified,45,180,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+2,0x810b4,IPC2,4,W,simplified,45,180,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+2,0x810b8,IPC2,4,W,simplified,45,180,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+2,0x810c4,IPC3,4,W,simplified,45,180,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+2,0x810c8,IPC3,4,W,simplified,45,180,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+2,0x810d4,IPC4,4,W,simplified,45,180,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+2,0x810d8,IPC4,4,W,simplified,45,180,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
 2,0x810e4,IPC5,4,W,simplified,32,128,boot reboot,0 1 2 3 6 7 8 9 11 12 13 14 15 16 17 18 19 20 21 22 23 25 28 29 30 31 32 33 34 35 36 37
 2,0x810e8,IPC5,4,W,simplified,32,128,boot reboot,0 1 2 3 6 7 8 9 11 12 13 14 15 16 17 18 19 20 21 22 23 25 28 29 30 31 32 33 34 35 36 37
-2,0x810f4,IPC6,4,W,simplified,38,152,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-2,0x810f8,IPC6,4,W,simplified,38,152,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-2,0x81104,IPC7,4,W,simplified,38,152,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-2,0x81108,IPC7,4,W,simplified,38,152,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-2,0x81114,IPC8,4,W,simplified,38,152,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-2,0x81118,IPC8,4,W,simplified,38,152,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-2,0x82004,BMXCON,4,W,configuration,38,152,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-2,0x83000,DMACON,4,R,readback,38,760,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-2,0x83004,DMACON,4,W,configuration,38,228,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-2,0x83008,DMACON,4,W,configuration,38,228,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-2,0x84000,CHECON,4,R,readback,38,76,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-2,0x84000,CHECON,4,W,configuration,38,228,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
+2,0x810f4,IPC6,4,W,simplified,45,180,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+2,0x810f8,IPC6,4,W,simplified,45,180,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+2,0x81104,IPC7,4,W,simplified,45,180,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+2,0x81108,IPC7,4,W,simplified,45,180,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+2,0x81114,IPC8,4,W,simplified,45,180,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+2,0x81118,IPC8,4,W,simplified,45,180,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+2,0x82004,BMXCON,4,W,configuration,45,180,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+2,0x83000,DMACON,4,R,readback,45,900,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+2,0x83004,DMACON,4,W,configuration,45,270,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+2,0x83008,DMACON,4,W,configuration,45,270,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+2,0x84000,CHECON,4,R,readback,45,90,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+2,0x84000,CHECON,4,W,configuration,45,270,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
 2,0x86004,TRISA,4,W,configuration,19,38,boot reboot,0 1 2 6 7 8 15 16 17 18 19 21 22 23 25 28 34 35 36
 2,0x86014,PORTA,4,W,output,19,38,boot reboot,0 1 2 6 7 8 15 16 17 18 19 21 22 23 25 28 34 35 36
-2,0x86044,TRISB,4,W,configuration,38,76,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-2,0x86050,PORTB,4,W,output,38,713425,boot status cat setup display operate ptt fault held release reboot uart captures band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
+2,0x86044,TRISB,4,W,configuration,45,90,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+2,0x86050,PORTB,4,W,output,45,839642,boot status cat setup display operate ptt fault held release reboot uart captures band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
 2,0x86054,PORTB,4,W,output,19,38,boot reboot,0 1 2 6 7 8 15 16 17 18 19 21 22 23 25 28 34 35 36
 2,0x86084,TRISC,4,W,configuration,19,38,boot reboot,0 1 2 6 7 8 15 16 17 18 19 21 22 23 25 28 34 35 36
 2,0x86094,PORTC,4,W,output,19,38,boot reboot,0 1 2 6 7 8 15 16 17 18 19 21 22 23 25 28 34 35 36
-2,0x860c4,TRISD,4,W,configuration,38,76,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-2,0x860c8,TRISD,4,W,configuration,38,76,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-2,0x860d0,PORTD,4,R,fixture,38,9099023,boot status cat setup display operate ptt fault held release reboot uart captures band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-2,0x860d0,PORTD,4,W,output,38,76,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
+2,0x860c4,TRISD,4,W,configuration,45,90,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+2,0x860c8,TRISD,4,W,configuration,45,90,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+2,0x860d0,PORTD,4,R,fixture,45,9215517,boot status cat setup display operate ptt fault held release reboot uart captures band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+2,0x860d0,PORTD,4,W,output,45,90,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
 2,0x860d4,PORTD,4,W,output,19,38,boot reboot,0 1 2 6 7 8 15 16 17 18 19 21 22 23 25 28 34 35 36
-2,0x86104,TRISE,4,W,configuration,38,76,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-2,0x86108,TRISE,4,W,configuration,38,76,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-2,0x86110,PORTE,4,W,output,38,76,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
+2,0x86104,TRISE,4,W,configuration,45,90,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+2,0x86108,TRISE,4,W,configuration,45,90,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+2,0x86110,PORTE,4,W,output,45,90,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
 2,0x86114,PORTE,4,W,output,19,38,boot reboot,0 1 2 6 7 8 15 16 17 18 19 21 22 23 25 28 34 35 36
-2,0x86120,LATE,4,R,readback,38,5630,boot status cat setup display operate ptt fault held release reboot uart captures band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-2,0x86120,LATE,4,W,output,38,5630,boot status cat setup display operate ptt fault held release reboot uart captures band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-2,0x86144,TRISF,4,W,configuration,38,76,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-2,0x86148,TRISF,4,W,configuration,38,76,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-2,0x86150,PORTF,4,R,fixture,38,13068804,boot status cat setup display operate ptt fault held release reboot uart captures band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-2,0x86150,PORTF,4,W,output,38,76,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
+2,0x86120,LATE,4,R,readback,45,6141,boot status cat setup display operate ptt fault held release reboot uart captures band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+2,0x86120,LATE,4,W,output,45,6141,boot status cat setup display operate ptt fault held release reboot uart captures band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+2,0x86144,TRISF,4,W,configuration,45,90,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+2,0x86148,TRISF,4,W,configuration,45,90,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+2,0x86150,PORTF,4,R,fixture,45,13217295,boot status cat setup display operate ptt fault held release reboot uart captures band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+2,0x86150,PORTF,4,W,output,45,90,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
 2,0x86154,PORTF,4,W,output,19,38,boot reboot,0 1 2 6 7 8 15 16 17 18 19 21 22 23 25 28 34 35 36
-2,0x86160,LATF,4,R,readback,38,11266,boot status cat setup display operate ptt fault held release reboot uart captures band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-2,0x86160,LATF,4,W,output,38,11266,boot status cat setup display operate ptt fault held release reboot uart captures band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-2,0x86184,TRISG,4,W,configuration,38,278,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-2,0x86188,TRISG,4,W,configuration,38,152,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
-2,0x86190,PORTG,4,R,fixture,38,2994,boot status cat setup display operate ptt fault held release reboot uart captures band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
+2,0x86160,LATF,4,R,readback,45,12295,boot status cat setup display operate ptt fault held release reboot uart captures band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+2,0x86160,LATF,4,W,output,45,12295,boot status cat setup display operate ptt fault held release reboot uart captures band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+2,0x86184,TRISG,4,W,configuration,45,334,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+2,0x86188,TRISG,4,W,configuration,45,180,boot reboot,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+2,0x86190,PORTG,4,R,fixture,45,3561,boot status cat setup display operate ptt fault held release reboot uart captures band,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
 2,0x86194,PORTG,4,W,output,19,38,boot reboot,0 1 2 6 7 8 15 16 17 18 19 21 22 23 25 28 34 35 36
-2,0x861a0,LATG,4,R,readback,6,1276,boot status cat setup display operate ptt fault held release reboot uart captures band,4 5 10 24 26 27
-2,0x861a0,LATG,4,W,output,6,1276,boot status cat setup display operate ptt fault held release reboot uart captures band,4 5 10 24 26 27
+2,0x861a0,LATG,4,R,readback,13,2298,boot status cat setup display operate ptt fault held release reboot uart captures band,4 5 10 24 26 27 38 39 40 41 42 43 44
+2,0x861a0,LATG,4,W,output,13,2298,boot status cat setup display operate ptt fault held release reboot uart captures band,4 5 10 24 26 27 38 39 40 41 42 43 44

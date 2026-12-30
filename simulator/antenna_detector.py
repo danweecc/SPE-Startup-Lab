@@ -15,7 +15,7 @@ def family(sha):
         return "taurus"
     if i in (9, 11):
         return "unity"
-    if i in (24, 26):
+    if i in (24, 26) or (i is not None and 38 <= i <= 44):
         return "fixed150"
     if i in (4, 5, 10, 27):
         return "dual135"

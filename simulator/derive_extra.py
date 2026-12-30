@@ -20,6 +20,19 @@ def locations(i, n):
         35: (966, 960, 1229, 0x10750, 1012, 0x3274, 0x75CC, 1051),
         36: (948, 942, 1217, 0x10930, 1000, 0x3214, 0x725C, 1039),
     }
+    # Early 2K builds. The 2012 G/I/Jq/B group shares these CPU1
+    # locations including the alarm dispatch address.
+    if 38 <= i <= 44:
+        from rf_layout import layout
+        image = stock_catalog()[i]["images"][0]
+        r = layout(image["sha"])
+        group = 0 if i == 38 else 1 if i < 43 else i-41
+        dispatch, swr, pot = [
+            (0xb414, 0x2b70, 0xd454), (0xc5a8, 0x2c38, 0x5d4c),
+            (0xc600, 0x2c78, 0x5d94), (0xcc14, 0x2c78, 0x5f20)
+        ][group]
+        additions[i]=(r["tx"],r["op"],r["input"]+1,dispatch,
+                      816 if i<43 else 824,swr,pot,None)
     new = additions.get(i)
     taurus = i in (25, 28, 34, 35)
     ref = {
@@ -76,7 +89,7 @@ def build(i, n, a, b):
     timer = cal_timer.measure(a, t)
     # Inject the verified P0 MAX load PC. PK5 does not reach this level via POWER.
     drive = cal_drive.sweep(a, t, live)
-    two = i in (26, 27)
+    two = n.endswith(".pk1")
     lim = [s[1] for s in h["tests"] if s[0] == 2 and s[1]] + [
         next(s[0] for s in h["recovery"] if s[1][1] == 0)
     ]
@@ -112,7 +125,7 @@ def build(i, n, a, b):
             "timer_gate": timer["timer_gate"],
             "cold": 120 - min(drive["values"][120]),
             "gate": int(c["edit"]["gate"], 16),
-            "marker": 0xB1 if i >= 31 else [0xB1, None, 0xAD, 0xB1, 0xB1, 0xB1][i - 25],
+            "marker": None if i >= 38 else 0xB1 if i >= 31 else [0xB1, None, 0xAD, 0xB1, 0xB1, 0xB1][i - 25],
             "mirror": mirror,
         },
     }
