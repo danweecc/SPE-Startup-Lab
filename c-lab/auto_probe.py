@@ -43,7 +43,7 @@ class Probe:
         self.on=request
         l,c,h=self.relays.network
         w=self.watts if request else 0
-        seen=self.model(r.frequency_khz,self.load,l,c if h is not None else 0,h or 0)
+        seen=self.model(getattr(self,"network_khz",r.frequency_khz),self.load,l,c if h is not None else 0,h or 0)
         if self.envelope:
             samples,_=self.envelope.step(r.delta/36000,w,gamma(seen),gamma(self.load),0,0,
                                          False,1 if r.m.ee[r.profile.identity_address]==61 else 2)

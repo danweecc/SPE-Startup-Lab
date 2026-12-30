@@ -90,7 +90,11 @@ def program(slots,previous,cut,*,on_cut=None):
 
 class AutoRig:
     """Adapt the replacement firmware bench to the stock browser controls."""
-    def __init__(self,job,graphics,ee):
+    def __init__(self,job,graphics,ee,pickup=False):
+        self.pickup=None
+        if pickup:
+            from web_pickup import Pickup
+            self.pickup=Pickup()
         from autonomous import Pair
         from auto_probe import Probe
         from plant import Plant,Drive
@@ -101,7 +105,7 @@ class AutoRig:
         raw=bool(int.from_bytes(job[2][0x1f10:0x1f14],"little") & 512)
         token=web_pair.set(True)
         try:
-            self.g=Pair(job[0],graphics=graphics,journal=True,restart=ee,images=job[2:],raw_bridge=raw)
+            self.g=Pair(job[0],graphics=graphics,journal=True,restart=ee,images=job[2:],raw_bridge=raw,rf_pickup=pickup)
         finally:
             web_pair.reset(token)
         self.m,self.p=self.g.m,self.g.p
@@ -164,7 +168,7 @@ class AutoRig:
             self.m.key=None
         q=self.plant
         d=q.drive
-        self.g.frequency_khz=d.khz
+        if not self.pickup:self.g.frequency_khz=d.khz
         port=1+(self.g.get(41)&1)
         mask=self.m.i2c.word(32)>>10
         ant=mask.bit_length() if mask and not mask&(mask-1) else 1
@@ -179,27 +183,32 @@ class AutoRig:
         self.probe.watts=d.power if q.loads.valid else 0
         detector=self.board.comparators
         front=getattr(self.board,"front",None)
-        if front and (d.enabled or front.actual or front.peak or front.cap):
+        if front and (self.pickup or d.enabled or front.actual or front.peak or front.cap):
             operate=bool(self.g.get(960)) and self.g.get(110)!=4
             request=d.power if d.enabled and self.ptt==port==d.port else 0
-            if q.ramp_drive and operate and not self.probe.on:
+            if self.pickup:
+                request=self.pickup.step(self,port)
+            if q.ramp_drive and operate and not self.probe.on and not (self.pickup and self.pickup.start is not None):
                 request=front.ramp(request,self.p.adc[2],self.g.family in (4,5))
             else:
                 front.ramp_w=0.
             front.sample(.5,request,d.port,self.m,operate)
+            if self.pickup:self.pickup.sample(self)
             self.board.trip=front.protect(.5,operate,detector)
         for name,chip,portno,bit,high in [('Drive trip',self.m,0,14,False),('SWR trip',self.m,0,15,False),('AL high',self.p,0,14,True)]:
             active=name in self.board.faults or name in self.board.trip
             chip.port[portno]=(chip.port.get(portno,0)&~(1<<bit))|((active==high)<<bit)
         self.g.advance(1,stimulus=self.stimulus)
+        if self.pickup:self.pickup.observe(self)
         self.board.vout=self.probe.supply.voltage/10
 
     def stimulus(self,g,us):
         q=self.plant
         was_on=self.probe.on
+        self.probe.network_khz=q.drive.khz
         self.probe(g,us)
         l,c,h=self.probe.relays.network
-        q.z=network(g.frequency_khz,q.load,l,c if h is not None else 0,h or 0)
+        q.z=network(q.drive.khz,q.load,l,c if h is not None else 0,h or 0)
         # Catch short RF pulses between browser polls. Report the settled
         # simulated network, independent of the firmware's ADC estimate.
         if self.probe.on and not was_on:
@@ -216,6 +225,8 @@ class AutoRig:
         self.tracking=bool(self.probe.on or g.get(109))
         d=q.drive
         drive=d.power if d.enabled and self.ptt==d.port==q.loads.route[0] and q.loads.valid else 0
+        if self.pickup:
+            drive=self.pickup.actual
         amplified=g.contacts()==3 and not self.m.lines.get(5,2)&2
         front=getattr(self.board,"front",None)
         if self.probe.on:
@@ -224,6 +235,10 @@ class AutoRig:
             q.forward=front.output(self.board.gain_db,g.get(118)) if amplified else front.actual
         else:
             q.forward=min(400,drive*(10**(d.gain/10) if amplified else 1))
+        # K3 still points to the PA while bias is off. Do not mistake
+        # incoming RF for bypass power on the output detector.
+        if self.pickup and not self.probe.on and not amplified and g.contacts():
+            q.forward=0
         if self.board.comparators.inhibit:
             q.forward=0
         if front and not self.probe.on and (drive or front.held):

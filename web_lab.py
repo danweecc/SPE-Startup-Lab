@@ -20,7 +20,7 @@ from flash import Pair, profile, catalog, stock_catalog, seed_display
 from web_bench import AutoRig, Slot, guest, uploaded, program, instrumentation, image_snapshot, FAULTS
 from web_worker import Worker
 import web_state
-from web_builds import versions,selected,BUNDLED
+from web_builds import versions,selected,BUNDLED,pickup_available
 from plant import swr
 from web_rf import FrontEnd, Load
 from rx28 import configured
@@ -107,6 +107,12 @@ class Lab:
             if op=='recover':
                 previous=self.interrupted.banks
                 d.update(self.cut_settings)
+            pickup=d.get("pickup",False)
+            if type(pickup) is not bool or (pickup and not all(
+                    slot and not slot.stock and slot.version=="current" for slot in (a,b))):
+                raise ValueError("RF pickup requires both local development AUTO processors")
+            if pickup and not pickup_available(a.name):
+                raise ValueError("Rebuild local AUTO with the CPU1 RF transfer guard")
             target=d.get("target")
             if target and a and b and (not a.stock or not b.stock):
                 raise ValueError("Manual stock target requires two stock images. Choose Automatic for AUTO or mixed pairs.")
@@ -116,7 +122,7 @@ class Lab:
             def capture(pair,targets,slots):
                 from web_recovery import Interrupted
                 self.interrupted=Interrupted(pair,targets,slots)
-                self.cut_settings=dict(off=d.get("off",False),target=target,profile=d.get('profile'),keep=d.get('keep',False))
+                self.cut_settings=dict(pickup=pickup,off=d.get("off",False),target=target,profile=d.get('profile'),keep=d.get('keep',False))
             report=program(self.slots,previous,int(d.get('cut',0)),on_cut=capture)
             result['flash']=report
             if report['complete']:
@@ -128,19 +134,21 @@ class Lab:
                 keep=d.get('keep')
                 if keep and (not self.r or job[:2]!=self.job[:2] or bool(a.stock)!=bool(self.active[1].stock) or bool(b.stock)!=bool(self.active[2].stock)):
                     raise ValueError('Keep EEPROM requires the same profile and firmware type')
-                with selected(self.slots):self.boot(job,bytes(self.r.m.ee) if keep else None,variant,off=d.get("off",False))
+                with selected(self.slots):self.boot(job,bytes(self.r.m.ee) if keep else None,variant,off=d.get("off",False),pickup=pickup)
                 self.interrupted=None
                 if not keep:self.backup=None
                 self.active=self.slots.copy()
                 result['state']=self.snapshot()
         return result
 
-    def boot(self,job,ee=None,variant=None,*,off=False,keep_loads=False):
+    def boot(self,job,ee=None,variant=None,*,off=False,keep_loads=False,pickup=False):
+        previous_pickup=getattr(self.r,"pickup",None) if keep_loads else None
         if variant and variant.startswith('mixed'):
             from mixed_spi import MixedRig
             r=MixedRig(job,int(variant[5]),variant.endswith('graphic.elf'),ee)
         else:
-            r=AutoRig(job,variant=='cpu1graphic.elf',ee) if variant else configured(job,tuner=True)
+            r=AutoRig(job,variant=='cpu1graphic.elf',ee,pickup or previous_pickup is not None) if variant else configured(job,tuner=True)
+        if previous_pickup: r.pickup.settings=previous_pickup.settings.copy()
         if ee is not None:
             r.m.ee[:]=ee
         elif variant in (None,"mixed2"):
@@ -233,7 +241,7 @@ class Lab:
         return a|((b&1023)<<16)|(filters<<26)|((r.m.lines.get(3,0)&192)<<36)
 
     def sequence_drive(self,r):
-        # The AUTO fixture supplies the counter frequency independently.
+        # Routing uses either the reference oscillator or the pickup fixture CAT feed.
         # Wait for the guest to finish routing, then key, then wait for
         # actual release. Never force a relay or write the guest state.
         seq=self.key_sequence
@@ -382,9 +390,10 @@ class Lab:
             return {}
         if op=='experimental':
             previous=self.slots
-            self.slots={1:guest(1,'1graphic',version=BUNDLED),2:guest(2,'2auto',version=BUNDLED)}
+            version='current' if d.get('pickup') else BUNDLED
+            self.slots={1:guest(1,'1graphic',version=version),2:guest(2,'2auto',version=version)}
             try:
-                return self.manager(dict(op='program',profile=d['profile'],off=True))['state']
+                return self.manager(dict(op='program',profile=d['profile'],off=True,pickup=d.get('pickup',False)))['state']
             except Exception:
                 self.slots=previous
                 raise
@@ -422,6 +431,21 @@ class Lab:
             r.plant.variable_pa=variable
             r.plant.ramp_drive=ramp
             return self.snapshot()
+        pickup=getattr(r,'pickup',None)
+        if op in ("pickup","stopRF"):
+            if not pickup:raise ValueError("Load AUTO with RF pickup first")
+            if op=="pickup":
+                settings=pickup.settings.copy()
+                for k,limit in (("delay",1000),("decay",1000),("residual",400)):
+                    settings[k]=number(d.get(k,settings[k]),0,limit)
+                for k in ("an4","counter","ignore","peak"):
+                    if type(d.get(k,settings[k])) is not bool:raise ValueError("Expected a pickup switch")
+                    settings[k]=d.get(k,settings[k])
+                if pickup.start is not None and pickup.started and any(
+                        settings[k]!=pickup.settings[k] for k in ("delay","decay","residual","ignore")):
+                    raise ValueError("Stop the RF tail before changing exciter response")
+                pickup.settings=settings
+                return self.snapshot()
         if op=='region':
             choices=PA_GAINS[int(self.job[1][-1])]
             if r.board.live or d.get('region') not in choices or len(choices)==1:
@@ -449,7 +473,7 @@ class Lab:
             elif r.replacement==2:r.fan_mask=15 if d['on'] else 0
             else:raise ValueError('Tach control requires AUTO radio')
         elif op=='reset':
-            if r.ptt or r.plant.drive.enabled:raise ValueError('Release RF and PTT first')
+            if r.ptt or r.plant.drive.enabled or (pickup and pickup.started):raise ValueError('Release RF and PTT first')
             self.pending.clear()
             r.reset_cpu(int(number(d['side'],1,2))-1)
         elif op=='advance':
@@ -487,7 +511,7 @@ class Lab:
             else:r.send(data,ch,peer)
         elif op=='supply':
             if self.variant:raise ValueError('AUTO uses its own supply fixture')
-            if r.ptt or r.plant.drive.enabled:raise ValueError('Release RF and PTT first')
+            if r.ptt or r.plant.drive.enabled or (pickup and pickup.started):raise ValueError('Release RF and PTT first')
             from pa_supply import configure,Settings,profiles
             info=profiles()[r.m.spec['sha']]
             volts=(36.,44.1,50.3) if self.job[1].endswith('.pk2') else info['volts']
@@ -498,7 +522,7 @@ class Lab:
             (r.board.faults.add if d['on'] else r.board.faults.discard)(d['name'])
         elif op in ('backup','dump','diff','restore','import'):
             self.running=False
-            if r.ptt or r.plant.drive.enabled:raise ValueError('Release RF and PTT first')
+            if r.ptt or r.plant.drive.enabled or (pickup and pickup.started):raise ValueError('Release RF and PTT first')
             buf=bytes(r.m.ee)
             if op=='backup':self.backup=buf
             if op=='dump':return dict(data=base64.b64encode(buf).decode(),profile=self.job[1],auto=bool(self.variant),mixed=getattr(r,'replacement',0))
@@ -509,7 +533,7 @@ class Lab:
                 self.backup=raw
             if self.backup is None:raise ValueError('Take or import a snapshot first')
             if op=='restore':
-                self.boot(self.job,self.backup,self.variant)
+                self.boot(self.job,self.backup,self.variant,keep_loads=bool(pickup))
             else:
                 delta=[(i,a,b) for i,(a,b) in enumerate(zip(self.backup,buf)) if a!=b]
                 return dict(count=len(delta),first=delta[:128],size=len(buf),state=self.snapshot())
@@ -525,6 +549,7 @@ class Lab:
                 raise ValueError("Key unavailable or input queue full")
             self.pending.append((k,int(number(d['hold'],80,5000)) if d.get('hold') else None))
         elif op=='signal':
+            if pickup and pickup.started:raise ValueError("Stop the exciter first")
             q=r.plant
             f=number(d['khz'],1000,60000)
             power=number(d['watts'],0,400)
@@ -539,6 +564,7 @@ class Lab:
                 load.impedance(f)  # Reject gaps before enabling RF or PTT.
             else:
                 load=Load(number(d['r'],0.1,5000),number(d['x'],-5000,5000))
+            if pickup:pickup.prepare(r)
             q.loads.profiles[ant]=load
             q.loads.last=None
             if isinstance(r,AutoRig) and q.drive.khz!=f:
@@ -558,7 +584,7 @@ class Lab:
                 self.spike=(r.time+duration,power)
                 q.drive.power=peak
             r.setptt(inp if d['ptt'] else 0)
-        elif op=='release':
+        elif op in ('release','stopRF'):
             if isinstance(r,AutoRig):self.pending=[pair for pair in self.pending if pair[0]!=9]
             self.key_sequence=None
             r.board.front.ramp_w=0.
@@ -567,6 +593,7 @@ class Lab:
                 self.spike=None
             r.setptt(0)
             r.plant.drive.enabled=False
+            if op=='stopRF':pickup.cut()
         elif op=='sweep':
             ant=int(number(d['ant'],1,6))
             example=d.get("example")
@@ -606,7 +633,7 @@ class Lab:
         if isinstance(r,AutoRig):
             from unified import Unified
             protection=Unified.protection_history(r.g)
-        return dict(thermal=dict(auto=isinstance(r,AutoRig),ramp=q.ramp_drive,variable=q.variable_pa,ambient=q.ambient,airflow=q.airflow,
+        return dict(pickup=r.pickup.status(r) if getattr(r,"pickup",None) else None,thermal=dict(auto=isinstance(r,AutoRig),ramp=q.ramp_drive,variable=q.variable_pa,ambient=q.ambient,airflow=q.airflow,
                     junction=None if q.junction is None else round(q.junction,1)),
                     protection=protection,peak=max(self.forward,default=0),mean=sum(self.forward)/max(len(self.forward),1),
                     stockSWR=None if self.variant else dict(response=q.response_mode,trim=getattr(q,"bridge_trim",False),
@@ -688,10 +715,11 @@ class Server(ThreadingHTTPServer):
                             continue
                         if (lab.r is None and not lab.slots and not lab.interrupted and age>1) or age>900:
                             del self.labs[key]
-                        elif lab.r is not None and age>3 and (lab.r.ptt or lab.r.plant.drive.enabled or lab.key_sequence):
+                        elif lab.r is not None and age>3 and (lab.r.ptt or lab.r.plant.drive.enabled or lab.key_sequence or getattr(getattr(lab.r,"pickup",None),"started",False)):
                             lab.key_sequence=None
                             lab.r.setptt(0)
                             lab.r.plant.drive.enabled=False
+                            if getattr(lab.r,"pickup",None):lab.r.pickup.stop()
                     finally:
                         lab.lock.release()
 
@@ -736,7 +764,7 @@ class Handler(BaseHTTPRequestHandler):
                 if server.isolate and d.get("op") in ("loadState","saveState"):
                     raise ValueError("State files require a local non-isolated session")
                 if d.get("op")=="catalog":
-                    return self.reply(200,dict(localStates=not server.isolate,experimental=BUNDLED,packages=list(server.packages),versions=versions(),models=MODELS,stockOnly=[x['name'] for x in stock_catalog() if x.get('stock_only')],builds=[x['name'] for x in catalog()]))
+                    return self.reply(200,dict(localStates=not server.isolate,experimental=BUNDLED,pickup=pickup_available(),packages=list(server.packages),versions=versions(),models=MODELS,stockOnly=[x['name'] for x in stock_catalog() if x.get('stock_only')],builds=[x['name'] for x in catalog()]))
             local=self.path=="/api" and d.get("op")=="local"
             if local:
                 path=server.packages.get(d.get("name"))

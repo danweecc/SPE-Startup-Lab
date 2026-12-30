@@ -284,3 +284,13 @@ textarea{width:100%;border:1px solid #344955;resize:vertical;min-height:164px;co
 .keys button[data-key="10"]{position:relative;touch-action:none;user-select:none}
 .keys .holdingOff::after{content:"";position:absolute;left:0;bottom:0;height:12%;background:#ffd26b;width:100%;transform-origin:left;animation:holdOff 1s linear}
 @keyframes holdOff{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+
+#pickupPanel{margin-top:8px;border-top:1px solid var(--line);padding-top:8px}
+#pickupPanel .bar{gap:6px 14px}
+#pickupLive,#pickupTimes{font:13px ui-monospace,monospace;line-height:1.5;overflow-wrap:anywhere}
+#pickupLive{color:var(--accent)}
+#pickupTimes,#pickupPanel p{color:var(--dim);margin:4px 0 7px}
+#pickupPanel p{font-size:12px;margin-bottom:0}
+.pickupControls input[type=number]{width:110px;padding:6px}
+.pickupControls .switch{font-size:13px}
+#pickupChoice[hidden],#pickupPanel[hidden]{display:none}

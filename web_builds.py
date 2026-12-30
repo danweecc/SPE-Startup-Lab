@@ -14,6 +14,14 @@ CALIBRATED='v0_25_0'
 LEGACY='v0_24_0'
 SNAPSHOT=BASE.parent/'bundled'/BUNDLED
 
+def pickup_available(cpu="cpu1graphic.elf"):
+    if cpu not in FILES[:2] or not (BASE/"cpu2auto.elf").is_file():
+        return False
+    try:
+        return b"transfer_gate_state" in (BASE/cpu).read_bytes()
+    except OSError:
+        return False
+
 def versions():
     return [BUNDLED,PREVIOUS,CALIBRATED,LEGACY,'current']+sorted(d.name for d in APPROVED.glob('*') if (d/'manifest.json').is_file() and re.fullmatch('[A-Za-z0-9_-]{1,40}',d.name))
 

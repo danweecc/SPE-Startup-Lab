@@ -88,6 +88,39 @@ Frequency, drive, radio input, antenna, impedance and **Transmit / Release** sit
 
 ![Amplifier and compact signal generator during a simulated transmission](images/generator-panel.png)
 
+### RF pickup
+
+Use this local development mode to see whether AUTO waits for the exciter to stop before changing the transfer relays. The virtual radio sends the selected frequency over Icom CI-V for initial band selection. The antenna model keeps that frequency even with the carrier off. The independent counter sees pulses only while modelled input power is at least 1 mW.
+
+1. With the [AUTO development environment](AUTO-STATUS.md) installed, rebuild the pair from the `c-lab` directory using `python -c "from build import build; build(watch=True,autonomous=True); build(watch=True,autonomous=True,graphics=True)"`. Restart the web server and reload the page. The v0.27.0 bundled images lack this mode.
+2. Choose **AUTO · RF pickup (local)** in the firmware list. To pick an exact profile, open **Firmware manager**, choose **Local development build**, stage **AUTO LCD** and **AUTO radio**, select the **AUTO board profile**, check **RF pickup** and press **Program**. Start with the default EEPROM and CAT settings.
+3. Press **ON**, wait for standby, then press **OP**. Select 7.140 MHz, 5 W, input 1 and ANT 1 with a 50 + j0 Ω load. Leave **RF drive**, **PTT** and **Wait for AUTO TX ready** checked.
+4. Set **Residual** to 0.25 W. Press **Transmit**, wait for 5 W in, then press **Release**. PTT drops while the carrier persists. Look for **RF held** and a blank first relay command. Press **Stop RF** on the same button to end the carrier. The timing trace remains until the next transmission.
+
+![Signal generator holding a quarter watt after PTT release](images/web-pickup.png)
+
+**Inhibit delay** starts when CPU2 withdraws permission. After the delay, excess power above the residual falls exponentially to about 37% per decay interval. Zero decay gives a step. Residual is capped at the last delivered power. **Ignore inhibit** keeps that entire power until stopped. Change these settings between trials. Keep the tab visible during a test. Hiding it cuts the simulated drive.
+
+**Fail AN4** forces the ADC input to zero. **Fail counter** removes pickup pulses. Both can be changed live. Watch the input watts alongside the ADC count and pickup frequency to distinguish sensor failure from actual loss of drive. **220 ms peak hold** changes AN4 to the decaying voltage envelope. It can delay the return to receive long after RF has stopped.
+
+Times are simulated milliseconds from release or loss of transmit permission. **Below 1 mW** uses the simulated carrier even if a sensor fails. **First relay command** records the first change in transfer outputs. Physical contact motion and RF at the contacts are outside this measurement. Pickup sensitivity, delay and decay are test assumptions without hardware calibration.
+
+#### What the 37 profiles did
+
+The [259 web backend trials](../hardware/transfer-guard/web-pickup.csv) use the replacement AUTO pair with 37 board profiles. Each test used 5 W at 7.140 MHz, a matched load, 12 ms delay and 3 ms decay.
+
+| Trial | Result after Release |
+| --- | --- |
+| Normal decay | Power fell below 1 mW at 38.5 ms. The first command came at 55 ms on 30 profiles and 69 ms on seven. Timing varies with the sampling phase. |
+| Peak hold | Power fell at the same rate. AN4 delayed the first command until 1,269 ms. |
+| 0.25 W residual or ignored inhibit | No transfer command during the 180 ms observation. Transfer resumed after Stop RF. |
+| Ignored inhibit and either sensor failed | The remaining sensor held the transfer through the observation. **Counter only** identifies the failed AN4 case. |
+| Ignored inhibit and both sensors failed | **All 37 issued a command at 7 ms with 5 W still present.** AUTO subsequently reported RF during transfer. |
+
+The last row is a deliberate failure demonstration. The web panel warns when both sensors are disabled. The simulator cannot establish whether physical contacts would switch under power. All seven cases left the virtual EEPROM unchanged.
+
+Run `python tests/web_pickup_trials.py results.csv` from the project root with the development build. Each row records the state at 180 ms. Empty command fields mean no change had occurred yet. The last two fields include recovery after waiting or stopping the carrier. To exercise the controls in Chromium with Playwright installed, run `python tests/web_pickup_browser.py .` from the same directory. Use a separate output directory in place of `.` to keep the screenshots outside the project.
+
 ### Try the meters and protection
 
 Choose 1.3K-FA, press ON, wait for standby, then press OP. Set 14.200 MHz, 5 W, ANT1 and a 50 Ω load. Keep **Wait for AUTO TX ready** checked. Press **Transmit**. On the simulated standard 1.3K-FA at LOW the meter reads about 498 W. The bars round to the nearest of 14 whole segments. Solid and dotted segments occupy identical spaces. Small readings can leave the entire bar dotted, so use the numbers on the right for precision. The antenna SWR scale starts at 1.00 and fills at 3.00. Press **DISP** on the main screen for the alternate layout. In receive this emphasizes frequency. During transmission it shows watts and both SWR readings.

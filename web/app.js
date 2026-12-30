@@ -4,7 +4,8 @@ const token=location.hash.slice(1)||sessionStorage.labToken||"";
 sessionStorage.labToken=token;
 history.replaceState(null,"","/");
 const headers={Authorization:"Bearer "+token,"X-Lab":crypto.randomUUID()};
-const AUTO_PAIR=-1000;
+const AUTO_PAIR=-1000, PICKUP_PAIR=-1001;
+let pickupAvailable=false;
 let bundle="",localStates=false;
 let models=[],packages=[],files=[],current=-1,last=null,inverted=false,chain=Promise.resolve(),samples=[];
 const loads=new Map();
@@ -402,14 +403,15 @@ function render(s){
   if(typeof panelAudio!=="undefined")panelAudio.update(s?.audio,s);
   if(typeof instruments!=="undefined")instruments(s);
   updateSpeed(s);
+  pickupReadout(s);
   $("sequenceRow").hidden=!s?.auto||!!s?.bench?.mixed;
-  const sending=!!(s?.enabled||s?.ptt||s?.sequencing);
+  const sending=!!(s?.pickup?.active||s?.enabled||s?.ptt||s?.sequencing);
   const tx=$("transmit");
   tx.disabled=!s?.live||txBusy||loadingSweep;
   tx.classList.toggle("danger",sending);
   tx.classList.toggle("primary",!sending);
   tx.setAttribute("aria-pressed",String(sending));
-  tx.textContent=sending?"Release":"Transmit";
+  tx.textContent=s?.pickup?.active?"Stop RF":sending?"Release":"Transmit";
   if(s?.live && last && !last.live){
     notice(s.active.join(" + ")+" · Powered on");
     requestAnimationFrame(frameBench);
@@ -440,7 +442,7 @@ function render(s){
   const values={
     clock:((s?.ms||0)/1000).toFixed(3)+" s",status:!s?"Preview":!live?"Power off":s.running?"Running":"Paused",
     route:s?"INPUT "+s.route[0]+" · ANT "+s.route[2]:"INPUT — · ANT —",
-    source:s?.sequencing?"WAITING FOR TX":(s?.driveSeen?"OVERDRIVE SEEN · ":"")+(s?.enabled?"RF ON":"RF OFF")+(s?.ptt?" · PTT "+s.ptt:""),
+    source:s?.pickup?.active?"RF TAIL":s?.sequencing?"WAITING FOR TX":(s?.driveSeen?"OVERDRIVE SEEN · ":"")+((s?.pickup?s.pickup.watts:s?.enabled)?"RF ON":"RF OFF")+(s?.ptt?" · PTT "+s.ptt:""),
     watts:s?.watts.toFixed(1),temp:s?.temp.toFixed(1),swr:(probe?.[4]??s?.swr)?.toFixed(2),antennaSwr:s?.antennaSwr?.toFixed(2),
     state:s?(s.valid?s.state:"No antenna sample at this frequency"):"No simulation running",
     ind:s?.network.L,cap:s?.network.C,filter:s?"0x"+s.filter.toString(16).toUpperCase():null,
@@ -454,6 +456,7 @@ function render(s){
 }
 function options(){
   $("library").replaceChildren(...files.map((f,i)=>new Option(f.name,i)));
+  if(pickupAvailable)$("library").add(new Option("AUTO · RF pickup (local)",PICKUP_PAIR));
   if(bundle)$("library").add(new Option("Experimental AUTO \u00b7 "+bundle.replaceAll("_","."),AUTO_PAIR));
   // Preserve the server indexes for loading. Sort only the visible choices.
   const dateKey=name=>name.replace(/^(\d\d)_?(\d\d)_?(\d\d)/,"$3$2$1");
@@ -473,7 +476,7 @@ function options(){
   if(current===-1)$("library").prepend(new Option(last?(last.auto?"AUTO replacement":"Custom stock pair"):"Choose stock firmware or AUTO…",-1));
   $("library").value=current;
 
-  $("library").disabled=files.length+packages.length+Number(!!bundle)<(current===-1?1:2);
+  $("library").disabled=files.length+packages.length+Number(!!bundle)+Number(pickupAvailable)<(current===-1?1:2);
 }
 const stateValues=["freq","power","port","ant","peakW","peakMs","alcDelay","r","x"];
 const stateChecks=["rf","ptt","alc"];
@@ -520,16 +523,21 @@ function reset(){
 }
 function select(i){
   queue(async()=>{
-    const f=i===AUTO_PAIR?{name:"Experimental AUTO"}:i<=-2?{name:packages[-2-i]}:files[i];
+    const replacement=i===AUTO_PAIR||i===PICKUP_PAIR;
+    const f=replacement?{name:"Experimental AUTO"}:i<=-2?{name:packages[-2-i]}:files[i];
     if(!f||f.size>1048576)throw Error("Select an image up to 1 MiB");
     notice("Checking "+f.name+" …");
     let s;
-    try{s=i===AUTO_PAIR?await request({op:"experimental",profile:fixtures[$("model").value]}):i<=-2?await request({op:"local",name:f.name,target:stockTarget(),off:true}):await request(null,f,0,true)}
+    try{s=replacement?await request({op:"experimental",pickup:i===PICKUP_PAIR,profile:fixtures[$("model").value]}):i<=-2?await request({op:"local",name:f.name,target:stockTarget(),off:true}):await request(null,f,0,true)}
     catch(error){
       if(i>=0&&i!==current){files.splice(i,1);if(current>i)current--;options()}
       throw error;
     }
     current=i;options();reset();render(s);showSlots(await request({op:"slots"}));
+    if(replacement){
+      $("usePickup").checked=!!s.pickup;
+      $("profile").value=s.name;
+    }
     notice(s.active[0]+" · Loaded · Power off. Press ON to start both processors.");
   });
 }
@@ -553,7 +561,7 @@ function stockTarget(){
 function updateBoardChoice(){
   const auto=$("target").checked;
   $("model").disabled=auto;
-  if(auto&&last)$("model").value=current!==-1&&current!==AUTO_PAIR?+last.active[0].slice(-1):last.family;
+  if(auto&&last)$("model").value=current!==-1&&current!==AUTO_PAIR&&current!==PICKUP_PAIR?+last.active[0].slice(-1):last.family;
   $("applyBoard").hidden=!last||current===-1||+$("model").value===last.family;
 }
 $("target").onchange=$("model").onchange=()=>{
@@ -631,6 +639,35 @@ function assignSweep(mode,file){
     }
   });
 }
+const pickupInputs={delay:"rfDelay",decay:"rfDecay",residual:"rfFloor",ignore:"rfIgnore",peak:"rfPeak",an4:"failADC",counter:"failCounter"};
+const failure=k=>k==="an4"||k==="counter";
+for(const [key,id] of Object.entries(pickupInputs)){
+  const el=$(id);
+  el.onchange=()=>{
+    if(!el.reportValidity())return;
+    const value=el.type==="number"?el.valueAsNumber:failure(key)?!el.checked:el.checked;
+    command("pickup",{[key]:value});
+  };
+}
+function pickupReadout(s){
+  const p=s?.pickup;
+  $("pickupPanel").hidden=!p;
+  if(!p)return;
+  for(const [key,id] of Object.entries(pickupInputs)){
+    const el=$(id);
+    el.disabled=p.active&&["delay","decay","residual","ignore"].includes(key);
+    if(document.activeElement===el)continue;
+    if(el.type==="number")el.value=p.settings[key];
+    else el.checked=failure(key)?!p.settings[key]:p.settings[key];
+  }
+  $("blindPickup").hidden=p.settings.an4||p.settings.counter;
+  const flags=p.notice||p.seen;
+  const reasons=[flags&4?"RF during travel":"",flags&2?"Counter only":"",flags&1?"RF held":""].filter(Boolean);
+  const status=reasons.length?" · "+(p.notice?"":"Earlier ")+reasons.join(" / "):"";
+  $("pickupLive").textContent=p.watts.toFixed(3)+" W in · AN4 "+p.adc+" · "+(p.counter/1000).toFixed(3)+" MHz pickup · "+(p.mask===3?"Inhibited":"Input "+p.mask+" permitted")+status;
+  const ms=v=>v==null?"—":v+" ms";
+  $("pickupTimes").textContent="Inhibit "+ms(p.inhibit)+"   /   Below 1 mW "+ms(p.quiet)+"   /   First relay command "+ms(p.command)+(p.command==null?"":" at "+p.commandW+" W");
+}
 function generatorInput(){
   const ant=$("ant").value;
   const v=id=>$(id).valueAsNumber;
@@ -645,8 +682,9 @@ $("transmit").onclick=async()=>{
   txBusy=true;
   $("transmit").disabled=true;
   try{
+    if(last.pickup?.active)return await command("stopRF");
     if(last.enabled||last.ptt||last.sequencing)return await releaseSignals();
-    const d={...generatorInput(),op:"signal",sequence:$("sequence").checked,
+    const d={...generatorInput(),op:"signal",sequence:$("waitForTx").checked,
       peakW:$("peakW").valueAsNumber,peakMs:$("peakMs").valueAsNumber,
       enabled:$("rf").checked,ptt:$("ptt").checked};
     if(!d.enabled&&!d.ptt)return notice("Select RF drive or PTT first.",true);
@@ -661,7 +699,7 @@ $("transmit").onclick=async()=>{
 };
 document.onvisibilitychange=()=>{
   speedWindow.length=0;
-  if(document.hidden&&last?.live){if(window.playing)$("stop").click();releaseSignals()}
+  if(document.hidden&&last?.live){if(window.playing)$("stop").click();command(last.pickup?"stopRF":"release")}
   if(!document.hidden&&last)command("poll");
 };
 window.addEventListener("pagehide",event=>{
@@ -693,6 +731,7 @@ queue(async()=>{
   }
   for(let i=1;i<=6;i++)$("ant").add(new Option("ANT "+i,i));
   localStates=!!info.localStates;
+  pickupAvailable=!!info.pickup;
   bundle=info.experimental||"";
   packages=info.packages||[];
   options();

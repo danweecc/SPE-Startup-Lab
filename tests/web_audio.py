@@ -40,7 +40,7 @@ if __name__=="__main__":
                     const box=document.getElementById("source");
                     const feedback=document.getElementById("feedback");
                     const generator=document.getElementById("generator");
-                    const pos=()=>["rf","ptt","sequence"].map(id=>{
+                    const pos=()=>["rf","ptt","waitForTx"].map(id=>{
                         const r=document.getElementById(id).getBoundingClientRect();
                         const g=generator.getBoundingClientRect();
                         return [r.x-g.x,r.y-g.y];

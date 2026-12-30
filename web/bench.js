@@ -10,6 +10,8 @@ function showSlots(result){
   const both=staged.length===2;
   const mixed=both&&staged[0].auto!==staged[1].auto;
   const mismatch=both&&!mixed&&!staged[0].auto&&staged[0].name.slice(-1)!==staged[1].name.slice(-1);
+  $("pickupChoice").hidden=!pickupAvailable||!both||!staged.every(x=>x.auto&&x.version==="current");
+  if($("pickupChoice").hidden)$("usePickup").checked=false;
   $("program").disabled=!both||mismatch;
   $("profile").disabled=mixed||!staged.some(x=>x.auto);
   if(both&&!mixed&&staged[0].auto&&staged[0].version!==staged[1].version){
@@ -50,7 +52,7 @@ $("discard").onclick=()=>stage(()=>request({op:"discard"}));
 $("program").onclick=()=>queue(async()=>{
   if(last&&!(await confirmSwap()))return;
   if(!$("cut").checkValidity()){$("cut").reportValidity();return}
-  const data={op:"program",off:true,target:staged.some(x=>x.auto)?"":stockTarget(),profile:$("profile").value,cut:$("cut").valueAsNumber,keep:$("keep").checked};
+  const data={op:"program",pickup:$("usePickup").checked,off:true,target:staged.some(x=>x.auto)?"":stockTarget(),profile:$("profile").value,cut:$("cut").valueAsNumber,keep:$("keep").checked};
   $("flash").textContent="Programming scratch flash…";
   try{
     const result=await request(data);

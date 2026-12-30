@@ -11,6 +11,7 @@ def serve(pipe):
                     lab.key_sequence=None
                     lab.r.setptt(0)
                     lab.r.plant.drive.enabled=False
+                    if getattr(lab.r,"pickup",None):lab.r.pickup.stop()
                 continue
             args=pipe.recv()
             if args is None:break

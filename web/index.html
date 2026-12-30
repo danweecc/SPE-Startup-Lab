@@ -27,6 +27,7 @@
 <section><h3>CPU2 · Radio &amp; supply</h3><div class="bar"><button id="pick2">Upload CPU2</button><input type="file" id="cpu2" hidden accept=".pk1,.pk2,.pk3,.pk4,.pk5,.elf,.bin"><button data-guest="2auto">AUTO radio</button></div><output id="slot2">Empty</output></section>
 </div>
 <div class="bar programs"><label class="grow">AUTO BOARD PROFILE<select id="profile"></select></label>
+<label class="inline" id="pickupChoice" hidden><input type="checkbox" id="usePickup">RF pickup</label>
 <label>CUT AFTER ERASE · 0 = OFF<input type="number" id="cut" min="0" value="0"></label>
 <label class="inline"><input type="checkbox" id="keep">Keep EEPROM</label>
 <button class="primary" id="program">Program</button><button id="discard">Revert staging</button></div>
@@ -68,8 +69,25 @@
 </div>
 <div class="generatorOptions">
 <strong>Signal generator</strong><span id="source">RF OFF</span>
-<label class="switch"><input type="checkbox" id="rf" checked>RF drive</label><label class="switch"><input type="checkbox" id="ptt" checked>PTT</label><label id="sequenceRow" class="switch" hidden><input type="checkbox" id="sequence" checked>Wait for AUTO TX ready</label>
+<label class="switch"><input type="checkbox" id="rf" checked>RF drive</label><label class="switch"><input type="checkbox" id="ptt" checked>PTT</label><label id="sequenceRow" class="switch" hidden><input type="checkbox" id="waitForTx" checked>Wait for AUTO TX ready</label>
 <span id="feedback">Exciter off</span>
+</div>
+<div id="pickupPanel" hidden>
+<div class="bar">
+<strong>RF pickup</strong><span id="pickupLive" class="grow"></span>
+</div>
+<div id="pickupTimes"></div>
+<strong id="blindPickup" role="alert" hidden>Both RF inputs read zero. AUTO may switch with RF present.</strong>
+<div class="bar pickupControls">
+<label>INHIBIT DELAY · ms<input id="rfDelay" type="number" min="0" max="1000" step="0.5" required value="12"></label>
+<label>DECAY τ · ms<input id="rfDecay" type="number" min="0" max="1000" step="0.5" required value="3"></label>
+<label>RESIDUAL · W<input id="rfFloor" type="number" min="0" max="400" step="any" required value="0"></label>
+<label class="switch"><input type="checkbox" id="rfIgnore">Ignore inhibit</label>
+<label class="switch"><input type="checkbox" id="rfPeak">220 ms peak hold</label>
+<label class="switch"><input type="checkbox" id="failADC">Fail AN4</label>
+<label class="switch"><input type="checkbox" id="failCounter">Fail counter</label>
+</div>
+<p>Release drops PTT. RF can continue until you stop it. A failed sensor reads zero. Timings start at release or loss of permission and refer to commands, not moving contacts.</p>
 </div>
 </section>
 <div class="transport bar"><span id="clock">0.000 s</span><span id="speed" title="Simulated seconds per wall-clock second over the last three seconds">—</span><button id="play">Pause</button><button id="step">+10 ms</button><button id="restart">Restart</button>
@@ -202,6 +220,7 @@
 <details><summary>Other images and advanced tests</summary>
 <p>Use <b>Open file…</b> for another recognised package. A remote server receives your selected files. Use only a server you trust. Clear <b>Auto-match</b> to test a different hardware model.</p>
 <p>Use Firmware manager for individual CPUs. Match both AUTO versions for normal use. Stock with AUTO runs in receive-only SPI monitor mode.</p></details>
+<p>For pickup tests choose <b>AUTO · RF pickup</b> with a local development build. Press ON, then OP. Leave Wait for AUTO TX ready checked. The fixture supplies Icom CAT for band selection and counts only external RF. Try 5 W at 7.140 MHz, 12 ms delay, 3 ms decay and 0.25 W residual. Release, watch the transfer hold, then press Stop RF. The decay setting is the time for excess power to fall to about 37%. The counter cutoff is 1 mW in this simulation.</p>
 <p>Set the frequency, drive and antenna impedance or load a NanoVNA S1P sweep for an antenna. Transmit applies the selected RF drive and PTT options. Release stops both signals and retains the selections. Input and antenna must match the amplifier selection. The output model uses estimated saturation levels for each PA power setting. ALC uses the simulated P0 and cable selection. The delay models exciter response after key-down. It is not a physical power prediction.</p>
 <p>Each tab uses a private session. Time advances as the browser polls. Closing the tab stops polling. Unload discards your current virtual board and the browser file list. A remote server receives the selected files. Use only a server you trust.</p>
 <details><summary>Recognised packages</summary><ul id="supported"></ul></details>
