@@ -1,5 +1,7 @@
 # K3 and K15 during a CPU1 reset
 
+[CPU2 transmit permission expiry and K3 reset tests](../release-expiry/README.md)
+
 **The 2K-FA circuits can accelerate pickup and delay release. Neither waits for RF silence.** With relay power maintained, K15 can stay energized because its command survives in the expander. K3 responds to the level that the input buffer sees on RD6. The distinction matters even if both windings behave identically.
 
 This is an offline sensitivity study. The [2011 2K-FA exhibit](https://speexpertamps.groups.io/g/main/attachment/18266/0/Expert+Exhibit+2K-FA_+Schematics.pdf) establishes the wiring on sheets 18–19, 27–29 and 31. See the [reset and retention map](../reset-retention/README.md) for the source fingerprint and board boundaries. Applying the same circuit to other models is a hypothesis. No contact, RF or winding measurements were made. Do not use these times as switching limits.

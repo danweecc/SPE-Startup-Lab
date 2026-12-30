@@ -301,8 +301,13 @@ static void link_step(void) {
   /* Continue exchanging IDs during lockout. Send the zero intent first.
    * A diagnostic echo cannot clear a fault or commit a restart. */
   static u32 fault_slot;
+  /* While releasing a transmitter, interleave sequenced intent with
+   * normal slots. Preserve the slot index and prioritize any withdrawal. */
+  static u32 refresh_due;
+  u32 refresh=armed && (previous&8) && previous==intent() && !status.fault;
+  refresh_due=refresh && !refresh_due;
   u32 recovery=0;
-  if (!storage_ready() && !status.fault && armed) {
+  if (refresh_due || (!storage_ready() && !status.fault && armed)) {
     spi_send(safety_word());
   } else if (armed && !status.fault && word && previous==intent() && !(previous & 11) &&
       sim_read(42)==15 && !(++fault_slot & 3)) {

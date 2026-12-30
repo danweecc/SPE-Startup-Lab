@@ -135,7 +135,20 @@ static void sample_owner(void) {
     locked = 1;
   owner = locked ? 3 : raw;
 }
+#if AUTONOMOUS
+/* CPU2 timer ticks at 2 kHz. Allow one missed 1 ms renewal. A late
+ * packet cannot revive a release after expiry, even on this same pass. */
+#define RELEASE_TICKS 5u
+static u32 renewed_at;
+#endif
 static void receive_command(u32 w) {
+#if AUTONOMOUS
+  if ((command_bits & 8) && phase-renewed_at >= RELEASE_TICKS) {
+    status.fault |= LINK;
+    command_bits=rail_request=0;
+    peer_mask(3);
+  }
+#endif
   if (STRICT_PEER && (w >> 26) == 59 && (w & 0x3f00000u) == SAFE_TAG) {
     /* Private paired lab protocol only. Never accept routing or power
      * commands for a different profile, even if the previous route matched. */
@@ -171,6 +184,7 @@ static void receive_command(u32 w) {
       seen_seq = seq;
       echo_epoch = (w >> 16) & 255;
 #if AUTONOMOUS
+      renewed_at=phase;
       static const u8 demand[]={0,100,135,180};
       remote_heat=demand[(w>>4)&3];
 #endif
