@@ -6,7 +6,12 @@
 /* Private virtual test ports. No board pin or physical address is inferred. */
 #if WATCH && ROLE == 1
 /* Virtual board descriptor provisioned before reset, independent of EEPROM. */
-static const volatile u32 board_id[2+14*AUTONOMOUS] __attribute__((section(".identity"), used)) = {0,0};
+static const volatile u32 board_id[2+14*AUTONOMOUS] __attribute__((section(".identity"), used)) = {
+    0,0,
+#if AUTONOMOUS
+    [4]=512u, /* raw stock bridge by default, before fixture provisioning */
+#endif
+};
 #endif
 #if AUTONOMOUS
 #include "local_board.h"

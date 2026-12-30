@@ -17,13 +17,13 @@ For example, the [2019 1.5K-FA comparison](docs/PK3-2019.md) uses the same virtu
 
 ## Try the simulator
 
-**[Open the browser simulator](docs/WEB-LAB.md)** with [Start-Web.cmd](Start-Web.cmd) or `python web_lab.py` after installing the [requirements](requirements.txt). Select **Experimental AUTO · v0.24.0** or one of the [37 bundled stock firmware packages](firmware/) in **Firmware**, then press **ON**. Use **Open file…** for [13_02_19_B.pk3](docs/PK3-2019.md). That brings support to 38 stock packages. AUTO covers 37 profiles. The board starts powered off. Hold **OFF** for one second to request shutdown, or select **Long press** and click **OFF**. Auto-match follows the package. Uncheck Auto-match beside Amplifier to choose a model independently. Smooth LCD is the default. **Startup Lab does not guarantee real-time execution.** Check the [speed indicator](docs/WEB-LAB.md#simulation-speed) beside the simulation clock. Use **Transmit** and **Release** to switch the selected RF drive and PTT signals together.
+**[Open the browser simulator](docs/WEB-LAB.md)** with [Start-Web.cmd](Start-Web.cmd) or `python web_lab.py` after installing the [requirements](requirements.txt). Select **Experimental AUTO · v0.25.0** or one of the [37 bundled stock firmware packages](firmware/) in **Firmware**, then press **ON**. Use **Open file…** for [13_02_19_B.pk3](docs/PK3-2019.md). That brings support to 38 stock packages. AUTO covers 37 profiles. The board starts powered off. Hold **OFF** for one second to request shutdown, or select **Long press** and click **OFF**. Auto-match follows the package. Uncheck Auto-match beside Amplifier to choose a model independently. Smooth LCD is the default. **Startup Lab does not guarantee real-time execution.** Check the [speed indicator](docs/WEB-LAB.md#simulation-speed) beside the simulation clock. Use **Transmit** and **Release** to switch the selected RF drive and PTT signals together.
 
 [![Experimental AUTO running in operate with Smooth LCD on a simulated silver 1.3K-FA](docs/images/bench-auto.png)](docs/WEB-LAB.md)
 
 **Try our replacement firmware** by choosing Experimental AUTO and pressing **ON**. The graphical CPU1 and radio CPU2 are precompiled for the simulator. Use **Smooth LCD** for the screenshot above or **LCD 240 x 64** for integer pixels. The compact generator below the front panel keeps Transmit and Release beside frequency and drive. Solid blocks on the power and SWR bars show the reading, and dithered blocks show the remaining range. Press **DISP** to switch layouts. Leave **Wait for AUTO TX ready** checked for a normal transmission. [See the meter views and RF sequencing tests](docs/WEB-LAB.md#try-the-meters-and-protection). AUTO uses the selected amplifier model, initially the 1.3K-FA. To compare models, uncheck **Auto-match**, select another amplifier and choose **Apply hardware**. This starts a fresh virtual EEPROM. Use **Restart** to keep your settings on the same board.
 
-The ZIP and source tree include [SPE application packages and their usage notice](firmware/README.md) and the [experimental v0.24.0 build manifest](c-lab/bundled/v0_24_0/manifest.json). SPE retains its rights in the stock firmware.
+The ZIP and source tree include [SPE application packages and their usage notice](firmware/README.md) and the [experimental v0.25.0 build manifest](c-lab/bundled/v0_25_0/manifest.json). SPE retains its rights in the stock firmware.
 
 [Original firmware issues by model and build](hardware/STOCK-FIRMWARE-ISSUES.md) · [CPU1 timing, RF sensing and full EEPROM rollback](hardware/SAVE-TIMING.md)
 
@@ -85,6 +85,10 @@ These browser captures show five simulated amplifier models. The 1.3K-FA has two
 | ![Standard blue trim](docs/15k-standard-panel.png) | ![Yellow Taurus trim and Dual LDMOS marking](docs/taurus-15k-panel.png) |
 | **1K-FA Taurus** | **2K-FA** |
 | ![Green Taurus trim](docs/taurus-1k-panel.png) | ![Four-column 2K keypad](docs/2k-fa-panel.png) |
+
+## In development
+
+The local experimental v0.25.0 pair uses [CPU1 calibration for raw ATU detector samples](hardware/efhw-cpu1/README.md). Both text and graphical CPU1 builds use the revised stock detector model during tuning. The v0.24.0 release still uses the earlier AUTO probe model.
 
 ## What changed in v0.24.0
 

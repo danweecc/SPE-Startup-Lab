@@ -45,12 +45,12 @@ def points(path):
     return list(samples(Sweep(path)))
 
 def replacement(i,f,z,stuck=(),noisy=False,*,ppm=0,seed=None,replay=False,graphics=False,stock_bridge=None):
-    r=Pair(i,journal=True,graphics=graphics)
+    r=Pair(i,journal=True,graphics=graphics,raw_bridge=stock_bridge=='cpu1')
     r.frequency_khz=f
     q=Probe(i,z,noisy)
     if stock_bridge:
         from relay_bank import Contacts
-        if noisy or replay is not False or stock_bridge not in ("shared","normalized"):
+        if noisy or replay is not False or stock_bridge not in ("shared","normalized","cpu1"):
             raise ValueError("Stock comparison requires deterministic probes without replay")
         q.relays=Contacts()
         q.stock_bridge=True

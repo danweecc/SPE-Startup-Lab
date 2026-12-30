@@ -96,14 +96,21 @@ class AutoRig:
         from plant import Plant,Drive
         from connectors import Connectors
         from auto_speed import web_pair
+        # Approved CPU1 images declare the probe interface in descriptor word 4.
+        # Older builds still require the original ideal pulse source.
+        raw=bool(int.from_bytes(job[2][0x1f10:0x1f14],"little") & 512)
         token=web_pair.set(True)
         try:
-            self.g=Pair(job[0],graphics=graphics,journal=True,restart=ee,images=job[2:])
+            self.g=Pair(job[0],graphics=graphics,journal=True,restart=ee,images=job[2:],raw_bridge=raw)
         finally:
             web_pair.reset(token)
         self.m,self.p=self.g.m,self.g.p
         self.graphics=graphics
         self.probe=Probe(job[0],50+0j)
+        if raw:
+            from relay_bank import Contacts
+            self.probe.relays=Contacts()
+            self.probe.stock_bridge=True
         self.trace=dict(points=[],count=0,best=None)
         self.tracking=False
         from thermal_rig import Cooling

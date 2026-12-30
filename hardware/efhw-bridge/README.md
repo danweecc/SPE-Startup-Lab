@@ -1,5 +1,7 @@
 # EFHW tuning with the revised detector and relay model
 
+Follow-up results are available for [v0.25.0 CPU1 with internal probe calibration](../efhw-cpu1/README.md).
+
 [Open the interactive report locally](index.html) · [All trials](runs.csv) · [Paired statistics](summary.csv) · [Build comparison](profiles.csv) · [First probe](first-probe.csv) · [LCD trace summary](lcd.csv)
 
 These are simulated results using 12 interpolated points from the [5,001-point EFHW sweep](../../web/sweeps/EFHW.s1p). No physical amplifier was tested. The stock transfer functions are inferred from the firmware, including a 40 m power conversion applied across bands. Real detector outputs and relay times remain unverified.
@@ -31,7 +33,7 @@ For each of 37 paired profiles, the 12 frequencies used a fresh virtual board st
 | normalized | 333 | 333 | Same model with a simulator-only 5 W conversion before AUTO samples the ADC |
 | bundled / auto | 333 each | 333 each | Original graphical and text AUTO fixtures, including 1 ms bounce |
 
-**The released AUTO firmware is incompatible with the modeled stock ADC scale.** The stock model produces 39–55 forward counts at 5 W. AUTO's [supervisor](../../c-lab/supervisor.h) expects 100–122 on both forward channels during a qualified probe. All 443 initiated raw tests stopped with zero network transitions and zero EEPROM writes. The ordinary mismatch test predicted all 399 code 1032 trips at 2.5 ms. The other 44 tripped with 520 at 3 ms, consistent with the [probe amplitude check](../../c-lab/scalar.c). The first-probe CSV reconstructs the initial ADC stimulus from the load and profile. No trip threshold was changed.
+**The v0.24.0 AUTO firmware is incompatible with the modeled stock ADC scale.** The stock model produces 39–55 forward counts at 5 W. AUTO's [supervisor](../../c-lab/supervisor.h) expects 100–122 on both forward channels during a qualified probe. All 443 initiated raw tests stopped with zero network transitions and zero EEPROM writes. The ordinary mismatch test predicted all 399 code 1032 trips at 2.5 ms. The other 44 tripped with 520 at 3 ms, consistent with the [probe amplitude check](../../c-lab/scalar.c). The first-probe CSV reconstructs the initial ADC stimulus from the load and profile. No trip threshold was changed.
 
 The diagnostic conversion rescales the rounded AN0, AN2 and AN3 samples by 112 divided by the profile's nominal 5 W count. AN1 uses 112 divided by the corrected forward reference. This retains detector quantization. It is a fixed-power sensitivity test, not a firmware fix or an amplifier calibration. The standard AUTO runs reproduced the previous results exactly. Normalization changed the chosen network in 195 of 333 completed AUTO cases relative to the standard fixture.
 

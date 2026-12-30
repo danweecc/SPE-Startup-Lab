@@ -70,7 +70,7 @@ Fresh synthetic boards start at backlight 16 and the firmware-specific contrast 
 
 ## Experimental firmware
 
-Choose **Experimental AUTO · v0.24.0** in **Firmware**, then press **ON**. This loads the bundled graphical CPU1 and radio CPU2 together. No compiler or local build is required. AUTO uses the June 2026 profile for the selected model. Uncheck **Auto-match** to pick another model. Selecting a different firmware or applying a new model replaces the virtual EEPROM. Use Firmware manager for a specific historical profile, the text guest or independent CPU selection.
+Choose **Experimental AUTO · v0.25.0** in **Firmware**, then press **ON**. This loads the bundled graphical CPU1 and radio CPU2 together. No compiler or local build is required. AUTO uses the June 2026 profile for the selected model. Uncheck **Auto-match** to pick another model. Selecting a different firmware or applying a new model replaces the virtual EEPROM. Use Firmware manager for a specific historical profile, the text guest or independent CPU selection.
 
 ![AUTO with Vector view in operate](images/experimental.png)
 
@@ -263,7 +263,7 @@ All 37 profiles matched at nine checkpoints through startup, standby, SET, navig
 
 ### Interpreting stock power readings
 
-The RF source specifies watts. Stock CPU1 reads ADC counts and converts them back to watts using its own calibration. The web bench now inverts the [40 m reference detector curve](../simulator/power_pickoff.py) for the running stock CPU1. In the June 2026 1.3K-FA build a 5 W carrier formerly produced 112 counts and 23.4 W on the standby display. With the reference curve it produces 52 counts and 5.0 W. The source power and firmware settings stay unchanged. The fixture does not infer the factory trim of an individual amplifier. Other bands still use this reference curve. AUTO uses a separate detector convention.
+The RF source specifies watts. Stock CPU1 reads ADC counts and converts them back to watts using its own calibration. The web bench now inverts the [40 m reference detector curve](../simulator/power_pickoff.py) for the running stock CPU1. In the June 2026 1.3K-FA build a 5 W carrier formerly produced 112 counts and 23.4 W on the standby display. With the reference curve it produces 52 counts and 5.0 W. The source power and firmware settings stay unchanged. The fixture does not infer the factory trim of an individual amplifier. Other bands still use this reference curve. During internal ATU probes, v0.25.0 AUTO now accepts the same modeled standby ADC inputs as stock. [CPU1 converts the samples](../hardware/efhw-cpu1/README.md) after acquisition. External transmit metering and earlier AUTO versions retain their separate detector convention.
 
 35 stock builds displayed 5.0 W. The October 2015 and July 2018 1.3K-FA builds displayed 5.1 W. Run `python tests/web_standby.py` to repeat the 7.140 MHz, 50 Ω standby sweep. The June 2026 1.3K-FA [browser check](../tests/web_lcd_aa.py) also compares the LCD capture before and after anti-aliasing.
 
@@ -322,7 +322,7 @@ Two replacements use the private paired protocol. With one replacement the stock
 
 ### Build the replacement pair
 
-The bundled version is **v0_24_0**. To develop a new pair, install the root requirements, then run the following from the repository root. Select **current** in Firmware manager to stage your local builds. The first build makes the text variant and the second makes the graphical variant. Both build the radio processor.
+The current source bundle is **v0_25_0**. Firmware manager also offers **v0_24_0** for comparison. To develop a new pair, install the root requirements, then run the following from the repository root. Select **current** in Firmware manager to stage your local builds. The first build makes the text variant and the second makes the graphical variant. Both build the radio processor.
 
 ~~~sh
 cd c-lab

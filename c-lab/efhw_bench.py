@@ -16,10 +16,12 @@ FIELDS = "id build engine khz R X bare state outcome ms final transitions bits w
 def batch(task):
     i, path, engine, folder, web_bridge = task
     graphical=engine in ("bundled","shared","normalized")
-    if graphical:
+    if engine=="cpu1":
+        graphical=True
+    elif graphical:
         from build import image_dirs
-        from web_builds import BUNDLED, folder as approved
-        image_dirs.set({k:approved(BUNDLED) for k in ("1","2")})
+        from web_builds import PREVIOUS, folder as approved
+        image_dirs.set({k:approved(PREVIOUS) for k in ("1","2")})
     name = path.name
     sweep = Sweep(SWEEP)
     prefix = "stock-web" if engine=="stock" and web_bridge else engine
@@ -44,6 +46,8 @@ def batch(task):
                     result = stock(saved,band,f,z,web_bridge=web_bridge)
                 else:
                     bridge = engine if engine in ("shared","normalized") else None
+                    if engine in ("cpu1","cpu1text"):
+                        bridge = "cpu1"
                     result = replacement(i,f,z,graphics=graphical,stock_bridge=bridge)
             except Exception as exc:
                 if "Could not verify ANT1" not in str(exc):
@@ -68,7 +72,10 @@ if __name__ == "__main__":
         tasks.append((i,p,"stock",folder))
         if i != 37:
             tasks.append((i,p,"auto",folder))
-    if "--bridge-study" in sys.argv:
+    if "--cpu1" in sys.argv:
+        tasks=[(i,p,mode,folder) for i,p,e,folder in tasks if e=="auto"
+               for mode in ("cpu1","cpu1text")]
+    elif "--bridge-study" in sys.argv:
         tasks = [(i,p,mode,folder) for i,p,e,folder in tasks
                  for mode in (["stock"] if e=="stock" else ["shared","normalized","auto","bundled"])]
     elif "--shared" in sys.argv or "--normalized" in sys.argv:

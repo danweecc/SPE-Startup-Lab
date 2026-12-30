@@ -16,12 +16,12 @@ def read(path):
         return list(csv.DictReader(f))
 
 
-def measured(folder):
+def measured(folder, engines=("shared","normalized","bundled","auto")):
     sweep = Sweep(SWEEP)
     assert len(sweep.freq) == 5001 and not sweep.invalid
     for spec in stock_catalog():
         i = spec["id"]
-        modes = ["stock"] if i == 37 else ["stock", "shared", "normalized", "bundled", "auto"]
+        modes = ["stock"] if i == 37 else ["stock", *engines]
         for mode in modes:
             prefix = "stock-web" if mode == "stock" else mode
             rows = read(folder / f"{prefix}-{i:02d}.csv")
@@ -59,7 +59,7 @@ def summarize(group, x, y, pairs):
     return row
 
 
-def dashboard(index, out):
+def dashboard(index, out, *, trace_dir=None):
     builds = {}
     for (_, f, mode), r in index.items():
         if mode == "auto":
@@ -73,9 +73,10 @@ def dashboard(index, out):
                      "route-unverified":"No route"}.get(r["outcome"], r["outcome"])
             row[mode] = [None,None,None,(label+" "+r["state"]).strip()]
     template = Path(__file__).with_name("efhw_view.html").read_text(encoding="utf-8-sig")
+    trace_dir = trace_dir or out
     traces={}
-    for case in read(out/"lcd.csv"):
-        rows=read(out/(case["load"]+"-changes.csv"))
+    for case in read(trace_dir/"lcd.csv"):
+        rows=read(trace_dir/(case["load"]+"-changes.csv"))
         points=[[float(r["ms"]),float(r["network"]),int(r["mean100"])/100,float(r["LCD"])] for r in rows]
         points.append([float(case["end_ms"]),*points[-1][1:]])
         traces[case["load"]]=points

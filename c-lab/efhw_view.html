@@ -40,9 +40,14 @@ const data=__DATA__,el=id=>document.getElementById(id),build=el('build'),mode=el
 const names=Object.keys(data).sort((a,b)=>a.slice(-1).localeCompare(b.slice(-1))||a.slice(6,8).localeCompare(b.slice(6,8))||a.slice(3,5).localeCompare(b.slice(3,5))||a.localeCompare(b));
 for(const name of names)build.add(new Option(['','2K','1.3K','1.5K','1.5K Taurus','1K Taurus'][name.at(-1)]+'  ·  '+name,name));
 build.value='08_06_26_A_V3.pk2';
+if(data[build.value][7140].cpu1){
+ mode.prepend(new Option("CPU1 calibration on raw ADC inputs","cpu1"));
+ mode.value="cpu1";
+ mode.querySelector('[value="shared"]').textContent="Earlier AUTO on raw ADC inputs";
+}
 function render(){
  const rows=Object.entries(data[build.value]),m=mode.value;
- el('caption').textContent=({shared:'The unmodified AUTO firmware receives the same detector transfer function as stock. Its probe checks expect higher counts.',normalized:'Diagnostic only. A fixed-gain simulator adapter rescales the quantized readings before the AUTO guest samples them. This is not included in the released firmware.',bundled:'Reference run with AUTO’s original detector calibration and contact bounce. This is the usual AUTO simulation.'})[m];
+ el('caption').textContent=({cpu1:'New CPU1 converts raw detector readings in firmware during inhibited ATU pulses. The comparison reuses the earlier stock LCD traces below.',shared:'The earlier AUTO firmware receives the same detector transfer function as stock. Its probe checks expect higher counts.',normalized:'Diagnostic only. A fixed-gain simulator adapter rescales the quantized readings before the AUTO guest samples them. This is not included in the released firmware.',bundled:'Reference run with AUTO’s original detector calibration and contact bounce. This is the usual AUTO simulation.'})[m];
  const cell=(r,n)=>{
   if(!r||r[0]==null)return '<td class="stop" colspan="'+n+'">'+(r?r[3]:'No profile')+'</td>';
   return '<td title="'+r[3]+'" class="'+(r[0]<=1.5?'good':'miss')+'">'+r[0].toFixed(3)+'</td><td>'+(r[1]/1000).toFixed(3)+'</td>'+(n===3?'<td>'+r[2]+'</td>':'');
