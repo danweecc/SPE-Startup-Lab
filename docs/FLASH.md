@@ -1,5 +1,7 @@
 # Virtual update and wrong-version tests
 
+[Full-image interruption, resume and rollback trials](APPLICATION-RECOVERY.md)
+
 [What happens when older applications see migrated EEPROM data](DOWNGRADE.md)
 
 [Simulated dual firmware uploads, interrupted writes and recovery trials](UPLOAD.md)

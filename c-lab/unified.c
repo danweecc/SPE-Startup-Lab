@@ -455,8 +455,11 @@ void combined(u32 tick) {
       !relay_pending() && !relay_feedback() && status.good>=2;
     if (!idle) idle_start=0;
     else if (!idle_start) idle_start=status.ms;
-    u32 ready=idle && status.ms-idle_start>=50;
+    extern u32 protection_quiet_ms(void);
+    extern void protection_recovered(void);
+    u32 ready=idle && status.ms-idle_start>=protection_quiet_ms();
     if (ready && (keyed_warning || key==12)) {
+      protection_recovered();
       keyed_warning=idle_start=displayed_trip=alarm_seen=0;
       tone(QUIET,0,0);
       cancel();

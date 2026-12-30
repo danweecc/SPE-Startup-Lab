@@ -1,5 +1,7 @@
 # Repeated overdrive, bias recovery and CPU2 capture
 
+[Follow-up with detector feedback and persistent AUTO counters](BIAS-LOOP.md)
+
 **A clean gap between overloads matters as much as pulse length.** In the stock 08_06_26_A_V3.pk2 simulation a single 40 ms drive fault cleared without a trip. Repeated 40 ms pulses separated by 10 ms raised RF1 at 111 ms. With 11 ms gaps the same firmware continued to permit bias throughout the observation.
 
 [Per-profile burst results](response-study/bursts.csv) · [Recovery boundaries](response-study/boundary.csv) · [Single-pulse baseline](DRIVE-RESPONSE.md) · [Runner](../simulator/drive_bursts.py)

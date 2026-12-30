@@ -1,5 +1,7 @@
 # SPE Expert hardware reference
 
+[Closed-loop protection, low-level SWR detection and recovery](BIAS-LOOP.md)
+
 [Repeated overdrive, bias recovery, IC5 and timed peripheral tests](DRIVE-BURSTS.md)
 
 [38-profile RA14 to RF1 traces, analog bias path and peripheral trials](DRIVE-RESPONSE.md)

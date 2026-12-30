@@ -14,11 +14,16 @@ class RestartStore:
         if not rig: raise ValueError('A stable virtual rig ID is required')
         self.identity=[1,profile,rig]
         self.words=[0]*8
+        self.totals=(0,0,0)
         if self.path.exists():
             record,digest=json.loads(self.path.read_text())
             if record[:3]!=self.identity or self.check(record)!=digest:
                 raise ValueError('Wrong virtual rig, profile or damaged checkpoint')
-            self.words=list(struct.unpack('<8I',struct.pack('<8I',*record[3:])))
+            if len(record) not in (11,14):
+                raise ValueError('Invalid virtual checkpoint size')
+            self.words=list(struct.unpack('<8I',struct.pack('<8I',*record[3:11])))
+            if len(record)==14:
+                self.totals=struct.unpack('<3I',struct.pack('<3I',*record[11:]))
 
     @staticmethod
     def check(record):
@@ -28,17 +33,30 @@ class RestartStore:
         words=self.words.copy()
         words[index:index+len(values)]=values
         if words==self.words: return
-        record=self.identity+words
+        self.commit(words,self.totals)
+
+    def save_counters(self,totals):
+        if totals is None or totals==self.totals:
+            return
+        if len(totals)!=3 or any(x<y for x,y in zip(totals,self.totals)):
+            raise ValueError('Refusing counter regression')
+        self.commit(self.words,totals)
+
+    def commit(self,words,totals):
+        record=self.identity+words+(list(totals) if any(totals) else [])
         with tempfile.NamedTemporaryFile(mode='w',dir=self.path.parent,delete=False) as f:
             json.dump([record,self.check(record)],f)
             f.flush()
             os.fsync(f.fileno())
         os.replace(f.name,self.path)
         self.words=words
+        self.totals=totals
 
     def boot(self,image):
         data=bytearray(image)
         struct.pack_into('<8I',data,0x1f14,*self.words)
+        if any(self.totals):
+            struct.pack_into("<3I",data,0x1f34,*self.totals)
         return bytes(data)
 
     def remember(self,r):

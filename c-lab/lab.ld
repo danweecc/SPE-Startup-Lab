@@ -21,6 +21,8 @@ SECTIONS {
   ASSERT(SIZEOF(.retained)<=20, "Reset record overflow")
   .wdtlog 0xa00000a0 (NOLOAD) : { KEEP(*(.wdtlog)) }
   ASSERT(SIZEOF(.wdtlog)<=16, "Watchdog record overflow")
+  .tripstats 0xa00000b0 (NOLOAD) : { KEEP(*(.tripstats)) }
+  ASSERT(SIZEOF(.tripstats)<=16, "Trip counters overflow")
   .park 0xa0003f00 (NOLOAD) : { KEEP(*(.park)) }
   ASSERT(SIZEOF(.park)<=80, "Park overflow")
   .bss 0xa0000100 (NOLOAD) : {

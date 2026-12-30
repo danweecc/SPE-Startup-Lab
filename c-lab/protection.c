@@ -13,6 +13,22 @@ static volatile struct {
 /* Preserve the 44-byte event ABI. Bit 0 is IRQ origin. Other bits
  * classify drive reports in the foreground, never in the interrupt. */
 enum { DRIVE_LONG=2, DRIVE_REPEAT=4, DRIVE_SHORT=8 };
+#if AUTONOMOUS
+/* Separate lifetime counts from the volatile record ring. The optional
+ * virtual rig checkpoint owns persistence, never the amplifier EEPROM. */
+static volatile u32 totals[4] __attribute__((section(".tripstats")));
+static u32 recent, previous_event, extended;
+static volatile u32 tick;
+static void counted(u32 index) {
+  if (totals[index] != 0xffffffffu) ++totals[index];
+}
+u32 protection_quiet_ms(void) {
+  if (!extended) return 50;
+  /* A new edge can arrive and clear between foreground samples. */
+  return tick-previous_event < 500 ? 0xffffffffu : 250;
+}
+void protection_recovered(void) { extended = 0; }
+#endif
 static u32 open_id[2], last, previous_drive, have_drive;
 static void classify(volatile struct record *v, u32 now, u32 closing) {
   if (v->source != 1) return;
@@ -28,7 +44,10 @@ static void classify(volatile struct record *v, u32 now, u32 closing) {
   }
 #endif
 }
-static volatile u32 tick, seen[2];
+static volatile u32 seen[2];
+#if !AUTONOMOUS
+static volatile u32 tick;
+#endif
 struct sample {
   u32 time, mode;
 };
@@ -40,6 +59,11 @@ u32 protection_pending(void) {
 }
 
 void protection_init(void) {
+#if AUTONOMOUS
+  extern u32 resume_word(u32);
+  for (u32 i=0; i<3; ++i) totals[i]=resume_word(8+i);
+  totals[3]=0x54524950;
+#endif
   SFR(0x1004) = 24;        /* INT3EP and INT4EP falling */
   SFR(0x10c8) = 24u << 24; /* IPC3 INT3 priority 6 */
   SFR(0x10d8) = 25u << 24; /* IPC4 INT4 priority 6, subpriority 1 */
@@ -120,6 +144,16 @@ void protection_service(void) {
         status.state = FAULT;
       }
       v->irq = !!samples;
+#if AUTONOMOUS
+      counted(i);
+      if (!status.fault && v->tick-previous_event > 2000) extended=0;
+      if (recent && v->tick-previous_event <= 2000) {
+        counted(2);
+        extended=1;
+      }
+      recent=1;
+      previous_event=v->tick;
+#endif
       if (!i) {
         if (have_drive && v->tick-previous_drive <= 2000) v->irq |= DRIVE_REPEAT;
         previous_drive=v->tick;

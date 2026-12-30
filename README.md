@@ -59,6 +59,8 @@ Use **State & EEPROM** to resume a local stock board. **Instruments** and **Comp
 
 The [fidelity report](hardware/fidelity/README.md) covers 38 stock package labels and 37 replacement profiles. It flags fixed peripheral replies, synthetic inputs, register readback and untested code paths. [How to reproduce the audit](hardware/FIDELITY.md) explains the tests and the differences between models. The [38-profile drive protection study](hardware/DRIVE-RESPONSE.md) traces the first RF1 inhibit write 81 to 1,032 ms after sustained RA14 assertion and explains the separate 2K-FA analog bias path. The [repeated pulse study](hardware/DRIVE-BURSTS.md) shows how recovery timers affect short overloads and describes optional UART, EEPROM and watchdog timing. These observations describe the simulator only.
 
+[Closed-loop RF protection](hardware/BIAS-LOOP.md) compares 38 stock and 37 AUTO profiles, including a mismatch during gain recovery. It also covers persistent virtual comparator counters and AUTO's return to Standby. [Full application recovery](docs/APPLICATION-RECOVERY.md) tests interrupted page programming and rollback from an external simulator backup. Physical recovery remains unverified.
+
 ## PC requirements and speed
 
 Speed can change during a session. At **0.50×**, a 10-second firmware countdown takes about 20 seconds on your watch. Use the simulation clock to compare boot times, ATU searches and protection delays. Use elapsed time on your computer to judge how responsive the simulator feels.

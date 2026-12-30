@@ -111,6 +111,7 @@ class Plant:
         self.lc = (0, 0, 0)
         self.cooling = 0
         self.detector = None
+        self.bias_loop = None
         self.fans = None
         self.loads = Loads()
         self.drive = None
@@ -225,14 +226,30 @@ class Plant:
             # during pin qualification while the external drive persists.
             active = exciter_on and actual if r.board.pa_model else watts
             sensing = bool(self.drive and tx and active)
-            if front:
+            loop = self.bias_loop
+            if loop is not None and operate:
+                # Filter gain downstream of the rail limit. U28 remains on
+                # the input side even after the PA output has collapsed.
+                before = watts
+                drive_on = bool(self.drive and self.drive.enabled and
+                                r.ptt == self.drive.port == self.loads.route[0])
+                watts = loop.step(r.delta/36000, detector, actual if drive_on else 0,
+                                  before, swr(self.z), not bool(m.lines.get(5, 2) & 2))
+                trips = detector.pins.copy()
+                if before:
+                    r.board.amps *= watts / before
+            elif front:
                 trips = front.protect(r.delta/36000, operate, detector)
             else:
                 trips = detector.step(r.delta / 36000, sensing,
                                       operate, actual, swr(self.z))
             if previous != detector.inhibit:
                 r.board.record("Analog bias inhibit " + str(detector.inhibit))
-            if detector.inhibit and operate:
+            if loop is not None and not operate:
+                loop.reset()
+            if loop is not None and detector.inhibit and operate:
+                self.state = "Bias inhibited"
+            elif detector.inhibit and operate:
                 watts = 0
                 self.state = "Bias inhibited"
                 r.board.amps = 0

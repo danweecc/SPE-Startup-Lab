@@ -44,3 +44,16 @@ class TestCheckpoint(unittest.TestCase):
         self.store.put(4,0x104db,14049,73,0)
         self.store.put(0,0,0)
         self.assertEqual(self.open().words,[0,0,0x14810,9,0x104db,14049,73,0])
+
+    def test_count_persistence(self):
+        self.store.save_counters((3,1,2))
+        self.store.put(2,0x14810,9)
+        saved=self.open()
+        self.assertEqual(saved.totals,(3,1,2))
+        self.assertEqual(saved.words,self.store.words)
+        with self.assertRaises(ValueError):
+            saved.save_counters((1,0,0))
+        with patch('restart_store.os.replace',side_effect=OSError):
+            with self.assertRaises(OSError):
+                saved.save_counters((4,1,2))
+        self.assertEqual(self.open().totals,(3,1,2))

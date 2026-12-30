@@ -120,6 +120,11 @@ class Pair:
         if self.brownout[i] or c.defer_start:return 'Z'
         return c.gpio.level(port,bit)
 
+    def comparator_counts(self):
+        """Foreground drive, SWR and repeat records. None until initialized."""
+        a,b,c,magic=struct.unpack('<4I',self.m.u.mem_read(0xb0,16))
+        return (a,b,c) if magic==0x54524950 else None
+
     def reset_cpu(self,side,*,independent=False):
         """Reset one core after watchdog expiry or an injected power loss. The SPI bus and external devices survive."""
         if side not in (1,2):
@@ -129,7 +134,9 @@ class Pair:
             raise RuntimeError("watchdog has not expired")
         retained=None if independent else bytes(old.u.mem_read(0x80,44))
         image=self.images[side-1]
-        if side==1 and self.store: image=self.store.boot(image)
+        if side==1 and self.store:
+            self.store.save_counters(self.comparator_counts())
+            image=self.store.boot(image)
         if self.clocks and old.domain.state!='running':
             raise RuntimeError("Wait for oscillator lock before reset")
         c=Core(image,side-1,0,strict=side==2,domain=old.domain,
@@ -186,6 +193,9 @@ class Pair:
                         self.reset_cpu(side)
                     else:
                         assert not c.c.get(0x118) and not c.dispatch.watchdog
+
+        if self.store:
+            self.store.save_counters(self.comparator_counts())
 
     def event_slice(self,us,stimulus,recover):
         outer=left=self.delta

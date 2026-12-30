@@ -31,6 +31,28 @@ static u32 peer_protection(void) {
 #if ROLE == 1
 #define PEER_ID sim_read(50)
 #endif
+#if AUTONOMOUS && ROLE == 1
+/* Experimental secondary check for a cycling PA whose two averaged
+ * forward channels stay below the normal bridge floor. Only count
+ * independent milliseconds of agreement during driven TX. */
+static u32 weak_bridge_trip(u32 f) {
+  static u32 first, last, hits;
+  if (sim_read(110)!=3 || !sim_read(37) || sim_read(109) || !adc(4)) {
+    hits=0;
+    return 0;
+  }
+  u32 now=status.ms;
+  if (hits && now-first>=8) hits=0;
+  if (hits && now==last) return 0;
+  if (f<12 || f>=26) return 0;
+  u32 pa=adc(0);
+  if (pa<12 || pa>=26 || 5*adc(1)<2*pa || 5*adc(3)<2*f) return 0;
+  if (!hits) first=now;
+  last=now;
+  return ++hits>=4;
+}
+#endif
+
 static u32 supervisor(void) {
   static const u8 trip[] = {90,  77,  77,  107, 79,  79, 77, 77, 77, 79,
                             79,  79,  107, 107, 107, 90, 77, 77, 77, 77,
@@ -75,6 +97,7 @@ static u32 supervisor(void) {
     u32 probe = sim_read(109) && (sim_read(1020) || tail) && sim_read(1008) &&
                 sim_read(988)==3 && !sim_read(37) && !adc(4) &&
                 adc(0)<=122 && f<=122 && (tail || (adc(0)>=100 && f>=100));
+    if (weak_bridge_trip(f)) faults |= BRIDGE_SWR;
     if (probe ? ((f>=26 && antenna_code(id,sim_read(91),0,f,adc(3),adc(0))>=350) ||
                  (adc(0)>=26 && 10*adc(1)>=9*adc(0)))
               : ((f >= 26 && 3 * adc(3) > f) ||
