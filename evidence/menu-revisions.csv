@@ -1,0 +1,18 @@
+id,file,identity,app,library,status,pages,hidden,differences,error,writes,changed_bytes
+37,13_02_19_B.pk3,25,0.5.20,29_07_19_A,safe,7,,,,0,0
+37,13_02_19_B.pk3,15,0.5.20,29_07_19_A,safe,7,,,,0,0
+31,17_04_20_A.pk3,25,0.5.20,29_07_19_A,safe,7,,,,0,0
+31,17_04_20_A.pk3,15,0.5.20,29_07_19_A,safe,7,,,,0,0
+32,30_09_20_D.pk3,25,0.5.20,13_05_21_A,safe,7,,,,0,0
+32,30_09_20_D.pk3,15,0.5.20,13_05_21_A,safe,7,,,,0,0
+33,02_12_20_C.pk3,25,0.5.20,13_05_21_A,safe,7,,,,0,0
+33,02_12_20_C.pk3,15,0.5.20,13_05_21_A,safe,7,,,,0,0
+34,28_03_25_A_T.pk4,61,,,error,0,,,firmware 28_03_25_A_T on the 1.5K is not in the settings library yet,0,0
+35,29_04_25_A_T.pk4,61,,,error,0,,,firmware 29_04_25_A_T on the 1.5K is not in the settings library yet,0,0
+35,29_04_25_A_T.pk4,62,,,error,0,,,firmware 29_04_25_A_T on the 1.5K is not in the settings library yet,0,0
+36,29_07_25_A_V3.pk3,25,0.5.20,08_06_26_A_V3,safe,7,,,,0,0
+36,29_07_25_A_V3.pk3,15,0.5.20,08_06_26_A_V3,safe,7,,,,0,0
+36,29_07_25_A_V3.pk3,35,0.5.20,08_06_26_A_V3,safe,7,,,,0,0
+36,29_07_25_A_V3.pk3,42,0.5.20,08_06_26_A_V3,safe,7,,,,0,0
+36,29_07_25_A_V3.pk3,44,0.5.20,08_06_26_A_V3,safe,7,,,,0,0
+36,29_07_25_A_V3.pk3,46,0.5.20,08_06_26_A_V3,safe,7,,,,0,0

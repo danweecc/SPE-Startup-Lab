@@ -37,7 +37,7 @@ These are offline measurements of 37 labels (34 distinct package hashes). The PK
 
 ## Calibration by family
 
-Oldest first within each model. Each heading gives the date and exact filename. Same-day variants appear in letter order, which does not establish publication order. A change was observed by the listed date and may have appeared in an intermediate release. P and R identify sets of fallback values in the [calibration table](history-timeline.md).
+See [SPE-dash menu checks](DASH-MENUS.md) for the distinction between reading settings and reproducing all CAT choices or SET save effects. Oldest first within each model. Each heading gives the date and exact filename. Same-day variants appear in letter order, which does not establish publication order. A change was observed by the listed date and may have appeared in an intermediate release. P and R identify sets of fallback values in the [calibration table](history-timeline.md).
 
 [1.3K-FA](#13k-fa) | [1.5K-FA](#15k-fa) | [1.5K-FA Taurus](#15k-fa-taurus) | [1K Taurus](#1k-taurus) | [2K-FA](#2k-fa)
 
@@ -101,6 +101,8 @@ The serial-number reply now preserves embedded zeros. All 65,536 synthetic seria
 
 The earliest standard 1.5K sample uses P1 codes 80/166/230 with a ten-count cold MAX correction. A simulated drive fault cleared OPERATE at 501 ms with COMBINER either off or on. The SWR input set its fault flag at 101 ms. February also has a separate antenna SWR warning path.
 
+**SPE-dash settings.** The July 2019 library passed all seven SPE-dash checks for identities 15 and 25. Separate CAT save samples for both inputs and SET probes on both banks matched July.
+
 #### 2019-07-29 · `29_07_19_A.pk3`
 
 All 73 mapped calibration fields match February. Drive faults cleared OPERATE at 81 ms with COMBINER off and 201 ms with it on. The SWR flag appeared at 51 ms. After a CI-V `1C 03` report, CPU2 ignored ordinary frequency reports across both inputs in the replay. A fresh boot restored reception. See the [pulse trials and serial replay](PK3-2019.md).
@@ -108,6 +110,8 @@ All 73 mapped calibration fields match February. Drive faults cleared OPERATE at
 #### 2020-04-17 · `17_04_20_A.pk3`
 
 Compared with July 2019, 29 P0 and 30 RF entries changed. Revision A already carries the P5/R5 tables seen later on V3. Cold MAX correction fell to seven counts. The drive countdown retained progress through clear intervals of up to 40 simulated ms in the paired test.
+
+**SPE-dash settings.** SPE-dash selected July 2019. The active-page survey and separate CAT and SET samples matched that library's reference build.
 
 #### 2020-04-17 · `17_04_20_E.pk3`
 
@@ -117,9 +121,13 @@ Compared with A, 30 P0 and 29 RF entries changed. P0 index 0 moved from 56/97/15
 
 The P3/R3 tables match April E. Cold MAX correction rose to 20 counts and P1 changed from 80/166/230 to 95/175/235. This package shares its bytes with the September PK2.
 
+**SPE-dash settings.** SPE-dash selected May 2021 and the read survey passed. The CONFIG save probes matched July 2019. May 2021 additionally reset an RX setting in these tests.
+
 #### 2020-12-02 · `02_12_20_C.pk3`
 
 The defaults, cold correction and drive timers match September D. This package shares its bytes with the December PK2.
+
+**SPE-dash settings.** As in September, the survey passed with the May 2021 library, but CONFIG saves had different RX side effects.
 
 #### 2021-04-09 · `09_04_21_B.pk3`
 
@@ -149,6 +157,8 @@ P1 changed to 95/175/230. The newer identity format was accepted. The separate r
 
 The P0 and RF defaults, P1 codes, cold MAX correction and accepted identity samples match January 2024. The Icom editor still reaches AFh.
 
+**SPE-dash settings.** SPE-dash selected June 2026 V3. The active-page check passed even though July lacks its polling/passive menu. The sampled CAT choices match January 2024 V3.
+
 #### 2026-06-08 · `08_06_26_A_V3.pk3`
 
 The sampled calibration values match July 2025. Compared with January 2024, applicable radios offer polling or passive operation and the serial reply preserves binary zeros.
@@ -163,9 +173,13 @@ The earliest Taurus PK4 sample uses P5/R5 and T3. Identity 61 reached Standby an
 
 Compared with May 2024, **58 of 73 defaults changed**. These include 29 P0 and 26 RF entries, current gain 69 to 108, P1 MID 175 to 195 and voltage gain 1010 to 995. P0 index 4 changed from 55/100/160 to 61/91/128. T7 holds 110 through input 20 and reaches 120 by 30, unlike the July 2019 PK3 curve with the same ten-count cold reduction.
 
+**SPE-dash settings.** SPE-dash could not select a library for this Taurus release. The sampled CAT choices match January 2024 standard PK3. The June 2026 Taurus cable selector is absent.
+
 #### 2025-04-29 · `29_04_25_A_T.pk4`
 
 CPU1 now accepted both 61 and 62 in the identity trials. CPU2 was byte-identical to March. Calibration remained P7/R7 with curve T7.
+
+**SPE-dash settings.** Neither tested identity selected a library. This release retains the March CAT layout and AFh address limit.
 
 #### 2026-06-08 · `08_06_26_A_T.pk4`
 

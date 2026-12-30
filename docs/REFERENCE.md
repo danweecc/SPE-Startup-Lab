@@ -168,6 +168,8 @@ Run both PIC32 applications on a virtual board, watch SPI2 and LCD activity and 
 
 ### Unreleased
 
+- [Compared SPE-dash menu handling](DASH-MENUS.md) across seven additional releases. The report separates read-only checks from CAT choice coverage and SET save effects.
+
 - Split the [stock firmware revision log](HISTORY-37.md#calibration-by-family) into dated entries for all 38 packages, oldest first within each model.
 
 - Added [1.5K-FA 13 February 2019 B](FIRMWARE-REGISTER.md#15k-fa) to the stock simulator. Local discovery supplements the 37 bundled packages with recognized files from the configured library. An explicit library path remains exclusive. AUTO retains 37 profiles.

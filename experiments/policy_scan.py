@@ -11,11 +11,13 @@ from core_matrix import jobs
 from rx28 import configured
 
 
-def probe(j):
+def probe(j, *, bank_b=None):
     i, name = j[:2]
     r = configured(j, True)
     m = r.m
-    if "--bank-b" in sys.argv and not name.endswith("pk1"):
+    if bank_b is None:
+        bank_b = "--bank-b" in sys.argv
+    if bank_b and not name.endswith("pk1"):
         m.ee[44] = 1
     r.advance(2100)
 
@@ -38,7 +40,7 @@ def probe(j):
             key(16)
         raise ValueError((i, focus(), m.screen()))
 
-    if "--bank-b" in sys.argv and name.endswith("pk1"):
+    if bank_b and name.endswith("pk1"):
         key(1)
     key(17)
     rows = []

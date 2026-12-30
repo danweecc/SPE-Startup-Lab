@@ -8,7 +8,7 @@ This inventory covers **38 stock application labels** grouped by model and sorte
 
 **How to interpret menu support**
 
-The [built-in index](https://github.com/danweecc/SPE-dash/blob/main/core/menu-libs/index.json) contains 25 exact menu libraries. The [downloadable list](https://github.com/danweecc/SPE-dash/blob/main/core/menu-libs/cleared.json) records tested matches to other libraries. A missing entry there says nothing about built-in support. SPE-dash can also infer a match between identical neighbouring libraries. The table describes SPE-dash 0.5.16 and the current reference list. Menu matches do not establish that a package can be installed on a particular amplifier.
+The [built-in index](https://github.com/danweecc/SPE-dash/blob/main/core/menu-libs/index.json) contains 25 exact menu libraries. The [downloadable list](https://github.com/danweecc/SPE-dash/blob/main/core/menu-libs/cleared.json) records tested matches to other libraries. A missing entry there says nothing about built-in support. SPE-dash can also infer a match between identical neighbouring libraries. The original surveys used SPE-dash 0.5.16. The [additional 0.5.20 surveys](DASH-MENUS.md) distinguish a successful read from CAT choice and save compatibility. Menu matches do not establish that a package can be installed on a particular amplifier.
 
 ## 1.3K-FA
 
@@ -34,19 +34,19 @@ The [built-in index](https://github.com/danweecc/SPE-dash/blob/main/core/menu-li
 
 | Date | Package | Lab ID | SPE-dash settings |
 |---|---|---:|---|
-| 2019-02-13 | [`13_02_19_B.pk3`](PK3-2019.md) | 37 | Stock simulation tested. Settings match unverified. |
+| 2019-02-13 | [`13_02_19_B.pk3`](PK3-2019.md) | 37 | Seven checks passed with 29_07_19_A. Separate save samples match. |
 | 2019-07-29 | `29_07_19_A.pk3` | 20 | Built in · 29_07_19_A |
-| 2020-04-17 | `17_04_20_A.pk3` | 31 | Startup Lab tested · dashboard match unverified |
+| 2020-04-17 | `17_04_20_A.pk3` | 31 | Seven checks passed with 29_07_19_A. Separate save samples match. |
 | 2020-04-17 | `17_04_20_E.pk3` | 29 | Survey passed · 29_07_19_A |
-| 2020-09-30 | `30_09_20_D.pk3` | 32 | Startup Lab tested · dashboard match unverified |
-| 2020-12-02 | `02_12_20_C.pk3` | 33 | Startup Lab tested · dashboard match unverified |
+| 2020-09-30 | `30_09_20_D.pk3` | 32 | Read matched 13_05_21_A. CONFIG writes differ. |
+| 2020-12-02 | `02_12_20_C.pk3` | 33 | Read matched 13_05_21_A. CONFIG writes differ. |
 | 2021-04-09 | `09_04_21_B.pk3` | 30 | Survey passed · 13_05_21_A |
 | 2021-05-13 | `13_05_21_A.pk3` | 3 | Built in · 13_05_21_A |
 | 2021-07-01 | `01_07_21_A.pk3` | 21 | Built in · 01_07_21_A |
 | 2021-09-28 | `28_09_21_A_V3.pk3` | 22 | Built in · 28_09_21_A_V3 |
 | 2021-10-18 | `18_10_21_B_V3.pk3` | 23 | Built in · 18_10_21_B_V3 |
 | 2024-01-24 | `24_01_24_A_V3.pk3` | 2 | Built in · 24_01_24_A_V3 |
-| 2025-07-29 | `29_07_25_A_V3.pk3` | 36 | Startup Lab tested · dashboard match unverified |
+| 2025-07-29 | `29_07_25_A_V3.pk3` | 36 | Read matched 08_06_26_A_V3. CAT choices differ. |
 | 2026-06-08 | `08_06_26_A_V3.pk3` | 8 | Built in · 08_06_26_A_V3 |
 
 ## 1.5K-FA Taurus
@@ -54,8 +54,8 @@ The [built-in index](https://github.com/danweecc/SPE-dash/blob/main/core/menu-li
 | Date | Package | Lab ID | SPE-dash settings |
 |---|---|---:|---|
 | 2024-05-02 | `02_05_24_A_T.pk4` | 28 | No match in the live survey |
-| 2025-03-28 | `28_03_25_A_T.pk4` | 34 | Startup Lab tested · dashboard match unverified |
-| 2025-04-29 | `29_04_25_A_T.pk4` | 35 | Startup Lab tested · dashboard match unverified |
+| 2025-03-28 | `28_03_25_A_T.pk4` | 34 | No library selected. CAT differs from June 2026. |
+| 2025-04-29 | `29_04_25_A_T.pk4` | 35 | No library selected. CAT differs from June 2026. |
 | 2026-06-08 | `08_06_26_A_T.pk4` | 6 | Built in · 08_06_26_A_T |
 
 ## 1K Taurus

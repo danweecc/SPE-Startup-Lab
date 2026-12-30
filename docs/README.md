@@ -8,7 +8,7 @@ The [firmware register](FIRMWARE-REGISTER.md) covers 38 stock labels, including 
 |---|---|
 | How do I operate the simulator? | [Field guide](GUIDE.md) → [Display and controls](INSTRUMENTS.md) → [Test SPE-dash](DASH-CHECK.md) |
 | How do the two applications boot? | [Boot and flash](FLASH.md) → [Simulated updates](UPLOAD.md) → [Recovery](RECOVERY.md) → [Startup faults](STARTUP-FAULTS.md) |
-| Which revisions belong together? | [Firmware register](FIRMWARE-REGISTER.md) → [Model history](HISTORY-37.md) → [Hardware cycles](HARDWARE-CYCLES.md) → [Migration trials](MIGRATION-29.md) |
+| Which revisions belong together? | [Firmware register](FIRMWARE-REGISTER.md) and [SPE-dash menu checks](DASH-MENUS.md) → [Model history](HISTORY-37.md) → [Hardware cycles](HARDWARE-CYCLES.md) → [Migration trials](MIGRATION-29.md) |
 | How do I trace a front-panel action? | [Buttons, LEDs and buzzer](../hardware/PANEL.md) → [Display rendering](../hardware/RENDERING.md) → [SPI2](SPI2.md) → [Undocumented functions](UNDOCUMENTED.md) |
 | How is an RF measurement used? | [Detectors](../hardware/RF-CHAIN.md) → [Meter calibration](../hardware/POWER-CALIBRATION.md) → [Protection](PROTECTION.md) → [Switching audit](../hardware/SWITCH-AUDIT.md) |
 | How does the tuner search? | [Antenna models](MODELS.md) → [ATU behavior](ATU-STUDY.md) → [14.050 MHz search](SEARCH-14050.md) → [Scalar estimation](SCALAR.md) |
