@@ -2,7 +2,7 @@
 
 **Earlier 1.5K-FA release.** [February versus July 2019](PK3-2019.md) adds a separate stock comparison. The February build waits longer before reacting to drive and SWR fault inputs. July changes Icom message handling and makes drive timing depend on COMBINER.
 
-[Chronological table for the original 37 packages](history-timeline.md) | [632 individual changes and additions](../evidence/history-changes.csv) | [Inventory and hashes](../evidence/firmware-index-37.csv)
+[Dated revision notes](#calibration-by-family) | [Calibration table for 38 packages](history-timeline.md) | [632 individual changes and additions](../evidence/history-changes.csv) | [Inventory and hashes](../evidence/firmware-index-37.csv)
 
 ## Thermal derating by revision
 
@@ -15,7 +15,7 @@
 | 1.3K | Sep 2020 to Mar 2021 | 105/106/107/100 |
 | 1.3K | Nov 2021 B and C | 88/89/90/85 |
 | 1.3K | Sep 2022 onward | 75/76/77/72 |
-| 1.5K | Jul 2019 to Jul 2021 | 105/106/107/100 |
+| 1.5K | Feb 2019 to Jul 2021 | 105/106/107/100 |
 | 1.5K | Sep and Oct 2021 | 88/89/90/85 |
 | 1.5K | Jan 2024 onward | 75/76/77/72 |
 | Taurus | All available | 75/76/77/72 |
@@ -37,27 +37,173 @@ These are offline measurements of 37 labels (34 distinct package hashes). The PK
 
 ## Calibration by family
 
+Oldest first within each model. Each heading gives the date and exact filename. Same-day variants appear in letter order, which does not establish publication order. A change was observed by the listed date and may have appeared in an intermediate release. P and R identify sets of fallback values in the [calibration table](history-timeline.md).
+
+[1.3K-FA](#13k-fa) | [1.5K-FA](#15k-fa) | [1.5K-FA Taurus](#15k-fa-taurus) | [1K Taurus](#1k-taurus) | [2K-FA](#2k-fa)
+
 ### 1.3K-FA
 
-2015 to 2018 changed all 33 P0 and 32 RF entries. The cold reduction moved from 15 to 13 counts. September 2020 changed another 33 and 32 and introduced the 20-count curve. December matches September. March 2021 changed ten entries in each table. November 2021 B changed 30 P0 and 28 RF entries, and P1 MAX fell from 235 to 230 on the default path.
+#### 2015-10-14 · `14_10_15_A_15s.pk2`
 
-November B and C through June 2026 share P5/R5 and curve T3. The September 2022 change in accepted identity formats and thermal comparison (90 to 77) therefore did not require a different P0 or RF fallback table. T3 holds 100 through input 20, reaches 109 at 29, jumps to 111 at 30 and recovers 120 at 35.
+The earliest 1.3K sample uses P1 codes 54/120/220. The cold MAX correction subtracts 15 counts.
+
+#### 2018-07-31 · `31_07_18_C_15s.pk2`
+
+All 33 P0 and 32 RF entries changed. Cold correction fell to 13 counts and P1 moved to 95/175/230.
+
+#### 2020-09-30 · `30_09_20_D.pk2`
+
+Another 33 P0 and 32 RF entries changed. Cold correction rose to 20 counts and P1 MAX to 235. The drive timers changed from 1000/500 to 80/2.
+
+#### 2020-12-02 · `02_12_20_C.pk2`
+
+The sampled calibration defaults, temperature curve and drive timers match September D.
+
+#### 2021-03-09 · `09_03_21_A.pk2`
+
+Ten P0 and ten RF entries changed. Drive timers moved to 100/10. The file ends in A but the application reports B.
+
+#### 2021-11-09 · `09_11_21_B_V3.pk2`
+
+Thirty P0 and 28 RF entries changed. P1 MAX fell to 230. The P5/R5 tables and T3 curve persist through June 2026. With a starting code of 120, T3 holds 100 through input 20, reaches 109 at 29, jumps to 111 at 30 and reaches 120 at 35.
+
+#### 2021-11-09 · `09_11_21_C_V3.pk2`
+
+The calibration tables and thermal comparisons match B. Both revisions use a shared Icom enable flag.
+
+#### 2022-09-21 · `21_09_22_A_V3.pk2`
+
+The accepted identity formats expanded and the thermal trip comparison fell from 90 to 77. The calibration tables stayed the same. CPU1 now tracks the Icom enable flag separately for each input.
+
+#### 2023-09-19 · `19_09_23_A_V3.pk2`
+
+The 160 m ATU boundary moved. At 1837-1839 kHz the nominal selection is now row 5 instead of row 6. Calibration and the tested CI-V address storage stayed the same.
+
+#### 2024-07-26 · `26_07_24_A_V3.pk2`
+
+The ATU nominal and hold limits match September 2023. The Icom address editor still stops at AFh.
+
+#### 2024-10-22 · `22_10_24_A_V3.pk2`
+
+Only three mapped application bytes changed from July, all in the date string. The 612 tested LCD paths outside identification matched.
+
+#### 2026-04-15 · `15_04_26_A_V3.pk2`
+
+The CAT menu now offers polling or passive Y-mode for applicable radios. SYSTEM INFO can indicate a Bluetooth accessory. Command 94 can still truncate a binary reply.
+
+#### 2026-06-08 · `08_06_26_A_V3.pk2`
+
+The serial-number reply now preserves embedded zeros. All 65,536 synthetic serial values gave complete frames. The ATU sub-band table matches April.
 
 ### 1.5K-FA
 
-April 2020 A already carries the P5/R5 tables later seen on V3. Compared with July 2019 it changed 29 P0 and 30 RF entries. [April E](APRIL-2020.md) changed 30 and 29 respectively relative to A. At index 0, P0 LOW/MID/MAX went from 56/97/152 to 49/97/185. The cold reduction went from 7 to 4. September and December retained E's P3/R3 but changed the reduction to 20 and P1 from 80/166/230 to 95/175/235. Those two packages share their bytes with their PK2 counterparts.
+#### 2019-02-13 · `13_02_19_B.pk3`
 
-April 2021 B moved to P4/R4 with the 4-count curve. May restored the 20-count curve without changing those tables. September V3 returned to P5/R5 and P1 80/166/235. By January 2024 P1 was 95/175/230 and the newer identity format was accepted. The available 2025 and 2026 PK3 releases retained this combination. No normal September 2022 PK3 is assumed from the separate recovery file.
+The earliest standard 1.5K sample uses P1 codes 80/166/230 with a ten-count cold MAX correction. A simulated drive fault cleared OPERATE at 501 ms with COMBINER either off or on. The SWR input set its fault flag at 101 ms. February also has a separate antenna SWR warning path.
 
-### 1.5K Taurus and 1K Taurus
+#### 2019-07-29 · `29_07_19_A.pk3`
 
-Between May 2024 and March 2025 **58 of 73 defaults changed**. The breakdown is 29 P0, 26 RF, I gain 69 to 108, P1 MID 175 to 195 and V gain 1010 to 995. P0 index 4 changed from 55/100/160 to 61/91/128. T7 holds 110 through input 20 and reaches 120 by 30. It differs from July 2019 PK3 even though both subtract ten at the cold end.
+All 73 mapped calibration fields match February. Drive faults cleared OPERATE at 81 ms with COMBINER off and 201 ms with it on. The SWR flag appeared at 51 ms. After a CI-V `1C 03` report, CPU2 ignored ordinary frequency reports across both inputs in the replay. A fresh boot restored reception. See the [pulse trials and serial replay](PK3-2019.md).
 
-March and April 2025 and June 2026 share P7/R7 and T7. The sole June 2026 PK5 sample also shares those defaults. That does not establish identical PA hardware.
+#### 2020-04-17 · `17_04_20_A.pk3`
+
+Compared with July 2019, 29 P0 and 30 RF entries changed. Revision A already carries the P5/R5 tables seen later on V3. Cold MAX correction fell to seven counts. The drive countdown retained progress through clear intervals of up to 40 simulated ms in the paired test.
+
+#### 2020-04-17 · `17_04_20_E.pk3`
+
+Compared with A, 30 P0 and 29 RF entries changed. P0 index 0 moved from 56/97/152 to 49/97/185. Cold correction fell to four counts. The drive gap timer dropped from 40 to 2, changing how intermittent faults accumulate. See the [A and E comparison](APRIL-2020.md).
+
+#### 2020-09-30 · `30_09_20_D.pk3`
+
+The P3/R3 tables match April E. Cold MAX correction rose to 20 counts and P1 changed from 80/166/230 to 95/175/235. This package shares its bytes with the September PK2.
+
+#### 2020-12-02 · `02_12_20_C.pk3`
+
+The defaults, cold correction and drive timers match September D. This package shares its bytes with the December PK2.
+
+#### 2021-04-09 · `09_04_21_B.pk3`
+
+Ten entries changed in each of the P0 and RF tables, giving P4/R4. Cold correction returned to four counts and the drive timers moved to 100/10.
+
+#### 2021-05-13 · `13_05_21_A.pk3`
+
+Cold correction returned to 20 counts without a change to the 73 calibration defaults. SYSTEM INFO showed an IP line in the emulator.
+
+#### 2021-07-01 · `01_07_21_A.pk3`
+
+CPU2 changed. The tested CAT selection layout, calibration defaults and ATU intervals match May.
+
+#### 2021-09-28 · `28_09_21_A_V3.pk3`
+
+CPU2 changed again. The firmware returned to P5/R5 with P1 codes 80/166/235. Identity 35 reached Standby and the CI-V address editor appeared in the sampled releases.
+
+#### 2021-10-18 · `18_10_21_B_V3.pk3`
+
+CPU1 changed while CPU2, calibration defaults and ATU intervals match September. The P1 MAX selector now distinguishes zero from nonzero.
+
+#### 2024-01-24 · `24_01_24_A_V3.pk3`
+
+P1 changed to 95/175/230. The newer identity format was accepted. The separate recovery utility does not establish a standard September 2022 PK3 release.
+
+#### 2025-07-29 · `29_07_25_A_V3.pk3`
+
+The P0 and RF defaults, P1 codes, cold MAX correction and accepted identity samples match January 2024. The Icom editor still reaches AFh.
+
+#### 2026-06-08 · `08_06_26_A_V3.pk3`
+
+The sampled calibration values match July 2025. Compared with January 2024, applicable radios offer polling or passive operation and the serial reply preserves binary zeros.
+
+### 1.5K-FA Taurus
+
+#### 2024-05-02 · `02_05_24_A_T.pk4`
+
+The earliest Taurus PK4 sample uses P5/R5 and T3. Identity 61 reached Standby and 62 did not. The Icom editor reaches AFh.
+
+#### 2025-03-28 · `28_03_25_A_T.pk4`
+
+Compared with May 2024, **58 of 73 defaults changed**. These include 29 P0 and 26 RF entries, current gain 69 to 108, P1 MID 175 to 195 and voltage gain 1010 to 995. P0 index 4 changed from 55/100/160 to 61/91/128. T7 holds 110 through input 20 and reaches 120 by 30, unlike the July 2019 PK3 curve with the same ten-count cold reduction.
+
+#### 2025-04-29 · `29_04_25_A_T.pk4`
+
+CPU1 now accepted both 61 and 62 in the identity trials. CPU2 was byte-identical to March. Calibration remained P7/R7 with curve T7.
+
+#### 2026-06-08 · `08_06_26_A_T.pk4`
+
+The P7/R7 tables and T7 curve match April 2025. The Icom address ceiling increased from AFh to BFh and the accessory IP display now refreshes immediately. See the [Taurus comparison](TAURUS-DIFF.md).
+
+### 1K Taurus
+
+#### 2026-06-08 · `08_06_26_A_T.pk5`
+
+The only available PK5 sample shares P7/R7 and T7 with the recent 1.5K Taurus builds. This does not establish identical PA hardware. The original non-Taurus 1K is a separate design.
 
 ### 2K-FA
 
-From 2011 to 2016 all 30 independent cells in each table changed. A flat MAX result gave way to a 15-count reduction. In 2017 all 30 RF coefficients changed while P0 stayed fixed. August 2020 A changed all 30 P0 and 28 RF entries. D and June 2026 retained those vectors. The 2016 onward I offset/gain defaults are -2/111 and V gain is 1006.
+#### 2011-05-17 · `17_05_11_A.pk1`
+
+The earliest 2K sample gave a flat MAX result. The thermal comparisons were 73/75/77/70.
+
+#### 2016-03-16 · `16_03_16_A_3s.pk1`
+
+All 30 independent cells in each table changed. MAX now has a 15-count cold reduction. From this revision onward the current offset and gain default to -2 and 111, voltage gain to 1006 and thermal comparisons to 75/77/79/70.
+
+#### 2017-10-11 · `11_10_17_C_3s.pk1`
+
+All 30 independent RF coefficients changed. P0 and the cold MAX correction stayed the same.
+
+#### 2020-08-13 · `13_08_20_A.pk1`
+
+All 30 P0 and 28 RF entries changed, giving P10/R11. The MAX temperature curve matches 2017.
+
+#### 2020-08-13 · `13_08_20_D.pk1`
+
+The independent P0 and RF vectors match revision A. The drive timers remain 1000/500.
+
+#### 2026-06-08 · `08_06_26_A.pk1`
+
+The independent vectors still match August 2020. The two observed RF index-10 differences in RAM fall outside those vectors.
+
+#### EEPROM layout across 2K revisions
 
 The EEPROM stride is ten. Later loaders also read index 10, overlapping the next table and finally the current offset at 0x809B. Those six extra observations are retained in the raw map and excluded from independent comparisons. In all 15 starts on the five later builds, 0x809B changed from FF to FD. The two RF index-10 differences in June 2026 RAM are outside the independent vectors. The write log covers addresses referenced by P0/RF/P1 only, not every EEPROM store. See [calibration inspection](CALIBRATION.md).
 

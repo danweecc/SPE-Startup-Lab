@@ -1,6 +1,6 @@
 # Known SPE firmware packages
 
-[37-build calibration and hardware history](HISTORY-37.md) · [Release-by-release tables](history-timeline.md) · [Field changes](../evidence/history-changes.csv)
+[Revision notes by model and date](HISTORY-37.md#calibration-by-family) · [Release-by-release tables](history-timeline.md) · [Field changes](../evidence/history-changes.csv)
 
 This inventory covers **38 stock application labels** grouped by model and sorted by release date. The 37 bundled labels have 34 distinct package hashes. The locally supplied [February 2019 1.5K-FA package](PK3-2019.md) adds a 35th distinct hash. SPE may have issued other versions. The [original CSV](../evidence/firmware-index-37.csv) records 37 labels and their sources. The [stock supplement](../evidence/stock-only.json) records the user-supplied package and both processor hashes. The [firmware changelog](https://github.com/danweecc/SPE-dash/blob/main/tools/menu-lab/FIRMWARE.md) describes observed differences.
 
