@@ -36,6 +36,8 @@ The harness bypasses update selection. It cannot establish what a resident bootl
 
 ## Replacement firmware and RF exposure
 
+[Follow-up on relay retention, floating RD6 and journal corruption](../reset-retention/README.md)
+
 Only 37 profiles have replacement AUTO firmware. The [keyed fault matrix](active.csv) ran eight cases per profile with held PTT, no RF and clock offsets of −30 and +30 ppm. All 296 ended at 80 ms with bias off, both exciter inhibits asserted and EEPROM unchanged. Only simultaneous warning inputs cleared both transfer commands, after 18.5 ms. CPU1 hang, rail loss or reset left command mask 1. CPU2 equivalents and interrupted SPI left mask 3.
 
 **CPU1 reset remains an unresolved switching hazard in the model.** The [148 driven reset trials](drive.csv) used a 10 W exciter, illustrative 5 ms pickup, 3 ms release and 0.5 ms bounce, with 0.5 ms sampling. Both processors were reset separately with responsive and nonresponsive radios.

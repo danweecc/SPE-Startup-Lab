@@ -13,7 +13,7 @@ class TimedIO:
     Call advance before each slice. Times are external simulation milliseconds.
     UART frames complete at the next slice boundary. No sub-slice IRQ delivery.
     """
-    def __init__(self, chip, start, channel=1, baud=9600, depth=8):
+    def __init__(self, chip, start, channel=1, baud=9600, depth=8, tx_shift=False):
         if channel not in (0, 1) or baud <= 0 or not isfinite(baud) or depth < 1:
             raise ValueError("invalid UART settings")
         if chip.bench_io or chip.rx[channel]:
@@ -27,6 +27,9 @@ class TimedIO:
         self.wire = deque()
         self.frame = 10000 / baud
         self.depth = depth
+        # First queued byte is on the wire until its frame completes.
+        # The optional extra slot models UxTSR separately from the FIFO.
+        self.tx_capacity = depth + int(bool(tx_shift))
         self.overrun = False
         self.lost = self.rejected = 0
         self.busy_until = self.contended_until = start
@@ -78,14 +81,14 @@ class TimedIO:
         reg = k - self.base
         if reg == 16 and read:
             status = (int(bool(self.rx)) | int(self.overrun) << 1 |
-                      int(not self.tx) << 8 | int(len(self.tx) >= self.depth) << 9)
+                      int(not self.tx) << 8 | int(len(self.tx) >= self.tx_capacity) << 9)
             c.c.put(IO + k, status)
             return True
         if reg in (16, 20) and not read:
             if (reg == 20 and value & 2) or (reg == 16 and not value & 2):
                 self.overrun = False
         if reg == 32 and not read:
-            if len(self.tx) >= self.depth:
+            if len(self.tx) >= self.tx_capacity:
                 self.rejected += 1
             else:
                 if not self.tx:
@@ -286,7 +289,7 @@ class Controller:
 class Runtime:
     """Optional Rig-wide timing. No physical devices or installed fuse assumptions."""
     def __init__(self, rig, *, config=(0, 0), baud=9600, channel=1, depth=8,
-                 write_ms=5, word_ms=1, erase_ms=5, software_reset=False):
+                 write_ms=5, word_ms=1, erase_ms=5, software_reset=False, tx_shift=False):
         if len(config) != 2 or any(not isinstance(x, int) or not 0 <= x <= 0xffffffff
                                    or (x >> 16) & 31 > 20 for x in config):
             raise ValueError("supply two DEVCFG1 samples with WDTPS <= 20")
@@ -301,7 +304,7 @@ class Runtime:
         self.software_reset = software_reset
         self.rig, self.config = rig, tuple(config)
         self.write_ms, self.word_ms, self.erase_ms = write_ms, word_ms, erase_ms
-        self.serial = channel, baud, depth
+        self.serial = channel, baud, depth, tx_shift
         self.resets = [0, 0]
         self.ports = [None, None]
         self.flash = [Flash(image) for image in rig.images]

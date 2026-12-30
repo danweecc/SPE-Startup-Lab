@@ -31,6 +31,24 @@ class Integration(unittest.TestCase):
                     self.assertFalse(s.r.m.report()['fault'])
                     s.close()
 
+    def test_inference_rejects_ambiguous_or_blank(self):
+        from auto_board import stock_candidates
+        from flash import digest
+        images = (b'guest1', b'guest2')
+        b = board(7)
+        profiles = {7:b, 8:board(8)}
+        pair = [{'sha':digest(buf)} for buf in images]
+        entries = [{'id':i,'images':pair} for i in (7,8)]
+        with patch('auto_board.catalog',return_value=entries), patch('auto_board.board',side_effect=profiles.get):
+            self.assertEqual(stock_candidates(images,b.fixture()),[b])
+            self.assertFalse(stock_candidates(images,bytes([255])*len(b.fixture())))
+            self.assertFalse(stock_candidates(images[::-1],b.fixture()))
+            with self.assertRaises(ValueError):
+                stock_candidates(images,b.fixture()[:32])
+        with patch('auto_board.stock_candidates',return_value=[b,b]):
+            with self.assertRaises(ValueError):
+                Pair.from_stock(images,b.fixture())
+
     def test_validation(self):
         for i in (-1,37):
             with self.assertRaises(ValueError):board(i)

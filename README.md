@@ -83,6 +83,8 @@ The bars show how many register access combinations found in the stock code appe
 
 The [45-label follow-up](hardware/closure-45/README.md) reproduced **153** further combinations with both processors running, bringing paired coverage to **6,847 / 7,657 (89.4%)**. Isolated guest routines exercised the other 810, including scratch flash and software reset. The [instruction log](hardware/closure-45/resolved.csv) distinguishes the two methods.
 
+The [reset and relay study](hardware/reset-retention/README.md) traces the 2K-FA input and output relays through separate control paths. It covers 45 stock application pairs, 37 AUTO profiles, serial timing, journal corruption and virtual update recovery.
+
 **Coverage measures what the tests exercised.** Even a 100% row can include simplified responses or simulated inputs. The paired workloads skipped flash programming and software reset. Separate [recovery tests](docs/APPLICATION-RECOVERY.md) exercise the simulator’s update model. Physical recovery and analog accuracy remain unverified.
 
 [Full fidelity report](hardware/fidelity/README.md) · [Original coverage gaps](hardware/fidelity/unseen.csv) · [Audit method and limitations](hardware/FIDELITY.md)

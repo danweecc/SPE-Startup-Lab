@@ -14,7 +14,7 @@ from timed_io import TimedIO, RecoveryBench
 
 
 def run(task):
-    i, name, path = task
+    i, name, path, *options = task
     r = configured((i, name, *load(path)), cat=False, tuner=True)
     m, p = r.m, r.p
     m.adc[5] = p.adc[0] = p.adc[8] = 75
@@ -29,8 +29,9 @@ def run(task):
         r.advance(3000)
         if 'CAT NONE' in ' '.join(m.screen()):
             r.advance(9000)
-    a = TimedIO(m, r.time)
-    b = TimedIO(p, r.time)
+    uart = dict(depth=4, tx_shift=True) if options and options[0] else {}
+    a = TimedIO(m, r.time, **uart)
+    b = TimedIO(p, r.time, **uart)
     before = len(m.tx[1])
     a.send(b'\x55' * 5 + bytes([1, 128, 128]))
     ic = p.c.get(IO + 0x2800)
@@ -114,13 +115,14 @@ if __name__ == '__main__':
     ap.add_argument('out', type=Path)
     ap.add_argument('--library', type=Path, action='append', default=[])
     ap.add_argument('--workers', type=int, default=4)
+    ap.add_argument('--mx-uart', action='store_true', help='Four FIFO slots plus TX shift register')
     ap.add_argument('--ids', type=int, nargs='+')
     args = ap.parse_args()
     if not __debug__:
         ap.error('Enable assertions')
     os.environ['SPE_FAST'] = 'native'
     os.environ.pop('SPE_LCD_HZ', None)
-    jobs = [(r['id'], r['name'], resolve(r, [ROOT/'firmware', *args.library]))
+    jobs = [(r['id'], r['name'], resolve(r, [ROOT/'firmware', *args.library]), args.mx_uart)
             for r in stock_catalog() if not args.ids or r['id'] in args.ids]
     with ProcessPoolExecutor(args.workers) as pool:
         rows = list(pool.map(run, jobs))

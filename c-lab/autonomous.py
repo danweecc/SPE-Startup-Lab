@@ -7,7 +7,17 @@ from lab import IO
 
 
 class Pair:
-    def __init__(self,i,page_test=False,*,journal=False,restart=None,seeds=None,cat_power=False,radio_modes=(0,0),cold=False,store=None,graphics=False,dark=False,clocks=None,events=False,rf_pickup=False,images=None,raw_bridge=False):
+    @classmethod
+    def from_stock(cls, applications, eeprom):
+        """Infer a virtual profile for an offline read-only cold boot."""
+        from auto_board import stock_candidates
+        snapshot = bytes(eeprom)
+        choices = stock_candidates(applications, snapshot)
+        if len(choices) != 1:
+            raise ValueError("No unique AUTO profile for this stock pair and identity")
+        return cls(choices[0].index, cold=True, readonly_image=snapshot)
+
+    def __init__(self,i,page_test=False,*,journal=False,restart=None,seeds=None,cat_power=False,radio_modes=(0,0),cold=False,store=None,graphics=False,dark=False,clocks=None,events=False,rf_pickup=False,images=None,raw_bridge=False,readonly_image=None):
         from oscillator import domains
         self.clocks=domains(clocks) if clocks is not None else None
         self.supply_mv=[3300,3300]
@@ -24,6 +34,11 @@ class Pair:
         if store and store.identity[1]!=i: raise ValueError("Wrong profile")
         self.profile=board(i)
         self.base=self.profile.fixture()
+        if readonly_image is not None:
+            if (journal or page_test or store or restart is not None or
+                    len(readonly_image) != len(self.base)):
+                raise ValueError("Read-only image requires a complete, isolated EEPROM")
+            self.base = bytes(readonly_image)
         if journal:
             assert not page_test
             if restart is None:

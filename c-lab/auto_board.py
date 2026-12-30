@@ -107,3 +107,20 @@ def board(i):
                  family(item['images'][0]['sha']),int(admission['limit']),default,revisions,path,direction,fan,
                  'RG1:0' if big else 'P1',selectors,levels,seen('adc','1'),seen('adc','2'),
                  both('expander'),both('gpio'))
+
+
+def stock_candidates(images, eeprom):
+    """Known stock pair plus EEPROM, without interpreting the filename as hardware."""
+    from flash import digest
+    if len(images) != 2 or len(eeprom) != SIZE:
+        raise ValueError("Expected two stock applications and a complete virtual EEPROM")
+    key = tuple(digest(buf) for buf in images)
+    candidates = []
+    for row in catalog():
+        if tuple(x['sha'] for x in row['images']) != key:
+            continue
+        b = board(row['id'])
+        identity = eeprom[b.identity_address]
+        if identity != 255 and any(identity == v[0] for v in b.revisions):
+            candidates.append(b)
+    return candidates
