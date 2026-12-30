@@ -1,0 +1,5 @@
+id,identity,cpu,writes,registers,different_positions,first_zero_based,changed_register_streams
+6,62,1,139932,66,0,,
+6,62,2,56625,57,0,,
+25,100,1,139932,66,37,27450,
+25,100,2,56625,57,0,,

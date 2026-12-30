@@ -96,6 +96,8 @@ For the June 2026 1K Taurus (`08_06_26_A_T.pk5`), use the same-date 1.5K Taurus 
 
 ### How close are the two Taurus programs?
 
+The [paired controller audit](TAURUS-BOARD.md) compares register writes, CPU1 direct calls, CPU2 binaries, GPIO activity and eight identity trials.
+
 Filter [I/O coverage](io-coverage.csv) to June 2026 stock rows with a nonempty `stock_phases` field. Group by CPU, resource type and resource, including the recorded level. Both Taurus packages give the same 724 distinct combinations. Splitting the phase list also gives identical sets of 2,280 combinations including phase. These are coverage counts across boot, antenna, CAT, operate, PTT, release and drive trip. They do not count physical wires or compare event order and timing.
 
 The separate [GPIO sweep](gpio-activity.csv) distinguishes the models. CPU1 RA6 changed level in the 1.5K Taurus power sweep and stayed low on the 1K Taurus. Preserve that distinction when testing power selection. The [board tests](board-builds.csv) also show matching OC2 responses and band codes in the selected cases. No physical Taurus schematic or bench validation was used for these assignments.
