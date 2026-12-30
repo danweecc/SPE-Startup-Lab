@@ -90,9 +90,23 @@ static void meters(const u32 *v,u32 warning) {
   u32 ratio=v[SWR_ANT];
   text(3,16,"WATTS");
   bar(14,v[WATTS],max);
+  /* Use the existing six-dot font in the gap between meter tracks.
+   * Labels follow the bypass range as well as all four PA ratings. */
+  if (y-24 < 7) {
+    text(39,24,"0");
+    text(93,24,max==100?"50":max==1000?"500":max==1300?"650":
+         max==1500?"750":"1000");
+    text(141,24,max==100?"100":max==1000?"1000":max==1300?"1300":
+         max==1500?"1500":"2000");
+  }
   number(166,10,v[WATTS],4,0,3);
   text(3,38,"SWR");
   bar(36,ratio>100?ratio-100:0,200);
+  if (y-46 < 7) {
+    text(39,46,"1.0");
+    text(93,46,"2.0");
+    text(147,46,"3.0");
+  }
   if (!v[WATTS] || !ratio) text(195,38,"--.--");
   else if (ratio>999) text(192,38,">9.99");
   else number(176,32,ratio,3,2,3);

@@ -2,11 +2,7 @@
 
 [Quick start](../README.md) · [Research guide](README.md) · [Batch setup](../experiments/README.md)
 
-## Unreleased
-
-- Added seven local [early 2K-FA revisions](../hardware/early-2k/README.md), including the different ATU activation order, calibration defaults, EEPROM layout and March 2013 band table. Existing profile numbers stay fixed.
-- Repeated the [fidelity audit](../hardware/FIDELITY.md) with 45 stock labels and 37 AUTO profiles. Earlier studies retain their original cohorts.
-- Updated the [AUTO development source](../hardware/auto-45/README.md) with conservative detector admission, a bounded 6 m search, explicit no-match handling and verified full virtual EEPROM rollback. The bundled binary remains v0.26.0.
+[Latest changes](#change-history)
 
 Earlier release notes refer to their original ZIP layouts. In this checkout prepare the batch environment before running experiment or test commands.
 
@@ -171,6 +167,16 @@ Run both PIC32 applications on a virtual board, watch SPI2 and LCD activity and 
 [Real-time execution and deterministic replay](REALTIME.md) covers the new C peripheral callbacks, panel 1Ã— mode, headless recording, virtual RF and ATU stress test and reference comparisons. Rebuild the optional helper before using this checkout. The v0.16.0 release uses the earlier tracker.
 
 ## Change history
+
+### 0.27.0 - Browser setup, AUTO meters and reset supervision
+
+- Added seven local [early 2K-FA revisions](../hardware/early-2k/README.md), including the different ATU activation order, calibration defaults, EEPROM layout and March 2013 band table. Existing profile numbers stay fixed.
+- Repeated the [fidelity audit](../hardware/FIDELITY.md) with 45 stock labels and 37 AUTO profiles. Earlier studies retain their original cohorts.
+- Updated the [AUTO development source](../hardware/auto-45/README.md) with conservative detector admission, a bounded 6 m search, explicit no-match handling and verified full virtual EEPROM rollback. The ZIP now includes the updated AUTO pair.
+- Grouped stock packages by model and revision date, shortened the browser guide and flagged mixed AUTO versions. Added [screenshots and an operating checklist](WEB-LAB.md#first-session).
+- Added model-dependent power and SWR scale labels to both the physical LCD simulation and the independent vector view.
+- Added [sequenced transmit permission expiry](../hardware/release-expiry/README.md), [early latch initialization](../hardware/reset-inputs/README.md), EEPROM identity checks for read-only boot and opt-in coil and peripheral timing models.
+- Traced [all 963 outstanding register combinations](../hardware/closure-45/README.md). 153 ran with both processors and 810 in isolated routines. Read the [AUTO feature audit](AUTO-STATUS.md) for remaining gaps.
 
 ### 0.26.0 - 40 m tuning and EFHW comparisons
 

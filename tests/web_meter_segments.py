@@ -22,7 +22,11 @@ if __name__=="__main__":
             assert page.is_disabled("#model") and not page.is_visible("#applyBoard")
             with page.expect_file_chooser():
                 page.click("#upload")
-            assert page.locator("#library option").count()==39
+            assert page.locator("#library option").count()==page.evaluate("packages.length")+2
+            assert page.locator("#library optgroup").count()==5
+            page.click("#help")
+            assert page.is_visible("#guide ol")
+            page.click("#close")
             page.select_option("#library","-1000")
             page.wait_for_selector('[data-key="0"]:enabled')
             assert page.evaluate("last.auto && !last.live && last.family===2")
@@ -37,6 +41,9 @@ if __name__=="__main__":
                 state=page.evaluate("({lcd:last.lcd,v:last.operating})")
                 data=base64.b64decode(state["lcd"])
                 v=state["v"]
+                for row in (24,46):
+                    for x in (39,93,147):
+                        assert any(any(data[y*240+x:y*240+x+6]) for y in range(row,row+7))
                 for top,value,limit in [(14,v["watts"],1300),(36,v["swrAnt"]-100,200)]:
                     filled=min(14,(14*value+limit//2)//limit)
                     for row in range(9):
@@ -49,7 +56,12 @@ if __name__=="__main__":
             step(6)
             page.fill("#freq","14.200")
             page.click("#transmit")
-            step(3)
+            # The signal changes band before TX. Wait for the physical
+            # LCD page flip as well as the telemetry, bounded to 1.5 s.
+            for _ in range(6):
+                step(1)
+                if page.evaluate("last.operating.mode===3 && atob(last.lcd).charCodeAt(14*240+40)>0"):
+                    break
             bars()
             assert page.evaluate("last.operating.mode===3&&last.operating.watts>5")
             page.select_option("#lcdView","vector")

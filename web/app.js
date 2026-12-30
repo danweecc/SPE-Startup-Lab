@@ -455,8 +455,22 @@ function render(s){
 function options(){
   $("library").replaceChildren(...files.map((f,i)=>new Option(f.name,i)));
   if(bundle)$("library").add(new Option("Experimental AUTO \u00b7 "+bundle.replaceAll("_","."),AUTO_PAIR));
-  packages.forEach((name,i)=>$("library").add(new Option(models[+name.slice(-1)]+" · "+name,-2-i)));
-  if(current===-1)$("library").add(new Option(last?(last.auto?"AUTO replacement":"Custom stock pair"):"Choose a .pk1 – .pk5 package",-1),0);
+  // Preserve the server indexes for loading. Sort only the visible choices.
+  const dateKey=name=>name.replace(/^(\d\d)_?(\d\d)_?(\d\d)/,"$3$2$1");
+  const groups=new Map();
+  packages.forEach((name,i)=>{
+    const model=models[+name.slice(-1)];
+    if(!groups.has(model))groups.set(model,[]);
+    groups.get(model).push({name,i});
+  });
+  for(const [model,items] of groups){
+    const group=document.createElement("optgroup");
+    group.label=model+" · "+items.length+" stock";
+    items.sort((a,b)=>dateKey(b.name).localeCompare(dateKey(a.name)));
+    for(const {name,i} of items)group.append(new Option(model+" · "+name,-2-i));
+    $("library").append(group);
+  }
+  if(current===-1)$("library").prepend(new Option(last?(last.auto?"AUTO replacement":"Custom stock pair"):"Choose stock firmware or AUTO…",-1));
   $("library").value=current;
 
   $("library").disabled=files.length+packages.length+Number(!!bundle)<(current===-1?1:2);
@@ -664,7 +678,10 @@ options();render(null);
 queue(async()=>{
   const info=await request({op:"catalog"});
   models=info.models;
-  for(const v of info.versions)$("version").add(new Option(v,v));
+  for(const v of info.versions){
+    const label=v==="current"?"Local development build":v.replace(/^v(\d+)_(\d+)_(\d+)$/,"v$1.$2.$3");
+    $("version").add(new Option(label+(v===info.experimental?" · bundled":""),v));
+  }
   for(const n of info.builds)$("profile").add(new Option(n,n));
   models.forEach((name,i)=>{
     if(!i)return;
@@ -684,6 +701,6 @@ queue(async()=>{
   if(!info.packages||typeof panelAudio==="undefined"||typeof instruments==="undefined"){
     $("target").disabled=$("sound").disabled=true;
     notice("Older server detected. Open the updated Start-Web session for sound, target selection and instruments.",true);
-  }else if(packages.length)notice(packages.length+" verified local packages. Select firmware to start. Uncheck Auto-match to choose the amplifier.");
+  }else if(packages.length)notice("Choose one of "+packages.length+" stock packages or Experimental AUTO, then press ON.");
   poll();
 });

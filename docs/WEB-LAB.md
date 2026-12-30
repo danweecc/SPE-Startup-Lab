@@ -1,6 +1,6 @@
 # Browser front panel
 
-**Additional stock firmware in the source checkout.** Extract the [early 2K-FA packages](../hardware/early-2k/README.md) locally. Choose **Firmware → Open file…** and select an individual PK1, then press **ON**. IDs 38 to 44 run both stock processors. Use an existing AUTO profile for replacement testing.
+**Additional stock firmware.** Extract the [early 2K-FA packages](../hardware/early-2k/README.md) locally. Choose **Firmware → Open file…** and select an individual PK1, then press **ON**. IDs 38 to 44 run both stock processors. Use an existing AUTO profile for replacement testing.
 
 Run the same two virtual processors from a browser on Windows, macOS or Linux. A Python server runs the firmware. The browser draws the LCD, sends controls and plots simulated output. No USB adapter, physical amplifier or serial port is used.
 
@@ -12,7 +12,13 @@ Run the same two virtual processors from a browser on Windows, macOS or Linux. A
 
 [Start the local server](#start-locally), then select **Experimental AUTO** and press **ON**. For the example below, keep **Smooth LCD**, set 14.200 MHz, press **OP** and let the virtual supply settle. Use **Transmit** with the default virtual 50 ohm load. Read output and SWR, then choose **Release**. Both the simulated PTT and RF stop while the checkboxes retain the next test configuration.
 
-![AUTO with a virtual 5 W drive, power and SWR bars and the compact signal generator](images/bench-auto.png)
+![AUTO with a virtual 5 W drive, power and SWR bars and the compact signal generator](images/web-027.png)
+
+The Firmware list groups stock packages by amplifier and puts newer dates first. Use **Open file…** for another supported package. The Firmware manager is optional. Stage both AUTO processors from the same version for normal operation. A mixed pair can lose transmit permission because older CPU1 builds renew it less often.
+
+![The same AUTO board with the independent vector meters](images/vector-027.png)
+
+The labels below the power bar follow the board rating, or 100 W in bypass. The antenna SWR scale runs from 1.0 to 3.0. The numeric readout can exceed the bar range. **Smooth LCD** follows the guest display. **Vector AUTO** uses telemetry, so its reading can change before the LCD redraw finishes. Press **DISP** on the panel to change the guest layout.
 
 ### Vector layouts
 
@@ -72,7 +78,7 @@ Fresh synthetic boards start at backlight 16 and the firmware-specific contrast 
 
 ## Experimental firmware
 
-Choose **Experimental AUTO · v0.26.0** in **Firmware**, then press **ON**. This loads the bundled graphical CPU1 and radio CPU2 together. No compiler or local build is required. AUTO uses the June 2026 profile for the selected model. Uncheck **Auto-match** to pick another model. Selecting a different firmware or applying a new model replaces the virtual EEPROM. Use Firmware manager for a specific historical profile, the text guest or independent CPU selection.
+Choose **Experimental AUTO · v0.27.0** in **Firmware**, then press **ON**. This loads the bundled graphical CPU1 and radio CPU2 together. No compiler or local build is required. AUTO uses the June 2026 profile for the selected model. Uncheck **Auto-match** to pick another model. Selecting a different firmware or applying a new model replaces the virtual EEPROM. Use Firmware manager for a specific historical profile, the text guest or independent CPU selection.
 
 ![AUTO with Vector view in operate](images/experimental.png)
 
@@ -328,7 +334,7 @@ Two replacements use the private paired protocol. With one replacement the stock
 
 ### Build the replacement pair
 
-The current source bundle is **v0_26_0**. Firmware manager also offers **v0_25_0** and **v0_24_0**. To compare 40 m tuning, use the same profile, fresh EEPROM and EFHW load at 7.140 MHz with external RF and PTT released. Press **TUNE** in standby. Compare the settled SWR and elapsed simulated time. Open `hardware/efhw-search/index.html` locally for [reference results](../hardware/efhw-search/README.md).  To develop a new pair, install the root requirements, then run the following from the repository root. Select **current** in Firmware manager to stage your local builds. The first build makes the text variant and the second makes the graphical variant. Both build the radio processor.
+The current source bundle is **v0_27_0**. Firmware manager also offers **v0_26_0**, **v0_25_0** and **v0_24_0**. To compare 40 m tuning, use the same profile, fresh EEPROM and EFHW load at 7.140 MHz with external RF and PTT released. Press **TUNE** in standby. Compare the settled SWR and elapsed simulated time. Open `hardware/efhw-search/index.html` locally for [reference results](../hardware/efhw-search/README.md).  To develop a new pair, install the root requirements, then run the following from the repository root. Select **current** in Firmware manager to stage your local builds. The first build makes the text variant and the second makes the graphical variant. Both build the radio processor.
 
 ~~~sh
 cd c-lab

@@ -12,6 +12,10 @@ function showSlots(result){
   const mismatch=both&&!mixed&&!staged[0].auto&&staged[0].name.slice(-1)!==staged[1].name.slice(-1);
   $("program").disabled=!both||mismatch;
   $("profile").disabled=mixed||!staged.some(x=>x.auto);
+  if(both&&!mixed&&staged[0].auto&&staged[0].version!==staged[1].version){
+    $("flash").textContent="Different AUTO versions. For reliable transmit timing, stage both CPUs from the same build.";
+    return;
+  }
   if(both&&!mixed&&!mismatch&&!staged[0].auto&&staged[0].name!==staged[1].name){
     $("flash").textContent="Experimental pair · CPU1 wiring profile · Compatibility unverified";
     return;

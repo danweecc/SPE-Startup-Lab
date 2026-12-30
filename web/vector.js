@@ -95,8 +95,12 @@ function vectorPanel(canvas,s,enabled,negative,layout="modern"){
       }
       text(938,y+2,value,44,color,700,"end",231);
     }
-    bar(112,v.mode===9?"BYPASS":"POWER",num(v.watts)+" W",v.watts/max,accent);
-    bar(175,"ANT SWR",num(v.swrAnt,100,2),(v.swrAnt-100)/200,rfWarning||v.swrAnt>200?warn:accent);
+    bar(104,v.mode===9?"BYPASS":"POWER",num(v.watts)+" W",v.watts/max,accent);
+    bar(166,"ANT SWR",num(v.swrAnt,100,2),(v.swrAnt-100)/200,rfWarning||v.swrAnt>200?warn:accent);
+    for(const [i,anchor] of ["start","middle","end"].entries()){
+      text(187+i*248,125,String(i*max/2),17,muted,600,anchor);
+      text(187+i*248,188,(1+i).toFixed(1),17,muted,600,anchor);
+    }
     rect(20,196,920,2,rule);
     text(22,235,rfWarning?"PA OFF  /  RELEASE RF":freq+" MHz",30,rfWarning?warn:ink,650,"start",360);
     text(406,235,"ATU SWR  "+num(v.swrAtu,100,2),26,muted);

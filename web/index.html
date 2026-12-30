@@ -191,9 +191,17 @@
 </section>
 <footer>Simulation only · No connection to a physical amplifier · Uploaded images stay in the simulator session</footer>
 </main>
-<dialog id="guide"><button id="close">Close</button><h2>Testing a firmware image</h2>
-<p>Select a package under <b>Firmware</b> to load it immediately. Use <b>Open file…</b> or drop one or more original packages onto this page. The simulator checks the file digest, detects the amplifier and installs both processor images in virtual flash. Use the firmware selector to switch between loaded images. Open Firmware manager to stage CPU1 and CPU2 separately. Stock halves must share a model. Pair one original processor with one AUTO processor for receive-only SPI tests. Inspect messages in Signal path. AUTO LCD and AUTO radio run the locally built replacement pair with the selected board profile. An interrupted install leaves the active pair untouched.</p>
-<p>Press ON after loading and wait for Standby. Auto-match selects the hardware from the package. Uncheck Auto-match to choose a board. Apply hardware appears only for a different model and creates a fresh virtual EEPROM after confirmation. ON restarts both processors with the current virtual EEPROM. Restart also clears the signal settings. Switching images starts a fresh synthetic EEPROM. Long press holds a contact for 3.5 simulated seconds.</p>
+<dialog id="guide"><button id="close">Close</button><h2>Start a virtual amplifier</h2>
+<ol>
+<li>Choose a stock package or <b>Experimental AUTO</b> under <b>Firmware</b>. The board loads powered off.</li>
+<li>Press <b>ON</b> on the panel. Wait for standby, then press <b>OP</b> to enter operate mode.</li>
+<li>Try the default matched load. Click <b>Transmit</b>, watch the meters, then click <b>Release</b>.</li>
+<li>Hold <b>OFF</b> for a second to shut down. Keep this tab open to retain your session.</li>
+</ol>
+<p><b>Switching firmware creates a new virtual EEPROM.</b> Save a stock board under State &amp; EEPROM before changing images. Changing a hardware target also starts fresh.</p>
+<details><summary>Other images and advanced tests</summary>
+<p>Use <b>Open file…</b> for another recognised package. A remote server receives your selected files. Use only a server you trust. Clear <b>Auto-match</b> to test a different hardware model.</p>
+<p>Use Firmware manager for individual CPUs. Match both AUTO versions for normal use. Stock with AUTO runs in receive-only SPI monitor mode.</p></details>
 <p>Set the frequency, drive and antenna impedance or load a NanoVNA S1P sweep for an antenna. Transmit applies the selected RF drive and PTT options. Release stops both signals and retains the selections. Input and antenna must match the amplifier selection. The output model uses estimated saturation levels for each PA power setting. ALC uses the simulated P0 and cable selection. The delay models exciter response after key-down. It is not a physical power prediction.</p>
 <p>Each tab uses a private session. Time advances as the browser polls. Closing the tab stops polling. Unload discards your current virtual board and the browser file list. A remote server receives the selected files. Use only a server you trust.</p>
 <details><summary>Recognised packages</summary><ul id="supported"></ul></details>
