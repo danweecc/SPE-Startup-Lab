@@ -31,6 +31,8 @@ if __name__=="__main__":
             name="08_06_26_A_V3.pk2"
             if "--stock" in sys.argv:
                 page.select_option("#library",label="1.3K-FA · "+name)
+            elif "--current" not in sys.argv:
+                page.select_option("#library","-1000")
             else:
                 page.click("#manager summary")
                 page.click("[data-guest='1graphic']")

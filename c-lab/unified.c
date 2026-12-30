@@ -19,6 +19,38 @@ static void pot(u32 n, u32 byte) {
   *(volatile u32 *)0xbf805820u = ((17 + n) << 8) | byte;
   gpio(6, 4096, 1);
 }
+#if AUTONOMOUS
+/* Virtual AUTO only. ALC may move down during normal TX. CAT changes
+ * use the existing verified, unkeyed CPU2 transaction service. */
+static u32 sent;
+static struct {
+  u32 scope, next, code, reduction, valid;
+} fold;
+
+static u32 drive_scope(void) {
+  return 1 + status.band + 16 * sim_read(118) + 64 * (sim_read(41)&1);
+}
+
+u32 feedback_target(u32 request) {
+  if (!fold.valid || fold.scope!=drive_scope() || request<=5) return request;
+  return request>5+fold.reduction ? request-fold.reduction : 5;
+}
+
+static void drive_feedback(void) {
+  if (!fold.valid || fold.scope!=drive_scope() || !sim_read(992) ||
+      sim_read(988)!=1+(sim_read(41)&1) || !adc(2) || !adc(4) ||
+      (int)(status.ms-fold.next)<0) return;
+  u32 current=adc(7);
+  if (over_current() || current<(centered_current()?932u:500u)) return;
+  fold.next=status.ms+10;
+  if (fold.reduction<50) fold.reduction+=2;
+  if (fold.code) {
+    fold.code=fold.code>4 ? fold.code-4 : 0;
+    pot(0,fold.code);
+    sent=fold.code+1;
+  }
+}
+#endif
 enum drive_path { NORMAL_DRIVE, AUTOMATIC_DRIVE, MANUAL_DRIVE };
 static void select_supply(u32 id, u32 level, enum drive_path path) {
   static const u8 codes[][3] = {
@@ -31,7 +63,10 @@ static void select_supply(u32 id, u32 level, enum drive_path path) {
   static const u8 correction[][3][36] = {
 #include "build/p0_temp.inc"
   };
-  static u32 selected, last_drive, base, trim, sent;
+  static u32 selected, last_drive, base, trim;
+#if !AUTONOMOUS
+  static u32 sent;
+#endif
   // Diagnostic preview only. A service visit must never change the live
   // output or the warranty marker in the replacement pair.
   sim_out(1022, 0);
@@ -68,6 +103,23 @@ static void select_supply(u32 id, u32 level, enum drive_path path) {
     }
     if (literal) value = 140;
     else if (path == AUTOMATIC_DRIVE) value = base;
+#if AUTONOMOUS
+    if (path==NORMAL_DRIVE) {
+      u32 scope=drive_scope();
+      if (!fold.valid || fold.scope!=scope) {
+        fold.scope=scope;
+        fold.code=value;
+        fold.reduction=0;
+        fold.next=status.ms;
+        fold.valid=1;
+      } else if (!fold.reduction || value<fold.code) {
+        fold.code=value;
+      }
+      value=fold.code;
+    } else {
+      fold.valid=0;
+    }
+#endif
     if (sent != value + 1) {
       pot(0, value);
       sent = value + 1;
@@ -676,6 +728,8 @@ void combined(u32 tick) {
   /* A pending reduction takes precedence over PWR and remote increases.
    * Faults and shutdown have already taken priority above. */
   if (operate && !active && tick) {
+    if (mode==U_TX && input && !blocked && !checks && !derate_reason &&
+        !sim_read(116) && !protection_pending()) drive_feedback();
     u32 cause=reduce_for(sim_read(50),sim_read(118),status.ms,adc(2),adc(5),
                          mode==U_TX && input && !blocked);
     if (cause && !derate_reason) {

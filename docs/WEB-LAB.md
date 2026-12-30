@@ -4,6 +4,12 @@ Run the same two virtual processors from a browser on Windows, macOS or Linux. A
 
 ![Browser showing the stock 1.3K-FA standby screen and RF bench](images/web-lab.png)
 
+## First session
+
+[Start the local server](#start-locally), then select **Experimental AUTO** and press **ON**. For the example below, choose **Vector** under LCD view, press **OP** and let the virtual supply settle. Use **Transmit** with the default virtual 50 ohm load. Read output and SWR, then choose **Release**. Both the simulated PTT and RF stop while the checkboxes retain the next test configuration.
+
+![AUTO with a virtual 5 W drive, power and SWR bars and the compact signal generator](images/bench-auto.png)
+
 ## Resume a local stock board
 
 1. Release RF, both PTTs and panel keys. Pause for an exact stopping point.
@@ -15,6 +21,10 @@ This preserves both processors, RAM, peripherals, LCD, virtual EEPROM, compariso
 For AUTO, mixed pairs, isolated workers and proxy sessions, use **Export current** to keep the virtual EEPROM. **Import snapshot** sets a comparison baseline. **Restore & reboot** applies it to a compatible board. Export before changing firmware if you want a separate copy.
 
 ## Cooling and fan speeds
+
+![Hardware tab showing supply, fault bits, ADC codes and model controls](images/bench-monitor.png)
+
+Release PTT and RF. Under **Hardware**, choose **Output and voltage**, **Junction + heatsink** and **Apply model**. Leave **AUTO test source** unchecked to study feedback from the firmware alone. Enable the simulated ALC cable to let the exciter respond. Compare drive with delivered input, P0, current and the fault history. An open ALC cable can still result in a trip. [Read the test conditions and per-model results](../hardware/CURRENT-FEEDBACK.md). The virtual temperatures depend on the selected model and airflow.
 
 [Compare continuous carriers and thermal trips](../hardware/CARRIER-THERMAL.md) or open the [interactive traces](../hardware/carrier-view.html) locally.
 
@@ -34,7 +44,7 @@ Fresh synthetic boards start at backlight 16 and the firmware-specific contrast 
 
 ## Experimental firmware
 
-Choose **Experimental AUTO · v0.21.3** in **Firmware**, then press **ON**. This loads the bundled graphical CPU1 and radio CPU2 together. No compiler or local build is required. AUTO uses the June 2026 profile for the selected model. Uncheck **Auto-match** to pick another model. Selecting a different firmware or applying a new model replaces the virtual EEPROM. Use Firmware manager for a specific historical profile, the text guest or independent CPU selection.
+Choose **Experimental AUTO · v0.22.0** in **Firmware**, then press **ON**. This loads the bundled graphical CPU1 and radio CPU2 together. No compiler or local build is required. AUTO uses the June 2026 profile for the selected model. Uncheck **Auto-match** to pick another model. Selecting a different firmware or applying a new model replaces the virtual EEPROM. Use Firmware manager for a specific historical profile, the text guest or independent CPU selection.
 
 ![AUTO with Vector view in operate](images/experimental.png)
 
@@ -188,6 +198,19 @@ Run `python tests/vector_matrix.py` after building both AUTO variants. For optio
 
 The figure beside the simulation clock divides elapsed simulated time by elapsed browser time over a rolling three-second window. At 0.50×, one simulated second takes about two wall-clock seconds. This includes simulator, browser and transport delays. Pause, restart and backgrounding reset the window. Manual steps do not count.
 
+### Measure your computer
+
+See [PC recommendations and results](../README.md#pc-requirements-and-speed). Use the same native helper, one visible foreground tab and an idle machine for comparisons. The optional automated check requires Playwright and Chromium.
+
+~~~sh
+python -m pip install playwright
+python -m playwright install chromium
+python tests/web_realtime.py --stock
+python tests/web_realtime.py
+~~~
+
+The test starts a local server, uses a 1440 by 1024 Chromium viewport and samples six seconds per stage. The second command for the simulator selects the bundled AUTO pair. Use `--current` for local development builds. On Windows with Python 3.12.9 and a Ryzen 7 9700X, stock advanced 5,937 and 5,969 simulated milliseconds in 6,007 and 6,009 ms. AUTO advanced 5,185 and 4,760 in 6,015 and 6,012 ms. The Vector view after release measured 0.82x. These samples cover standby and simulated 5 W pass-through. Tuning, amplified TX, multiple tabs and slower Python-only runs can have different costs.
+
 ### AUTO execution profile
 
 The [browser speed test](../tests/web_realtime.py) samples six seconds in Chromium with one visible board, a 7.140 MHz carrier, 50 Ω and the June 2026 1.3K-FA profile. One run on the development PC gave the following ratios. Times include browser polling and the isolated worker. Other machines and workloads will differ.
@@ -219,6 +242,10 @@ Load a 50 Ω Touchstone S11 sweep for each desired antenna using **Load .s1p**. 
 
 ## Independent CPU images
 
+![Firmware manager with graphical CPU1 and AUTO radio CPU2 staged](images/bench-manager.png)
+
+Check the selected profile and both image names before choosing **Program**. Save any important state first. The interruption controls affect only virtual flash.
+
 ![Graphical AUTO replacement firmware and separate CPU slots in the browser](images/web-manager.png)
 
 Open **Firmware manager**. The summary identifies the running applications. Each slot shows the staged application name, page count and SHA-256 of its application bytes. The digest excludes package framing, ELF metadata and the simulator's per-boot identity and session fields. Staging has no effect on the live board. **Revert staging** puts the running selections back into both slots.
@@ -238,7 +265,7 @@ Two replacements use the private paired protocol. With one replacement the stock
 
 ### Build the replacement pair
 
-The bundled version is **v0_21_3**. To develop a new pair, install the root requirements, then run the following from the repository root. Select **current** in Firmware manager to stage your local builds. The first build makes the text variant and the second makes the graphical variant. Both build the radio processor.
+The bundled version is **v0_22_0**. To develop a new pair, install the root requirements, then run the following from the repository root. Select **current** in Firmware manager to stage your local builds. The first build makes the text variant and the second makes the graphical variant. Both build the radio processor.
 
 ~~~sh
 cd c-lab

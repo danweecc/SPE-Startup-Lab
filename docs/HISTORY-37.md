@@ -2,6 +2,26 @@
 
 [Chronological table for every package](history-timeline.md) | [632 individual changes and additions](../evidence/history-changes.csv) | [Inventory and hashes](../evidence/firmware-index-37.csv)
 
+## Thermal derating by revision
+
+[All 37 packages in date order by family](../evidence/thermal-history.csv) match the earlier guard survey for the trip byte. Values are internal comparisons in the order MID cap / LOW cap / trip / clear. They can differ from the displayed temperature through sampling, thresholds and sensor lag.
+
+| Family | Available dates | Comparison values |
+|---|---|---|
+| 2K | 2011, then 2016 onward | 73/75/77/70, then 75/77/79/70 |
+| 1.3K | 2015 and 2018 | 75/77/79/70 |
+| 1.3K | Sep 2020 to Mar 2021 | 105/106/107/100 |
+| 1.3K | Nov 2021 B and C | 88/89/90/85 |
+| 1.3K | Sep 2022 onward | 75/76/77/72 |
+| 1.5K | Jul 2019 to Jul 2021 | 105/106/107/100 |
+| 1.5K | Sep and Oct 2021 | 88/89/90/85 |
+| 1.5K | Jan 2024 onward | 75/76/77/72 |
+| Taurus | All available | 75/76/77/72 |
+
+The 1K Taurus has only two user power levels. The gap in standard 1.5K coverage prevents dating the last transition to 2022. The package dates establish the observed changes, while SPE's rationale remains unknown.
+
+In the [matched 1.3K MID simulations](../hardware/CURRENT-COOLING.md) September 2020 D stayed at MID and approached 90.61 C. November 2021 B and C reached LOW at 154 s. September 2022 A reached LOW at 68 s. The later Taurus revisions also add [current-qualified mismatch flags](../hardware/CURRENT-FEEDBACK.md#taurus-current-sensor-and-antenna-mismatch).
+
 **The firmware release predicts which fallback tables are available. The hardware identity alone does not.** In particular, the 1.5K Taurus acquired a different calibration set while it still accepted only the first simulated series. A month later it accepted series 2 with the same tables. A restore tool should keep calibration separate from user settings, preserve the receiving unit's original bytes and keep a backup tied to the individual amplifier and exact firmware.
 
 These are offline measurements of 37 labels (34 distinct package hashes). The PK5 is the 1K Taurus. The older 1K-FA is outside this study. No physical amplifier or update tool was used. An accepted simulated identity does not establish hardware compatibility. These numbers are unsuitable as factory calibration, RF limits or operating instructions.

@@ -15,7 +15,7 @@ struct power_session {
       sent;
 #if AUTONOMOUS
   u32 enabled, verify, expected, changed, observed;
-  u32 offer, ack, permission, recovery;
+  u32 offer, ack, permission, recovery, recheck, keyed_at;
 #endif
 };
 static struct power_session power[2];
@@ -218,7 +218,7 @@ static void pc_response(u32 side, struct parser *p, u32 mode) {
     } else if (v==x->expected) {
       if (x->verify==PC_RETURN_PENDING)
         x->changed=1; /* Retry only after a fresh read of our own override. */
-      else x->verify=PC_APPLIED;
+      else { x->verify=PC_APPLIED; x->recheck=0; }
     } else if (v==x->original) {
       x->verify=PC_RETURNED;
       x->overridden=x->known=0;
@@ -284,11 +284,17 @@ static void service_pc(u32 side, u32 base, u32 mode) {
   if (radio_keyed()) {
 #if AUTONOMOUS
     x->changed=x->queried=0;
+    /* A power setting can change during PTT. Confirm ownership again
+     * before replacing a previously applied target. */
+    if (x->overridden) { x->recheck=1; x->keyed_at=status.ms; }
 #endif
     return;
   }
 #if AUTONOMOUS
   if (x->overridden) {
+    /* Ignore brief HOLD frames while the transfer pair parks. No writes
+     * or requests until the operating state is stable again. */
+    if (!want && x->recheck && !status.fault && status.ms-x->keyed_at<100) return;
     if (x->verify!=PC_RETURN_PENDING && !want) {
       x->verify=PC_RETURN_PENDING;
       x->queried=x->changed=0;
@@ -300,8 +306,8 @@ static void service_pc(u32 side, u32 base, u32 mode) {
       x->sent=status.ms;
       return;
     }
-    if (x->verify!=PC_APPLIED || x->last==x->desired || status.ms-x->sent>500) {
-      u32 delay=x->verify==PC_APPLIED ? 500 : 50;
+    if (x->recheck || x->verify!=PC_APPLIED || x->last==x->desired || status.ms-x->sent>500) {
+      u32 delay=x->verify==PC_APPLIED && !x->recheck ? 500 : 50;
       if (!x->queried && status.ms-x->sent>=delay) {
         if (mode==4) civ_power(side,base,256);
         else request(base,(const u8 *)"PC;",3);

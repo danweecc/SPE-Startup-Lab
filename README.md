@@ -2,25 +2,54 @@
 
 Run both PIC32 processors of an SPE Expert amplifier on your computer. Change the radio frequency, press a front-panel key or interrupt the link between the processors. Watch the LCD, relay commands and SPI traffic respond together.
 
-**[Open the browser simulator](docs/WEB-LAB.md)** with [Start-Web.cmd](Start-Web.cmd) or `python web_lab.py` after installing the [requirements](requirements.txt). Select **Experimental AUTO · v0.21.3** or one of the [37 stock firmware packages](firmware/) in **Firmware**, then press **ON**. Use **Open file…** for a local package. The board starts powered off. Auto-match follows the package. Uncheck Auto-match beside Amplifier to choose a model independently. Smooth LCD is the default. The clock shows simulation speed relative to real time. Use **Transmit** and **Release** to switch the selected RF drive and PTT signals together.
+**[Open the browser simulator](docs/WEB-LAB.md)** with [Start-Web.cmd](Start-Web.cmd) or `python web_lab.py` after installing the [requirements](requirements.txt). Select **Experimental AUTO · v0.22.0** or one of the [37 stock firmware packages](firmware/) in **Firmware**, then press **ON**. Use **Open file…** for a local package. The board starts powered off. Auto-match follows the package. Uncheck Auto-match beside Amplifier to choose a model independently. Smooth LCD is the default. The clock shows simulation speed relative to real time. Use **Transmit** and **Release** to switch the selected RF drive and PTT signals together.
 
-[![Experimental AUTO running in operate with Vector view on a simulated silver 1.3K-FA](docs/images/experimental.png)](docs/WEB-LAB.md)
+[![Experimental AUTO running in operate with Vector view on a simulated silver 1.3K-FA](docs/images/bench-auto.png)](docs/WEB-LAB.md)
 
 **Try our replacement firmware** by choosing Experimental AUTO and pressing **ON**. The graphical CPU1 and radio CPU2 are precompiled for the simulator. Select **Vector** under LCD View to reproduce the screenshot above. The compact generator below the front panel keeps Transmit and Release beside frequency and drive. Solid blocks on the power and SWR bars show the reading, and dithered blocks show the remaining range. Press **DISP** to switch layouts. Leave **Wait for AUTO TX ready** checked for a normal transmission. [See the meter views and RF sequencing tests](docs/WEB-LAB.md#try-the-meters-and-protection). AUTO uses the selected amplifier model, initially the 1.3K-FA. To compare models, uncheck **Auto-match**, select another amplifier and choose **Apply hardware**. This starts a fresh virtual EEPROM. Use **Restart** to keep your settings on the same board.
 
-The published v0.21.0 ZIP contains the earlier AUTO build. This checkout includes [SPE application packages and their usage notice](firmware/README.md) and the [experimental v0.21.3 build manifest](c-lab/bundled/v0_21_3/manifest.json). SPE retains its rights in the stock firmware.
+The ZIP and source tree include [SPE application packages and their usage notice](firmware/README.md) and the [experimental v0.22.0 build manifest](c-lab/bundled/v0_22_0/manifest.json). SPE retains its rights in the stock firmware.
 
 [Original firmware issues by model and build](hardware/STOCK-FIRMWARE-ISSUES.md) · [CPU1 timing, RF sensing and full EEPROM rollback](hardware/SAVE-TIMING.md)
 
 [37-profile endurance and RF timeout results](hardware/PANEL-AND-RF.md#endurance-across-37-profiles)
 
-**[Download v0.21.0 ZIP](https://github.com/danweecc/SPE-Startup-Lab/releases/download/v0.21.0/SPE-Startup-Lab-v0.21.0.zip)** · [Changelog](docs/REFERENCE.md#change-history) · [Quick start](#quick-start) · [CPU block diagrams](#how-the-two-processors-work-together) · [Hardware discoveries](#what-we-have-learned-about-the-hardware) · [Replacement firmware](#replacement-firmware-in-development) · [Test SPE-dash](docs/DASH-CHECK.md) · [Research library](docs/README.md)
+**[Download v0.22.0 ZIP](https://github.com/danweecc/SPE-Startup-Lab/releases/download/v0.22.0/SPE-Startup-Lab-v0.22.0.zip)** · [Changelog](docs/REFERENCE.md#change-history) · [Quick start](#quick-start) · [CPU block diagrams](#how-the-two-processors-work-together) · [Hardware discoveries](#what-we-have-learned-about-the-hardware) · [Replacement firmware](#replacement-firmware-in-development) · [Test SPE-dash](docs/DASH-CHECK.md) · [Research library](docs/README.md)
 
 ![Simulated 1.3K-FA showing the 40 m power meter, front-panel buttons and both directions of SPI2 traffic](docs/images/live.png)
 
 *The desktop panel is paused during a simulated transmission. The lower pane shows CPU2 reporting PTT1 and CPU1 sending a release command. Pause and step through an exchange to compare the bus with the LCD.*
 
 > **For offline experiments only.** Keep the amplifier disconnected. The stock applications are vendor firmware. Bootloaders, service packages and private EEPROM images are excluded. The simulator cannot certify RF protection, relay timing or recovery after a failed update. Never flash the experimental programs to a board.
+
+## Run the web server
+
+Extract the [v0.22.0 ZIP](https://github.com/danweecc/SPE-Startup-Lab/releases/tag/v0.22.0) and open a terminal in its top-level folder. Use 64-bit Python 3.12 in a virtual environment.
+
+~~~sh
+python -m pip install -r requirements.txt
+python web_lab.py
+~~~
+
+The server opens a private local browser tab. Keep the terminal open and the link private. Stop with Ctrl+C. On Windows, **Start-Web.cmd** runs the second command. No amplifier, serial driver or cloud account is required. See [private remote access](docs/WEB-LAB.md#private-remote-access) before using another computer.
+
+| [Firmware manager](docs/WEB-LAB.md#independent-cpu-images) | [Hardware monitor](docs/WEB-LAB.md#cooling-and-fan-speeds) |
+|---|---|
+| [![Choose CPU1, CPU2 and a virtual board](docs/images/bench-manager.png)](docs/images/bench-manager.png) | [![PA current, ADC, fans, thermal model and fault injection](docs/images/bench-monitor.png)](docs/images/bench-monitor.png) |
+| Stage the two processors independently, test interrupted programming or keep a compatible EEPROM. Mixed pairs run in receive-only monitor mode. | Watch PA voltage and current, fan speeds, relay commands and fault bits. Compare airflow and cooling models or inject a virtual fault. |
+
+Use **State & EEPROM** to resume a local stock board. **Instruments** and **Compare** help trace changes between runs. The [illustrated manual](docs/WEB-LAB.md) covers the signal generator, antenna loads, USB, CAT, protection and automation.
+
+## PC requirements and speed
+
+Use a recent 64-bit Windows, Linux or macOS machine and a modern browser. For one bench, a fast CPU core helps. Additional cores are useful for independent trials. The prebuilt AUTO guests require no PIC32 compiler. For higher speed, install a host C compiler (GCC, or Clang on macOS) and run `python fast_blocks.py` before starting the server.
+
+| Windows, Ryzen 7 9700X, native helper | Standby | PTT + RF in standby |
+|---|---:|---:|
+| Stock 1.3K-FA, June 2026 | 0.99x | 0.99x |
+| Experimental AUTO v0.22.0 | 0.86x | 0.79x |
+
+These are six-second samples in one foreground Chromium tab. The clock shows simulated seconds per wall second. CPU load, firmware, browser and the active workload all affect speed. [Repeat the benchmark](docs/WEB-LAB.md#simulation-speed) on your PC. No minimum RAM or CPU model has been established.
 
 ## Amplifier gallery
 
@@ -34,9 +63,11 @@ These browser captures show five simulated amplifier models. The 1.3K-FA has two
 | **1K-FA Taurus** | **2K-FA** |
 | ![Green Taurus trim](docs/taurus-1k-panel.png) | ![Four-column 2K keypad](docs/2k-fa-panel.png) |
 
-## Browser, cooling and qualification updates
+## What changed in v0.22.0
 
-[Resume a local stock board](docs/WEB-LAB.md#resume-a-local-stock-board), watch two fan pairs behind the grille and compare [continuous carriers across all 37 profiles](hardware/CARRIER-THERMAL.md). The offline trace viewer covers all 110 starting levels. Experimental AUTO v0.21.3 still differs from stock under sustained drive. See the [AUTO comparison](hardware/CARRIER-THERMAL.md#replacement-auto-comparison) before interpreting an alarm.
+AUTO adjusts simulated ALC during TX and checks radio power ownership before changing a managed CAT target after release. [Compare drive, current and fault traces](hardware/CURRENT-FEEDBACK.md) for all 37 profiles. The [stock firmware history](docs/HISTORY-37.md) explains why a 2020 build can sit near 90 C in MID while a later one reduces power earlier.
+
+[Resume a local stock board](docs/WEB-LAB.md#resume-a-local-stock-board), watch two fan pairs behind the grille and compare [continuous carriers across all 37 profiles](hardware/CARRIER-THERMAL.md). The offline trace viewer covers all 110 starting levels. The earlier experimental AUTO v0.21.3 differed from stock under sustained drive. See the [AUTO comparison](hardware/CARRIER-THERMAL.md#replacement-auto-comparison) before interpreting an alarm.
 
 The [keyed alarm check](c-lab/INTEGRATION.md#with-ptt-held) now measures transfer relay commands after PTT release and verifies that both transmit inhibits remain asserted.
 
@@ -116,7 +147,7 @@ The [catalogue](evidence/firmware-index-37.csv) has 37 profiles and 34 distinct 
 
 ### Run the experimental pair without an SPE package
 
-The replacement programs are compiled locally. Install the root requirements above, then use a fresh workspace. The native helper build needs a C compiler. See [build setup](c-lab/UNIFIED.md).
+To modify the bundled replacement programs, compile them locally. Install the root requirements above, then use a fresh workspace. The native helper build needs a C compiler. See [build setup](c-lab/UNIFIED.md).
 
 ~~~sh
 python fast_blocks.py

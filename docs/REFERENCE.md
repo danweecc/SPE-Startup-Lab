@@ -166,7 +166,14 @@ Run both PIC32 applications on a virtual board, watch SPI2 and LCD activity and 
 
 ## Change history
 
-### Unreleased · Experimental AUTO v0.21.3 and Smooth LCD
+### 0.22.0 - Web bench and autonomous drive feedback
+
+* [Browser walkthrough and PC timings](WEB-LAB.md) with fresh screenshots of the running amplifier, firmware manager and hardware monitor.
+* [Stock calibration and protection](../hardware/CURRENT-FEEDBACK.md) across 37 profiles, including Taurus mismatch flags and [thermal revision history](HISTORY-37.md).
+* Bundled AUTO v0.22.0 implements ALC reduction and deferred managed CAT power changes with a readback check after PTT. Tests cover both inputs and operator edits.
+* Adjustable efficiency, junction and heatsink simulation, local stock resume and [passive CSV analysis](../hardware/CURRENT-FEEDBACK.md#compare-with-passive-logs). Physical efficiency and fan curves remain unverified.
+
+#### Earlier changes included in this release · Experimental AUTO v0.21.3 and Smooth LCD
 
 * The keyed alarm qualification checks both transfer commands during PTT and measures KIN and K_OUT separately after release. See [measured timings](../c-lab/INTEGRATION.md#with-ptt-held).
 * Smooth LCD respects bezel borders at fractional scales. The grille obscures more of the blades.

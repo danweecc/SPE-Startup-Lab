@@ -2,6 +2,8 @@
 
 **Offline simulation only.** The temperatures, operating points, gain and airflow below describe test fixtures. Do not use them as operating limits or drive recommendations for equipment.
 
+[Follow the current reading from the ADC to protection and compare AUTO feedback](CURRENT-FEEDBACK.md)
+
 ## Why the LCD can sit at 90 °C
 
 ![Temperature traces and the 2020 LCD readout](../docs/images/mid-thermal.png)

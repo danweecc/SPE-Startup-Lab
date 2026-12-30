@@ -60,6 +60,52 @@ def run(i,side=0,mode=1,scenario="normal",store=None):
         assert state()==1,(mode,state(),bytes(r.p.tx[port]))
         answer(target)
         assert state()==2
+    if scenario in ("feedback","feedback-edit"):
+        assert mode==1 and permitted
+        advance(1200)
+        mark=len(r.p.tx[port])
+        r.p.port[3 if side else 5]=0
+        advance(190)
+        assert r.get(110)==3,(i,r.get(110),r.m.report())
+        before=r.m.pots[0]
+        r.m.adc[2]=250
+        r.m.adc[4]=80
+        r.p.adc[2]=950 if r.family in (4,5) else 530
+        advance(180)
+        after=r.m.pots[0]
+        assert after<before and r.get(110)==3,(i,before,after,r.get(110))
+        assert not re.search(rb"PC[0-9]{3};",bytes(r.p.tx[port])[mark:])
+        r.m.adc[2]=r.m.adc[4]=0
+        r.p.adc[2]=512 if r.family in (4,5) else 0
+        r.p.port[5]=4096
+        r.p.port[3]=0x4000
+        advance(400)
+        lower=r.get(154)
+        frames=bytes(r.p.tx[port])[mark:]
+        assert lower<=target and (lower<target or target<=5),(i,target,lower,frames)
+        assert query in frames,(i,target,lower,frames)
+        if scenario=="feedback-edit":
+            answer(64)
+            advance(240)
+            r.key(13)
+            advance(400)
+            assert state()==5 and not re.search(rb"PC[0-9]{3};",bytes(r.p.tx[port])[mark:])
+            return [i,catalog()[i]["name"],side+1,before,after,target,lower,original,state()]
+        answer(target)
+        advance(240)
+        if lower<target:
+            assert state()==1,(i,target,lower,state(),bytes(r.p.tx[port])[mark:])
+            answer(lower)
+        assert state()==2
+        r.key(13)
+        advance(200)
+        assert state()==3
+        answer(lower)
+        advance(160)
+        answer(original)
+        advance(100)
+        assert state()==4 and not r.m.changes and not r.m.report()["fault"] and not r.p.report()["fault"]
+        return [i,catalog()[i]["name"],side+1,before,after,target,lower,original,state()]
     if scenario.startswith("blackout"):
         from restart_store import RestartStore
         assert store.words[2*side]
