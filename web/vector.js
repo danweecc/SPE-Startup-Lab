@@ -82,7 +82,7 @@ function vectorPanel(canvas,s,enabled,negative,layout="modern"){
         if(i<filled)rect(x,y-28,28,31,color);
         else fragment.append(node("use",{href:"#"+patternId,x,y:y-28}));
       }
-      text(938,y+2,value,44,color,700,"end",231);
+      text(938,y+1,value,39,color,700,"end",231);
     }
     bar(112,v.mode===9?"BYPASS":"POWER",num(v.watts)+" W",v.watts/max,accent);
     bar(175,"ANT SWR",num(v.swrAnt,100,2),(v.swrAnt-100)/200,rfWarning||v.swrAnt>200?warn:accent);
@@ -112,7 +112,7 @@ function vectorPanel(canvas,s,enabled,negative,layout="modern"){
         ["BAND",band],["POWER",num(v.watts)+" W"],["ANT SWR",num(v.swrAnt,100,2)],
         ["ATU SWR",num(v.swrAtu,100,2)],["TEMP",num(v.temperature)+" °C"]
       ];
-      text(20,124,freq+" MHz",48,ink,700,"start",500);
+      text(20,122,freq+" MHz",43,ink,700,"start",500);
       text(938,121,notice||("L "+num(v.ind)+"    C "+num(v.cap)),28,notice?warn:accent,650,"end",394);
       cells.forEach(([label,value],i)=>{
         const x=20+185*i;
@@ -123,14 +123,14 @@ function vectorPanel(canvas,s,enabled,negative,layout="modern"){
     }else if(layout==="large"){
       text(22,107,notice||band,28,notice?warn:muted,600,"start",500);
       text(938,107,"ANT SWR  "+num(v.swrAnt,100,2),28,accent,700,"end");
-      text(16,225,freq,108,ink,750,"start",555);
-      text(580,225,"MHz",28,muted);
-      text(937,225,num(v.watts)+" W",92,accent,750,"end",258);
+      text(22,216,freq,94,ink,750,"start",495);
+      text(534,216,"MHz",28,muted);
+      text(937,216,num(v.watts)+" W",80,accent,750,"end",234);
     }else{
     text(22,100,notice||"FREQUENCY",23,notice?warn:muted,600,"start",343);
     text(479,100,band,27,accent,700,"end");
-    text(19,171,freq,73,ink,700,"start",390);
-    text(479,169,"MHz",26,muted,600,"end");
+    text(22,168,freq,64,ink,700,"start",348);
+    text(479,168,"MHz",26,muted,600,"end");
     rect(501,79,2,99,rule);
     const max=[0,2000,1300,1500,1500,1000][s.family]||1500;
     function meter(y,label,value,fraction,color){

@@ -14,7 +14,7 @@ The ZIP and source tree include [SPE application packages and their usage notice
 
 [37-profile endurance and RF timeout results](hardware/PANEL-AND-RF.md#endurance-across-37-profiles)
 
-**[Download v0.22.0 ZIP](https://github.com/danweecc/SPE-Startup-Lab/releases/download/v0.22.0/SPE-Startup-Lab-v0.22.0.zip)** · [Changelog](docs/REFERENCE.md#change-history) · [Quick start](#quick-start) · [CPU block diagrams](#how-the-two-processors-work-together) · [Hardware discoveries](#what-we-have-learned-about-the-hardware) · [Replacement firmware](#replacement-firmware-in-development) · [Test SPE-dash](docs/DASH-CHECK.md) · [Research library](docs/README.md)
+**[Download v0.22.1 ZIP](https://github.com/danweecc/SPE-Startup-Lab/releases/download/v0.22.1/SPE-Startup-Lab-v0.22.1.zip)** · [Changelog](docs/REFERENCE.md#change-history) · [Quick start](#quick-start) · [CPU block diagrams](#how-the-two-processors-work-together) · [Hardware discoveries](#what-we-have-learned-about-the-hardware) · [Replacement firmware](#replacement-firmware-in-development) · [Test SPE-dash](docs/DASH-CHECK.md) · [Research library](docs/README.md)
 
 ![Simulated 1.3K-FA showing the 40 m power meter, front-panel buttons and both directions of SPI2 traffic](docs/images/live.png)
 
@@ -24,7 +24,7 @@ The ZIP and source tree include [SPE application packages and their usage notice
 
 ## Run the web server
 
-Extract the [v0.22.0 ZIP](https://github.com/danweecc/SPE-Startup-Lab/releases/tag/v0.22.0) and open a terminal in its top-level folder. Use 64-bit Python 3.12 in a virtual environment.
+Extract the [v0.22.1 ZIP](https://github.com/danweecc/SPE-Startup-Lab/releases/tag/v0.22.1) and open a terminal in its top-level folder. Use 64-bit Python 3.12 in a virtual environment.
 
 ~~~sh
 python -m pip install -r requirements.txt
@@ -62,6 +62,10 @@ These browser captures show five simulated amplifier models. The 1.3K-FA has two
 | ![Standard blue trim](docs/15k-standard-panel.png) | ![Yellow Taurus trim and Dual LDMOS marking](docs/taurus-15k-panel.png) |
 | **1K-FA Taurus** | **2K-FA** |
 | ![Green Taurus trim](docs/taurus-1k-panel.png) | ![Four-column 2K keypad](docs/2k-fa-panel.png) |
+
+## What changed in v0.22.1
+
+The [three Vector layouts](docs/WEB-LAB.md#vector-layouts) use slightly smaller numerals and more space around the units. The bundled AUTO firmware remains v0.22.0. Stock LCD pixels and firmware-generated menus are unchanged.
 
 ## What changed in v0.22.0
 

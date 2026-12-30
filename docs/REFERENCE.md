@@ -166,6 +166,10 @@ Run both PIC32 applications on a virtual board, watch SPI2 and LCD activity and 
 
 ## Change history
 
+### 0.22.1 - Vector LCD typography
+
+* Reduced the largest frequency and power numerals and adjusted spacing in the [three Vector layouts](WEB-LAB.md#vector-layouts). The AUTO binaries are unchanged.
+
 ### 0.22.0 - Web bench and autonomous drive feedback
 
 * [Browser walkthrough and PC timings](WEB-LAB.md) with fresh screenshots of the running amplifier, firmware manager and hardware monitor.

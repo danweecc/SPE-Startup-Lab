@@ -10,6 +10,22 @@ Run the same two virtual processors from a browser on Windows, macOS or Linux. A
 
 ![AUTO with a virtual 5 W drive, power and SWR bars and the compact signal generator](images/bench-auto.png)
 
+### Vector layouts
+
+With AUTO running, choose **Vector** under **LCD view**. The layout selector changes the browser rendering. The firmware still draws its own 240 by 64 LCD. A dash indicates that the corresponding reading is unavailable.
+
+**Instrument** keeps the output and antenna SWR bars together. Use **DISP** to cycle the underlying display page.
+
+![Instrument with power and SWR bars](images/bench-modern.png)
+
+**Classic** lines up the five measurements below the frequency.
+
+![Classic frequency and status row](images/bench-classic.png)
+
+**Large digits** gives the most space to frequency and watts. The v0.22.1 web display reduces the largest numerals by about 13 percent and leaves extra room for units.
+
+![Large digits at 7.140 MHz in standby](images/bench-large.png)
+
 ## Resume a local stock board
 
 1. Release RF, both PTTs and panel keys. Pause for an exact stopping point.
