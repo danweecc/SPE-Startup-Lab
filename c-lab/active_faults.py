@@ -3,9 +3,15 @@ import csv,sys
 from concurrent.futures import ProcessPoolExecutor
 from autonomous import Pair
 from oscillator import PLL
-def keyed(i, *, register_timing=False):
-    r=Pair(i,graphics=True,journal=True,events=True,register_timing=register_timing,clocks=(PLL(ppm=-30),PLL(ppm=30)))
+def keyed(i, *, register_timing=False, rf_pickup=False):
+    r=Pair(i,graphics=True,journal=True,events=True,rf_pickup=rf_pickup,register_timing=register_timing,clocks=(PLL(ppm=-30),PLL(ppm=30)))
+    if rf_pickup:
+        from plans import edit_image, response
+        r.m.ee[:]=edit_image(i,bytes(r.m.ee),dict(cat1=dict(radio="ICOM",baud=9600)))[0]
     r.advance(340)
+    if rf_pickup:
+        r.p.rx[1].extend(response("ICOM",7100))
+        r.advance(250)
     r.key(13)
     r.advance(40)
     level=r.get(960)

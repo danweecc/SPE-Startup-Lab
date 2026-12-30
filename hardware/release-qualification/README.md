@@ -1,6 +1,6 @@
 # When AUTO lets an exciter transmit
 
-[Private SPI format](../../c-lab/SAFETY-LINK.md) · [Guest code](../../c-lab/safety_link.h) · [Injection harness](../../c-lab/release_qualification.py) · [Results](matrix.csv)
+[Transfer contact tests](../hot-transfer/README.md) · [Private SPI format](../../c-lab/SAFETY-LINK.md) · [Guest code](../../c-lab/safety_link.h) · [Injection harness](../../c-lab/release_qualification.py) · [Results](matrix.csv)
 
 This experiment runs replacement CPU1 and CPU2 on 37 virtual hardware profiles. It does not run 37 original applications. It observes the simulated RB15 and RB14 output commands every 0.5 ms. A mask of 3 inhibits both inputs. Masks 1 and 2 permit the corresponding input.
 
