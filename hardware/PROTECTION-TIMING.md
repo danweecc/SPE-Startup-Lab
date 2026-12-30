@@ -1,5 +1,7 @@
 # How long must RA14 or RA15 remain low?
 
+[38-profile RA14 to RF1 traces, analog bias path and peripheral trials](DRIVE-RESPONSE.md)
+
 **The earlier 40 ms drive trip ended before any of the 37 original applications had qualified an overdrive fault.** CPU1 observed the input. It started a timer, then took the recovery path when the pin returned high. In the extended test, holding RA14 low raised RF1 in all 37 builds.
 
 [Per-build timing and conditions](reset-study/pin-gates.csv) · [333 stock trials](reset-study/protection-windows.csv) · [Controller pin reference](CONTROL.md) · [Previous short test](../c-lab/COMBINED.md)

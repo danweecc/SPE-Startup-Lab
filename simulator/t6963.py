@@ -81,7 +81,7 @@ class LCD:
         if self.auto and v != 0xB2:
             raise ValueError("Auto Reset required")
         self.cmd[v] += 1
-        if v == 0x24 or v in self.reg:
+        if v in (0x21, 0x22, 0x24, 0x40, 0x41, 0x42, 0x43):
             if len(self.args) != 2:
                 raise ValueError((v, self.args))
             word = self.args[0] + 256 * self.args[1]
@@ -220,6 +220,18 @@ class Link:
         # Native handler supplies legacy read defaults first. Overwrite those
         # only for the LCD ports, preserving other PMP clients.
         c.u.hook_add(UC_HOOK_MEM_READ, self.read, begin=0x1F807010, end=0x1F807043)
+
+    def reconnect(self, chip):
+        # MCU-only reset. Keep the powered panel and its remaining busy interval.
+        from copy import deepcopy
+
+        link = Link(chip)
+        chip.lcd[:] = self.lcd.ram
+        d = link.lcd = deepcopy(self.lcd, {id(self.lcd.ram): chip.lcd})
+        elapsed = max(d.now, self.c.now * 1000 // 36)
+        d.ready = max(0, d.ready - elapsed)
+        d.now = 0
+        chip.args, chip.cmd, chip.pointer, chip.writes = d.args, d.cmd, d.ptr, d.stores
 
     def timestamp(self):
         c = self.c

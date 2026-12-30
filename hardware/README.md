@@ -1,5 +1,7 @@
 # SPE Expert hardware reference
 
+[38-profile RA14 to RF1 traces, analog bias path and peripheral trials](DRIVE-RESPONSE.md)
+
 ## How to interpret the results
 
 **Startup Lab is a firmware test environment.** The hardware models are theoretical reconstructions based on available schematics, component data and the way the original firmware uses each peripheral. We have not qualified the models by testing them against physical amplifiers. Individual observations from owners help us choose assumptions, but they do not establish accuracy across bands, power levels, hardware revisions or operating conditions.

@@ -1,5 +1,7 @@
 # What the simulator actually exercises
 
+[38-profile RA14 to RF1 traces, analog bias path and peripheral trials](DRIVE-RESPONSE.md)
+
 [Generated results](fidelity/README.md) / [Stock runs](fidelity/stock.csv) / [Signal and LCD snapshots](fidelity/phases.csv) / [Replacement firmware](fidelity/replacement.csv)
 
 Use this audit to answer two questions. Did the firmware reach the state under test? What did the simulator supply when the firmware accessed a peripheral? The counts cannot be converted into a percentage of hardware accuracy.

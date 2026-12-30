@@ -93,6 +93,8 @@ def display_policy(buf):
 
 
 class Device(Chip):
+    bench_io = None
+
     def __init__(self, b, i):
         self.key = None
         self.origin = 0
@@ -214,6 +216,8 @@ class Device(Chip):
 
     def io(self, u, op, a, size, value, data):
         k = a - IO
+        if self.bench_io and self.bench_io.access(k, op == UC_MEM_READ, value):
+            return
         if k == 0x7040 and op == UC_MEM_WRITE and getattr(self, "timed_lcd", None):
             self.timed_lcd.write(self.recent.control & 7, value)
             return
@@ -412,6 +416,8 @@ class Rig:
             self.p = chip
             self.setptt(self.ptt)
         else:
+            if getattr(old, "timed_lcd", None):
+                old.timed_lcd.reconnect(chip)
             chip.ee[:] = old.ee
             self.m = chip
         self.io.refresh()
