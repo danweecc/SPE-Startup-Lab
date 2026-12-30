@@ -39,7 +39,7 @@ static void park_receive(u32 w) {
     park.pending=w;
   }
   if (!status.fault) return;
-  if (sim_read(151) || adc(0) || adc(1) || adc(2) || adc(3) || adc(4) ||
+  if (transfer_gate_state() || sim_read(151) || adc(0) || adc(1) || adc(2) || adc(3) || adc(4) ||
       sim_read(37) || sim_read(992) || status.ms-park.last>12)
     park.since=0;
   if (t!=51 || (w&0x3ffff00)!=0x1770000 || park.seq==(w&255)) return;
@@ -49,7 +49,7 @@ static void park_receive(u32 w) {
 }
 static u32 park_reply(void) {
   if (!park.since || status.ms-park.since<30 || status.ms-park.last>10 ||
-      !park_output()) return 0;
+      transfer_gate_state() || sim_read(151) || !park_output()) return 0;
   u32 slot=park.slot++%6, side=slot/3;
   if (slot%3==0 && park.ticket[side])
     return ((33u+side)<<26)|park.config[side];

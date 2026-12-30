@@ -1,5 +1,7 @@
 # Can AUTO keep RF off moving transfer contacts?
 
+[Follow-up with independent counter veto and recovery tests](../transfer-guard/README.md)
+
 **Only under some conditions.** During ordinary unkey and a simulated RA14 trip, AUTO waited for a slow exciter. Sustained drive kept the transfer pair stationary. CPU1 reset, RF returning during travel and a false zero at the input detector defeated that protection.
 
 [Per-profile results](matrix.csv) · [Test harness](../../c-lab/hot_transfer.py) · [RF paths](../RF-ROUTING.md) · [CPU2 qualification](../release-qualification/README.md)

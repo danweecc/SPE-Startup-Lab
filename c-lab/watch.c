@@ -84,6 +84,18 @@ u32 counter_sample(void) {
 /* IC1 is an activity hint only. Keep RD0 asserted during rearm.
  * Mask before stopping capture, then discard any pending edge. */
 static volatile u32 first_seen;
+/* Transfer evidence must survive a fault or a skipped telemetry pass.
+ * Only the gate ISR advances this history. Zero at boot is unknown. */
+u32 live_counter_activity(void);
+static volatile u32 gate_at, empty_gates, busy_gates;
+u32 transfer_gate_state(void) {
+  extern u32 counter_is_pickup(void);
+  if (!counter_is_pickup()) return 0;
+  if ((MX_SFR(0xc00)&0x800a)!=0x800a || status.ms-gate_at>10) return 1;
+  if (busy_gates>=2) return 3;
+  if (busy_gates || live_counter_activity()) return 2;
+  return empty_gates<2;
+}
 u32 live_counter_activity(void) {
   return first_seen || MX_SFR(0xc10) || (MX_SFR(0x81030)&32);
 }
@@ -127,6 +139,15 @@ static void gate_tick(void) {
     u32 sample = (mult << 24) | (n > 65535 ? 65536 : n);
 #if AUTONOMOUS
     sample |= activity << 23;
+    if (status.ms-gate_at>10) empty_gates=busy_gates=0;
+    gate_at=status.ms;
+    if (activity || n) {
+      empty_gates=0;
+      if (busy_gates<2) ++busy_gates;
+    } else {
+      busy_gates=0;
+      if (empty_gates<2) ++empty_gates;
+    }
 #endif
     gate_sample = sample;
     remaining = 2 / mult;

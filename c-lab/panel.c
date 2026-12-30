@@ -3,6 +3,10 @@
 extern unsigned int derate_reason;
 #endif
 #include "state.h"
+#include "relay_lock.h"
+#if AUTONOMOUS
+static u32 transfer_notice;
+#endif
 #include "glyph_row.h"
 
 #include "build/panel.inc"
@@ -127,6 +131,17 @@ static void meters(const u32 *v,u32 warning) {
 }
 static void render(const u32 *v) {
   u32 tx = v[MODE] == 3 || v[MODE] == 9, rf = tx || v[MODE] == 4;
+#if AUTONOMOUS
+  if (transfer_notice && !v[FAULTS]) {
+    text(6, 2, "RF WARNING");
+    text(6, 17, transfer_notice & RF_IN_TRAVEL ? "RF DURING RELAY TRAVEL" :
+                transfer_notice & RF_COUNTER_ONLY ? "COUNTER RF / NO INPUT ADC" :
+                "RF STILL PRESENT");
+    text(6, 33, "CHECK EXCITER AND RF INPUT");
+    text(6, 49, "RELEASE PTT AND STOP RF");
+    return;
+  }
+#endif
   if (explorer >= 1 && explorer <= 4 && v[MODE] == 1 && !v[FAULTS] &&
       !committing) {
     if (editing) {
@@ -466,6 +481,10 @@ void draw_step(void) {
       else if (!manual && (mode == 1 || mode == 2 || mode == 7)) simple = 1;
     }
     if (AUTONOMOUS && !page && (simple==1 || simple==2)) simple=4;
+#if AUTONOMOUS
+    transfer_notice=sim_read(RF_NOTICE);
+    if (transfer_notice) simple=0;
+#endif
     split1 = simple == 1 ? 16 : 9;
     split2 = simple == 1 ? 44 : simple == 2 ? 42 : 34;
     split3 = simple == 1 ? 64 : 50;

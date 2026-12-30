@@ -432,7 +432,9 @@ void route_input(void) {
     return;
   }
   if (previous==want && !changed) return;
-  if (transfer || local_read(37) || local_read(151) || !local_read(1008)) return;
+  extern u32 transfer_gate_state(void);
+  if (transfer || local_read(37) || local_read(151) || !local_read(1008) ||
+      transfer_gate_state()) return;
   gpio(6,3,1);
   if (!changed || previous!=want) {
     previous=want;

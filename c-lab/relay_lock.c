@@ -42,6 +42,27 @@ u32 relay_pending(void) {
   return pending;
 }
 
+#if AUTONOMOUS
+/* An edge after a coil command cannot be undone. Keep the PA inhibited,
+ * hold the next command, and retain a visible indication after the edge. */
+static void transfer_monitor(u32 now,u32 gate,u32 analog,u32 moving,u32 waiting) {
+  static u32 since, watching, notice, last_alert, last_match;
+  u32 alerts=0;
+  if (waiting && (analog || gate>=2)) {
+    if (!watching) { since=last_match=now; watching=1; }
+    /* A completed gate can still describe the preceding RF tail. The
+     * veto is immediate. Only the diagnostic waits for disagreement. */
+    if (gate!=3 || adc(4)) last_match=now;
+    if (now-since>=100) alerts|=RF_HELD;
+    if (now-last_match>=22) alerts|=RF_COUNTER_ONLY;
+    if (moving) alerts|=RF_IN_TRAVEL;
+  } else watching=0;
+  if (alerts) { notice|=alerts; last_alert=now; }
+  else if (now-last_alert>=250) notice=0;
+  sim_out(RF_NOTICE,notice);
+}
+#endif
+
 /* Virtual transfer pair only. Bit 0 is K_OUT, bit 1 is KIN.
  * Never move contacts solely on the strength of a software mute. */
 u32 transfer_step(u32 tx) {
@@ -53,12 +74,25 @@ u32 transfer_step(u32 tx) {
 #endif
   u32 rf = adc(2) || sim_read(151) || (relay_feedback() & 2) ||
            (sim_read(1016) & 65535);
+#if AUTONOMOUS
+  u32 gate=transfer_gate_state();
+  u32 moving=sense!=cmd;
+  u32 released=tx && granted && sense==3 && cmd==3 && !status.fault && sim_read(992);
+  transfer_monitor(now,gate,rf,moving,!released && (tx || cmd || moving || returning));
+  rf |= gate!=0;
+#else
+  u32 released=tx && granted && sense==3 && cmd==3 && !status.fault;
+#endif
   if (rf) last_rf = now;
   if (sense != cmd) {
     if (!mismatch) mismatch = now;
     if (now - mismatch > 100) fail(BUS);
   } else mismatch = 0;
-  if (tx && granted && sense == 3 && cmd == 3 && !status.fault) return 1;
+  if (released) return 1;
+#if AUTONOMOUS
+  /* During pre-bias a permission request has not yet been issued. */
+  if (tx && granted && !rf && !status.fault) return 1;
+#endif
   if (!tx || status.fault || returning || rf || granted) {
     if (cmd) returning = 1;
     if (!cmd && !sense && !sim_read(37)) returning = 0;
@@ -89,6 +123,7 @@ u32 transfer_step(u32 tx) {
     if (!confirmed_mute()) return 0;
   }
   requested=0;
+  if (transfer_gate_state() || sim_read(151)) return 0;
 #endif
   if (tx && cmd == 3) {
     granted = 1;

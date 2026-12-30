@@ -458,7 +458,7 @@ void combined(u32 tick) {
     if (sim_read(37) || adc(2) || adc(4)) keyed_warning=1;
     u32 idle=rf_ack_allowed(status.fault,sim_read(115)) &&
       !sim_read(37) && !sim_read(109) && !sim_read(992) &&
-      !sim_read(151) && !adc(0) && !adc(1) && !adc(2) && !adc(3) && !adc(4) &&
+      !transfer_gate_state() && !sim_read(151) && !adc(0) && !adc(1) && !adc(2) && !adc(3) && !adc(4) &&
       (pins(0)&0xc000)==0xc000 && !protection_pending() &&
       !relay_pending() && !relay_feedback() && status.good>=2;
     if (!idle) idle_start=0;
@@ -840,6 +840,12 @@ void combined(u32 tick) {
       lcd(1, "MANUAL / TUNE SAVE");
     if (display_page)
       lcd(3, sim_read(V_KHZ) ? "COUNTER / SPI ACTIVE" : "CAT / SPI ACTIVE");
+#if AUTONOMOUS
+    u32 notice=sim_read(RF_NOTICE);
+    if (notice)
+      lcd(3, notice&RF_IN_TRAVEL ? "RF DURING TRANSFER" :
+             notice&RF_COUNTER_ONLY ? "RF DETECTOR MISMATCH" : "RF STILL PRESENT");
+#endif
     redraw = 0;
   }
 }
