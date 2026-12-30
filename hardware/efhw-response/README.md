@@ -4,6 +4,8 @@
 
 The stock June 2026 1.3K-FA ran on ANT1 at 7.025 MHz. The [EFHW sweep](../../web/sweeps/EFHW.s1p) gives 50.985 + j33.430 Ω, or 1.917 SWR before tuning. The simulated exciter requested 15 W. This is a test fixture, not a recommended hardware drive level.
 
+The [cross-build comparison](../efhw-dynamic/README.md) extends this experiment to 38 stock builds and 37 AUTO profiles.
+
 ## Why 4.224 seconds?
 
 I sampled CPU1 every 0.5 ms. In the original fixed-drive run the LCD showed 1.46 from approximately 1.163 to 5.387 seconds. There were 106 network changes. The first 100 stayed within SWR 1.458–1.494. The larger excursion to 2.170 came near the end after a capacitor-side change.

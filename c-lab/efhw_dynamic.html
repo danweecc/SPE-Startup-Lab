@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EFHW tuning • Startup Lab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f5;color:#142e35;font:15px/1.5 system-ui,sans-serif}
+main{max-width:1190px;margin:auto;padding:30px 20px}h1{font-size:clamp(24px,4vw,38px);margin:6px 0}
+header{color:#12685c;font-weight:700;letter-spacing:.1em}p{margin:6px 0 18px;color:#45616a}
+.controls,section{display:flex;gap:14px;flex-wrap:wrap}label{display:grid;gap:4px;font-weight:600}
+select{font:inherit;padding:8px;background:white;border:1px solid #9bb3b4;border-radius:6px;max-width:100%}
+article,.grid{background:white;border:1px solid #d6e0df;border-radius:10px}
+article{flex:1 1 300px;padding:16px 20px;border-top:4px solid #305daa}article+article{border-top-color:#07816a}
+section{margin:20px 0 10px}strong{font-size:25px;margin-right:8px}b{display:block}
+.grid{overflow:auto}table{width:100%;font-variant-numeric:tabular-nums;border-collapse:collapse;text-align:right;white-space:nowrap}
+td,th{padding:8px 12px;border-bottom:1px solid #e1e8e8}th{font-size:13px;background:#e9f0ef}
+th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:#eef3f2}
+td:nth-child(3),td:nth-child(7){border-left:1px solid #dbe6e6}
+.ok{color:#006a55;font-weight:650}.miss{color:#974200}small{display:block;color:#547079}
+tr:hover td{background:#f4f8fa}footer{margin-top:18px;color:#48616b}a{color:#155b88}
+</style>
+<main><header>STARTUP LAB &nbsp; / &nbsp; EFHW &nbsp; / &nbsp; 5 W</header>
+<h1>How well did each tuner match?</h1>
+<p>Stock uses continuous radio drive. AUTO uses internal pulses. SWR comes from the settled network. All times are simulated.</p>
+<div class="controls">
+<label>Build<select id="build"><option value="paired">All 37 paired profiles</option></select></label>
+<label>Model assumptions<select id="model"><option value="current">Detector dynamics + stock radio foldback</option><option value="old">Earlier deterministic model</option></select></label>
+<label>Coverage<select id="freq"><option value="12">Original 12 points</option><option value="13">Include 7.025 MHz</option></select></label>
+</div>
+<section id="cards"></section><p id="common"></p>
+<div class="grid"><table>
+<thead><tr><th>MHz</th><th>Bare SWR</th><th colspan="4">Stock</th><th colspan="4">AUTO</th></tr>
+<tr><th></th><th></th><th>≤ 1.50</th><th>SWR</th><th>Seconds</th><th>Moves</th><th>≤ 1.50</th><th>SWR</th><th>Seconds</th><th>Moves</th></tr></thead>
+<tbody id="results"></tbody></table></div>
+<div id="radio"></div>
+<footer>Counts include all attempts. For paired profiles, aggregate medians use only cases completed by both tuners. Individual build rows show each completed result. For the February 2019 stock-only build they use stock completions. Moves count commanded network changes. Select one build to see its L, C and side codes. The dynamic run uses seed 1. <a href="runs.csv">Trial data</a> · <a href="checks.csv">Sensitivity checks</a></footer></main>
+<script>
+const data=__DATA__;
+const el=id=>document.getElementById(id);
+const builds=new Map(data.current.map(r=>[r.id,r.build]));
+for(const [id,name] of builds)el("build").add(new Option(name,id));
+function med(rows,k,scale=1,d=3){
+ const a=rows.map(r=>Number(r[k])/scale).sort((a,b)=>a-b), n=a.length;
+ if(!n)return "—";
+ return ((a[(n-1)>>1]+a[n>>1])/2).toFixed(d);
+}
+function render(){
+ const id=el("build").value, single=id!=="paired", solo=id==="37", old=el("model").value==="old";
+ el("freq").disabled=old;
+ if(old)el("freq").value="12";
+ const sample=data.radio.filter(r=>single?r.id===id:r.id!=="37");
+ const matches=sample.filter(r=>+r.completed);
+ const base=data.current.filter(r=>r.engine==="stock"&&r.khz==="7025"&&(single?r.id===id:r.id!=="37")&&+r.completed);
+ el("radio").innerHTML=old?"":'<h3>7.025 MHz &middot; Stock radio power check</h3><p>With foldback enabled, '+matches.length+' of '+sample.length+' stock searches completed at a nominal 15 W. Median final SWR was <b style="display:inline">'+med(matches,"final",1,4)+'</b> at 15 W and <b style="display:inline">'+med(base,"final",1,4)+'</b> at 5 W. AUTO uses a separate 5 W internal probe.</p>';
+ const rows=data[el("model").value].filter(r=>(single?r.id===id:r.id!=="37")&&(el("freq").value==="13"||r.khz!=="7025"));
+ const map=new Map(rows.map(r=>[[r.id,r.khz,r.engine].join(),r]));
+ const all=rows.filter(r=>r.engine==="stock").map(r=>[r,map.get([r.id,r.khz,"cpu1"].join())]);
+ const both=a=>a.filter(([s,b])=>+s.completed&&(solo||+b.completed));
+ const ok=a=>a.filter(r=>+r.usable).length;
+ const paired=both(all);
+ el("cards").innerHTML=["Stock","AUTO"].map((name,i)=>{
+   const a=all.map(x=>x[i]).filter(Boolean), b=paired.map(x=>x[i]).filter(Boolean);
+   if(!a.length)return "<article>No replacement profile for this build.</article>";
+   return '<article><b>'+name+'</b><strong>'+ok(a)+' / '+a.length+'</strong> at or below 1.50 SWR<small>'+a.filter(r=>+r.completed).length+' completed · median SWR '+med(b,"final",1,4)+' · '+med(b,"ms",1000)+' s · '+med(b,"transitions",1,1)+' moves</small></article>';
+ }).join("");
+ el("common").textContent=solo?"Stock only":paired.length+" common completions out of "+all.length+" pairs";
+ el("results").innerHTML=Array.from(new Set(rows.map(r=>+r.khz))).sort((a,b)=>a-b).map(f=>{
+   const group=all.filter(([r])=>+r.khz===f);
+   let html='<tr><td>'+(f/1000).toFixed(3)+'</td><td>'+Number(group[0][0].bare).toFixed(3)+'</td>';
+   for(let i=0;i<2;i++){
+     const a=group.map(x=>x[i]).filter(Boolean),b=both(group).map(x=>x[i]).filter(Boolean);
+     if(!a.length){html+='<td colspan="4">No profile</td>';continue}
+     const r=a[0];
+     const color=i?"#caeee5":"#dfeaff";
+     html+='<td style="background:linear-gradient(to right,'+color+' '+(100*ok(a)/a.length)+'%,transparent 0)" class="'+(ok(a)===a.length?'ok':'miss')+'">'+ok(a)+' / '+a.length+'</td>';
+     if(single&&!+r.completed){html+='<td colspan="3">'+r.outcome+' '+r.state+'</td>';continue}
+     const v=single?a:b;
+     html+='<td>'+med(v,"final",1,4)+(single?'<small>'+r.L+' / '+r.C+' / '+r.side+'</small>':'')+'</td><td>'+med(v,"ms",1000)+'</td><td>'+med(v,"transitions",1,1)+'</td>';
+   }
+   return html+'</tr>';
+ }).join("");
+}
+document.querySelectorAll("select").forEach(s=>s.onchange=render);
+render();
+</script></html>

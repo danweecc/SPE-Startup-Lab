@@ -1,0 +1,2 @@
+group,left,right,pairs,common,left_completed,left_usable,left_ms,left_transitions,left_bits,left_final,right_completed,right_usable,right_ms,right_transitions,right_bits,right_final,left_lower,right_lower,same_swr,different_lc
+7025,5W,15W,38,38,38,38,5972.0,99.0,178.0,1.0196,38,38,7876.0,120.0,223.0,1.14485,23,9,6,32

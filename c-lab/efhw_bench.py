@@ -14,7 +14,8 @@ FIELDS = "id build engine khz R X bare state outcome ms final transitions bits w
 
 
 def batch(task):
-    i, path, engine, folder, web_bridge = task
+    i, path, engine, folder, web_bridge, dynamic = task
+    bands = {**BANDS,7025:2} if dynamic else BANDS
     graphical=engine in ("bundled","shared","normalized")
     if engine=="cpu1":
         graphical=True
@@ -30,25 +31,27 @@ def batch(task):
     if target.exists():
         with target.open() as src:
             done = {int(x["khz"]) for x in csv.DictReader(src)}
-    if done == set(BANDS):
+    if done == set(bands):
         return i, engine
     saved = stock_start(next(jobs(path))) if engine == "stock" else None
     with target.open("a",newline="") as dst:
         writer = csv.writer(dst,lineterminator="\n")
         if not dst.tell():
             writer.writerow(FIELDS)
-        for f, band in BANDS.items():
+        for f, band in bands.items():
             if f in done:
                 continue
             z = sweep.impedance(f)
             try:
                 if saved:
-                    result = stock(saved,band,f,z,web_bridge=web_bridge)
+                    result = stock(saved,band,f,z,web_bridge=web_bridge,
+                                   response="combined" if dynamic else None)
                 else:
                     bridge = engine if engine in ("shared","normalized") else None
                     if engine in ("cpu1","cpu1text"):
                         bridge = "cpu1"
-                    result = replacement(i,f,z,graphics=graphical,stock_bridge=bridge)
+                    result = replacement(i,f,z,graphics=graphical,stock_bridge=bridge,
+                                         response_seed=1 if dynamic else None)
             except Exception as exc:
                 if "Could not verify ANT1" not in str(exc):
                     print(i,engine,f,repr(exc),flush=True)
@@ -72,7 +75,20 @@ if __name__ == "__main__":
         tasks.append((i,p,"stock",folder))
         if i != 37:
             tasks.append((i,p,"auto",folder))
-    if "--cpu1" in sys.argv:
+    dynamic="--dynamic" in sys.argv
+    if dynamic and set(sys.argv[4:])-{"--stock-only","--dynamic"}:
+        raise ValueError("The dynamic matrix includes the web bridge and raw AUTO pair")
+    if dynamic:
+        # A prior deterministic output directory has the same CSV schema.
+        # Avoid treating any of those rows as completed dynamic trials.
+        marker = folder/"dynamic-seed-1"
+        if not marker.exists() and any(folder.glob("*-??.csv")):
+            raise ValueError("Use a fresh directory for the dynamic comparison")
+        marker.touch()
+        tasks=[(i,p,"cpu1" if e=="auto" else e,folder) for i,p,e,folder in tasks]
+    elif (folder/"dynamic-seed-1").exists():
+        raise ValueError("Use --dynamic to resume a dynamic comparison")
+    elif "--cpu1" in sys.argv:
         tasks=[(i,p,mode,folder) for i,p,e,folder in tasks if e=="auto"
                for mode in ("cpu1","cpu1text")]
     elif "--bridge-study" in sys.argv:
@@ -89,12 +105,12 @@ if __name__ == "__main__":
     if "--stock-only" in sys.argv:
         tasks=[task for task in tasks if task[2]=="stock"]
     revised = "--web-bridge" in sys.argv or "--bridge-study" in sys.argv
-    tasks=[(*task,revised) for task in tasks]
+    tasks=[(*task,revised or dynamic,dynamic) for task in tasks]
     with ProcessPoolExecutor(int(sys.argv[3])) as pool:
         for row in pool.map(batch,tasks):
             print(row,flush=True)
-    for i,_,engine,_,_ in tasks:
-        prefix = "stock-web" if engine=="stock" and revised else engine
+    for i,_,engine,_,_,_ in tasks:
+        prefix = "stock-web" if engine=="stock" and (revised or dynamic) else engine
         target = folder / f"{prefix}-{i:02d}.csv"
-        if len(target.read_text().splitlines()) != len(BANDS)+1:
+        if len(target.read_text().splitlines()) != len(BANDS)+1+int(dynamic):
             raise RuntimeError(f"Incomplete results in {target}. Check log and resume.")

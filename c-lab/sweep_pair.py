@@ -25,7 +25,7 @@ def stock_start(job):
     return Checkpoint(r)
 
 
-def stock(saved,band,f,z,*,web_bridge=False):
+def stock(saved,band,f,z,*,web_bridge=False,response=None,response_seed=1,trace=None,power=5):
     r=saved.restore()
     with r.cores(False):
         select_band(r,band,f)
@@ -37,14 +37,19 @@ def stock(saved,band,f,z,*,web_bridge=False):
             r.plant.calibrated=True
             r.plant.bridge_trim=True
             r.plant.tuner_contacts=Contacts()
-        v=run(Live(r),f,z,60000,power=5)
+            if response:
+                r.plant.rf_response(response)
+                if response_seed != 1:
+                    from detector import Detector
+                    r.plant.bridge_response=Detector(response_seed)
+        v=run(Live(r),f,z,60000,power=power,trace=trace)
     return v['exit_state'],v['outcome'],v['stop_ms'],v['final_SWR'],v['transitions'],v['relay_bits'],v['ee_writes'],v['first_ms'],v['L'],v['C'],v['side']
 
 
 def points(path):
     return list(samples(Sweep(path)))
 
-def replacement(i,f,z,stuck=(),noisy=False,*,ppm=0,seed=None,replay=False,graphics=False,stock_bridge=None):
+def replacement(i,f,z,stuck=(),noisy=False,*,ppm=0,seed=None,replay=False,graphics=False,stock_bridge=None,response_seed=None):
     r=Pair(i,journal=True,graphics=graphics,raw_bridge=stock_bridge=='cpu1')
     r.frequency_khz=f
     q=Probe(i,z,noisy)
@@ -55,6 +60,11 @@ def replacement(i,f,z,stuck=(),noisy=False,*,ppm=0,seed=None,replay=False,graphi
         q.relays=Contacts()
         q.stock_bridge=True
         q.normalize_bridge=stock_bridge=="normalized"
+    if response_seed is not None:
+        if stock_bridge!="cpu1" or seed is not None:
+            raise ValueError("Use the raw, calibrated AUTO probe")
+        from detector import Detector
+        q.bridge_response=Detector(response_seed)
     if ppm:
         step=r.divider.step
         r.divider.step=lambda rig,khz: step(rig,khz*(1+ppm/1000000))

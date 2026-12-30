@@ -27,6 +27,7 @@ class Probe:
         self.watts=5
         self.stock_bridge=False
         self.normalize_bridge=False
+        self.bridge_response=None
 
     def __call__(self,r,us):
         self.supply(r,us)
@@ -51,6 +52,7 @@ class Probe:
             self.tail=10 if w else self.tail-1
             pair=self.detector.sample(w,gamma(seen),0.5)
         series=1 if r.m.ee[156]==61 else 2
+        corrected=0
         if self.stock_bridge and w:
             from power_pickoff import sample
             from web_rf import pa_forward_gain
@@ -58,6 +60,11 @@ class Probe:
             corrected=f*pa_forward_gain(r.profile.name,False,series)//100
             pair=(f,min(1023,round(corrected*gamma(seen))))
         bridge=stimulus(self.family,series,False,f,gamma(self.load),pair[0]) if w else (0,0)
+        # The internal pulse has no external transceiver. Filter the shared
+        # PA pickoff after generating the independent antenna channels.
+        d = self.bridge_response
+        if d is not None and (w or d.f > .01 or d.r > .01):
+            pair=d.envelopes(f,corrected*gamma(seen),r.delta/36000)
         if self.stock_bridge and self.normalize_bridge and w:
             # Offline fixed 5 W sensitivity test only. Convert measured codes,
             # never the model impedance, into the original AUTO count domain.

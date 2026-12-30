@@ -4,6 +4,8 @@
 
 Open the HTML file locally to compare a build against earlier detector configurations. The LCD traces are from the [earlier stock experiment](../efhw-bridge/README.md).
 
+See the [follow-up with detector noise and radio foldback](../efhw-dynamic/README.md) for results using the released eight-scan meter.
+
 ## What changed
 
 The v0.25.0 experimental CPU1 accepts the revised detector model directly. In the [previous test](../efhw-bridge/README.md), all 443 initiated searches with v0.24.0 on raw detector inputs stopped before moving a relay. The simulated forward signal at 5 W was 39–55 counts, outside the 100–122 window expected by AUTO.
