@@ -166,7 +166,12 @@ Run both PIC32 applications on a virtual board, watch SPI2 and LCD activity and 
 
 ## Change history
 
-### Unreleased
+### 0.23.0 - Recorded amplifier sounds and EFHW antenna sweep
+
+- Added ten short [amplifier recordings](../web/sounds) to the [web bench](WEB-LAB.md). Power, transmit, routing and ATU relays have separate pickup and release sounds. Replaced two band samples that also contained buzzer tones. Firmware controls beep timing and pitch.
+- Added a saved volume setting and optional fan sound driven by simulated RPM. Fan audio defaults to off. The original recorder file stays local.
+- Added a [measured EFHW example](../web/sweeps/EFHW.s1p) for any antenna port. Its 5,001 complex S11 points cover 1 to 60 MHz at 11.8 kHz intervals. Fixed the profile path in the isolated stock tuner and [compared capacitor placement at four frequencies](../README.md#try-a-measured-antenna-and-recorded-panel-audio).
+- Added [peripheral fidelity checks](../hardware/FIDELITY.md), [Taurus board comparisons](../hardware/TAURUS-BOARD.md) and [protection timing studies](../hardware/PROTECTION-TIMING.md). The bundled AUTO firmware remains v0.22.2.
 
 - Labelled the browser readings as simulated estimates and [documented the limits of the hardware models](../hardware/README.md#how-to-interpret-the-results). Qualification results describe software tests in the simulator.
 

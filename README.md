@@ -17,7 +17,7 @@ For example, the [2019 1.5K-FA comparison](docs/PK3-2019.md) uses the same virtu
 
 ## Try the simulator
 
-**[Open the browser simulator](docs/WEB-LAB.md)** with [Start-Web.cmd](Start-Web.cmd) or `python web_lab.py` after installing the [requirements](requirements.txt). Select **Experimental AUTO · v0.22.2** or one of the [37 bundled stock firmware packages](firmware/) in **Firmware**, then press **ON**. On this development branch, use **Open file…** for [13_02_19_B.pk3](docs/PK3-2019.md). That brings support to 38 stock packages. AUTO covers 37 profiles. The board starts powered off. Auto-match follows the package. Uncheck Auto-match beside Amplifier to choose a model independently. Smooth LCD is the default. **Startup Lab does not guarantee real-time execution.** Check the [speed indicator](docs/WEB-LAB.md#simulation-speed) beside the simulation clock. Use **Transmit** and **Release** to switch the selected RF drive and PTT signals together.
+**[Open the browser simulator](docs/WEB-LAB.md)** with [Start-Web.cmd](Start-Web.cmd) or `python web_lab.py` after installing the [requirements](requirements.txt). Select **Experimental AUTO · v0.22.2** or one of the [37 bundled stock firmware packages](firmware/) in **Firmware**, then press **ON**. Use **Open file…** for [13_02_19_B.pk3](docs/PK3-2019.md). That brings support to 38 stock packages. AUTO covers 37 profiles. The board starts powered off. Auto-match follows the package. Uncheck Auto-match beside Amplifier to choose a model independently. Smooth LCD is the default. **Startup Lab does not guarantee real-time execution.** Check the [speed indicator](docs/WEB-LAB.md#simulation-speed) beside the simulation clock. Use **Transmit** and **Release** to switch the selected RF drive and PTT signals together.
 
 [![Experimental AUTO running in operate with Smooth LCD on a simulated silver 1.3K-FA](docs/images/bench-auto.png)](docs/WEB-LAB.md)
 
@@ -29,7 +29,7 @@ The ZIP and source tree include [SPE application packages and their usage notice
 
 [37-profile endurance and RF timeout results](hardware/PANEL-AND-RF.md#endurance-across-37-profiles)
 
-**[Download v0.22.2 ZIP](https://github.com/danweecc/SPE-Startup-Lab/releases/download/v0.22.2/SPE-Startup-Lab-v0.22.2.zip)** · [Changelog](docs/REFERENCE.md#change-history) · [Quick start](#quick-start) · [CPU block diagrams](#how-the-two-processors-work-together) · [Hardware discoveries](#what-we-have-learned-about-the-hardware) · [Replacement firmware](#replacement-firmware-in-development) · [Test SPE-dash](docs/DASH-CHECK.md) · [Research library](docs/README.md)
+**[Download v0.23.0 ZIP](https://github.com/danweecc/SPE-Startup-Lab/releases/download/v0.23.0/SPE-Startup-Lab-v0.23.0.zip)** · [Changelog](docs/REFERENCE.md#change-history) · [Quick start](#quick-start) · [CPU block diagrams](#how-the-two-processors-work-together) · [Hardware discoveries](#what-we-have-learned-about-the-hardware) · [Replacement firmware](#replacement-firmware-in-development) · [Test SPE-dash](docs/DASH-CHECK.md) · [Research library](docs/README.md)
 
 ![Simulated 1.3K-FA showing the 40 m power meter, front-panel buttons and both directions of SPI2 traffic](docs/images/live.png)
 
@@ -39,7 +39,7 @@ The ZIP and source tree include [SPE application packages and their usage notice
 
 ## Run the web server
 
-Extract the [v0.22.2 ZIP](https://github.com/danweecc/SPE-Startup-Lab/releases/tag/v0.22.2) and open a terminal in its top-level folder. Use 64-bit Python 3.12 in a virtual environment.
+Extract the [v0.23.0 ZIP](https://github.com/danweecc/SPE-Startup-Lab/releases/tag/v0.23.0) and open a terminal in its top-level folder. Use 64-bit Python 3.12 in a virtual environment.
 
 ~~~sh
 python -m pip install -r requirements.txt
@@ -86,6 +86,12 @@ These browser captures show five simulated amplifier models. The 1.3K-FA has two
 | **1K-FA Taurus** | **2K-FA** |
 | ![Green Taurus trim](docs/taurus-1k-panel.png) | ![Four-column 2K keypad](docs/2k-fa-panel.png) |
 
+## What changed in v0.23.0
+
+* **Hear the amplifier.** Power, transmit, band and ATU changes use [recorded relay sounds](web/sounds) with distinct pickup and release samples. CPU1 controls the timing of the recorded buzzer, including the shutdown Morse 73. Relay clicks start enabled. **Fan audio** is optional and starts off.
+* **Try a real antenna sweep.** Select an antenna, choose **EFHW example** and start at 7.140 MHz. The 5,001 measured points span 1 to 60 MHz, including the 6 metre band. [Compare the antenna impedance and simulated tuning results](#try-a-measured-antenna-and-recorded-panel-audio).
+* **Check model coverage.** The [fidelity report](hardware/FIDELITY.md) covers 38 stock profiles. The distribution includes 37 stock packages and the same Experimental AUTO v0.22.2 images. [Full changelog](docs/REFERENCE.md#change-history)
+
 ## What changed in v0.22.2
 
 The experimental CPU1 draws smaller digits directly into the 240 by 64 LCD. Press **DISP** to compare the meter and numeric pages. The [independent Vector layouts](docs/WEB-LAB.md#vector-layouts) retain their original sizing.
@@ -105,7 +111,7 @@ The [keyed alarm check](c-lab/INTEGRATION.md#with-ptt-held) now measures transfe
 ## What changed in v0.21.0
 
 * The [firmware manager](docs/WEB-LAB.md) can stage each processor separately, simulate interrupted programming and run [mixed stock and replacement SPI tests](docs/MIXED-SPI.md) in receive-only mode.
-* Compare the exact 240 × 64 LCD with Smooth LCD or AUTO's vector view. Listen for beeps and relay clicks, or mute them separately. Release keeps your PTT and RF selections. The remote input persists across power cycles.
+* Compare the exact 240 × 64 LCD with Smooth LCD or AUTO's vector view. Use **Sound** for master mute and **Relay clicks** to silence the relays separately. Release keeps your PTT and RF selections. The remote input persists across power cycles.
 * The bench now models PA gain by hardware version, key-down spikes, delayed ALC response and standby power metering. Inspect [input overdrive](hardware/INPUT-OVERDRIVE.md), [level-dependent output protection](hardware/OUTPUT-LEVELS.md) and [AUTO under sustained ATU and serial traffic](docs/AUTO-ATU-STRESS.md). Some analog parameters are estimates.
 
 ## What changed in v0.20.2
