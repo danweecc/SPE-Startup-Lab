@@ -28,6 +28,7 @@ class Probe:
         self.stock_bridge=False
         self.normalize_bridge=False
         self.bridge_response=None
+        self.source=None
 
     def __call__(self,r,us):
         self.supply(r,us)
@@ -37,6 +38,8 @@ class Probe:
             self.pulses+=int(not self.on)
             self.overlap+=bool(self.relays.pending)
             assert r.m.lines[5]&2 and not r.contacts() and r.p.lines[1]&49152==49152
+        if self.source is not None:
+            self.watts=self.source(request,self.on,r.m.adc)
         self.on=request
         l,c,h=self.relays.network
         w=self.watts if request else 0

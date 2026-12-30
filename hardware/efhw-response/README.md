@@ -21,15 +21,17 @@ All searches reached stock state 9. Rows with noise or ripple show medians of fi
 | Baseline | 9.153 | 229 | 18 | 4.224 | 1.463 |
 | Response and decay | 9.153 | 229 | 18 | 4.224 | 1.463 |
 | Foldback from 2.00 | 9.153 | 229 | 18 | 4.224 | 1.463 |
-| Foldback from 1.67 | 9.106 | 243 | 19 | 4.224 | 1.463 |
-| Independent ADC noise | 8.354 | 215 | 33 | 0.576 | 1.458 |
-| Correlated envelope ripple | 8.354 | 213 | 35 | 0.576 | 1.464 |
-| Noise and ripple | 7.179 | 161 | 28 | 1.152 | 1.463 |
-| Both plus detector response | 7.978 | 194 | 32 | 0.576 | 1.464 |
-| Full detector and 2.00 foldback | 7.649 | 167 | 31 | 0.576 | 1.464 |
-| Full detector and 1.67 foldback | 8.260 | 207 | 35 | 0.576 | 1.463 |
+| Foldback from 1.67 | 9.106 | 243 | 19 | 4.224 | 1.452 |
+| Independent ADC noise | 8.354 | 215 | 33 | 0.576 | 1.028 |
+| Correlated envelope ripple | 8.354 | 213 | 35 | 0.576 | 1.020 |
+| Noise and ripple | 7.179 | 161 | 28 | 1.152 | 1.365 |
+| Both plus detector response | 7.978 | 194 | 32 | 0.576 | 1.104 |
+| Full detector and 2.00 foldback | 7.649 | 167 | 31 | 0.576 | 1.104 |
+| Full detector and 1.67 foldback | 8.260 | 207 | 35 | 0.576 | 1.020 |
 
-The noise also changed which networks CPU1 visited. In [strong foldback, seed 1](strong.csv), the model reached 1.0196 at L=15, C=160, side 1 around 4.020 s. It ended at 1.46356 at L=0, C=88, side 0. The lowest displayed SWR does not establish which network was retained. The CSV field best_held considers configurations held for at least 20 ms with RF at the end. Final describes the last active search sample, not an EEPROM readback.
+The noise also changed which networks CPU1 visited. In [strong foldback, seed 1](strong.csv), the model reached 1.0196 at L=15, C=160, side 1 around 4.020 s. **Correction to v0.25.0** — The earlier report stopped one sample too early. The last active sample was 1.46356 at L=0, C=88, side 0. CPU1 then restored L=15, C=160, side 1. The settled result was 1.01960 and the three virtual EEPROM bytes were 0F A0 40. The original LCD history remains valid.
+
+The corrected [results](results.csv) keep that last sample as before_exit and wait 150 simulated ms after state 9 before measuring final SWR. Each decoded record at 0x104A8–0x104AA must agree with the settled network. The first100 and last100 columns are the two fast endpoint scores in hundredths. The best_held column considers configurations held at least 20 ms with RF at the end. The table reports medians separately for each column. [Endpoint and sweep investigation](../efhw-search/README.md)
 
 ## Assumptions and limits
 

@@ -25,7 +25,7 @@ def stock_start(job):
     return Checkpoint(r)
 
 
-def stock(saved,band,f,z,*,web_bridge=False,response=None,response_seed=1,trace=None,power=5):
+def stock(saved,band,f,z,*,web_bridge=False,response=None,response_seed=1,trace=None,power=5,radio=None):
     r=saved.restore()
     with r.cores(False):
         select_band(r,band,f)
@@ -39,6 +39,8 @@ def stock(saved,band,f,z,*,web_bridge=False,response=None,response_seed=1,trace=
             r.plant.tuner_contacts=Contacts()
             if response:
                 r.plant.rf_response(response)
+                if radio is not None:
+                    r.plant.foldback=radio
                 if response_seed != 1:
                     from detector import Detector
                     r.plant.bridge_response=Detector(response_seed)
@@ -49,10 +51,12 @@ def stock(saved,band,f,z,*,web_bridge=False,response=None,response_seed=1,trace=
 def points(path):
     return list(samples(Sweep(path)))
 
-def replacement(i,f,z,stuck=(),noisy=False,*,ppm=0,seed=None,replay=False,graphics=False,stock_bridge=None,response_seed=None):
+def replacement(i,f,z,stuck=(),noisy=False,*,ppm=0,seed=None,replay=False,graphics=False,stock_bridge=None,response_seed=None,source=None):
     r=Pair(i,journal=True,graphics=graphics,raw_bridge=stock_bridge=='cpu1')
     r.frequency_khz=f
     q=Probe(i,z,noisy)
+    if source is not None:
+        q.source=source
     if stock_bridge:
         from relay_bank import Contacts
         if noisy or replay is not False or stock_bridge not in ("shared","normalized","cpu1"):

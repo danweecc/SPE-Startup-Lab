@@ -179,7 +179,28 @@ static void finish(void) {
 }
 /* AUTO only. Reserve verification and return slots within the 40 readings. */
 #if AUTONOMOUS
-static void trim_capacitance(void) {
+static int trim40(void) { return f >= 7000 && f <= 7300; }
+static void trim_match(void) {
+  /* On 40 m the inductive step is often the dominant residual error.
+   * Sample both directions, then center the C sweep on the best measured L.
+   * Stop before consuming the verification and fallback slots. */
+  if (trim40()) {
+    static const int offset[] = {1, -1, 2, -2, 3, -3};
+    while (best.rho > 90 && idx < 12 && probes < 38) {
+      if (idx == 6) center = best;
+      int l = center.l, c = center.c;
+      if (idx < 6) l += offset[idx];
+      else c += offset[idx-6];
+      ++idx;
+      if (l >= 0 && l <= 127 && c >= 0 && c <= 1023) {
+        apply(candidate(l,c,center.side));
+        return;
+      }
+    }
+    phase = VERIFY;
+    apply(best);
+    return;
+  }
   static const int delta[] = {1, 2, -1};
   while (best.rho > 90 && idx < 3 && probes < 38) {
     int c = center.c + delta[idx++];
@@ -194,11 +215,11 @@ static void trim_capacitance(void) {
 #endif
 static void verify_match(struct setting chosen) {
 #if AUTONOMOUS
-  if (pulse && chosen.rho > 230 && chosen.rho <= 476 && probes < 36) {
+  if (pulse && chosen.rho > (trim40() ? 135 : 230) && chosen.rho <= 476 && probes < 36) {
     best = center = chosen;
     idx = 0;
     phase = TRIM;
-    trim_capacitance();
+    trim_match();
     return;
   }
 #endif
@@ -534,7 +555,7 @@ evaluate:
   } else if (phase == TRIM) {
     if (current.rho + 40 < best.rho)
       best = current;
-    trim_capacitance();
+    trim_match();
 #endif
   } else if (phase == LOCAL) {
     if (current.rho + 6 < best.rho)

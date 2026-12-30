@@ -2,6 +2,8 @@
 
 **AUTO completed the same 370 searches as stock and brought all 370 to SWR ≤ 1.50.** Stock reached that threshold in 345 of them. AUTO used about one tenth the simulated time and commanded about one tenth as many network changes. Stock often achieved a better match on 40 m.
 
+The [follow-up investigation](../efhw-search/README.md) replays all 38 stock builds at 7.025 MHz, compares a revised 40 m trim and extends the June 1.3K-FA comparison to 660 measured loads.
+
 ![Success counts and median duration by frequency](comparison.png)
 
 | 5 W, 37 paired profiles | Stock | AUTO |
