@@ -14,6 +14,21 @@ class Load:
         return self.z
 
 
+def pa_forward_gain(name, operate, series=0):
+    """Stock CPU1 mean AN0 multiplier, in percent. Never applied to AUTO."""
+    if name.endswith(".pk1"):
+        if operate or name in ("17_05_11_A.pk1", "16_03_16_A_3s.pk1"):
+            return 150
+        return 135
+    if operate or name == "14_10_15_A_15s.pk2":
+        return 163
+    if name == "31_07_18_C_15s.pk2":
+        return 148
+    if name == "29_04_25_A_T.pk4" and series == 1:
+        return 163
+    return 165
+
+
 class FrontEnd:
     def __init__(self, family):
         self.levels=LEVELS[family]

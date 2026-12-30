@@ -27,7 +27,41 @@ const instruments=(()=>{
     if(v!=null)html+=line(dot(angle(f),155),dot(angle(f),96),"#62f6da",4);
     el("gauge").innerHTML=html+label([170,139],v==null?"—":ratio?v.toFixed(2)+" : 1":v.toFixed(1)+" W",23);
   }
-  function plot(t){
+  el("bridge").onchange=()=>command("bridge",{trim:el("bridge").value==="trim"});
+  function stockPlot(t){
+    const p=t.points,last=p.at(-1);
+    el("pulseCount").textContent=last?(t.active?"Live":"Last search"):"";
+    el("history").setAttribute("aria-label","Stock SWR over time, network, fast tuner and mean meter");
+    const fmt=x=>x==null?"-":x.toFixed(2);
+    el("match").textContent=last?
+      "L "+last[1]+" / C "+last[2]+"   Network "+fmt(last[4])+"   Fast "+fmt(last[5])+"   Meter "+fmt(last[6]):
+      "Press TUNE and supply RF to compare the relay network with CPU1 readings.";
+    if(!last){el("history").innerHTML="";return}
+    const top=Math.max(2,...p.flatMap(r=>r.slice(4).filter(x=>x!=null)));
+    let html="";
+    for(let i=0;i<=2;i++)html+=line([51,118-46*i],[327,118-46*i],"#315563",1)+label([25,123-46*i],(1+(top-1)*i/2).toFixed(1),13);
+    ["Network","Fast","Meter"].forEach((title,j)=>{
+      const color=["#62f6da","#ffb676","#bd9cff"][j];
+      html+=line([28+106*j,9],[45+106*j,9],color,3)+label([77+106*j,13],title,12);
+      let path="";
+      for(const r of p){
+        const v=r[j+4];
+        if(v==null){path+=" ";continue}
+        const x=52+274*(r[0]-p[0][0])/Math.max(1,last[0]-p[0][0]);
+        path+=(!path||path.endsWith(" ")?"M":"L")+x.toFixed(1)+","+(118-92*(v-1)/(top-1)).toFixed(1);
+      }
+      if(path.trim())html+='<path d="'+path+'" fill="none" stroke="'+color+'" stroke-width="2"/>';
+    });
+    el("history").innerHTML=html+label([184,144],"Last "+((last[0]-p[0][0])/1000).toFixed(2)+" simulated seconds",12);
+  }
+  function plot(t,s){
+    el("stockTrim").hidden=!s?.stockSWR;
+    if(s?.stockSWR){
+      el("bridge").disabled=!!(s.enabled||s.ptt);
+      el("bridge").value=s.stockSWR.trim?"trim":"unity";
+      return stockPlot(s.stockSWR);
+    }
+    el("history").setAttribute("aria-label","SWR by tune pulse");
     const points=t?.points||[],best=t?.best;
     el("pulseCount").textContent=t?t.count+" pulses":"";
     const show=p=>"L "+p[1]+" · C "+p[2]+" · side "+(p[3]??"bypass")+" · "+(p[4]?.toFixed(2)??"—");
@@ -95,6 +129,6 @@ const instruments=(()=>{
     if(generation!==s?.audio.board){
       generation=s?.audio.board;held=prior=until=0;requested=-Infinity;previous=null;locked=false;
     }
-    meter(s);plot(s?.tuning);settings(s);link(s);
+    meter(s);plot(s?.tuning,s);settings(s);link(s);
   };
 })();

@@ -160,6 +160,12 @@ class Plant:
         layout = getattr(m, "rf", reference)
         bypass = bool(m.c.get(layout["bypass"]) & 255)
         contacts = r.board.contacts
+        if contacts is None:
+            # The web fixture models the ATU contacts without changing antenna
+            # routing or the separate filter and bias models.
+            contacts = getattr(self, "tuner_contacts", None)
+            if contacts is not None:
+                contacts.update(r.time, m.i2c, r.board.filters)
         if contacts is not None:
             l, c, s = contacts.network
             # K_OUT also changes in standby. Keep the firmware bypass decision.
@@ -282,6 +288,15 @@ class Plant:
                 # stimulus() below still applies the antenna-specific trims.
                 f=m.adc[0]
                 front.detectors(m,f,gamma(self.z),gamma(self.load),r.delta/36000)
+                if getattr(self, "bridge_trim", False):
+                    # Synthesize one shared reverse envelope. Both CPU1 paths
+                    # still sample the same ADC, with their own scaling.
+                    from web_rf import pa_forward_gain
+                    series = m.c.get(0x3CC) & 255 if name == "29_04_25_A_T.pk4" else 0
+                    scaled = f * pa_forward_gain(name, operate, series) // 100
+                    reverse = round(scaled * gamma(self.z))
+                    m.adc[1] = min(1023, reverse)
+                    self.clipped = self.clipped or reverse > 1023
                 front.clipped=self.clipped
             if getattr(self, "legacy_antenna", False):
                 m.adc[2], m.adc[3] = f, round(rho / (1.08 if operate else 1.11))

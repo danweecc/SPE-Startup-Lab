@@ -17,7 +17,8 @@
   "state": 720,
   "enable": 920,
   "ptt_first": false,
-  "antenna_swr": 818
+  "antenna_swr": 818,
+  "fast_swr": 774
  },
  "6e6bf55ad3918a5d47611280d5453bc28bd2b528e8bf0f9cdfbbedbc3279f460": {
   "tx": 952,
@@ -37,7 +38,8 @@
   "state": 728,
   "enable": 945,
   "ptt_first": false,
-  "antenna_swr": 834
+  "antenna_swr": 834,
+  "fast_swr": 790
  },
  "e6179fb61d9e4bc37356fca76d0db6c9090701127d87aaec8e9814433d60a6d4": {
   "tx": 948,
@@ -57,7 +59,8 @@
   "state": 728,
   "enable": 941,
   "ptt_first": false,
-  "antenna_swr": 830
+  "antenna_swr": 830,
+  "fast_swr": 786
  },
  "e3935e2a6b742d1f109589be9b1c89f91a099f36958dbbf1bcb7e94ae87411ce": {
   "tx": 897,
@@ -77,7 +80,8 @@
   "state": 692,
   "enable": 891,
   "ptt_first": false,
-  "antenna_swr": 790
+  "antenna_swr": 790,
+  "fast_swr": 746
  },
  "27b2488e78d8da5897e71065e327f3aa8dbfb0a1f47cfe8dce488ec3c703c753": {
   "tx": 831,
@@ -97,7 +101,8 @@
   "state": 659,
   "enable": 828,
   "ptt_first": false,
-  "antenna_swr": 740
+  "antenna_swr": 740,
+  "fast_swr": 702
  },
  "fe97d5d71adad748f00100c6aca873ac39b4b5d70a2cfe52223fbdea364164df": {
   "tx": 831,
@@ -117,7 +122,8 @@
   "state": 659,
   "enable": 828,
   "ptt_first": false,
-  "antenna_swr": 740
+  "antenna_swr": 740,
+  "fast_swr": 702
  },
  "f73a146fafe5b4c42cbc90e2bdd149cc26e91d547bf18412f1609d69486b5dca": {
   "tx": 966,
@@ -137,7 +143,8 @@
   "state": 736,
   "enable": 959,
   "ptt_first": false,
-  "antenna_swr": 844
+  "antenna_swr": 844,
+  "fast_swr": 798
  },
  "8fea4595fe7f5b632ed0fab131da3df68a043f7c105ce341b2236abc99ced662": {
   "tx": 952,
@@ -157,7 +164,8 @@
   "state": 728,
   "enable": 945,
   "ptt_first": false,
-  "antenna_swr": 834
+  "antenna_swr": 834,
+  "fast_swr": 790
  },
  "0428d0e39b9ad0e6795042231ef18eec565f2cefd222c53b8a52f27c2e0e3c5c": {
   "tx": 841,
@@ -177,7 +185,8 @@
   "state": 663,
   "enable": 836,
   "ptt_first": false,
-  "antenna_swr": 754
+  "antenna_swr": 754,
+  "fast_swr": 710
  },
  "8585db5e8b98ab7f0280709709ce03ef550190904d57963ceb6a5f4a8db3be19": {
   "tx": 831,
@@ -197,7 +206,8 @@
   "state": 659,
   "enable": 828,
   "ptt_first": false,
-  "antenna_swr": 740
+  "antenna_swr": 740,
+  "fast_swr": 702
  },
  "ed438d0d6dd81cf2c70cf0fc7c8c1e408605542030a01ea23e7f74a29b679c2d": {
   "tx": 819,
@@ -217,7 +227,8 @@
   "state": 655,
   "enable": 814,
   "ptt_first": false,
-  "antenna_swr": 734
+  "antenna_swr": 734,
+  "fast_swr": 690
  },
  "817359bfe139332c56f38e686ac78ef39254a21c8ab026011814342d86631c05": {
   "tx": 892,
@@ -237,7 +248,8 @@
   "state": 691,
   "enable": 886,
   "ptt_first": false,
-  "antenna_swr": 786
+  "antenna_swr": 786,
+  "fast_swr": 742
  },
  "f6e4c4ca9e7d02e3cf74a56d2fe4fad945b6ebe710d3e34b7ed306eec2c26cfe": {
   "tx": 896,
@@ -257,7 +269,8 @@
   "state": 693,
   "enable": 890,
   "ptt_first": false,
-  "antenna_swr": 790
+  "antenna_swr": 790,
+  "fast_swr": 746
  },
  "1f315a3a00f136a7c48670a4328f7eb3bf127654cb03854994dad531d4d10a2a": {
   "tx": 897,
@@ -277,7 +290,8 @@
   "state": 693,
   "enable": 891,
   "ptt_first": false,
-  "antenna_swr": 790
+  "antenna_swr": 790,
+  "fast_swr": 746
  },
  "02005126b058a47302b56c64768bb752e832d143282a5a7734ab6fe726a4b0b1": {
   "tx": 931,
@@ -297,7 +311,8 @@
   "state": 720,
   "enable": 924,
   "ptt_first": false,
-  "antenna_swr": 822
+  "antenna_swr": 822,
+  "fast_swr": 778
  },
  "906fd07836771ccdb3c623822cc563db8568c71b68c397eb25536ba2f39d7320": {
   "tx": 936,
@@ -317,7 +332,8 @@
   "state": 720,
   "enable": 929,
   "ptt_first": false,
-  "antenna_swr": 822
+  "antenna_swr": 822,
+  "fast_swr": 778
  },
  "2db7c2bf76a6a7a76db152ff0fb33143074652ce3408124430797023929f7751": {
   "tx": 948,
@@ -337,7 +353,8 @@
   "state": 728,
   "enable": 941,
   "ptt_first": false,
-  "antenna_swr": 830
+  "antenna_swr": 830,
+  "fast_swr": 786
  },
  "c6f6fb929520e7ab85885ec5b2148ac87237c1fa3eed338d868b3a8be33bc80f": {
   "tx": 948,
@@ -357,7 +374,8 @@
   "state": 728,
   "enable": 941,
   "ptt_first": false,
-  "antenna_swr": 830
+  "antenna_swr": 830,
+  "fast_swr": 786
  },
  "28d82cce8804e1e42053fd64b124929961ecbca480f97ec9f33c6047a0500ee2": {
   "tx": 948,
@@ -377,7 +395,8 @@
   "state": 728,
   "enable": 941,
   "ptt_first": false,
-  "antenna_swr": 830
+  "antenna_swr": 830,
+  "fast_swr": 786
  },
  "b00af00f717008e8db02c4db515ce7978c607431d9d5bdfcfea0761771b5ddb1": {
   "tx": 890,
@@ -397,7 +416,8 @@
   "state": 687,
   "enable": 885,
   "ptt_first": false,
-  "antenna_swr": 782
+  "antenna_swr": 782,
+  "fast_swr": 738
  },
  "41d974a3190561ba5fab3c551f61d41e476574d453c40f7f7a06f8a58df68005": {
   "tx": 906,
@@ -417,7 +437,8 @@
   "state": 700,
   "enable": 899,
   "ptt_first": false,
-  "antenna_swr": 798
+  "antenna_swr": 798,
+  "fast_swr": 754
  },
  "e4e3e6994d1fdbf394e7b3a1c840e8aad8beb5d1efbe9154c7d23099ce0fddfd": {
   "tx": 923,
@@ -437,7 +458,8 @@
   "state": 716,
   "enable": 916,
   "ptt_first": false,
-  "antenna_swr": 814
+  "antenna_swr": 814,
+  "fast_swr": 770
  },
  "e16f28342f3186296bb3902a179281810f5fb9b64ac62db2a3244495799ca67b": {
   "tx": 923,
@@ -457,7 +479,8 @@
   "state": 716,
   "enable": 916,
   "ptt_first": false,
-  "antenna_swr": 814
+  "antenna_swr": 814,
+  "fast_swr": 770
  },
  "074c2e9935ae996b585c62c3bda8d15875bd10ffe79756bd1de209fa56f2de55": {
   "tx": 713,
@@ -477,7 +500,8 @@
   "state": 575,
   "enable": 710,
   "ptt_first": true,
-  "antenna_swr": 640
+  "antenna_swr": 640,
+  "fast_swr": 602
  },
  "61477bc92f5b466bec844049db8c0294d2ca837a44cc64371560fe11f4fecd9e": {
   "tx": 966,
@@ -497,7 +521,8 @@
   "state": 736,
   "enable": 959,
   "ptt_first": false,
-  "antenna_swr": 844
+  "antenna_swr": 844,
+  "fast_swr": 798
  },
  "c100b4fd4494456c23ed52818899a3d466a40f3eb384755faae6a32ece9d96bc": {
   "tx": 803,
@@ -517,7 +542,8 @@
   "state": 647,
   "enable": 800,
   "ptt_first": false,
-  "antenna_swr": 716
+  "antenna_swr": 716,
+  "fast_swr": 678
  },
  "e1efe49868b666fb70130f1515f6edf5982c414a785c4b21b603dae5138a83b4": {
   "tx": 827,
@@ -537,7 +563,8 @@
   "state": 659,
   "enable": 824,
   "ptt_first": false,
-  "antenna_swr": 740
+  "antenna_swr": 740,
+  "fast_swr": 702
  },
  "848bd3907ca8e224b18424b53577dce535d2c2cc6d1572101e1dd6ccd01d8ec9": {
   "tx": 948,
@@ -557,7 +584,8 @@
   "state": 728,
   "enable": 941,
   "ptt_first": false,
-  "antenna_swr": 830
+  "antenna_swr": 830,
+  "fast_swr": 786
  },
  "2f979e2de017d382fef71b9fa651bd58d41b2f8cd6a81fd22ec0aae5efa642b6": {
   "tx": 895,
@@ -577,7 +605,8 @@
   "state": 687,
   "enable": 890,
   "ptt_first": false,
-  "antenna_swr": 786
+  "antenna_swr": 786,
+  "fast_swr": 742
  },
  "a0b865e135e1309c14a32d080a23551205323b61ae8d3f57bf2e06f9f4390a02": {
   "tx": 897,
@@ -597,7 +626,8 @@
   "state": 692,
   "enable": 891,
   "ptt_first": false,
-  "antenna_swr": 790
+  "antenna_swr": 790,
+  "fast_swr": 746
  },
  "ce57484cf599abf824491fe18dfd7f7e984a14c051f8cd36b83c0fa81cfd5e2d": {
   "tx": 895,
@@ -617,7 +647,8 @@
   "state": 687,
   "enable": 890,
   "ptt_first": false,
-  "antenna_swr": 786
+  "antenna_swr": 786,
+  "fast_swr": 742
  },
  "0ed78de40adece9df81631e3401ddbc0a404270adcbf3bd761e3ca02151abd77": {
   "tx": 966,
@@ -637,7 +668,8 @@
   "state": 740,
   "enable": 959,
   "ptt_first": false,
-  "antenna_swr": 844
+  "antenna_swr": 844,
+  "fast_swr": 798
  },
  "09abbb44565c5fe075f4302012ab18105abf108f1ed858463b0fd7690719ee40": {
   "tx": 966,
@@ -657,7 +689,8 @@
   "state": 740,
   "enable": 959,
   "ptt_first": false,
-  "antenna_swr": 844
+  "antenna_swr": 844,
+  "fast_swr": 798
  },
  "d36114017142d1b15e9dbe9d8fd6d2182526028700312bb2cda10ea39e72dce1": {
   "tx": 948,
@@ -677,7 +710,8 @@
   "state": 728,
   "enable": 941,
   "ptt_first": false,
-  "antenna_swr": 830
+  "antenna_swr": 830,
+  "fast_swr": 786
  },
  "5a6f63ea213a549e3174cbcfb991a1648a5dda27d395ae2f2451aa9600c80d34": {
   "tx": 886,
@@ -697,6 +731,7 @@
   "state": 691,
   "enable": 881,
   "ptt_first": false,
-  "antenna_swr": 782
+  "antenna_swr": 782,
+  "fast_swr": 738
  }
 }

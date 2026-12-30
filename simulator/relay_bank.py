@@ -75,7 +75,7 @@ class Contacts:
             bus.word(34),
             34 in bus.chips,
             filters.coil,
-            frozenset(self.stuck),
+            tuple(sorted(self.stuck)),
         )
         if self.last != state:
             self.last = state

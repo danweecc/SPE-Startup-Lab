@@ -44,6 +44,8 @@ Order matters. With the high peak first, all 37 still showed a changed row at th
 
 ## SWR and hardware identity
 
+[Stock tuner and LCD comparison across 38 builds](STOCK-SWR.md)
+
 In the June V3 example, for the ordinary operating path, PA forward F = AN0 × 163 // 100 and reverse R = AN1. Antenna F = AN2 and R = AN3 × 111 // 100. Standby substitutes 165 and 108. Below the relevant forward floor the result is zero. Otherwise the ratio in hundredths is `100 * (F + R) // (F - R)` when F exceeds R, with 9999 for a nonpositive denominator before any path-specific cap. Use corrected envelopes, not watts. The [antenna implementation](../simulator/antenna_detector.py) includes a floor of 21, integer truncation and a 549 cap on the alternate path.
 
 The [second PA sampling path](fast-sites.csv) collects 32 AN0/AN1 pairs. The branch constants are 47 calls and a scaled forward floor of 26 on 31 smaller packages, 47 and 21 on five 2K builds, 42 and 21 on May 2011 2K. These are routine calls, not elapsed milliseconds. June V3 +CC18…+CD70 writes a distinct result at RAM 0x316, separate from the main 0x344 PA and 0x342 antenna words. A replacement tuner should preserve this distinction.

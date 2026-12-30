@@ -150,6 +150,9 @@ class Lab:
             # This changes detector input, never the firmware or its EEPROM.
             apply(r,'load',[[1000,0,0],[60000,0,0]],7140,5)
             r.plant.calibrated=True
+            from relay_bank import Contacts
+            r.plant.tuner_contacts=Contacts()
+            r.plant.bridge_trim=getattr(self.r.plant,"bridge_trim",True) if keep_loads else True
             r.board.analog=True
             r.board.limit=100  # avoid clipping the 2 kW fixture at 660 W
             r.board.comparators.sense_swr=False
@@ -203,10 +206,13 @@ class Lab:
             r.plant.variable_pa=prev.variable_pa
             r.plant.ramp_drive=prev.ramp_drive
             r.plant.ambient=prev.ambient
+        self.stock_trace=deque(maxlen=200)
+        self.stock_active=False
         self.variant=variant
         self.r,self.job,self.running=r,job,True
         if not keep_loads:self.sweeps={}
         self.pending=[]
+        self.tune_ready=0
         if off:
             r.plant.loads.route=(1,0,1)
             r.plant.loads.valid=False
@@ -260,8 +266,12 @@ class Lab:
         with (r.cores(False) if not self.variant and r.m.backend=="native" else nullcontext()):
             for _ in range(round(2*ms)):
                 if self.pending and not r.m.key and r.board.live:
-                    key,hold=self.pending.pop(0)
-                    r.press(key,hold=hold)
+                    key,hold=self.pending[0]
+                    # AUTO needs counter gates and band setup before the TUNE
+                    # edge when the browser just changed the exciter frequency.
+                    if key!=9 or r.time>=self.tune_ready:
+                        self.pending.pop(0)
+                        r.press(key,hold=hold)
                 if self.key_sequence:self.sequence_drive(r)
                 if self.spike and r.time>=self.spike[0]:
                     r.plant.drive.power=self.spike[1]
@@ -270,6 +280,15 @@ class Lab:
                 if not self.drive_seen and "Drive trip" in getattr(r.board,"trip",()):
                     self.drive_seen=True
                 self.forward.append(r.plant.forward)
+                if not self.variant and r.elapsed % (20*36000) == 0 and "fast_swr" in r.m.rf:
+                    m,q=r.m,r.plant
+                    active=bool(q.forward and m.c.get(m.rf["enable"])&255 and (m.c.get(m.rf["state"])&255)<9)
+                    if active:
+                        if not self.stock_active:self.stock_trace.clear()
+                        fast=m.c.get(m.rf["fast_swr"])&65535
+                        mean=m.c.get(m.rf["antenna_swr"]+2)&65535
+                        self.stock_trace.append([int(r.time),*q.lc,round(swr(q.z),3),fast/100 or None,mean/100 or None])
+                    self.stock_active=active
                 word=self.relay_outputs(r,self.job[1].endswith(".pk1"))
                 if word!=self.relay_word:
                     changed=word^self.relay_word
@@ -334,6 +353,8 @@ class Lab:
             restored.ptt or restored.plant.drive.enabled or not restored.board.live):
             raise ValueError("Incompatible web state")
         bench={k:c['bench'][k] for k in self._bench_fields}
+        self.stock_trace.clear()
+        self.stock_active=False
         self.r=restored
         vars(self).update(bench)
         self.region=restored.board.pa_version
@@ -374,6 +395,13 @@ class Lab:
         if hasattr(r,'replacement'):
             if op in ('fault','supply') or (op=='serial' and d['port']=='USB') or (op=='key' and d['key'] in (9,13)) or (op=='signal' and d['enabled']):
                 raise ValueError('Mixed SPI mode is receive-only. RF, TUNE, OP, USB injection and faults are unavailable.')
+        if op=='bridge':
+            if self.variant or r.ptt or r.plant.drive.enabled or type(d.get("trim")) is not bool:
+                raise ValueError("Release RF and PTT on a stock pair before changing detector scale")
+            r.plant.bridge_trim=d["trim"]
+            self.stock_trace.clear()
+            self.stock_active=False
+            return self.snapshot()
         if op=='thermal':
             if hasattr(r,'replacement') or r.ptt or r.plant.drive.enabled or self.key_sequence:
                 raise ValueError('Use a stock or AUTO pair and release PTT and RF first')
@@ -505,6 +533,8 @@ class Lab:
                 load=Load(number(d['r'],0.1,5000),number(d['x'],-5000,5000))
             q.loads.profiles[ant]=load
             q.loads.last=None
+            if isinstance(r,AutoRig) and q.drive.khz!=f:
+                self.tune_ready=r.time+150
             q.drive.port,q.drive.power,q.drive.khz=inp,power,f
             r.board.front.configure(bool(d.get("alc",False)),delay)
             q.drive.enabled=bool(d['enabled'])
@@ -521,6 +551,7 @@ class Lab:
                 q.drive.power=peak
             r.setptt(inp if d['ptt'] else 0)
         elif op=='release':
+            if isinstance(r,AutoRig):self.pending=[pair for pair in self.pending if pair[0]!=9]
             self.key_sequence=None
             r.board.front.ramp_w=0.
             if self.spike:
@@ -570,6 +601,8 @@ class Lab:
         return dict(thermal=dict(auto=isinstance(r,AutoRig),ramp=q.ramp_drive,variable=q.variable_pa,ambient=q.ambient,airflow=q.airflow,
                     junction=None if q.junction is None else round(q.junction,1)),
                     protection=protection,peak=max(self.forward,default=0),mean=sum(self.forward)/max(len(self.forward),1),
+                    stockSWR=None if self.variant else dict(trim=getattr(q,"bridge_trim",False),
+                        active=self.stock_active,points=list(self.stock_trace)),
                     sp=sp,tuning=r.trace if isinstance(r,AutoRig) else None,
                     audio=dict(board=self.generation,clickCount=self.click_count,clicks=list(self.clicks),count=len(tones),events=tones[-16:]),
                     wiring=None if self.variant else r.board.profile['model'],
