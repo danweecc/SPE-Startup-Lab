@@ -32,11 +32,14 @@ if __name__=="__main__":
                 };
             """)
             page.goto(url)
+            assert not page.is_checked("#fanAudio")
+            page.check("#fanAudio")
             page.click("#sound")
             page.click("#sound")
             assert page.get_attribute("#clicks","aria-pressed")=="true"
             page.click("#clicks")
             page.reload()
+            assert page.is_checked("#fanAudio")
             assert page.get_attribute("#clicks","aria-pressed")=="false"
             page.click("#clicks")
             page.set_input_files("#file",sys.argv[1])

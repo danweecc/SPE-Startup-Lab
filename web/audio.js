@@ -24,7 +24,7 @@ const panelAudio=(()=>{
     return samples[i]=b;
   }
   const fanSwitch=document.getElementById("fanAudio"),volume=document.getElementById("volume");
-  fanSwitch.checked=localStorage.getItem("fanAudio")!=="off";
+  fanSwitch.checked=localStorage.getItem("fanAudio")==="on";
   volume.value=localStorage.getItem("panelVolume")??"70";
   const clips=new Map();
   let fan,wasLive;

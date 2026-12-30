@@ -191,7 +191,7 @@ The [NanoVNA-F Studio EFHW sweep](web/sweeps/EFHW.s1p) contains 5,001 complex 50
 
 The final two columns are isolated stock 1.3K-FA tuner simulations using `08_06_26_A_V3.pk2` and [tuner.trial](simulator/tuner.py) with band indices 2, 4, 4 and 9, initial L=10 and C=100, and both values of `flip`. They illustrate sensitivity to the assumed capacitor wiring. Full startup, stored tuning memories and physical losses can give different results.
 
-**Sound** controls all panel audio. **Relay clicks**, **Fan audio** and **Volume** are saved in this browser. Interact with the page to enable playback. Power, transmit, routing and ATU each have distinct recorded pickup and release sounds. Simultaneous changes use one representative sound. Fan pitch and volume follow the fastest simulated rotor. The firmware times the buzzer, including shutdown Morse. All models share these approximate [recorded effects](web/sounds). The [extraction script](experiments/panel_samples.py) lists the source intervals. The original full recording stays local.
+**Sound** controls all panel audio. **Relay clicks**, **Fan audio** and **Volume** are saved in this browser. Interact with the page to enable playback. Power, transmit, routing and ATU each have distinct recorded pickup and release sounds. Simultaneous changes use one representative sound. Fan audio is off by default. When enabled, pitch and volume follow the fastest simulated rotor. The firmware times the buzzer, including shutdown Morse. All models share these approximate [recorded effects](web/sounds). The [extraction script](experiments/panel_samples.py) lists the source intervals. The original full recording stays local.
 
 ### Run the experimental pair without an SPE package
 
