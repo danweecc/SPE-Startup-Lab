@@ -6,7 +6,7 @@
 
 **The smaller amplifiers use a separate band output bank.** In the firmware studied, looking for two replacement GPIO pins for the 2K decoder misses the change in encoding. CPU1 sends a band pattern to address 0x22. CPU2 also has a second temperature-responsive PWM output, with direct evidence linking it to fan monitoring in later revisions.
 
-These are offline observations of stock application pairs. Only the [2011 2K drawings](https://speexpertamps.groups.io/g/main/attachment/18266/0/Expert+Exhibit+2K-FA_+Schematics.pdf) supply physical reference wiring. The smaller boards' loads, voltage levels, optocouplers and relay contact timing remain unverified. Do not use the inferred mappings to drive real hardware.
+These are offline observations of stock application pairs. The [2011 2K drawings](https://speexpertamps.groups.io/g/main/attachment/18266/0/Expert+Exhibit+2K-FA_+Schematics.pdf) supply the PIC32 wiring reference. The [older 1K comparison](#1k-taurus-and-the-older-1k-fa) covers analog functions. The smaller boards' loads, voltage levels, optocouplers and relay contact timing remain unverified. Do not use the inferred mappings to drive real hardware.
 
 ## What Startup Lab models
 
@@ -82,3 +82,20 @@ Run from the lab directory with native execution available and the private packa
     python tests/test_board_profiles.py
 
 The first two commands run the stock pairs and generate the CSVs. The last command replays 481 measured band observations without firmware. The main sweep records 13 band steps per build, two antenna selections, both inputs, power, tune and cancel requests, transmit, receive, thermal stimuli and a drive fault. Each stage lists its final words and every changed 0x22 word in order. Blank change fields mean no observed change. The separate active tuning trial appears in atu_samples and atu22. The GPIO survey uses the output directions in [io.jsonl](io.jsonl). Results cover these fixtures and builds, not every possible service mode or board option.
+
+## 1K Taurus and the older 1K-FA
+
+For the June 2026 1K Taurus (`08_06_26_A_T.pk5`), use the same-date 1.5K Taurus as the starting point for processor I/O. Use the [second-series 1K-FA drawings](https://ok1hra.nagano.cz/Expert_Schematic_diagramsII.pdf) to identify candidate analog functions. Those drawings predate the Taurus controller. A shared function does not establish the same components, polarity, voltage range or calibration.
+
+| Older 1K-FA drawing (PDF page) | Evidence from the Taurus firmware | What remains open |
+|---|---|---|
+| Analog interface, p. 13. Separate input power, reflected power, current, voltage and temperature conditioning. Comparator circuitry includes overdrive and PA protection. | Stock CPU1 sampled AN0 through AN5 and AN8. CPU2 sampled AN0 through AN2 and AN8. The [pin comparison](PINS.md) lists CPU1 RA14 and RA15 as inputs. | Trace the comparator outputs to the Taurus board before equating them with the 2K drive and SWR protection lines. The ADC channel list alone cannot establish detector scaling. |
+| Analog interface, p. 13. Two ALC routes, bias control and digital potentiometer. | Both June Taurus programs write CPU1 RB9 high in boot, operate and release. The matching standard 1.3K and 1.5K traces show only a boot write low. A [bias withdrawal helper](SWITCH-AUDIT.md) also writes RB9. | The load on RB9 (pin 33) is unknown. Keep it separate from RF1 in the model. |
+| Frequency counter, p. 14. U37 feeds logic with separate /CONT and gated FREQ paths through the pulse detector and U35 counter stages. | CPU1 RD0 is an output across the smaller builds. The 2K drawing labels it /GATE. | Verify the Taurus prescaler and signal routing independently. The older schematic alone cannot settle the division ratio. |
+| Fan controls, pp. 8 and 12. FAN_H and FAN_L appear on the earlier controller. | The 1K Taurus has two PWM channels and uses CPU1 expander 0x22 for band commands, like the other smaller PIC32 models. | Fan wiring, power drivers and physical filter contacts need independent confirmation. |
+
+### How close are the two Taurus programs?
+
+Filter [I/O coverage](io-coverage.csv) to June 2026 stock rows with a nonempty `stock_phases` field. Group by CPU, resource type and resource, including the recorded level. Both Taurus packages give the same 724 distinct combinations. Splitting the phase list also gives identical sets of 2,280 combinations including phase. These are coverage counts across boot, antenna, CAT, operate, PTT, release and drive trip. They do not count physical wires or compare event order and timing.
+
+The separate [GPIO sweep](gpio-activity.csv) distinguishes the models. CPU1 RA6 changed level in the 1.5K Taurus power sweep and stayed low on the 1K Taurus. Preserve that distinction when testing power selection. The [board tests](board-builds.csv) also show matching OC2 responses and band codes in the selected cases. No physical Taurus schematic or bench validation was used for these assignments.
