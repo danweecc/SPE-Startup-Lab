@@ -139,13 +139,26 @@ static int matches_plan(void) {
 /* Power-only transactions keep the settled coils in place. A manual
  * adjustment or an automatic search owns the tuner until it exits. */
 static u32 wanted_level;
+/* Volatile panel state. A recalled level must pass the same quiet and
+ * settled-route checks as a new PWR request. Never recall on PTT. */
+static u8 panel_level[2], descending[2];
+void panel_levels(u32 initial) {
+  panel_level[0]=panel_level[1]=initial;
+  descending[0]=descending[1]=0;
+}
 void request_level(u32 level) {
   if (!sim_read(116) && plan.phase!=PLAN_SEARCH) wanted_level=level+1;
 }
+void recall_level(u32 input) {
+  wanted_level=0;
+  if (panel_level[input]!=sim_read(118)) request_level(panel_level[input]);
+}
 void drop_level(void) { wanted_level=0; }
 u32 next_level(void) {
-  return ((wanted_level ? wanted_level-1 : sim_read(118))+1) %
-         (sim_read(50)==25 ? 2u : 3u);
+  u32 level=wanted_level ? wanted_level-1 : sim_read(118);
+  if (sim_read(50)==25) return !level;
+  if (level!=1) return 1;
+  return descending[sim_read(41)&1] ? 0 : 2;
 }
 u32 commit_level(u32 quiet) {
   if (!wanted_level) return 0;
@@ -160,6 +173,9 @@ u32 commit_level(u32 quiet) {
   if (next==sim_read(118)) return 0;
   sim_out(992,0);
   gpio(5,2,1);
+  u32 input=sim_read(41)&1;
+  if (next!=panel_level[input]) descending[input]=next<sim_read(118);
+  panel_level[input]=next;
   sim_out(118,next);
   stage_plan(sim_read(108));
   status.state=SETTLE;
@@ -649,6 +665,14 @@ void instruments(void) {
   khz = sim_read(63) && sim_read(143) ? sim_read(143) : sim_read(V_KHZ);
   if (!khz)
     khz = sim_read(35 + side);
+#if AUTONOMOUS
+  /* Only preselect the receive path. frequency() still requires a real
+   * source before qualifying Operate, trim, TUNE or a memory write. */
+  if (sim_read(120)) {
+    if (khz || status.fault || sim_read(56) || !sim_read(38)) sim_out(120,0);
+    else khz=sim_read(120);
+  }
+#endif
   if (sim_read(63))
     sim_out(108, khz);
   u32 bands = profile->layout >> 8 & 255, ix = 0;
@@ -871,6 +895,7 @@ int direct_control(u32 kind, u32 value) {
     return 1;
   }
   if (kind == 2 && value >= 1 && value <= 2 && !sim_read(53)) {
+    sim_out(120,0);
     sim_out(41, value - 1);
     invalidate_route();
     return 1;

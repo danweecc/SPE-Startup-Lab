@@ -1,5 +1,7 @@
 # Dual PIC32 C lab
 
+[Normal operation and restart tests against 37 stock profiles](../hardware/auto-normal/README.md)
+
 [AUTO protection, comparator counters and controlled return to Standby](../hardware/BIAS-LOOP.md)
 
 [RAM layout, cycle estimates, tuning stability and keyed fault tests](RAM-TIMING.md)

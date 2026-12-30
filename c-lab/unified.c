@@ -10,7 +10,7 @@ u32 display_page;
 #if AUTONOMOUS
 #include "derating.h"
 static u32 draining_level;
-extern void request_level(u32), drop_level(void);
+extern void request_level(u32), drop_level(void), panel_levels(u32), recall_level(u32);
 extern u32 next_level(void), commit_level(u32), take_search(void), search_owned(void), finish_unchanged_search(void);
 #endif
 /* Simulator only. Shared active-low RG12 selects the dual SPI1 device. */
@@ -188,6 +188,11 @@ static void keys(u32 k) {
     sim_out(118, (sim_read(118) + 1) % (sim_read(50) == 25 ? 2 : 3));
 #endif
   if (k == 2 || k == 3) {
+#if AUTONOMOUS
+    /* Never override a measured frequency, direct control or manual trim. */
+    if (sim_read(143) || sim_read(V_KHZ) || sim_read(35+(sim_read(41)&1)) ||
+        sim_read(116) || sim_read(960)) return;
+#endif
     static const u32 centers[] = {1900,  3600,  5350,  7100,  10120, 14150,
                                   18100, 21150, 24950, 28500, 50500};
     u32 b = status.band ? status.band - 1 : 0;
@@ -396,6 +401,9 @@ void combined(u32 tick) {
     u32 id = sim_read(50);
     sim_out(118, !(id == 1 || id == 2 || (id >= 6 && id <= 8) ||
                    (id >= 16 && id <= 19) || id == 28 || id >= 34));
+#if AUTONOMOUS
+    panel_levels(sim_read(118));
+#endif
     initialized = 1;
   }
   if (sim_read(1015) && !active && mode!=U_OFF)
@@ -783,6 +791,10 @@ void combined(u32 tick) {
     display_page ^= 1;
   if (key == 1 && !busy && !sim_read(53)) {
     sim_out(41, sim_read(41) ^ 1);
+#if AUTONOMOUS
+    sim_out(120,0);
+    if (!operate && !derate_reason) recall_level(sim_read(41)&1);
+#endif
     invalidate_route();
     ready = 0;
   }

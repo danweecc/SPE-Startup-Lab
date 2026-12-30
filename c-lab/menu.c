@@ -246,13 +246,64 @@ static void paint(void) {
   lcd(2, value);
   lcd(4, "DISPLAY = CANCEL");
 }
+#if AUTONOMOUS
+/* CAT is a two-input report. SET explicitly enters the selected
+ * input radio editor. No EEPROM writes or editing on the report itself. */
+static void cat_report(u32 detail) {
+  lcd(0,detail ? "CAT BAUD / CI-V" : "CAT SETTING REPORT");
+  for (u32 side=0;side<2;side++) {
+    char row[25]="IN1  ";
+    row[2]+=side;
+    u32 n=lookup(side);
+    if (n>=profile->count) text(row,"UNSET");
+    else {
+      const struct radio *r=profile->radio+n;
+      if (!detail) {
+        for (u32 j=0;j<19 && r->name[j];j++) row[5+j]=r->name[j];
+      } else {
+        u32 b=r->baud ? ee_read(0x8029+27*side+r->baud) : 255;
+        text(row,b<8 ? rate[b] : "-");
+        if (r->cap) {
+          u32 c=ee_read(0x80e4+side);
+          char addr[]={' ',hex[c>>4],hex[c&15],'h',0};
+          text(row,!c || c==255 ? " DISABLED" : addr);
+        }
+      }
+    }
+    lcd(1+side,row);
+  }
+  lcd(4,"DISP EXIT CAT+ SET EDIT");
+}
+#endif
 u32 menu(u32 key) {
+#if AUTONOMOUS
+  if (depth>=4) {
+    if (key==12) depth=1;
+    else if (key==17) {
+      depth=1;
+      describe(field);
+    }
+    else {
+      if (key==14 || key==15 || key==16) {
+        depth^=1;
+        cat_report(depth==5);
+      }
+      return 1;
+    }
+  }
+#endif
   if (key == 14 && !depth && sim_read(63)) {
     for (u32 i = 0; i < count; i++)
       if (list[i].kind == RADIO && list[i].side == (sim_read(41) & 1)) {
         field = i;
+#if AUTONOMOUS
+        depth=4;
+        cat_report(0);
+        return 1;
+#else
         key = 17;
         break;
+#endif
       }
   }
   if (!count || (!depth && key != 17))

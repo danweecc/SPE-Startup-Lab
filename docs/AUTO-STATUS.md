@@ -2,6 +2,10 @@
 
 AUTO runs two replacement C programs inside Startup Lab. It is suitable for offline development and comparison. Do not install these images on an amplifier. The host supplies a virtual board, synthetic reset vector, peripheral responses, profile and test inputs. A successful virtual restart cannot qualify a real bootloader.
 
+## Local development build
+
+The [normal operation comparison](../hardware/auto-normal/README.md) covers 37 paired stock and AUTO profiles, input power recall, receive band selection, the two-input CAT report, PTT timing and interrupted saves. Select **current** for both locally built processors to try these changes. The published v0.27.0 pair remains unchanged.
+
 ## What to try
 
 Select **Experimental AUTO** in Firmware and press **ON**. Keep both processors on v0.27.0. The [browser manual](WEB-LAB.md#first-session) shows the panel. The following checks distinguish demonstrated behaviour from work that remains.

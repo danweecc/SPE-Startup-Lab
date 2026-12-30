@@ -226,7 +226,7 @@ static void render(const u32 *v) {
       text(228, 32, ">");
     }
     text(6, 52, menu_lines[4]);
-    text(151, 52,
+    if (menu_lines[0][0]!='C') text(151, 52,
          menu_lines[0][0] == 'S' && menu_lines[0][1] == 'A' ? "SET = SAVE"
                                                             : "SET = NEXT");
     return;
