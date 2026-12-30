@@ -224,7 +224,11 @@ Run `python tests/vector_matrix.py` after building both AUTO variants. For optio
 
 ## Simulation speed
 
-The figure beside the simulation clock divides elapsed simulated time by elapsed browser time over a rolling three-second window. At 0.50×, one simulated second takes about two wall-clock seconds. This includes simulator, browser and transport delays. Pause, restart and backgrounding reset the window. Manual steps do not count.
+**Simulation time can fall behind wall-clock time.** The rate depends on the host CPU, other programs, native acceleration, firmware and workload. A board sitting in standby can run at a different speed during an ATU search. Browser and network delays also affect the displayed rate.
+
+For a timed test, record the simulation clock at the start and end of the event. For example, a 3-second firmware timer takes about 6 seconds on your watch if the speed stays at 0.50×. An external program using its own clock may time out while the simulated amplifier is still processing a request.
+
+The figure beside the simulation clock divides elapsed simulated time by elapsed browser time over a rolling three-second window. Pause, restart and backgrounding reset the window. Manual steps do not count.
 
 ### Measure your computer
 
