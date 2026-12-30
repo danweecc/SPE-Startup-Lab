@@ -37,7 +37,7 @@ With EFHW, five 2K images still showed a single value in the active window (May 
 
 **This is an inferred detector model.** The inverse scale makes the steady meter agree more closely with the mathematical network. No bench measurements establish the actual bridge gains or transient response. The fast value is an internal search score and can be much larger than the network SWR. In particular, near or above equal raw forward and reverse codes the fast result can saturate. The model can change search order, duration, selected memories and protection behavior. No stock instructions, display cells or protection thresholds were patched.
 
-In a separate run to search exit on the June 2026 1.3K-FA with delayed contacts, EFHW ended near 1.95 in both modes. The manual load ended near 1.22 with compensation and 1.24 with equal scale. The previous [EFHW benchmark](../c-lab/EFHW-6M.md) uses a separate fixture. Its results have not been recomputed with this browser model.
+In a separate run to search exit on the June 2026 1.3K-FA with delayed contacts, EFHW ended near 1.95 in both modes. The manual load ended near 1.22 with compensation and 1.24 with equal scale. The previous [EFHW benchmark](../c-lab/EFHW-6M.md) uses a separate fixture. The [follow-up comparison](efhw-bridge/README.md) reruns all 38 stock builds, tests AUTO on raw and rescaled inputs and checks complete searches at 0.5 ms resolution.
 
 ## Reproduce the comparison
 

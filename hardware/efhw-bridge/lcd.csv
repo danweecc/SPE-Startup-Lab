@@ -1,0 +1,4 @@
+load,start_ms,end_ms,relay_changes,fast_changes,meter_changes,lcd_changes,lcd_values,lcd_min,lcd_max,longest_hold_ms,noncoincident_ms,stable_min,stable_max,max_meter_lag_ms,min_changes_85,max_changes_85,min_changes_120,max_changes_120
+legacy,503.0,13274.5,320,67,2,4,4,1.40,1.57,6419.5,2.0,1.47,1.5,1.0,2,3,2,3
+efhw,503.0,6036.5,71,70,3,5,5,1.90,2.03,2378.0,3.0,1.93,2.0,1.0,3,4,3,4
+manual,503.0,15859.5,429,115,10,17,15,1.20,2.64,7209.0,10.0,1.2,2.61,1.0,10,11,10,12

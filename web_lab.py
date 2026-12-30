@@ -282,13 +282,15 @@ class Lab:
                 self.forward.append(r.plant.forward)
                 if not self.variant and r.elapsed % (20*36000) == 0 and "fast_swr" in r.m.rf:
                     m,q=r.m,r.plant
-                    active=bool(q.forward and m.c.get(m.rf["enable"])&255 and (m.c.get(m.rf["state"])&255)<9)
-                    if active:
+                    # A capacitor-side transfer can briefly remove forward RF
+                    # without ending the stock search. Retain the existing trace.
+                    active=bool(m.c.get(m.rf["enable"])&255 and (m.c.get(m.rf["state"])&255)<9)
+                    if active and q.forward:
                         if not self.stock_active:self.stock_trace.clear()
                         fast=m.c.get(m.rf["fast_swr"])&65535
                         mean=m.c.get(m.rf["antenna_swr"]+2)&65535
                         self.stock_trace.append([int(r.time),*q.lc,round(swr(q.z),3),fast/100 or None,mean/100 or None])
-                    self.stock_active=active
+                    self.stock_active=active and bool(q.forward or self.stock_active)
                 word=self.relay_outputs(r,self.job[1].endswith(".pk1"))
                 if word!=self.relay_word:
                     changed=word^self.relay_word

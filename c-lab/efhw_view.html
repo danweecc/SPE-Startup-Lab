@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EFHW tuning | SPE Startup Lab</title>
+<style>
+*{box-sizing:border-box}body{background:#f5f7f7;color:#163242;font:16px/1.5 system-ui;margin:0}
+main{max-width:1220px;margin:auto;padding:30px 3vw}h1{font-size:clamp(28px,4vw,46px);letter-spacing:-.04em;line-height:1.1;margin:10px 0}
+p{max-width:85ch}header{border-left:5px solid #147f77;padding-left:16px}
+label{display:grid;gap:.35rem;font-weight:600}select{padding:9px;border:1px solid #8da3ac;border-radius:6px;background:white;color:inherit;font:inherit}
+.controls,.cards{display:flex;gap:1rem;flex-wrap:wrap;margin:24px 0}.cards>div{background:#fff;border-radius:8px;padding:12px 18px;flex:1;min-width:170px;border-top:3px solid #167871}
+strong{display:block;font-size:24px}small{color:#526875}table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums;background:white}
+td,th{text-align:right;padding:9px;white-space:nowrap;border-bottom:1px solid #dce5e9}
+th{background:#1e3947;color:white}th:first-child,td:first-child{text-align:left}
+.good{background:#dcf3eb;color:#08584e;font-weight:600}.miss{background:#fff1de;color:#8c4809}.stop{color:#636d71;font-size:13px}
+.scroll{overflow:auto}tr:hover td{box-shadow:inset 0 -2px #168574}h2{font-size:19px;margin-top:26px}
+</style>
+<main>
+<header><small>SPE STARTUP LAB &nbsp; / &nbsp; 5 W &nbsp; / &nbsp; ANT1</small>
+<h1>EFHW tuning comparison</h1>
+<p>Choose a firmware build and detector configuration. The two stock columns show the effect of changing the simulator. The AUTO columns show the experimental firmware paired with that board profile.</p></header>
+<div class="controls"><label>Stock firmware<select id="build"></select></label><label>AUTO detector input<select id="mode"><option value="shared">Same raw detector as stock</option><option value="normalized">Bench conversion at 5 W</option><option value="bundled">Original AUTO fixture</option></select></label></div>
+<p id="caption"></p>
+<div class="cards" id="cards"></div>
+<div class="scroll"><table>
+<thead><tr><th rowspan=2>MHz</th><th rowspan=2>Bare SWR</th><th colspan=2>Earlier stock model</th><th colspan=3>Revised stock model</th><th colspan=3>Experimental AUTO</th></tr>
+<tr><th>SWR</th><th>Seconds</th><th>SWR</th><th>Seconds</th><th>Changes</th><th>SWR</th><th>Seconds</th><th>Changes</th></tr></thead>
+<tbody id="results"></tbody></table></div>
+<p><small>Green indicates a completed search with final network SWR ≤ 1.50. Amber indicates completion above 1.50. Timings are simulated seconds for completed runs. Changes count relay network transitions. Hover over a result for L, C and placement codes or a stop reason.</small></p>
+<h2>What reached the 1.3K-FA LCD?</h2>
+<p>Separate stock 08_06_26_A_V3.pk2 test at 7.140 MHz. The simulator sampled every 0.5 ms during the search. A single change in the averaged meter can span many contact states. This example is independent of the build selector above.</p>
+<label>Trace<select id="load"><option value="efhw">EFHW &middot; compensated</option><option value="manual">30 + j30 &Omega; &middot; compensated</option><option value="legacy">EFHW &middot; equal scale</option></select></label>
+<p><b style="color:#147f77">Network SWR</b> &nbsp; <b style="color:#a54509">CPU1 meter</b> &nbsp; <b style="color:#47308c">LCD digits</b></p>
+<svg style="background:white;width:100%" id="trace" viewBox="0 0 1000 238" role="img" aria-label="ATU network SWR, CPU1 averaged meter and LCD over simulated time"></svg>
+<p id="sequence"></p>
+<h2>How to read the comparison</h2>
+<p>Stock uses continuous drive until search exit. AUTO uses pulses through the memory commit. Durations cover different procedures. The 12 frequencies are interpolated from a measured 5,001-point sweep. All other results are simulated. These tests cannot establish physical limits or safety.</p>
+<p>Code 1032 indicates bridge protection. Code 520 indicates a general protection stop. The 2011 2K profile has no verified 5.357 MHz route. February 2019 has no AUTO pair.</p>
+</main>
+<script>
+const data=__DATA__,el=id=>document.getElementById(id),build=el('build'),mode=el('mode');
+const names=Object.keys(data).sort((a,b)=>a.slice(-1).localeCompare(b.slice(-1))||a.slice(6,8).localeCompare(b.slice(6,8))||a.slice(3,5).localeCompare(b.slice(3,5))||a.localeCompare(b));
+for(const name of names)build.add(new Option(['','2K','1.3K','1.5K','1.5K Taurus','1K Taurus'][name.at(-1)]+'  ·  '+name,name));
+build.value='08_06_26_A_V3.pk2';
+function render(){
+ const rows=Object.entries(data[build.value]),m=mode.value;
+ el('caption').textContent=({shared:'The unmodified AUTO firmware receives the same detector transfer function as stock. Its probe checks expect higher counts.',normalized:'Diagnostic only. A fixed-gain simulator adapter rescales the quantized readings before the AUTO guest samples them. This is not included in the released firmware.',bundled:'Reference run with AUTO’s original detector calibration and contact bounce. This is the usual AUTO simulation.'})[m];
+ const cell=(r,n)=>{
+  if(!r||r[0]==null)return '<td class="stop" colspan="'+n+'">'+(r?r[3]:'No profile')+'</td>';
+  return '<td title="'+r[3]+'" class="'+(r[0]<=1.5?'good':'miss')+'">'+r[0].toFixed(3)+'</td><td>'+(r[1]/1000).toFixed(3)+'</td>'+(n===3?'<td>'+r[2]+'</td>':'');
+ };
+ el('results').innerHTML=rows.map(([f,r])=>'<tr><td>'+(f/1000).toFixed(3)+'</td><td>'+r.bare.toFixed(3)+'</td>'+cell(r.previous,2)+cell(r.stock,3)+cell(r[m],3)+'</tr>').join('');
+ el('cards').innerHTML=[['previous','Earlier stock'],['stock','Revised stock'],[m,'AUTO']].map(([key,label])=>{
+  const runs=rows.map(([f,r])=>r[key]).filter(Boolean),ok=runs.filter(r=>r[0]!=null);
+  return '<div>'+label+'<strong>'+(runs.length?ok.filter(r=>r[0]<=1.5).length+' / '+runs.length:'No profile')+'</strong><small>At or below 1.50 · '+ok.length+' completed</small></div>';
+ }).join('');
+}
+build.onchange=mode.onchange=render;render();
+const traces=__TRACES__;
+function chart(){
+ const a=traces[el('load').value],duration=a.at(-1)[0]-a[0][0],lo=1,hi=Math.ceil(Math.max(...a.map(r=>r[1]))*2)/2;
+ const x=t=>58+908*(t-a[0][0])/duration,y=v=>196-170*(v-lo)/(hi-lo);
+ let svg='';
+ for(let i=0;i<=4;i++){
+   const v=lo+(hi-lo)*i/4;
+   svg+='<path stroke="#dde5eb" d="M58 '+y(v)+'h908"/><text x="6" y="'+(5+y(v))+'">'+v.toFixed(2)+'</text><text text-anchor="middle" x="'+(58+227*i)+'" y="225">'+(duration*i/4000).toFixed(2)+' s</text>';
+ }
+ ['#147f77','#a54509','#47308c'].forEach((color,i)=>{
+    let path='M58 '+y(a[0][i+1]);
+    for(const r of a)path+='H'+x(r[0]).toFixed(2)+'V'+y(r[i+1]).toFixed(2);
+    svg+='<path stroke="'+color+'" stroke-width="'+[2,5,2][i]+'" fill="none" '+(i===2?'stroke-dasharray="7 4"':'')+' d="'+path+'"/>';
+ });
+ el('trace').innerHTML=svg;
+ const v=a.filter((r,i)=>!i||a[i-1][2]!==r[2]).map(r=>r[2].toFixed(2));
+ el('sequence').textContent='Stable readings in order  '+v.join(' → ')+'. Brief partial digit redraws are excluded from this list.';
+}
+el('load').onchange=chart;chart();
+</script></html>

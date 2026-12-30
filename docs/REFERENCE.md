@@ -168,6 +168,8 @@ Run both PIC32 applications on a virtual board, watch SPI2 and LCD activity and 
 
 ### Unreleased
 
+- [Compared stock and AUTO on revised detector inputs](../hardware/efhw-bridge/README.md) and retained stock graph history through short RF interruptions during capacitor-side changes.
+
 - [Traced stock ATU detector readings through the LCD across 38 builds](../hardware/STOCK-SWR.md). Added simulated relay contact timing and selectable reverse-channel compensation to the stock web fixture.
 - Added a [stock SWR history plot](WEB-LAB.md#compare-stock-swr-readings) under Instruments and allowed AUTO frequency qualification before TUNE after a generator change.
 

@@ -1,5 +1,7 @@
 # EFHW tuning at 50.100 MHz and across HF
 
+See the [revised detector and contact study](../hardware/efhw-bridge/README.md) for the updated comparison and an important AUTO input compatibility finding.
+
 Startup Lab v0.24.0 extends AUTO's search to 50–54 MHz. The gap above 30 MHz and below 50 MHz stays closed. Frequency routing and memory availability still apply. The estimator now accepts the larger normalized values on 6 m and the capacitor calculation uses unsigned arithmetic.
 
 [Web walkthrough](../docs/WEB-LAB.md#watch-the-atu-search) · [Trial records](../hardware/efhw-6m/runs.csv) · [Paired summary](../hardware/efhw-6m/summary.csv) · [Detector limits](../hardware/efhw-6m/limits.csv) · [Previous study](EFHW.md)

@@ -25,10 +25,18 @@ def stock_start(job):
     return Checkpoint(r)
 
 
-def stock(saved,band,f,z):
+def stock(saved,band,f,z,*,web_bridge=False):
     r=saved.restore()
     with r.cores(False):
         select_band(r,band,f)
+        if web_bridge:
+            from relay_bank import Contacts
+            from web_rf import FrontEnd
+            from power_pickoff import build_for
+            r.board.front=FrontEnd(int(build_for(r.m.spec["sha"])[-1]))
+            r.plant.calibrated=True
+            r.plant.bridge_trim=True
+            r.plant.tuner_contacts=Contacts()
         v=run(Live(r),f,z,60000,power=5)
     return v['exit_state'],v['outcome'],v['stop_ms'],v['final_SWR'],v['transitions'],v['relay_bits'],v['ee_writes'],v['first_ms'],v['L'],v['C'],v['side']
 
@@ -36,10 +44,17 @@ def stock(saved,band,f,z):
 def points(path):
     return list(samples(Sweep(path)))
 
-def replacement(i,f,z,stuck=(),noisy=False,*,ppm=0,seed=None,replay=False,graphics=False):
+def replacement(i,f,z,stuck=(),noisy=False,*,ppm=0,seed=None,replay=False,graphics=False,stock_bridge=None):
     r=Pair(i,journal=True,graphics=graphics)
     r.frequency_khz=f
     q=Probe(i,z,noisy)
+    if stock_bridge:
+        from relay_bank import Contacts
+        if noisy or replay is not False or stock_bridge not in ("shared","normalized"):
+            raise ValueError("Stock comparison requires deterministic probes without replay")
+        q.relays=Contacts()
+        q.stock_bridge=True
+        q.normalize_bridge=stock_bridge=="normalized"
     if ppm:
         step=r.divider.step
         r.divider.step=lambda rig,khz: step(rig,khz*(1+ppm/1000000))

@@ -25,6 +25,8 @@ class Probe:
         self.pulses=self.overlap=0
         self.on=False
         self.watts=5
+        self.stock_bridge=False
+        self.normalize_bridge=False
 
     def __call__(self,r,us):
         self.supply(r,us)
@@ -49,7 +51,21 @@ class Probe:
             self.tail=10 if w else self.tail-1
             pair=self.detector.sample(w,gamma(seen),0.5)
         series=1 if r.m.ee[156]==61 else 2
+        if self.stock_bridge and w:
+            from power_pickoff import sample
+            from web_rf import pa_forward_gain
+            f=sample(r.profile.name,w,False)[0]
+            corrected=f*pa_forward_gain(r.profile.name,False,series)//100
+            pair=(f,min(1023,round(corrected*gamma(seen))))
         bridge=stimulus(self.family,series,False,f,gamma(self.load),pair[0]) if w else (0,0)
+        if self.stock_bridge and self.normalize_bridge and w:
+            # Offline fixed 5 W sensitivity test only. Convert measured codes,
+            # never the model impedance, into the original AUTO count domain.
+            base=sample(r.profile.name,5,False)[0]
+            ref=counts(self.load,5)[0]
+            reverse_ref=base*pa_forward_gain(r.profile.name,False,series)//100
+            pair=(round(pair[0]*ref/base),round(pair[1]*ref/reverse_ref))
+            bridge=tuple(round(x*ref/base) for x in bridge)
         r.m.adc[:4]=[*pair,*bridge]
 
 

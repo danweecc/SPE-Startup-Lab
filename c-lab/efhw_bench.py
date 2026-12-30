@@ -14,14 +14,16 @@ FIELDS = "id build engine khz R X bare state outcome ms final transitions bits w
 
 
 def batch(task):
-    i, path, engine, folder = task
-    if engine == "bundled":
+    i, path, engine, folder, web_bridge = task
+    graphical=engine in ("bundled","shared","normalized")
+    if graphical:
         from build import image_dirs
         from web_builds import BUNDLED, folder as approved
         image_dirs.set({k:approved(BUNDLED) for k in ("1","2")})
     name = path.name
     sweep = Sweep(SWEEP)
-    target = folder / f"{engine}-{i:02d}.csv"
+    prefix = "stock-web" if engine=="stock" and web_bridge else engine
+    target = folder / f"{prefix}-{i:02d}.csv"
     done = set()
     if target.exists():
         with target.open() as src:
@@ -38,7 +40,11 @@ def batch(task):
                 continue
             z = sweep.impedance(f)
             try:
-                result = stock(saved,band,f,z) if saved else replacement(i,f,z,graphics=engine=='bundled')
+                if saved:
+                    result = stock(saved,band,f,z,web_bridge=web_bridge)
+                else:
+                    bridge = engine if engine in ("shared","normalized") else None
+                    result = replacement(i,f,z,graphics=graphical,stock_bridge=bridge)
             except Exception as exc:
                 if "Could not verify ANT1" not in str(exc):
                     print(i,engine,f,repr(exc),flush=True)
@@ -62,15 +68,26 @@ if __name__ == "__main__":
         tasks.append((i,p,"stock",folder))
         if i != 37:
             tasks.append((i,p,"auto",folder))
-    if "--auto-only" in sys.argv:
+    if "--bridge-study" in sys.argv:
+        tasks = [(i,p,mode,folder) for i,p,e,folder in tasks
+                 for mode in (["stock"] if e=="stock" else ["shared","normalized","auto","bundled"])]
+    elif "--shared" in sys.argv or "--normalized" in sys.argv:
+        test="shared" if "--shared" in sys.argv else "normalized"
+        tasks = [(i,p,test,folder) for i,p,e,folder in tasks if e=="auto"]
+    elif "--auto-only" in sys.argv:
         tasks = [(i,p,mode,folder) for i,p,e,folder in tasks if e=="auto"
                  for mode in ("auto","bundled")]
     elif "--bundled" in sys.argv:
         tasks = [(i,p,"bundled",folder) for i,p,e,folder in tasks if e=="auto"]
+    if "--stock-only" in sys.argv:
+        tasks=[task for task in tasks if task[2]=="stock"]
+    revised = "--web-bridge" in sys.argv or "--bridge-study" in sys.argv
+    tasks=[(*task,revised) for task in tasks]
     with ProcessPoolExecutor(int(sys.argv[3])) as pool:
         for row in pool.map(batch,tasks):
             print(row,flush=True)
-    for i,_,engine,_ in tasks:
-        target = folder / f"{engine}-{i:02d}.csv"
+    for i,_,engine,_,_ in tasks:
+        prefix = "stock-web" if engine=="stock" and revised else engine
+        target = folder / f"{prefix}-{i:02d}.csv"
         if len(target.read_text().splitlines()) != len(BANDS)+1:
             raise RuntimeError(f"Incomplete results in {target}. Check log and resume.")
