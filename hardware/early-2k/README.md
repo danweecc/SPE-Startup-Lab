@@ -73,9 +73,26 @@ python experiments/early_2k.py LIBRARY web.csv
 python c-lab/early_atu.py LIBRARY sequence.csv
 ```
 
+## SPE-dash LCD-only qualification
+
+The [updated SPE-dash server](https://github.com/danweecc/SPE-dash/blob/761c675/docs/early-2k-lcd.md) passed the settings tests on all seven virtual boards. On the 2011 and 2012 releases it uses library 24. March 2013 has a dedicated library 44 for 60 m. The older server observations below explain why this was necessary.
+
+[Qualification results](dashboard.csv) record simulated milliseconds. Each six-page survey, full backup and comparison read issued zero EEPROM writes. Full backups took 81.9 to 84.8 simulated seconds. The test swapped CAT NONE and ICOM ALL at 9600 on the two inputs, switched the fan from Normal to Quiet and changed one antenna on each input. March 2013 selected ANT4 on 60 m. Every changed setting was read back before restoring the original backup. The five-setting restores took 238 to 251 simulated seconds. Each changed five bytes, with 221 write requests on profile 24 and 237 on profile 44. All final settings matched. This compares exported fields, not a byte-exact rollback.
+
+Two additional randomized restores per release started with four antenna assignments and fan mode changed in a disposable EEPROM. All 14 passed the cold restart comparison, including direct checks of the five restored bytes. The web view showed LCD ONLY for these seven releases and ONLINE for the August 2020 D control. Switching to Operate before a March 2013 settings request caused a fresh screen check to refuse it. Live STATUS telemetry remains unavailable. No physical device was used.
+
+To repeat with [SPE-dash source at 761c675](https://github.com/danweecc/SPE-dash/tree/761c675), set up the [batch environment](../../experiments/README.md) and define DASH and LIBRARY as described below. The server includes its own adapter example. Use new private output folders. LAB2 uses a different loopback port per server. The full job can take several minutes.
+
+```powershell
+$env:SPE_FAST = "native"
+cargo build --locked --manifest-path "$DASH/server/Cargo.toml" --bin spe-server --example early
+python experiments/early_dashboard.py "$LIBRARY" "$DASH/server/target/debug/spe-server.exe" dashboard-results
+python experiments/early_random.py "$LIBRARY" "$DASH/server/target/debug/examples/early.exe" dashboard-results cold-results
+```
+
 ## Early 2K-FA settings in SPE-dash 0.5.22
 
-**None of the seven qualified for normal connected backup and restore.** Six passed an isolated test of the SPE-dash menu engine. The seventh has a different antenna grid. Keep all seven off the downloadable clearance list pending a supported connection path.
+**None of the seven qualified for normal connected backup and restore.** Six passed an isolated test of the SPE-dash menu engine. The seventh has a different antenna grid. These historical results precede LCD-only settings support.
 
 | Firmware | Six menu checks against 17_05_11_A | Backup through the LCD adapter | Restore and cold restart |
 |---|---|---|---|

@@ -69,13 +69,13 @@ The [built-in index](https://github.com/danweecc/SPE-dash/blob/main/core/menu-li
 | Date | Package | Lab ID | SPE-dash settings |
 |---|---|---:|---|
 | 2011-05-17 | `17_05_11_A.pk1` | 24 | Built in · 17_05_11_A |
-| 2011-10-14 | [14_10_11_D.pk1](../hardware/early-2k/README.md) | 38 | [LCD adapter restore matched, server offline](../hardware/early-2k/README.md#early-2k-fa-settings-in-spe-dash-0522) |
-| 2012-05-12 | [12_05_12_G.pk1](../hardware/early-2k/README.md) | 39 | [LCD adapter restore matched, server offline](../hardware/early-2k/README.md#early-2k-fa-settings-in-spe-dash-0522) |
-| 2012-05-12 | [120512_I.pk1](../hardware/early-2k/README.md) | 40 | [LCD adapter restore matched, server offline](../hardware/early-2k/README.md#early-2k-fa-settings-in-spe-dash-0522) |
-| 2012-05-12 | [120512_Jq.pk1](../hardware/early-2k/README.md) | 41 | [LCD adapter restore matched, server offline](../hardware/early-2k/README.md#early-2k-fa-settings-in-spe-dash-0522) |
-| 2012-11-10 | [10_11_12_B.pk1](../hardware/early-2k/README.md) | 42 | [LCD adapter restore matched, server offline](../hardware/early-2k/README.md#early-2k-fa-settings-in-spe-dash-0522) |
-| 2012-11-23 | [231112_H.pk1](../hardware/early-2k/README.md) | 43 | [LCD adapter restore matched, server offline](../hardware/early-2k/README.md#early-2k-fa-settings-in-spe-dash-0522) |
-| 2013-03-19 | [19_03_13_R.pk1](../hardware/early-2k/README.md) | 44 | [60 m antenna mismatch, restore refused, server offline](../hardware/early-2k/README.md#early-2k-fa-settings-in-spe-dash-0522) |
+| 2011-10-14 | [14_10_11_D.pk1](../hardware/early-2k/README.md) | 38 | [LCD ONLY, both inputs verified with profile 24](../hardware/early-2k/README.md#spe-dash-lcd-only-qualification) |
+| 2012-05-12 | [12_05_12_G.pk1](../hardware/early-2k/README.md) | 39 | [LCD ONLY, both inputs verified with profile 24](../hardware/early-2k/README.md#spe-dash-lcd-only-qualification) |
+| 2012-05-12 | [120512_I.pk1](../hardware/early-2k/README.md) | 40 | [LCD ONLY, both inputs verified with profile 24](../hardware/early-2k/README.md#spe-dash-lcd-only-qualification) |
+| 2012-05-12 | [120512_Jq.pk1](../hardware/early-2k/README.md) | 41 | [LCD ONLY, both inputs verified with profile 24](../hardware/early-2k/README.md#spe-dash-lcd-only-qualification) |
+| 2012-11-10 | [10_11_12_B.pk1](../hardware/early-2k/README.md) | 42 | [LCD ONLY, both inputs verified with profile 24](../hardware/early-2k/README.md#spe-dash-lcd-only-qualification) |
+| 2012-11-23 | [231112_H.pk1](../hardware/early-2k/README.md) | 43 | [LCD ONLY, both inputs verified with profile 24](../hardware/early-2k/README.md#spe-dash-lcd-only-qualification) |
+| 2013-03-19 | [19_03_13_R.pk1](../hardware/early-2k/README.md) | 44 | [LCD ONLY, 60 m verified with profile 44](../hardware/early-2k/README.md#spe-dash-lcd-only-qualification) |
 | 2016-03-16 | `16_03_16_A_3s.pk1` | 26 | Partial · 13_08_20_D |
 | 2017-10-11 | `11_10_17_C_3s.pk1` | 27 | Partial · 13_08_20_D |
 | 2020-08-13 | `13_08_20_A.pk1` | 10 | Built in · 13_08_20_A |

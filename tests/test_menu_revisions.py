@@ -16,6 +16,15 @@ def observations(name, build):
 
 
 class MenuRevisions(unittest.TestCase):
+    def test_early_dashboard(self):
+        with (EVIDENCE.parent / "hardware/early-2k/dashboard.csv").open(encoding="utf8") as f:
+            data = list(csv.DictReader(f))
+        self.assertEqual([int(r["id"]) for r in data], list(range(38, 45)))
+        for row in data:
+            self.assertEqual(row["profile"], "44" if row["id"] == "44" else "24")
+            self.assertEqual((row["mode"], row["pages"], row["read_writes"]), ("LCD ONLY", "6", "0"))
+            self.assertEqual((row["restore_bytes"], row["equal"], row["cold_trials"]), ("5", "1", "2"))
+
     def test_early_2k(self):
         with (EVIDENCE.parent / "hardware/early-2k/menus.csv").open(encoding="utf8") as f:
             data = list(csv.DictReader(f))
