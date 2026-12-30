@@ -1,6 +1,6 @@
 # Which settings menus can SPE-dash use?
 
-**Early 2K-FA.** [Seven 2011 to 2013 builds](../hardware/early-2k/README.md#spe-dash-lcd-only-qualification) now support [LCD-only settings](https://github.com/danweecc/SPE-dash/blob/761c675/docs/early-2k-lcd.md) on the development server. Six use the May 2011 profile. March 2013 uses profile 44 with 60 m. The earlier v0.5.22 server required STATUS.
+**Early 2K-FA.** SPE-dash requires STATUS. Owners of older LCD-only firmware should [upgrade their amplifier firmware](https://github.com/danweecc/SPE-dash#spe-expert-dashboard). The [seven early builds](../hardware/early-2k/README.md#spe-dash-lcd-only-qualification) remain available for simulator research.
 
 Start with the [45-release register](FIRMWARE-REGISTER.md). The model and version displayed on SYSTEM INFO matter because the same bytes can run different board paths. The register distinguishes the 25 built-in menu libraries, downloaded matches and laboratory observations. The additional surveys below did not change the downloadable list.
 
