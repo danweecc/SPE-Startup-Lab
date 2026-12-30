@@ -41,7 +41,7 @@ STEPS = [
 ]
 
 
-def stock(i, op_wait=400):
+def stock_fixture(i):
     row = catalog()[i]
     name = row["name"]
     r = configured((i, name, *load(resolve(row, [ROOT / "firmware"]))), True, False)
@@ -49,6 +49,12 @@ def stock(i, op_wait=400):
     m.ee[:] = board(i).fixture()
     m.adc[5] = p.adc[0] = p.adc[8] = 75
     p.adc[1:3] = [500, 512 if name.endswith(("pk4", "pk5")) else 0]
+    return r
+
+
+def stock(i, op_wait=400):
+    r = stock_fixture(i)
+    m = r.m
     result = []
     with r.cores(False):
         r.advance(2800)

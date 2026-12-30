@@ -28,7 +28,7 @@ Each replay uses a synthetic Icom configuration and two eligible antennas. The s
 | 17_04_20_E.pk3 | 757 ms | 7 ms |
 | 09_11_21_B_V3.pk2 control | 6.5–7 ms | 6.5–7 ms |
 
-The measured change lies between the two tested waits of 650 and 700 ms. The cause and exact boundary remain open. RF1 is a digital command. Actual bias, RF silence and safe relay timing cannot be inferred from this edge alone. AUTO retains its own supply and switching checks.
+The measured change lies between the two tested waits of 650 and 700 ms. The [CPU1 instruction trace and controlled replays](RF1-DELAY.md) explain the extra 750 ms. The pending selector flag and the time since the previous route update determine which path runs. The apparent OP boundary moves with the input sequence. RF1 is a digital command. Actual bias, RF silence and safe relay timing cannot be inferred from this edge alone. AUTO retains its own supply and switching checks.
 
 **Menu exit.** On 26 builds DISPLAY returned from SET and CAT then showed the stock report. Eleven remained on SETUP through all three following keys. These were all six 2K profiles, the 2015 and 2018 1.3K profiles and the three 1.5K profiles above. This sequence never reached a standalone CAT page on those eleven. AUTO keeps a non-writing exit. The CSV marks each retained menu checkpoint and flags stock RF1 edges beyond the original 400 ms sample. Unflagged rows can still differ in latency or layout.
 
