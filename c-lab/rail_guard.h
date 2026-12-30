@@ -138,6 +138,7 @@ static u32 rail_service(void) {
   /* Withdraw qualification immediately, even during the fault debounce. */
   rail_qualified = !fault && !g.bad && g.state == R_STABLE ? command : 0;
 #if AUTONOMOUS
+  if (!conversions || status.ms-g.last>3) rail_qualified=0;
   /* CPU2 AN1 and AN2 share a scan. Experimental no-load window in
    * converter counts, not amperes. Allow a supervised drain with the supply commanded off. */
   static u32 last_scan, quiet_scans;

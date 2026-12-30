@@ -1,5 +1,7 @@
 # CPU2 response to a missing CPU1
 
+[Current AUTO release conditions and replay trials](../release-qualification/README.md)
+
 [CPU2 reset indications, RF inputs and early CPU1 latch initialization](../reset-inputs/README.md)
 
 **In replacement AUTO, CPU2 now withdraws transmit permission when CPU1 stops renewing it.** The two output pins were both high within 2–2.5 ms of a simulated CPU1 reset. This leaves about 5.4–5.9 ms before the example K3 contact moves. The radio can still be producing RF at that point.

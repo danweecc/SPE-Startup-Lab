@@ -4,7 +4,20 @@
 
 This is private simulator traffic between the two replacement applications. It is incompatible with stock firmware. The lab never grants physical PA permission. In the replacement dashboard select CPU2 supply supervision and apply the PA model. The old unsupervised experiments keep their original transport.
 
-## Words and timeouts
+## AUTO release protocol
+
+Build both replacement processors together. [Release qualification](../hardware/release-qualification/README.md) documents the simulated pin observations, replay tests and limitations. AUTO extends the original WATCH layout below.
+
+| Direction | Type | AUTO additions |
+|---|---|---|
+| CPU1 to CPU2 | 0x3B | Profile in 19–14, radio modes in 13–8 and antenna assignments in 7–0. The low nibble belongs to input 1. |
+| CPU2 to CPU1 | 0x10 | Bits 17–8 carry a ten-bit PTT and route transaction. Bits 19–18 echo the top two antenna bits and 7–2 echo the bottom six. Bits 1–0 report the owner. |
+| CPU1 to CPU2 | 0x3C | Bit 25 confirms CPU1 checked the route. Transaction bits 9–8 occupy 7–6 and bits 7–0 occupy 23–16. Bits 5–4 carry cooling demand. The selected input, level, release and sequence remain in their original positions. |
+| CPU2 to CPU1 | 0x07 | Bit 7 reports the simulated no-load check. |
+
+CPU2 checks advancing release words against the armed transaction and accepts a sequence step of one or two. The latter allows one missing renewal within five CPU2 timer ticks. A normal mute can interrupt a release immediately. In AUTO, a changed antenna assignment with PTT held requires both keys up before another release.
+
+## WATCH words and timeouts
 
 The simulator exchanges 32-bit numeric words. Bits 31â€“26 select the type. Supervision replaces the periodic standby-only 0x23 slot with 0x3C. A changed command takes the next available foreground send opportunity ahead of ordinary traffic. CAT settings and power management keep their other slots.
 
@@ -17,7 +30,7 @@ CPU2 accepts advancing commands modulo 256, rejecting duplicate and backward seq
 
 CPU2 obtains the requested voltage level from the received word. The host supplies virtual ADC samples and model targets. CPU2 returns the qualified level via SPI. CPU1 requires the matching level, stable state, settled route, valid configuration and no fault before requesting release. CPU2 checks its local PTT and supply qualification and can withhold release. Both start inhibited. Mask 1 releases input 1, mask 2 releases input 2, mask 3 inhibits both. CPU1 stays in HOLD until the selected mask is acknowledged. Early PTT requires release and a fresh press. A fault or loss of progress withdraws simulated output. An acknowledgement describes a simulated command, never independently detected RF silence. The default fixture retains a single aggregate PTT.
 
-## Independent simulated PTTs
+## Independent simulated PTTs in WATCH
 
 With the supervised pair, use Unified.dual_ptt(mask, antenna1, antenna2) from the [trial harness](dual_trials.py). Start with mask 0, then use 1, 2 or 3 for PTT1, PTT2 or both. The separate antenna numbers are explicit virtual routes, independent of any saved antenna table. The plant still senses aggregate keying. This is an opt-in firmware test interface.
 

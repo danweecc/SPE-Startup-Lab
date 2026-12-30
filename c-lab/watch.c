@@ -377,7 +377,10 @@ static void link_step(void) {
       sim_out(178, (word >> 17) & 7);
   } else if (type == 16) {
     u32 ptt = word & 3;
-    owner_epoch = (word >> 8) & 255;
+    owner_epoch = (word >> 8) & OWNER_MASK;
+#if AUTONOMOUS
+    echoed_routes = ((word >> 2) & 63) | ((word >> 12) & 192);
+#endif
     if (ptt == 3 || (ptt && ptt != 1 + sim_read(41))) {
       sim_out(992, 0);
       sim_out(988, 3);

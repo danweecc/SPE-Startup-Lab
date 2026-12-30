@@ -746,7 +746,12 @@ void foreground(void) {
   else if (slot == 2)
     spi_send((7u << 26) | ((generation & 3) << 14) | (status.fault ? 0x2000000 : 0) | report | 1);
   else if (slot == 3)
-    spi_send((16u << 26) | (generation << 20) | (dual() ? (epoch << 8) | owner : ((pins(5) & 4096) ? 0 : 1 + active)));
+    spi_send((16u << 26) | (generation << 20) | (dual() ? (epoch << 8) | owner
+#if AUTONOMOUS
+      /* Split the antenna byte around the ten-bit transaction. */
+      | ((routes >> 2) & 0xfc) | ((routes & 0xc00) << 8)
+#endif
+       : ((pins(5) & 4096) ? 0 : 1 + active)));
   else {
     u32 first = board_fixture() ? 1 : 0;
 #if AUTONOMOUS

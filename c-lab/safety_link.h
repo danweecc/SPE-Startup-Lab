@@ -1,14 +1,19 @@
 /* Private simulator SPI extension. No access to PA enable pins.
- * 3C: marker, PTT generation[23:16], sequence[15:8], release[3], input[2], supply[1:0].
+ * 3C: marker, low PTT generation[23:16], sequence[15:8], release[3], input[2], supply[1:0].
  * 07: fault[25], marker[24], echo[23:16], mask[13:12], command[11:10],
  *     qualified[9:8], AUTO analog quiet[7], state[6:4], reason[3:1], alive[0]. Mask 3 inhibits both. */
 #pragma once
 #define SAFE_TAG (1u << 24)
 #define SAFE_MS 10u
+/* AUTO 10-bit transaction. 10 reports routes in [19:18,7:2] and
+ * transaction in [17:8]. 3C returns its top bits in [7:6]. */
+#define ROUTE_CHECKED (1u<<25)
+#define OWNER_MASK (AUTONOMOUS ? 1023u : 255u)
 #if ROLE == 1
 static u32 intent_sends, owner_epoch;
 static u32 serial_no, previous, armed, last_ack, echoed;
 #if AUTONOMOUS
+static u32 echoed_routes;
 static u32 fence, awaiting, confirmed, analog_ok, analog_ms;
 static u32 intent(void);
 u32 switching_quiet(void) {
@@ -98,12 +103,18 @@ static u32 safety_word(void) {
   if (intent_sends < 5) ++intent_sends;
   previous = intent();
   serial_no = (serial_no + 1) & 255;
-  u32 cooling=0;
+  u32 flags=0;
 #if AUTONOMOUS
   u32 heat=adc(5);
-  cooling=(heat>=180 ? 3u : heat>=135 ? 2u : heat>=100 ? 1u : 0u)<<4;
+  flags=(heat>=180 ? 3u : heat>=135 ? 2u : heat>=100 ? 1u : 0u)<<4;
+  /* U_TX follows expander readback, contact settling and pre-bias.
+   * Require CPU2 to have observed the same antenna pair and PTT. */
+  flags |= (owner_epoch >> 2) & 0xc0u;
+  if ((previous&8) && sim_read(37)==1+((previous>>2)&1) &&
+      echoed_routes==(sim_read(1015)&255) && sim_read(60) && pair_good)
+    flags |= ROUTE_CHECKED;
 #endif
-  return (60u << 26) | SAFE_TAG | (serial_no << 8) | (owner_epoch << 16) | cooling | previous;
+  return (60u << 26) | SAFE_TAG | (serial_no << 8) | ((owner_epoch&255) << 16) | flags | previous;
 }
 #else
 static u32 command_bits, seen_seq, last_command, enabled, inhibit_mask;
@@ -117,7 +128,11 @@ static void sample_owner(void) {
   if (peer_board()) sample = (sample & ~3u) | ptt_levels();
   u32 ant1 = (sample >> 4) & 15, ant2 = sample >> 8;
   if (sample != last_sample) {
-    epoch = (epoch + 1) & 255;
+#if AUTONOMOUS
+    /* No change of assignment under a held PTT, even to another valid port. */
+    if ((last_sample&3) && (sample&3)) locked=1;
+#endif
+    epoch = (epoch + 1) & OWNER_MASK;
     last_sample = sample;
   }
   u32 raw = sample & 3;
@@ -139,11 +154,25 @@ static void sample_owner(void) {
 /* CPU2 timer ticks at 2 kHz. Allow one missed 1 ms renewal. A late
  * packet cannot revive a release after expiry, even on this same pass. */
 #define RELEASE_TICKS 5u
-static u32 renewed_at;
+static u32 renewed_at, tx_arm, tx_arm_epoch;
+static void revoke(void) {
+  tx_arm=0;
+  command_bits &= ~8u;
+  peer_mask(3);
+  if (owner) { locked=1; owner=3; }
+}
+static u32 local_ready(u32 request, u32 tx) {
+  u32 level=request&3;
+  return pair_good && !pair_off && !status.fault && !locked &&
+         owner==1+((request>>2)&1) && ptt_levels()==owner &&
+         tx==epoch && have_routes && status.ms-route_time<=SAFE_MS &&
+         level && rail_request==level && rail_qualified==level;
+}
 #endif
 static void receive_command(u32 w) {
 #if AUTONOMOUS
-  if ((command_bits & 8) && phase-renewed_at >= RELEASE_TICKS) {
+  if ((enabled && status.ms-last_command>SAFE_MS) ||
+      ((command_bits & 8) && phase-renewed_at >= RELEASE_TICKS)) {
     status.fault |= LINK;
     command_bits=rail_request=0;
     peer_mask(3);
@@ -167,6 +196,9 @@ static void receive_command(u32 w) {
     have_routes = 1;
   }
   sample_owner();
+#if AUTONOMOUS
+  if (!owner || locked || tx_arm_epoch!=epoch) tx_arm=0;
+#endif
   if (STRICT_PEER && !enabled && (w >> 26) != 60) return;
   if (!STRICT_PEER && !sim_read(968)) {
     if (enabled) sim_out(960, 0);
@@ -177,14 +209,35 @@ static void receive_command(u32 w) {
     enabled = 1;
     last_command = status.ms;
   }
-  if ((w >> 26) == 60 && (w & SAFE_TAG) && !(w & (dual() ? 0x20000f0u : 0x2ff00f0u) & ~(AUTONOMOUS ? 0x30u : 0u))) {
+  /* WATCH reserves fields used for the AUTO route and transaction. */
+  if ((w >> 26) == 60 && (w & SAFE_TAG) &&
+      !(w & (dual() ? 0x20000f0u : 0x2ff00f0u) &
+        ~(AUTONOMOUS ? (ROUTE_CHECKED | 0xf0u) : 0u))) {
     u32 seq = (w >> 8) & 255;
     if (seq != seen_seq && (((seq - seen_seq) & 255) < 128)) {
+      u32 tx=(w>>16)&255;
+#if AUTONOMOUS
+      tx |= (w & 0xc0u) << 2;
+      if (w&8) {
+        /* A grant cannot select a supply or arm itself. Check before
+         * consuming the sequence or extending either watchdog. */
+        if (!(w&ROUTE_CHECKED) || !tx_arm || tx_arm!=(w&7) ||
+            !local_ready(w,tx) || ((seq-seen_seq)&255)>2 ||
+            (!(command_bits&8) && !analog_quiet)) {
+          revoke();
+          return;
+        }
+        renewed_at=phase;
+      } else {
+        if (command_bits&8) revoke();
+        tx_arm=local_ready(w,tx) ? w&7 : 0;
+        tx_arm_epoch=tx;
+      }
+#endif
       last_command = status.ms;
       seen_seq = seq;
-      echo_epoch = (w >> 16) & 255;
+      echo_epoch = tx;
 #if AUTONOMOUS
-      renewed_at=phase;
       static const u8 demand[]={0,100,135,180};
       remote_heat=demand[(w>>4)&3];
 #endif
@@ -201,6 +254,12 @@ static u32 link_report(u32 active) {
   if (!enabled) { board_finish(3); return 0; }
   u32 cmd = command_bits & 3;
   u32 ok = rail_qualified;
+#if AUTONOMOUS
+  /* Recheck after this pass's ADC and protection service, including
+   * frames that carried no command or a duplicate sequence. */
+  if ((command_bits&8) && (!tx_arm || !local_ready(command_bits,echo_epoch)))
+    revoke();
+#endif
   if (dual() && inhibit_mask && inhibit_mask!=3 && !ok && owner) {
     /* Loss of a qualified rail while keyed requires both radios to unkey. */
     locked=1;
