@@ -1,5 +1,7 @@
 # SPE Expert hardware reference
 
+[CPU2 reset indications, RF inputs and early CPU1 latch initialization](reset-inputs/README.md)
+
 [CPU2 transmit permission expiry and K3 reset tests](release-expiry/README.md)
 
 [K3 and K15 driver circuits, reset tests and timing estimates](coil-study/README.md)

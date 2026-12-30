@@ -166,6 +166,14 @@ _start:
     li $t3,2
     sw $t3,0x6168($t2)
     sw $t3,0x6144($t2)
+#if AUTONOMOUS
+    # Preload KIN and input select low, both ALC selectors inactive.
+    # Leave TRIS alone until hal_init. This cannot retain a floating pad.
+    ori $t3,$zero,0xc0
+    sw $t3,0x60e4($t2)
+    ori $t3,$zero,3
+    sw $t3,0x61a8($t2)
+#endif
 #endif
 #if AUTONOMOUS && ROLE == 2
     # Assert both exciter inhibit latches before SRAM initialization.

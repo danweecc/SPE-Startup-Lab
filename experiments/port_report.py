@@ -77,11 +77,30 @@ def report(root, d, out):
             counts[row["build"], row["cpu"], int(row["vector"])][row["phase"]] += int(
                 row["services"]
             )
+    sites,irq,missed=scan(jobs(root),events,counts)
+    save(
+        out,
+        "port-sites",
+        "build cpu bank extracted_bits site load access vector_envelope reads phases",
+        sites,
+    )
+    save(
+        out,
+        "vectors",
+        "build cpu vector source stub entry first_eret services phases",
+        irq,
+    )
+    print(len(irq), len(sites), missed)
+
+
+def scan(images, events, counts):
     irq = []
     sites = []
     matched = set()
-    for _, name, m, p in jobs(root):
+    for _, name, m, p in images:
         for cpu, code in [("M", m), ("P", p)]:
+            if code is None:
+                continue
             z = dis(code)
             isrs = {}
             for v in range(64):
@@ -203,19 +222,7 @@ def report(root, d, out):
                 " ".join(events[key]),
             ]
         )
-    save(
-        out,
-        "port-sites",
-        "build cpu bank extracted_bits site load access vector_envelope reads phases",
-        sites,
-    )
-    save(
-        out,
-        "vectors",
-        "build cpu vector source stub entry first_eret services phases",
-        irq,
-    )
-    print(len(irq), len(sites), len(events) - len(matched))
+    return sites,irq,len(events)-len(matched)
 
 
 if __name__ == "__main__":
