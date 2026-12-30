@@ -1,0 +1,77 @@
+"""Run from the repo root with a screenshot directory and Playwright Chromium."""
+
+import socket
+from playwright.sync_api import sync_playwright
+import sys, subprocess, pathlib
+
+out = pathlib.Path(sys.argv[1])
+out.mkdir(exist_ok=True, parents=True)
+proc = subprocess.Popen(
+    [sys.executable, "-u", "web_lab.py", "--port", "0", "--no-open"],
+    stdout=subprocess.PIPE,
+    text=True,
+)
+try:
+    url = next(l.split()[-1] for l in proc.stdout if "http://" in l)
+    with sync_playwright() as w:
+        b = w.chromium.launch()
+        page = b.new_page(viewport=dict(width=1440, height=990))
+        page.set_default_timeout(12000)
+
+        def wait(condition):
+            for _ in range(120):
+                if page.evaluate(condition):
+                    return
+                page.wait_for_timeout(100)
+            raise AssertionError(
+                (
+                    condition,
+                    page.evaluate("[last.pickup,last.ms,last.ptt,last.sequencing]"),
+                )
+            )
+
+        errors = []
+        page.on("pageerror", lambda e: errors.append(str(e)))
+        try:
+            page.goto(url)
+            page.select_option("#library", "-1001")
+            page.wait_for_selector("#pickupPanel")
+            assert page.is_checked("#usePickup")
+            assert page.evaluate('document.querySelector("#profile").value===last.name')
+            page.click('[data-key="0"]')
+            page.wait_for_timeout(1800)
+            page.click('[data-tab="wiring"]')
+            page.click("#tcpToggle")
+            wait("!!last.tcp")
+
+            def connect(port):
+                return socket.create_connection(("127.0.0.1", port), timeout=8)
+
+            with connect(17332) as usb, connect(17334) as a, connect(17335) as radio2:
+                wait("Object.values(last.tcp).every(Boolean)")
+                a.sendall(bytes.fromhex("FE FE 00 A4 00 00 00 25 14 00 FD"))
+                radio2.sendall(bytes.fromhex("FE FE 00 A4 00 00 00 10 07 00 FD"))
+                usb.sendall(bytes.fromhex("55 55 55 55 55 01 80 80"))
+                data = bytearray()
+                while len(data) < 371:
+                    chunk = usb.recv(371 - len(data))
+                    assert chunk
+                    data.extend(chunk)
+                assert data[:3] == b"\xaa" * 3 and sum(
+                    data[7:-2]
+                ) % 65536 == int.from_bytes(data[-2:], "little")
+                print(page.inner_text("#tcpStatus"))
+                page.locator("#wiring").screenshot(path=out / "tcp.png")
+                a.close()
+                wait("!last.tcp.CAT1 && last.tcp.USB && last.tcp.CAT2")
+                page.click("#tcpToggle")
+                wait("!last.tcp")
+                assert not usb.recv(1)
+            assert not errors, errors
+        finally:
+            if errors:
+                print(errors)
+            b.close()
+finally:
+    proc.terminate()
+    proc.wait()

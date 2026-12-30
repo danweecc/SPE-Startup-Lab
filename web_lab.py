@@ -19,6 +19,7 @@ sys.path.insert(0, str(ROOT / "simulator"))
 from flash import Pair, profile, catalog, stock_catalog, seed_display
 from web_bench import AutoRig, Slot, guest, uploaded, program, instrumentation, image_snapshot, FAULTS
 from web_worker import Worker
+from bridge import SerialBridges, CHANNELS
 import web_state
 from web_builds import versions,selected,BUNDLED,pickup_available
 from plant import swr
@@ -58,6 +59,23 @@ class Lab:
         self.running = False
         self.cables=[True,True,False,False,False,False]
         self.generation=0
+        self.tcp=None
+
+    def close_tcp(self):
+        if self.tcp:
+            self.tcp.close()
+            self.tcp=None
+            if getattr(self.r,"pickup",None):
+                self.r.pickup.external.clear()
+
+    @staticmethod
+    def tcp_input(r, name, data):
+        peer=name!="USB"
+        channel=CHANNELS[name]
+        if isinstance(r,AutoRig):
+            (r.p if peer else r.m).rx[channel].extend(data)
+        else:
+            r.send(data,channel,peer)
 
     def handle(self,d,raw,side,name):
         with selected(self.active):
@@ -218,6 +236,7 @@ class Lab:
             r.plant.ambient=prev.ambient
         self.stock_trace=deque(maxlen=200)
         self.stock_active=False
+        self.close_tcp()
         self.variant=variant
         self.r,self.job,self.running=r,job,True
         if not keep_loads:self.sweeps={}
@@ -275,6 +294,10 @@ class Lab:
         r=self.r
         with (r.cores(False) if not self.variant and r.m.backend=="native" else nullcontext()):
             for _ in range(round(2*ms)):
+                if self.tcp:
+                    self.tcp.poll(r)
+                    if getattr(r,"pickup",None):
+                        r.pickup.external={link.channel for link in self.tcp.links.values() if link.client and not link.usb}
                 if self.pending and not r.m.key and r.board.live:
                     key,hold=self.pending[0]
                     # AUTO needs counter gates and band setup before the TUNE
@@ -325,6 +348,7 @@ class Lab:
                     r.buzzer.sample(r)
                     break
         if not r.board.live:
+            self.close_tcp()
             self.running=False
             self.key_sequence=None
             r.setptt(0)
@@ -380,6 +404,7 @@ class Lab:
         r=self.r
         op=d.get('op')
         if op=='unload':
+            self.close_tcp()
             self.interrupted=None
             self.slots.clear()
             self.active.clear()
@@ -402,7 +427,21 @@ class Lab:
         if r is None:
             if op=="release":return {}  # pagehide can unload before visibilitychange
             raise ValueError("Load a package first")
-        if op in ("saveState","loadState"):return self.checkpoint(d)
+        if op=="tcp":
+            if type(d.get("enabled")) is not bool:raise ValueError("Expected a TCP switch")
+            if not d["enabled"]:
+                self.close_tcp()
+            elif not self.tcp:
+                if not r.board.live or hasattr(r,"replacement"):
+                    raise ValueError("Power on a stock or AUTO pair first")
+                try:
+                    self.tcp=SerialBridges(inject=self.tcp_input,lines=not self.variant)
+                except OSError as exc:
+                    raise ValueError(str(exc)) from exc
+            return self.snapshot()
+        if op in ("saveState","loadState"):
+            if self.tcp:raise ValueError("Disable TCP before saving or restoring a state")
+            return self.checkpoint(d)
         if not r.board.live and op in ("run","advance","step","key","signal","reset","serial","railtest"):
             raise ValueError("Press ON first")
         if hasattr(r,'replacement'):
@@ -498,7 +537,7 @@ class Lab:
                 self.sp_request=(r.time,len(r.m.tx[1]))
                 r.g.key(0xa0)
         elif op=='serial':
-            ch,peer={'USB':(1,False),'CAT1':(1,True),'CAT2':(0,True)}[d['port']]
+            ch,peer=CHANNELS[d["port"]],d["port"]!="USB"
             data=bytes.fromhex(d['hex'])
             if not 1<=len(data)<=128:raise ValueError('Send 1 to 128 bytes')
             if not peer and not r.io.online:raise ValueError('USB disconnected')
@@ -633,7 +672,8 @@ class Lab:
         if isinstance(r,AutoRig):
             from unified import Unified
             protection=Unified.protection_history(r.g)
-        return dict(pickup=r.pickup.status(r) if getattr(r,"pickup",None) else None,thermal=dict(auto=isinstance(r,AutoRig),ramp=q.ramp_drive,variable=q.variable_pa,ambient=q.ambient,airflow=q.airflow,
+        tcp={name:bool(link.client) for name,link in self.tcp.links.items()} if self.tcp else None
+        return dict(tcp=tcp,pickup=r.pickup.status(r) if getattr(r,"pickup",None) else None,thermal=dict(auto=isinstance(r,AutoRig),ramp=q.ramp_drive,variable=q.variable_pa,ambient=q.ambient,airflow=q.airflow,
                     junction=None if q.junction is None else round(q.junction,1)),
                     protection=protection,peak=max(self.forward,default=0),mean=sum(self.forward)/max(len(self.forward),1),
                     stockSWR=None if self.variant else dict(response=q.response_mode,trim=getattr(q,"bridge_trim",False),
@@ -701,6 +741,8 @@ class Server(ThreadingHTTPServer):
         super().server_close()
         for lab in list(self.labs.values()):
             if isinstance(lab,Worker):lab.close()
+            else:
+                with lab.lock: lab.close_tcp()
 
     def service_actions(self):
         with self.guard:
@@ -713,6 +755,7 @@ class Server(ThreadingHTTPServer):
                                 lab.close()
                                 del self.labs[key]
                             continue
+                        if age>10:lab.close_tcp()
                         if (lab.r is None and not lab.slots and not lab.interrupted and age>1) or age>900:
                             del self.labs[key]
                         elif lab.r is not None and age>3 and (lab.r.ptt or lab.r.plant.drive.enabled or lab.key_sequence or getattr(getattr(lab.r,"pickup",None),"started",False)):
@@ -761,6 +804,7 @@ class Handler(BaseHTTPRequestHandler):
             if self.path=='/api':
                 d=json.loads(raw)
                 if not isinstance(d,dict):raise ValueError("Expected control object")
+                if server.isolate and d.get("op")=="tcp":raise ValueError("TCP requires the local web server")
                 if server.isolate and d.get("op") in ("loadState","saveState"):
                     raise ValueError("State files require a local non-isolated session")
                 if d.get("op")=="catalog":

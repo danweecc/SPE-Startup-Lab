@@ -1,14 +1,30 @@
-"""One local virtual UART client. No outgoing connections or serial devices."""
+"""One loopback client per UART. No outgoing connections or serial devices."""
 
+import os
 import socket
+
+PORTS = {"USB": 17332, "CAT1": 17334, "CAT2": 17335}
+CHANNELS = {"USB": 1, "CAT1": 1, "CAT2": 0}
 
 
 class Bridge:
-    def __init__(self, port):
+    def __init__(self, port, endpoint="USB", inject=None, lines=True):
+        self.endpoint = endpoint
+        self.channel = CHANNELS[endpoint]
+        self.usb = endpoint == "USB"
+        self.inject = inject
+        self.lines = lines
         self.server = socket.socket()
-        self.server.bind(("127.0.0.1", port))
-        self.server.listen(1)
-        self.server.setblocking(False)
+        try:
+            if os.name != "nt":
+                # Reopen a recently disabled listener while old sessions drain.
+                self.server.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+            self.server.bind(("127.0.0.1", port))
+            self.server.listen(1)
+            self.server.setblocking(False)
+        except (OSError, OverflowError):
+            self.server.close()
+            raise
         self.client = None
         self.pending = bytearray()
         self.incoming = bytearray()
@@ -16,7 +32,19 @@ class Bridge:
         self.last_tick = None
         self.rig = None
 
+    def deliver(self, r, data):
+        if self.inject:
+            self.inject(r, self.endpoint, data)
+        elif self.usb:
+            r.send(data)
+        else:
+            r.send(data, self.channel, True)
+
     def consume(self, r, data):
+        if not self.usb:
+            # CAT is binary-transparent, even if a radio sends a LAB preamble.
+            self.deliver(r, data)
+            return
         self.incoming.extend(data)
         b = self.incoming
         if self.mode is None:
@@ -31,7 +59,7 @@ class Bridge:
                 self.mode = "raw"
         if self.mode == "raw":
             if b:
-                r.send(bytes(b))
+                self.deliver(r, bytes(b))
             b.clear()
             return
         while len(b) >= 2:
@@ -42,11 +70,14 @@ class Bridge:
             del b[: n + 2]
             if tag == 1:
                 if r.board.live:
-                    r.send(body)
-            elif tag in (64,65) and self.mode=="clock" and hasattr(self,"management"):
-                self.management(r,tag,body)
+                    self.deliver(r, body)
+            elif (
+                tag in (64, 65) and self.mode == "clock" and hasattr(self, "management")
+            ):
+                self.management(r, tag, body)
             elif tag in (2, 3) and body in (b"\0", b"\1"):
-                r.io.set(tag, bool(body[0]))
+                if self.lines:
+                    r.io.set(tag, bool(body[0]))
             else:
                 raise ConnectionError("bad LAB frame")
 
@@ -54,25 +85,28 @@ class Bridge:
         if not self.client:
             try:
                 self.client, _ = self.server.accept()
-            except BlockingIOError:
+            except (BlockingIOError, ConnectionAbortedError, ConnectionResetError):
                 return
             self.client.setblocking(False)
             self.client.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
             self.rig = r
-            self.cpu = r.m
-            self.pos = len(r.m.tx[1])
-        if r.m is not self.cpu:
-            self.cpu = r.m
+            self.cpu = r.m if self.usb else r.p
+            self.pos = len(self.cpu.tx[self.channel])
+        cpu = r.m if self.usb else r.p
+        if cpu is not self.cpu:
+            self.cpu = cpu
             self.pos = 0
             if self.mode != "clock":
                 self.pending.clear()
-        if not r.io.online or (self.mode == "raw" and not r.board.live):
+        if (self.usb and not r.io.online) or (
+            not r.board.live and (not self.usb or self.mode == "raw")
+        ):
             self.drop()
             return
         try:
-            if len(r.m.rx[1]) < 8:
+            if len(cpu.rx[self.channel]) < 8:
                 try:
-                    data = self.client.recv(4096 if hasattr(self,"management") else 16)
+                    data = self.client.recv(4096 if hasattr(self, "management") else 16)
                 except BlockingIOError:
                     data = None
                 if data == b"":
@@ -80,7 +114,10 @@ class Bridge:
                     return
                 if data:
                     self.consume(r, data)
-            uart = r.m.tx[1][self.pos :]
+            stream = cpu.tx[self.channel]
+            if self.pos > len(stream):
+                self.pos = 0
+            uart = stream[self.pos :]
             if self.mode == "clock":
                 now = round(r.time * 1000)
                 if self.last_tick is not None and now < self.last_tick:
@@ -93,11 +130,11 @@ class Bridge:
                     chunk = uart[i : i + 255]
                     self.pending.extend((1, len(chunk)))
                     self.pending.extend(chunk)
-                if len(self.pending) > 65536:
-                    raise ConnectionError("LAB client stalled")
             else:
                 self.pending.extend(uart)
-            self.pos = len(r.m.tx[1])
+            if len(self.pending) > 65536:
+                raise ConnectionError("UART client stalled")
+            self.pos = len(stream)
             if self.pending:
                 n = self.client.send(self.pending)
                 del self.pending[:n]
@@ -109,7 +146,7 @@ class Bridge:
     def drop(self):
         if self.client:
             self.client.close()
-        if self.rig and self.mode in ("lab", "clock"):
+        if self.lines and self.rig and self.mode in ("lab", "clock"):
             for line in (2, 3):
                 self.rig.io.set(line, False)
         self.last_tick = None
@@ -122,3 +159,47 @@ class Bridge:
     def close(self):
         self.drop()
         self.server.close()
+
+
+class SerialBridges:
+    """One loopback listener per UART, all serviced on the same simulation thread."""
+
+    def __init__(self, ports=None, *, inject=None, lines=True):
+        self.links = {}
+        for name, port in (PORTS if ports is None else ports).items():
+            if port is None:
+                continue
+            try:
+                self.links[name] = Bridge(port, name, inject, lines)
+            except (OSError, OverflowError, KeyError) as exc:
+                self.close()
+                raise OSError(f"Cannot open {name} on 127.0.0.1:{port}: {exc}") from exc
+
+    def addresses(self):
+        return {name: link.server.getsockname()[1] for name, link in self.links.items()}
+
+    def poll(self, rig):
+        for link in self.links.values():
+            link.poll(rig)
+
+    def drop(self):
+        for link in self.links.values():
+            link.drop()
+
+    def close(self):
+        for link in self.links.values():
+            link.close()
+
+
+def add_cat_ports(parser):
+    for name in ("CAT1", "CAT2"):
+        parser.add_argument(
+            "--" + name.lower() + "-port",
+            type=int,
+            default=PORTS[name],
+            help=f"Raw {name} loopback port. Set to 0 to disable.",
+        )
+
+
+def cat_ports(args):
+    return {"CAT1": args.cat1_port or None, "CAT2": args.cat2_port or None}

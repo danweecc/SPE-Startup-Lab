@@ -29,6 +29,12 @@ class Browser(unittest.TestCase):
         finally:
             conn.close()
 
+    def test_no_remote_tcp_control(self):
+        self.s.isolate=True
+        status,reply=self.post("tcp")
+        self.assertEqual(status,400)
+        self.assertIn("local web server",reply["error"])
+
     def test_access(self):
         self.assertEqual(self.post("catalog",Origin="https://example.invalid")[0],403)
         self.assertEqual(self.post("catalog",Authorization="")[0],403)

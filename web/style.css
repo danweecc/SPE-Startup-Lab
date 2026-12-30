@@ -293,4 +293,4 @@ textarea{width:100%;border:1px solid #344955;resize:vertical;min-height:164px;co
 #pickupPanel p{font-size:12px;margin-bottom:0}
 .pickupControls input[type=number]{width:110px;padding:6px}
 .pickupControls .switch{font-size:13px}
-#pickupChoice[hidden],#pickupPanel[hidden]{display:none}
+#tcpRow[hidden],#pickupChoice[hidden],#pickupPanel[hidden]{display:none}

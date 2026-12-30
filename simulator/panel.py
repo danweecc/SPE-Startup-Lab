@@ -4,7 +4,7 @@ import tkinter as tk
 from tkinter import ttk, filedialog, messagebox
 import sys, time, gc
 from lab import *
-from bridge import Bridge
+from bridge import SerialBridges
 from sweep import Sweep
 from flash import Pair, profile, parse, halves, require, PF, seed_display
 from feedback import Fans
@@ -192,7 +192,7 @@ class Panel:
         )
         self.hex = field(w, "55 55 55 55 55 01 80 80", 33)
         btn(w, "Send hex", self.send)
-        self.sock = btn(w, "Enable TCP 17332", self.tcp)
+        self.sock = btn(w, "Enable USB + CAT TCP", self.tcp)
         self.output = tk.Text(
             f,
             height=4,
@@ -841,9 +841,9 @@ class Panel:
             self.bridge.close()
             self.bridge = None
         else:
-            self.bridge = Bridge(17332)
+            self.bridge = SerialBridges()
         self.sock.config(
-            text="Disable TCP 17332" if self.bridge else "Enable TCP 17332"
+            text="Disable USB + CAT TCP" if self.bridge else "Enable USB + CAT TCP"
         )
 
     def read(self, a, n):

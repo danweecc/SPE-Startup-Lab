@@ -6,7 +6,8 @@ from types import SimpleNamespace
 import time
 from autonomous import Pair,catalog
 from unified import Unified,new_workspace,MODES
-from bridge import Bridge
+from bridge import SerialBridges, add_cat_ports, cat_ports
+from settings_lab import pair_input
 from build import build,image_file
 
 class Session:
@@ -127,7 +128,11 @@ def main():
     parser.add_argument("--clocks",nargs=2,type=float,metavar=("CPU1_PPM","CPU2_PPM"),
                         help="Use independent 8 MHz crystals in AUTO modes")
     parser.add_argument("--events",action="store_true",help="Split AUTO steps at timer and SPI completion edges")
+    add_cat_ports(parser)
     args=parser.parse_args()
+    def connect():
+        return SerialBridges({"USB":args.port,**cat_ports(args)},
+                             inject=None if session.mode=="Original" else pair_input)
     if args.events and not args.clocks:
         parser.error("--events requires --clocks CPU1_PPM CPU2_PPM")
     options=dict(rf_pickup=args.rf_pickup,workspace=args.workspace,dark=args.dark,events=args.events)
@@ -137,9 +142,9 @@ def main():
     full=args.full or args.workspace or args.dark
     session=Session("AUTO Full" if full else "AUTO",args.profile,**options)
     if args.headless:
-        bridge=Bridge(args.port)
+        bridge=connect()
         start=time.monotonic()
-        print("AUTO LAB2 ready",session.name,flush=True)
+        print("AUTO LAB2 ready",session.name,bridge.addresses(),flush=True)
         try:
             while not args.seconds or time.monotonic()-start<args.seconds:
                 bridge.poll(session.r)
@@ -280,7 +285,7 @@ def main():
             bridge.close()
             bridge=None
         else:
-            try:bridge=Bridge(args.port)
+            try:bridge=connect()
             except OSError as e:messagebox.showerror("LAB",str(e))
     bar=row(root)
     actions=bar

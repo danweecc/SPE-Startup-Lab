@@ -4,7 +4,7 @@ import argparse
 import os
 import time
 from pathlib import Path
-from bridge import Bridge
+from bridge import SerialBridges, add_cat_ports, cat_ports
 from timeline import Pacer, Recording, fresh
 import signal
 
@@ -51,6 +51,10 @@ def main():
     parser.add_argument(
         "--until-ms", type=int, help="stop at this absolute simulated time"
     )
+    parser.add_argument(
+        "--port", "--usb-port", type=int, default=17332, help="USB loopback port"
+    )
+    add_cat_ports(parser)
     args = parser.parse_args()
     if args.native:
         os.environ["SPE_FAST"] = "native"
@@ -75,15 +79,16 @@ def main():
         )
     original = r.send
 
-    def send(data):
+    def send(data, ch=1, peer=False):
         print(
             r.time,
+            ("CAT1" if ch else "CAT2") if peer else "USB",
             data.hex(),
             r.m.screen()[0].strip(),
             r.m.screen()[-1].strip(),
             flush=True,
         )
-        original(data)
+        original(data, ch, peer)
 
     if args.trace:
         r.send = send
@@ -95,8 +100,14 @@ def main():
             note(message)
 
         r.note = traced_note
-    bridge = Bridge(17332)
-    print("Startup Lab at 127.0.0.1:17332", r.m.screen()[-1], flush=True)
+    try:
+        bridge = SerialBridges({"USB": args.port, **cat_ports(args)})
+    except OSError as exc:
+        parser.error(str(exc))
+    ports = bridge.addresses()
+    print(
+        f"Startup Lab at 127.0.0.1:{ports['USB']}", ports, r.m.screen()[-1], flush=True
+    )
     start = time.perf_counter()
     guest = r.time
     stopping = False

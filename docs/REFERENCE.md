@@ -168,6 +168,10 @@ Run both PIC32 applications on a virtual board, watch SPI2 and LCD activity and 
 
 ## Change history
 
+### Unreleased
+
+- [Concurrent serial connections](SERIAL-CLIENTS.md) support USB on port 17332 and raw CAT1 and CAT2 on 17334 and 17335. The local web panel shows individual client states. Headless servers support alternate ports.
+
 ### 0.28.0 - RF pickup, shared sensor loss and AUTO transfer supervision
 
 - Added [interactive pickup tests](WEB-LAB.md#rf-pickup) to the bundled pair across 37 profiles. The radio can continue after Release. Stop RF ends a held carrier.
@@ -383,7 +387,7 @@ Changes shows the last six changes by direction and type. Nonzero shows repeated
 
 The Virtual serial tab accepts 1–32 hex bytes at a time. The default request on Main UART2 retrieves the remote LCD. The output shows the most recent 371 bytes. Peer UART2 and UART1 represent CAT1 and CAT2 respectively. The peer UARTs only process input when enabled by the firmware.
 
-Enable TCP 17332 starts an optional single-client virtual UART on 127.0.0.1. It is off by default. It relays raw bytes to the main application UART2, without line endings, COM device access, FTDI control or USB enumeration. It has no authentication, so leave it off on shared systems. Use a local TCP client and generous timeouts. The example below runs in a second terminal after the panel reaches Standby.
+**Enable USB + CAT TCP** starts three [loopback UARTs](SERIAL-CLIENTS.md), one client each, on 127.0.0.1. It is off by default. It relays raw bytes to the main application UART2, without line endings, COM device access, FTDI control or USB enumeration. It has no authentication, so leave it off on shared systems. Use a local TCP client and generous timeouts. The example below runs in a second terminal after the panel reaches Standby.
 
 ```python
 import socket

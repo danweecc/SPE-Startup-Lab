@@ -18,6 +18,7 @@ class Pickup:
             shared_loss=False,
         )
         self.next_cat = 0
+        self.external = set()
         self.stop()
 
     def stop(self):
@@ -44,7 +45,7 @@ class Pickup:
         if now >= self.next_cat:
             msg = frame(dict(radio="ICOM", model_code=""), int(d.khz))
             for channel in (0, 1):
-                if not rig.p.rx[channel]:
+                if channel not in self.external and not rig.p.rx[channel]:
                     rig.p.rx[channel].extend(msg)
             self.next_cat = now + 100
         requested = d.enabled and d.port == port and rig.ptt == port

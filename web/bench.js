@@ -83,10 +83,15 @@ activate("wiring");
 $("pins").onclick=()=>command("pins",{lines:Array.from({length:6},(_,i)=>$("line"+i).checked),
   ptt:+$("line6").checked+2*$("line7").checked});
 $("clearPins").onclick=releaseSignals;
+$("tcpToggle").onclick=()=>command("tcp",{enabled:!last?.tcp});
 $("send").onclick=()=>command("serial",{port:$("uart").value,hex:$("hex").value});
 for(const id of ["inject","clear"])$(id).onclick=()=>command("fault",{name:$("fault").value,on:id==="inject"});
 $("supply").onclick=()=>command("supply",{on:last.bench.supply!=="PA model"});
 function displayBench(s){
+  $("tcpRow").hidden=!localStates||!!s?.bench?.mixed;
+  $("tcpToggle").disabled=!s?.live;
+  $("tcpToggle").textContent=s?.tcp?"Disable TCP":"Enable TCP";
+  $("tcpStatus").textContent="127.0.0.1 · "+["USB","CAT1","CAT2"].map((name,i)=>name+" "+[17332,17334,17335][i]+(s?.tcp?(s.tcp[name]?" connected":" listening"):"")).join(" · ");
   $("supply").disabled=!s||s.auto;
   $("supply").textContent=s?.bench.supply==="PA model"?"Use fixed source":"Use PA model";
   for(const id of ["reset1","reset2","pins","clearPins","send","inject","clear","restore","backup","diff","dump","import","record","replay"])$(id).disabled=!s;

@@ -1282,6 +1282,8 @@ if __name__ == "__main__":
         "--dark", action="store_true", help="Enable inverted graphical LCD"
     )
     parser.add_argument("--web-port", type=int, default=17333)
+    from bridge import add_cat_ports, cat_ports
+    add_cat_ports(parser)
     a = parser.parse_args()
     build(watch=True)
     if a.new is not None:
@@ -1303,6 +1305,6 @@ if __name__ == "__main__":
         "LAB2 on loopback", a.port, "panel", web.host if web else "disabled", flush=True
     )
     try:
-        serve(r, server, web=web)
+        serve(r, server, web=web, ports=cat_ports(a))
     except KeyboardInterrupt:
         pass

@@ -17,7 +17,7 @@ from settings import SIM, Core, readback, build, choices, guest, summary, transa
 import front_panel
 from recovery import LENGTH, pack, restore, verify
 
-from bridge import Bridge
+from bridge import Bridge, SerialBridges, add_cat_ports, cat_ports
 from core_matrix import jobs
 from lab import IO
 from rx28 import configured
@@ -344,21 +344,46 @@ class Client:
         return self.call("verify")
 
 
-def serve(pair, server, stop=lambda: False, web=None):
+def pair_input(pair, endpoint, data):
+    if endpoint=="USB":
+        pair.send(data)
+        return
+    ch=int(endpoint=="CAT1")
+    p=pair.p
+    if getattr(pair,"clocks",None):
+        line=p.serial[ch]
+        if len(line.pending)+len(data)>512:raise ConnectionError("CAT wire full")
+        line.send(data,line.baud if line.pending else round(line.rate()) or 9600)
+    elif getattr(p,"has_work",False) and p.dispatch.baud[ch]:
+        wire=p.dispatch.incoming[ch]
+        if len(wire)+len(data)>512:raise ConnectionError("CAT wire full")
+        wire.extend(data)
+    else:
+        p.rx[ch].extend(data)
+        if hasattr(p,"flag"):p.flag(0x81040 if ch else 0x81030,512 if ch else 1<<27)
+
+
+def serve(pair, server, stop=lambda: False, web=None, ports=None):
+    cats = None
     pair.write = server.write
     pair.m.c.put(SIM + 228, int(server.write))
     try:
+        if ports:
+            cats=SerialBridges(ports,inject=pair_input)
+            print("Radio TCP on loopback", cats.addresses(),flush=True)
         while not stop():
             if web:
                 web.poll(pair, server)
             server.poll(pair)
+            if cats: cats.poll(pair)
             if server.client and server.cpu is pair.m and server.pos > 65536:
                 del pair.m.tx[1][: server.pos]
                 server.pos = 0
             pair.step()
-            if server.client is None:
+            if server.client is None and not (cats and any(x.client for x in cats.links.values())):
                 time.sleep(0.0002 if getattr(pair, "enabled", False) else 0.002)
     finally:
+        if cats:cats.close()
         server.close()
         if web:
             web.shutdown()
@@ -377,6 +402,7 @@ if __name__ == "__main__":
     )
     parser.add_argument("--write", action="store_true")
     parser.add_argument("--protected", action="store_true")
+    add_cat_ports(parser)
     a = parser.parse_args()
     os.environ["SPE_FAST"] = "native"
     build(watch=True)
@@ -392,6 +418,6 @@ if __name__ == "__main__":
         web = Web(a.web_port) if a.web_port else None
         if web:
             print("CPU1 editor http://" + web.host, flush=True)
-        serve(pair, server, web=web)
+        serve(pair, server, web=web, ports=cat_ports(a))
     except KeyboardInterrupt:
         pass

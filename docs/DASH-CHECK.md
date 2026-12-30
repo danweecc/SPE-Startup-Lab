@@ -33,7 +33,7 @@ For side-by-side LCD and key testing, use this command in place of serve_lab.py 
 python panel.py "D:/downloads/09_11_21_B_V3.pk2"
 ~~~
 
-Start **Run**, wait for standby and clear any startup prompt in the simulator. Keep **USB attached** and **USB open** enabled. On **Virtual serial**, click **Enable TCP 17332**. Leave the simulation running. Pausing it also pauses the bridge. Avoid local keys while a dashboard settings job is navigating menus.
+Start **Run**, wait for standby and clear any startup prompt in the simulator. Keep **USB attached** and **USB open** enabled. On **Virtual serial**, click **Enable USB + CAT TCP**. Leave the simulation running. Pausing it also pauses the bridge. Avoid local keys while a dashboard settings job is navigating menus.
 
 ### C. No vendor firmware
 
@@ -112,7 +112,7 @@ Browser  <--- HTTP and WebSocket on 127.0.0.1:18652 --->  spe-server
 |---|---|
 | Hardware USB serial | In normal hardware use the computer can access a USB serial adapter through a COM/tty driver or a supported direct FTDI interface. The dashboard exchanges binary serial bytes and can set modem control lines. |
 | LAB | The Rust worker uses the same serial API for commands, LCD, STATUS and ACK. A local socket replaces the host driver and adapter. The bridge injects received bytes into **Main UART2** and returns guest TX bytes. It creates no OS port. USB enumeration, FTDI drivers, electrical levels, baud timing and cable faults are outside this test. |
-| CAT1 and CAT2 | **Peer UART2** and **Peer UART1** respectively. Feed radio traffic separately in Virtual serial with the corresponding CAT mode enabled. Dashboard traffic does not automatically feed CAT or set the operating frequency. |
+| CAT1 and CAT2 | **Peer UART2** and **Peer UART1** respectively. Use [TCP ports 17334 and 17335](SERIAL-CLIENTS.md) or Virtual serial with the corresponding CAT mode enabled. Dashboard traffic does not automatically feed CAT or set the operating frequency. |
 | REMOTE ON | Separate virtual input on the board. Change it from the panel. The LAB serial stream does not drive this input. |
 | SIM | SPE-dash's built-in behavioural target. It does not run the paired applications in Startup Lab. |
 
