@@ -286,6 +286,10 @@ To try EFHW, select it on ANT1. Set 7.140 MHz, power on the virtual board and pr
 
 ### Compare stock SWR readings
 
+Release RF and PTT before changing **Stock PA detector**. **Response and decay** enables delayed envelopes. **Response, noise and ripple** adds independent ADC noise and correlated amplitude changes. **Radio foldback only** reduces simulated standby drive above SWR 2.0. The two combined presets include detector dynamics and begin reducing drive at 2.0 or 1.67. These are illustrative curves. [Results and settings](../hardware/efhw-response/README.md)
+
+For external clients see [USB, COM and CAT connections](SERIAL-CLIENTS.md).
+
 Select **08_06_26_A_V3.pk2** and set ANT1 to **Manual R / X** with R = 30 and X = +30 at 7.140 MHz. Open **Instruments**. Press TUNE and supply 5 simulated watts with PTT and RF enabled when the guest requests drive. Release after the test.
 
 ![Network, fast and meter SWR during stock tuning](images/stock-swr.png)

@@ -27,6 +27,10 @@ if __name__=="__main__":
             step(42)
             page.click('[data-tab="meters"]')
             assert page.input_value("#bridge")=="trim"
+            for mode in ("response","detector","foldback","strong","combined"):
+                page.select_option("#bridge",mode)
+                page.evaluate("()=>chain")
+                assert page.evaluate("last.stockSWR.response")==mode
             page.select_option("#loadMode","manual")
             page.fill("#freq","7.140")
             page.fill("#r","30")

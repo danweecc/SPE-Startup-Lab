@@ -124,6 +124,26 @@ class Plant:
     airflow: float = 1.0
     variable_pa: bool = False
     ramp_drive: bool = False
+    response_mode: str = "ideal"
+    bridge_response: object = None
+    bridge_transient: bool = True
+    foldback: object = None
+
+    def rf_response(self, mode):
+        """Stock web fixture only. Select before keying the transmitter."""
+        from detector import Detector
+        from foldback import Foldback
+        if mode not in ("ideal","response","detector","foldback","combined","strong"):
+            raise ValueError("Unknown detector or exciter profile")
+        self.response_mode = mode
+        self.bridge_response = None
+        self.foldback = None
+        if mode == "response":
+            self.bridge_response = Detector(sigma=0,ripple=0)
+        if mode in ("detector","combined","strong"):
+            self.bridge_response = Detector()
+        if mode in ("foldback","combined","strong"):
+            self.foldback = Foldback(5/3 if mode=="strong" else 2)
 
     def environment(self, two, ambient, airflow):
         if type(two) is not bool or not 0<=ambient<=60 or not 0<=airflow<=2:
@@ -189,6 +209,14 @@ class Plant:
                 r, tx, operate, valid, self.loads.route
             )
         actual = self.drive.power if self.drive else 0
+        if self.foldback is not None and self.drive:
+            # In standby the exciter sees the inserted tuner input. In Operate
+            # the PA decouples that load from the radio.
+            active = bool(watts and not operate)
+            actual = self.foldback.step(actual, gamma(self.z) if active else 0.,
+                                        r.delta/36000, active)
+            if active:
+                watts = actual
         envelope = self.detector if isinstance(self.detector, AnalogRF) else None
         exciter_on = bool(watts and self.drive)
         front = getattr(r.board, "front", None)
@@ -294,9 +322,13 @@ class Plant:
                     from web_rf import pa_forward_gain
                     series = m.c.get(0x3CC) & 255 if name == "29_04_25_A_T.pk4" else 0
                     scaled = f * pa_forward_gain(name, operate, series) // 100
-                    reverse = round(scaled * gamma(self.z))
+                    target = scaled * gamma(self.z)
+                    reverse = round(target)
                     m.adc[1] = min(1023, reverse)
                     self.clipped = self.clipped or reverse > 1023
+                    if self.bridge_response is not None and (f or self.bridge_response.f > .01 or self.bridge_response.r > .01):
+                        m.adc[:2] = self.bridge_response.envelopes(
+                            f, target, r.delta/36000, transient=self.bridge_transient)
                 front.clipped=self.clipped
             if getattr(self, "legacy_antenna", False):
                 m.adc[2], m.adc[3] = f, round(rho / (1.08 if operate else 1.11))

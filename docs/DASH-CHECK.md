@@ -1,5 +1,7 @@
 # Testing SPE-dash with Startup Lab
 
+For other software see [USB, COM and CAT integration](SERIAL-CLIENTS.md).
+
 [Compare Original, WATCH and AUTO firmware over LAB](../c-lab/NATIVE.md#compare-with-spe-dash)
 
 Use the **LAB (Startup Lab, localhost)** port to run the graphical dashboard against a simulated amplifier on the same computer. You can test the complete path from a browser button to the guest firmware and back to the display. You need neither an amplifier nor a virtual COM driver.

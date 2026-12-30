@@ -29,7 +29,9 @@ The ZIP and source tree include [SPE application packages and their usage notice
 
 [37-profile endurance and RF timeout results](hardware/PANEL-AND-RF.md#endurance-across-37-profiles)
 
-**[Download v0.24.0 ZIP](https://github.com/danweecc/SPE-Startup-Lab/releases/download/v0.24.0/SPE-Startup-Lab-v0.24.0.zip)** · [Changelog](docs/REFERENCE.md#change-history) · [Quick start](#quick-start) · [CPU block diagrams](#how-the-two-processors-work-together) · [Hardware discoveries](#what-we-have-learned-about-the-hardware) · [Replacement firmware](#replacement-firmware-in-development) · [Test SPE-dash](docs/DASH-CHECK.md) · [Research library](docs/README.md)
+**[Connect your software over virtual USB or COM](docs/SERIAL-CLIENTS.md)** · [Tested Python LCD reader](examples/read_lcd.py) · [7.025 MHz detector and foldback results](hardware/efhw-response/README.md)
+
+**[Download v0.25.0 ZIP](https://github.com/danweecc/SPE-Startup-Lab/releases/download/v0.25.0/SPE-Startup-Lab-v0.25.0.zip)** · [Changelog](docs/REFERENCE.md#change-history) · [Quick start](#quick-start) · [CPU block diagrams](#how-the-two-processors-work-together) · [Hardware discoveries](#what-we-have-learned-about-the-hardware) · [Replacement firmware](#replacement-firmware-in-development) · [Test SPE-dash](docs/DASH-CHECK.md) · [Research library](docs/README.md)
 
 ![Simulated 1.3K-FA showing the 40 m power meter, front-panel buttons and both directions of SPI2 traffic](docs/images/live.png)
 
@@ -39,7 +41,7 @@ The ZIP and source tree include [SPE application packages and their usage notice
 
 ## Run the web server
 
-Extract the [v0.24.0 ZIP](https://github.com/danweecc/SPE-Startup-Lab/releases/tag/v0.24.0) and open a terminal in its top-level folder. Use 64-bit Python 3.12 in a virtual environment.
+Extract the [v0.25.0 ZIP](https://github.com/danweecc/SPE-Startup-Lab/releases/tag/v0.25.0) and open a terminal in its top-level folder. Use 64-bit Python 3.12 in a virtual environment.
 
 ~~~sh
 python -m pip install -r requirements.txt
@@ -88,7 +90,11 @@ These browser captures show five simulated amplifier models. The 1.3K-FA has two
 
 ## In development
 
-The local experimental v0.25.0 pair uses [CPU1 calibration for raw ATU detector samples](hardware/efhw-cpu1/README.md). Both text and graphical CPU1 builds use the revised stock detector model during tuning. The v0.24.0 release still uses the earlier AUTO probe model.
+## What changed in v0.25.0
+
+Select **Instruments → Stock PA detector** to explore detector response, decay, noise and radio foldback. The [7.025 MHz study](hardware/efhw-response/README.md) shows why the stock LCD can hold a reading for over four seconds. AUTO uses an eight-scan display meter with fractional precision retained until the final ratio.
+
+The experimental v0.25.0 pair uses [CPU1 calibration for raw ATU detector samples](hardware/efhw-cpu1/README.md). Both text and graphical CPU1 builds use the revised stock detector model during tuning. The previous v0.24.0 release uses the earlier AUTO probe model.
 
 ## What changed in v0.24.0
 

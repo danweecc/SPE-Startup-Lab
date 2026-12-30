@@ -166,9 +166,13 @@ Run both PIC32 applications on a virtual board, watch SPI2 and LCD activity and 
 
 ## Change history
 
-### Unreleased
+### 0.25.0 - Detector dynamics and CPU1 metering
 
-- Added [model-specific ATU probe calibration](../hardware/efhw-cpu1/README.md) to the replacement CPU1 and reran the EFHW comparison with raw ADC input. The v0.25.0 development bundle includes graphical and text builds. CPU2 is unchanged.
+- Added optional stock detector noise, ripple, envelope response and radio foldback. [34 EFHW searches](../hardware/efhw-response/README.md) compare the effects at 7.025 MHz.
+- Added an eight-scan AUTO display meter and tested both panel variants across 37 profiles.
+- Added a [USB and COM client guide](SERIAL-CLIENTS.md) with a tested LCD reader for raw TCP and LAB2.
+
+- Added [model-specific ATU probe calibration](../hardware/efhw-cpu1/README.md) to the replacement CPU1 and reran the EFHW comparison with raw ADC input. The v0.25.0 bundle includes graphical and text builds. CPU2 is unchanged.
 
 - [Compared stock and AUTO on revised detector inputs](../hardware/efhw-bridge/README.md) and retained stock graph history through short RF interruptions during capacitor-side changes.
 

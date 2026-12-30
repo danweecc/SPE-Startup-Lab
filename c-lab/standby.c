@@ -269,6 +269,13 @@ int probe_window(u32 slot, u32 start, u32 measured) {
       && measured>=held->hold_lo && measured<=held->hold_hi;
 }
 #endif
+#if AUTONOMOUS
+extern u32 display_swr(u32 ant);
+#define PROBE_ATU() display_swr(0)
+#define PROBE_ANT(f) display_swr(1)
+#else
+#define PROBE_ATU() swr(adc(0), adc(1))
+#define PROBE_ANT(f) swr(f, (sim_read(105) * 111 + 50) / 100)
 static u32 swr(u32 f, u32 r) {
   if (!f)
     return 0;
@@ -277,6 +284,7 @@ static u32 swr(u32 f, u32 r) {
   u32 x = (f + r) * 100 / (f - r);
   return x > 9999 ? 9999 : x;
 }
+#endif
 static u8 digit(u32 x, u32 k) {
   while (k--)
     x /= 10;
@@ -295,8 +303,8 @@ void capture_state(void) {
   if (sim_read(109) && sim_read(106)) {
     u32 f = sim_read(104);
     v[WATTS] = (f * f + 1250) / 2500;
-    v[SWR_ATU] = swr(adc(0), adc(1));
-    v[SWR_ANT] = swr(f, (sim_read(105) * 111 + 50) / 100);
+    v[SWR_ATU] = PROBE_ATU();
+    v[SWR_ANT] = PROBE_ANT(f);
   }
   v[VOLTS] = volts;
   v[AMPS] = amps;
@@ -325,8 +333,8 @@ u8 reading(u32 i, u8 fallback) {
     if (tuning) {
       u32 f = sim_read(104);
       carrier_w = (f * f + 1250) / 2500;
-      tuned_swr = swr(adc(0), adc(1));
-      load_swr = swr(f, (sim_read(105) * 111 + 50) / 100);
+      tuned_swr = PROBE_ATU();
+      load_swr = PROBE_ANT(f);
     }
   }
   if (tuning && carrier_w && i == 7)
@@ -606,8 +614,8 @@ void sample_meters(void) {
   u32 f = adc(2);
   watts = (f * f + 256) / 512;
 #if AUTONOMOUS
-  swr1 = swr(adc(0), adc(1));
-  swr2 = swr(f, adc(3));
+  swr1 = display_swr(0);
+  swr2 = display_swr(1);
 #else
   swr1 = swr(f, adc(3));
   swr2 = swr(f, adc(4));

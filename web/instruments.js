@@ -27,7 +27,10 @@ const instruments=(()=>{
     if(v!=null)html+=line(dot(angle(f),155),dot(angle(f),96),"#62f6da",4);
     el("gauge").innerHTML=html+label([170,139],v==null?"—":ratio?v.toFixed(2)+" : 1":v.toFixed(1)+" W",23);
   }
-  el("bridge").onchange=()=>command("bridge",{trim:el("bridge").value==="trim"});
+  el("bridge").onchange=()=>{
+    const mode=el("bridge").value;
+    command("bridge",{trim:mode!=="unity",response:["trim","unity"].includes(mode)?"ideal":mode});
+  };
   function stockPlot(t){
     const p=t.points,last=p.at(-1);
     el("pulseCount").textContent=last?(t.active?"Live":"Last search"):"";
@@ -58,7 +61,8 @@ const instruments=(()=>{
     el("stockTrim").hidden=!s?.stockSWR;
     if(s?.stockSWR){
       el("bridge").disabled=!!(s.enabled||s.ptt);
-      el("bridge").value=s.stockSWR.trim?"trim":"unity";
+      el("bridge").value=!s.stockSWR.trim?"unity":
+        (s.stockSWR.response && s.stockSWR.response!=="ideal"?s.stockSWR.response:"trim");
       return stockPlot(s.stockSWR);
     }
     el("history").setAttribute("aria-label","SWR by tune pulse");

@@ -153,6 +153,8 @@ class Lab:
             from relay_bank import Contacts
             r.plant.tuner_contacts=Contacts()
             r.plant.bridge_trim=getattr(self.r.plant,"bridge_trim",True) if keep_loads else True
+            if keep_loads:
+                r.plant.rf_response(self.r.plant.response_mode)
             r.board.analog=True
             r.board.limit=100  # avoid clipping the 2 kW fixture at 660 W
             r.board.comparators.sense_swr=False
@@ -400,6 +402,10 @@ class Lab:
         if op=='bridge':
             if self.variant or r.ptt or r.plant.drive.enabled or type(d.get("trim")) is not bool:
                 raise ValueError("Release RF and PTT on a stock pair before changing detector scale")
+            mode=d.get("response","ideal")
+            if mode!="ideal" and not d["trim"]:
+                raise ValueError("Detector dynamics require meter compensation")
+            r.plant.rf_response(mode)
             r.plant.bridge_trim=d["trim"]
             self.stock_trace.clear()
             self.stock_active=False
@@ -603,7 +609,7 @@ class Lab:
         return dict(thermal=dict(auto=isinstance(r,AutoRig),ramp=q.ramp_drive,variable=q.variable_pa,ambient=q.ambient,airflow=q.airflow,
                     junction=None if q.junction is None else round(q.junction,1)),
                     protection=protection,peak=max(self.forward,default=0),mean=sum(self.forward)/max(len(self.forward),1),
-                    stockSWR=None if self.variant else dict(trim=getattr(q,"bridge_trim",False),
+                    stockSWR=None if self.variant else dict(response=q.response_mode,trim=getattr(q,"bridge_trim",False),
                         active=self.stock_active,points=list(self.stock_trace)),
                     sp=sp,tuning=r.trace if isinstance(r,AutoRig) else None,
                     audio=dict(board=self.generation,clickCount=self.click_count,clicks=list(self.clicks),count=len(tones),events=tones[-16:]),

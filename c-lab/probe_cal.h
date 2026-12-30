@@ -8,7 +8,7 @@ static inline unsigned probe_scale(unsigned raw, unsigned ref) {
     return q + (twice > ref || (twice == ref && (q & 1u)));
 }
 
-static inline int calibrate_probe(unsigned id, unsigned identity, unsigned *scan) {
+static inline int probe_reference(unsigned id, unsigned identity, unsigned *f, unsigned *r) {
     unsigned forward = 52, reverse = 85;
     switch (id) {
     case 4: case 5: case 10: case 27: forward=43; reverse=58; break;
@@ -23,6 +23,14 @@ static inline int calibrate_probe(unsigned id, unsigned identity, unsigned *scan
         break;
     default: if (id >= 37) return 0;
     }
+    *f=forward;
+    *r=reverse;
+    return 1;
+}
+
+static inline int calibrate_probe(unsigned id, unsigned identity, unsigned *scan) {
+    unsigned forward, reverse;
+    if (!probe_reference(id,identity,&forward,&reverse)) return 0;
     /* Keep over-range signals above the valid window. Do not clamp
      * them into acceptance or independently auto-range either bridge. */
     scan[0] = probe_scale(scan[0],forward);

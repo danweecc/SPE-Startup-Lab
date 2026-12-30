@@ -2,6 +2,9 @@
  * Preserve the WATCH field numbers during migration. No shared page. */
 #if ROLE == 1
 #include "probe_cal.h"
+#include "display_meter.h"
+static struct display_meter display_samples;
+u32 display_swr(u32 ant) { return meter_ratio(&display_samples,ant); }
 volatile struct operating_store operating __attribute__((section(".local")));
 static volatile u32 *field(u32 k) {
   if (k < 277) return operating.application+k;
@@ -122,15 +125,20 @@ void scan_tick(void) {
     return;
   }
 #if ROLE == 1
+  u32 raw[4]={next[0],next[1],next[2],next[3]};
+  u32 fref=1,rref=1;
   /* Only the two inhibited ATU bridges use this transfer function.
    * Leave external RF, thermal channels and ISR acquisition untouched. */
   if ((board_id[4]&512u) && local_read(109) && !next[4] &&
       local_read(1008) && local_read(988)==3 && !local_read(37)) {
     extern int probe_draining(void);
-    if ((local_read(1020) || probe_draining()) &&
-        !calibrate_probe(board_id[1],local_read(91),next))
-      status.fault |= INVALID;
+    if (local_read(1020) || probe_draining()) {
+      if (!probe_reference(board_id[1],local_read(91),&fref,&rref) ||
+          !calibrate_probe(board_id[1],local_read(91),next))
+        status.fault |= INVALID;
+    }
   }
+  meter_scan(&display_samples,raw,local_read(109) ? 2 : 1,fref,rref);
 #endif
   for (u32 i=0;i<sizeof channels;i++) sample[channels[i]]=next[i];
   seen=n;

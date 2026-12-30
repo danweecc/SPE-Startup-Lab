@@ -23,14 +23,22 @@ class Detector:
         self.f = self.r = self.modulation = 0.
 
     def sample(self, watts, gamma, dt_ms):
+        forward = 50*sqrt(watts)
+        return self.envelopes(forward,forward*gamma,dt_ms)
+
+    def envelopes(self, forward, reverse, dt_ms, *, transient=True):
+        """Preserve the calibrated bridge scale before ADC quantization."""
         noise = _noise()
         i = self.index
         self.index = (i+3)&262143
         # Correlated source-amplitude fluctuation with a 6 ms correlation time.
         a = exp(-dt_ms/6)
         self.modulation = a*self.modulation + sqrt(1-a*a)*noise[i]
-        target = max(0.,50*sqrt(watts)*(1+self.ripple*self.modulation))
-        reflected = target*gamma
+        factor = max(0.,1+self.ripple*self.modulation)
+        target = forward*factor
+        reflected = reverse*factor
+        if not transient:
+            self.f, self.r = target, reflected
         self.f += (target-self.f)*(1-exp(-dt_ms/(self.scale*(.151 if target>self.f else .486))))
         self.r += (reflected-self.r)*(1-exp(-dt_ms/(self.scale*(.069 if reflected>self.r else .312))))
         return (min(1023,max(0,round(self.f+self.sigma*noise[(i+1)&262143]))),
