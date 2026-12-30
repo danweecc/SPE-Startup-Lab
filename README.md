@@ -15,6 +15,8 @@ Run both PIC32 processors of an SPE Expert amplifier on your computer. Change th
 
 For example, the [2019 1.5K-FA comparison](docs/PK3-2019.md) uses the same virtual fault inputs with two stock firmware versions. It shows how quickly each version responds and how COMBINER changes that response. The alternative firmware can run the same test for comparison.
 
+[Simulator completeness chart](#how-much-of-the-hardware-is-simulated) · [Amplifier gallery](#amplifier-gallery)
+
 ## Try the simulator
 
 **[Open the browser simulator](docs/WEB-LAB.md)** with [Start-Web.cmd](Start-Web.cmd) or `python web_lab.py` after installing the [requirements](requirements.txt). Select **Experimental AUTO · v0.26.0** or one of the [37 bundled stock firmware packages](firmware/) in **Firmware**, then press **ON**. Use **Open file…** for [13_02_19_B.pk3](docs/PK3-2019.md). The source checkout also accepts [seven local 2011 to 2013 2K-FA packages](hardware/early-2k/README.md), bringing coverage to **45 stock labels**. See the [experimental 6 m and EEPROM results](hardware/auto-45/README.md) for changes since the bundled AUTO build. AUTO covers 37 profiles. The board starts powered off. Hold **OFF** for one second to request shutdown, or select **Long press** and click **OFF**. Auto-match follows the package. Uncheck Auto-match beside Amplifier to choose a model independently. Smooth LCD is the default. **Startup Lab does not guarantee real-time execution.** Check the [speed indicator](docs/WEB-LAB.md#simulation-speed) beside the simulation clock. Use **Transmit** and **Release** to switch the selected RF drive and PTT signals together.
@@ -59,7 +61,31 @@ Use **State & EEPROM** to resume a local stock board. **Instruments** and **Comp
 
 ## How much of the hardware is simulated?
 
-The [fidelity report](hardware/fidelity/README.md) covers 45 stock package labels and 37 replacement profiles. It flags fixed peripheral replies, synthetic inputs, register readback and untested code paths. [How to reproduce the audit](hardware/FIDELITY.md) explains the tests and the differences between models. The [38-profile drive protection study](hardware/DRIVE-RESPONSE.md) traces the first RF1 inhibit write 81 to 1,032 ms after sustained RA14 assertion and explains the separate 2K-FA analog bias path. The [repeated pulse study](hardware/DRIVE-BURSTS.md) shows how recovery timers affect short overloads and describes optional UART, EEPROM and watchdog timing. These observations describe the simulator only.
+### Simulator completeness chart
+
+Across **45 stock firmware labels**, each processor pair booted, answered the LCD request, changed band over CAT, entered and exited SET, and reached keyed operation. During a sustained simulated drive fault, RF1 was high on 29 of 45 at 500 ms and all 45 at 1,800 ms. The separate [AUTO comparison](hardware/auto-45/README.md) matched on **37 of 37** replacement profiles.
+
+The bars show how many register access combinations found in the stock code also appeared during the test runs. Each combination counts once per firmware label, processor, register offset, access width and direction.
+
+| Hardware function | Observed in simulation | Seen / identified |
+|---|---|---:|
+| GPIO | `████████████` 100.0% | 926 / 926 |
+| ADC | `████████████` 100.0% | 627 / 627 |
+| LCD parallel interface (PMP) | `████████████` 100.0% | 180 / 180 |
+| SPI | `████████████` 100.0% | 92 / 92 |
+| Interrupt control | `████████████` 100.0% | 882 / 882 |
+| Clock, cache, DMA and system key | `████████████` 100.0% | 630 / 630 |
+| Timers, input capture and output compare | `███████████░` 93.9% | 1,192 / 1,269 |
+| I2C | `███████████░` 94.5% | 1,028 / 1,088 |
+| Serial ports (UART) | `███████████░` 90.4% | 1,137 / 1,258 |
+| Flash programming and software reset | `░░░░░░░░░░░░` 0.0% | 0 / 705 |
+| Overall | `██████████░░` 87.4% | 6,694 / 7,657 |
+
+**Coverage measures what the tests exercised.** Even a 100% row can include simplified responses or simulated inputs. The stock runs skipped flash programming and software reset. Separate [recovery tests](docs/APPLICATION-RECOVERY.md) exercise the simulator’s update model. Physical recovery and analog accuracy remain unverified.
+
+[Full fidelity report](hardware/fidelity/README.md) · [Unobserved register accesses](hardware/fidelity/unseen.csv) · [Audit method and limitations](hardware/FIDELITY.md)
+
+The [38-profile drive protection study](hardware/DRIVE-RESPONSE.md) traces the first RF1 inhibit write 81 to 1,032 ms after sustained RA14 assertion and explains the separate 2K-FA analog bias path. The [repeated pulse study](hardware/DRIVE-BURSTS.md) shows how recovery timers affect short overloads and describes optional UART, EEPROM and watchdog timing. These observations describe the simulator only.
 
 [Closed-loop RF protection](hardware/BIAS-LOOP.md) compares 38 stock and 37 AUTO profiles, including a mismatch during gain recovery. It also covers persistent virtual comparator counters and AUTO's return to Standby. [Full application recovery](docs/APPLICATION-RECOVERY.md) tests interrupted page programming and rollback from an external simulator backup. Physical recovery remains unverified.
 
