@@ -55,6 +55,12 @@ def main():
         "--port", "--usb-port", type=int, default=17332, help="USB loopback port"
     )
     add_cat_ports(parser)
+    parser.add_argument(
+        "--remote-port", type=int, help="Use raw PORT remote instead of USB, e.g. 17336"
+    )
+    parser.add_argument(
+        "--antenna-port", type=int, help="Enable PORT antenna UART, e.g. 17337"
+    )
     args = parser.parse_args()
     if args.native:
         os.environ["SPE_FAST"] = "native"
@@ -79,16 +85,20 @@ def main():
         )
     original = r.send
 
-    def send(data, ch=1, peer=False):
+    def send(data, ch=1, peer=False, remote=False):
         print(
             r.time,
-            ("CAT1" if ch else "CAT2") if peer else "USB",
+            (
+                ("CAT1" if ch else "CAT2")
+                if peer
+                else ("REMOTE" if remote else "USB" if ch else "ANT")
+            ),
             data.hex(),
             r.m.screen()[0].strip(),
             r.m.screen()[-1].strip(),
             flush=True,
         )
-        original(data, ch, peer)
+        original(data, ch, peer, remote)
 
     if args.trace:
         r.send = send
@@ -101,12 +111,22 @@ def main():
 
         r.note = traced_note
     try:
-        bridge = SerialBridges({"USB": args.port, **cat_ports(args)})
+        primary = "REMOTE" if args.remote_port is not None else "USB"
+        bridge = SerialBridges(
+            {
+                primary: args.remote_port if primary == "REMOTE" else args.port,
+                **cat_ports(args),
+                "ANT": args.antenna_port,
+            }
+        )
     except OSError as exc:
         parser.error(str(exc))
     ports = bridge.addresses()
     print(
-        f"Startup Lab at 127.0.0.1:{ports['USB']}", ports, r.m.screen()[-1], flush=True
+        f"Startup Lab at 127.0.0.1:{ports[primary]}",
+        ports,
+        r.m.screen()[-1],
+        flush=True,
     )
     start = time.perf_counter()
     guest = r.time

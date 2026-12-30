@@ -67,6 +67,32 @@ try:
                 page.click("#tcpToggle")
                 wait("!last.tcp")
                 assert not usb.recv(1)
+            page.check("#rearEnable")
+            page.check("#remoteEnable")
+            page.click("#tcpToggle")
+            wait("!!last.tcp && !('USB' in last.tcp)")
+            with connect(17336) as remote, connect(17337) as antenna, connect(
+                17339
+            ) as aux:
+                page.click('[data-key="13"]')
+                page.wait_for_timeout(1500)
+                radio = subprocess.Popen(
+                    [sys.executable, "examples/virtual_radio.py", "--seconds", "1.5"],
+                    stdout=subprocess.PIPE,
+                    text=True,
+                )
+                try:
+                    wait("last.ptt===1 && last.rear.drive_w>0")
+                    page.locator("#wiring").screenshot(path=out / "rear.png")
+                    radio.wait(timeout=10)
+                    assert radio.returncode == 0
+                    wait("!last.ptt && !last.enabled")
+                finally:
+                    if radio.poll() is None:
+                        radio.kill()
+                    radio.wait()
+                page.click("#tcpToggle")
+                wait("!last.tcp")
             assert not errors, errors
         finally:
             if errors:

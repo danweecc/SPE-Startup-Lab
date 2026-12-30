@@ -168,8 +168,11 @@
 <h2>Virtual connections <span id="wake"></span></h2>
 <div id="cables" class="bar"></div>
 <div class="bar programs"><button id="pins" class="primary">Apply lines</button><button id="clearPins">Release both PTTs</button><span id="pinInfo"></span></div>
-<div class="bar programs"><label>UART<select id="uart"><option>USB</option><option>CAT1</option><option>CAT2</option></select></label><label class="grow">SEND HEX BYTES<input id="hex" placeholder="55 55 55 01 11 11"></label><button id="send">Send</button></div>
-<div class="bar programs" id="tcpRow" hidden><button id="tcpToggle">Enable TCP</button><span id="tcpStatus"></span></div>
+<div class="bar programs"><label>UART<select id="uart"><option>USB</option><option>CAT1</option><option>CAT2</option><option>ANT</option></select></label><label class="grow">SEND HEX BYTES<input id="hex" placeholder="55 55 55 01 11 11"></label><button id="send">Send</button></div>
+<div class="bar programs" id="tcpRow" hidden><label><input id="rearEnable" type="checkbox">Rear I/O</label><label><input id="remoteEnable" type="checkbox">PORT remote instead of USB</label><button id="tcpToggle">Enable TCP</button><span id="tcpStatus"></span></div>
+<section id="rearPanel" aria-label="Virtual rear panel">
+<div id="sockets"></div><div id="rearState"></div>
+</section>
 <output id="serial"></output>
 </article>
 <article id="monitor" hidden>

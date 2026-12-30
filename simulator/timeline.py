@@ -72,8 +72,8 @@ def result(r):
 
 def apply(r, op, *args):
     if op == "uart":
-        channel, peer, data = args
-        r.send(bytes.fromhex(data), channel, peer)
+        channel, peer, data, *remote = args
+        r.send(bytes.fromhex(data), channel, peer, *remote)
     elif op == "line":
         r.io.set(*args)
     elif op == "key":
@@ -122,9 +122,18 @@ class Recording:
         )
         send, line = r.send, r.io.set
 
-        def uart(packet, ch=1, peer=False):
-            self.events.append([r.time, "uart", ch, bool(peer), bytes(packet).hex()])
-            send(packet, ch, peer)
+        def uart(packet, ch=1, peer=False, remote=False):
+            self.events.append(
+                [
+                    r.time,
+                    "uart",
+                    ch,
+                    bool(peer),
+                    bytes(packet).hex(),
+                    *([True] if remote else []),
+                ]
+            )
+            send(packet, ch, peer, remote)
 
         def control(i, value, ticks=0):
             self.events.append([r.time, "line", i, bool(value), ticks])

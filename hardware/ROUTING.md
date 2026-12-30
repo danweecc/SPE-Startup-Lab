@@ -120,6 +120,8 @@ Read raw bits before the inverting drivers. For word W in B:A order, the two log
 
 All 37 builds selected the matching relay bit for PTT1 and PTT2. In June V3 CPU2 +21E8 extracts the route from SPI2 bits 3–1. +2210…+223C packs both band nibbles. +2C74…+2C94 places the selected route in bits 6, 13 and 14. +2794 and +27B4 complement the bytes before transmission. Among 481 route observations, 293 had a single distinct type 0x23 route and 188 included two. The settled decoded field matched one observed value in every case. Values 1–6 were seen. This is a routing field, not necessarily the antenna label shown on the LCD. These three discrete PORT lines do not establish a CAT serial interface.
 
+See the [45-build PORT and AUX survey](rear-panel/README.md) for an extended comparison.
+
 ## Reproduction
 
 Use a private local firmware directory and a separate working directory for JSONL traces. The report uses only the named trace files below. It writes the CSVs in this directory.

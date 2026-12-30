@@ -83,15 +83,15 @@ activate("wiring");
 $("pins").onclick=()=>command("pins",{lines:Array.from({length:6},(_,i)=>$("line"+i).checked),
   ptt:+$("line6").checked+2*$("line7").checked});
 $("clearPins").onclick=releaseSignals;
-$("tcpToggle").onclick=()=>command("tcp",{enabled:!last?.tcp});
-$("send").onclick=()=>command("serial",{port:$("uart").value,hex:$("hex").value});
+$("tcpToggle").onclick=()=>command("tcp",{enabled:!last?.tcp,rear:$("rearEnable").checked,remote:$("remoteEnable").checked});
+$("send").onclick=()=>command("serial",{port:$("uart").value==="USB" && last?.tcp?.REMOTE!==undefined?"REMOTE":$("uart").value,hex:$("hex").value});
 for(const id of ["inject","clear"])$(id).onclick=()=>command("fault",{name:$("fault").value,on:id==="inject"});
 $("supply").onclick=()=>command("supply",{on:last.bench.supply!=="PA model"});
 function displayBench(s){
   $("tcpRow").hidden=!localStates||!!s?.bench?.mixed;
   $("tcpToggle").disabled=!s?.live;
   $("tcpToggle").textContent=s?.tcp?"Disable TCP":"Enable TCP";
-  $("tcpStatus").textContent="127.0.0.1 · "+["USB","CAT1","CAT2"].map((name,i)=>name+" "+[17332,17334,17335][i]+(s?.tcp?(s.tcp[name]?" connected":" listening"):"")).join(" · ");
+  drawRear(s);
   $("supply").disabled=!s||s.auto;
   $("supply").textContent=s?.bench.supply==="PA model"?"Use fixed source":"Use PA model";
   for(const id of ["reset1","reset2","pins","clearPins","send","inject","clear","restore","backup","diff","dump","import","record","replay"])$(id).disabled=!s;
@@ -131,7 +131,7 @@ function displayBench(s){
   }
   $("pinInfo").textContent=s.auto?"AUTO supports virtual UARTs and PTT. External wake is unavailable.":"Wake inputs persist through ON and Restart. USB wakes with RTS on and DTR off.";
   $("wake").textContent="PTT "+["OFF","1","2","BOTH"][s.ptt]+(b.remote?" · REMOTE ACTIVE":"");
-  $("serial").textContent=["USB","CAT1","CAT2"].map((label,i)=>label+" TX   "+(b.serial[i]||"—")).join("\n");
+  $("serial").textContent=[s.tcp?.REMOTE!==undefined?"REMOTE":"USB","CAT1","CAT2","ANT"].map((label,i)=>label+" TX   "+(b.serial[i]||"—")).join("\n");
   const values={"PA rail · V":b.volts,"Current · A":b.amps,"RF1 command":b.bias?"Inhibit":"Released",
     "ALC fixture":b.alc,"P0 / P1":b.pots.map(v=>v??"—").join(" / "),"Fans · rpm":b.fan.join(" / ")||"—",
     "Expanders 20 / 21 / 22":b.words.join(" / "),"CPU2 ADC 0–5":b.peer.join(" "),
@@ -253,3 +253,41 @@ function runSequence(batch){
 $("batch").onclick=()=>runSequence(true);
 $("replay").onclick=()=>runSequence(false);
 showSlots({slots:[]});displayBench(null);
+function drawRear(s){
+  const rearPorts={USB:17332,CAT1:17334,CAT2:17335,REMOTE:17336,ANT:17337,IO:17338,AUX:17339};
+  const tcp=s?.tcp, r=s?.rear;
+  $("rearPanel").hidden=!r;
+  for(const id of ["rearEnable","remoteEnable"])$(id).disabled=!!tcp;
+  const names=tcp?Object.keys(tcp):[$("remoteEnable").checked?"REMOTE":"USB","CAT1","CAT2",...($("rearEnable").checked?["ANT","IO","AUX"]:[])];
+  $("tcpStatus").textContent="127.0.0.1 · "+names.map(n=>n+" "+rearPorts[n]+(tcp?(tcp[n]?" connected":" listening"):"")).join(" · ");
+  $("uart").options[0].value="USB";
+  $("uart").options[0].textContent=tcp?.REMOTE!==undefined?"PORT remote":"USB";
+  if(!r)return;
+  const a=r.aux;
+  const pins={USB:"CPU1 U2",REMOTE:"CPU1 U2",ANT:"CPU1 U1",IO:"PTT / RF",AUX:"Band data",CAT1:"CPU2 U2",CAT2:"CPU2 U1"};
+  if(!$("sockets").children.length){
+    for(const [key,title] of Object.entries(pins)){
+      const box=document.createElement("div");
+      box.id="jack"+key;
+      box.className="jack";
+      box.append(key==="REMOTE"?"PORT · CTRL":key==="ANT"?"PORT · ANT":key,document.createElement("i"));
+      const label=document.createElement("small");
+      label.textContent=title;
+      box.append(label);
+      $("sockets").append(box);
+    }
+  }
+  for(const key in pins){
+    const box=$("jack"+key);
+    box.classList.toggle("linked",!!tcp?.[key]);
+    box.classList.toggle("listen",tcp?.[key]===false);
+    box.title=tcp && key in tcp?"127.0.0.1:"+rearPorts[key]+(tcp[key]?" connected":" listening"):"No listener";
+  }
+  $("rearState").textContent=[
+    "PTT "+(["off","1","2","both"][r.ptt]),"TX permit "+(r.permit||"none"),
+    "REMOTE "+r.remote_on.map(v=>v?"on":"off").join("/"),
+    "ALC "+(r.alc_v==null?"—":r.alc_v.toFixed(2)+" V"),
+    "RF "+(r.drive_w==null?"—":r.drive_w.toFixed(2)+" W"),
+    a?"AUX "+a.code1.toString(16).toUpperCase()+"/"+a.code2.toString(16).toUpperCase()+" · RLY "+a.relay1+"/"+a.relay2+" · PORT route "+a.route:"AUX unavailable"
+  ].join("   ·   ");
+}

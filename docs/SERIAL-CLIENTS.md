@@ -10,6 +10,8 @@ Connect three applications to **one virtual amplifier**. Startup Lab listens on 
 
 Port 17333 is reserved for the separate development dashboard. CAT sockets have no handshake, clock frames, modem lines or TCP-specific prefix. Send the radio protocol selected on that input, with its normal terminators. Read continuously for polls or commands from CPU2. TCP reads may split or combine messages. An inactive input or CAT set to NONE may produce no traffic. The bridge does not echo, translate protocols or select an input.
 
+For an alternative remote UART, the antenna controller, AUX band data and PTT/RF control, see the [virtual rear panel](REAR-PANEL.md). The normal TCP bridge copies UART bytes without baud negotiation, framing errors or bit timing. Select the correct CAT protocol on the amplifier. Use a virtual serial adapter's own settings when required.
+
 ## Browser quick start
 
 1. Run **Start-Web.cmd** or `python web_lab.py` on the computer running your clients. Load a stock or matched AUTO pair and press **ON**. Leave the simulation running.

@@ -285,4 +285,4 @@ def instrumentation(r):
                 faults=sorted(r.board.faults),words=[hex(r.m.i2c.word(a)) for a in (32,33,34)],
                 lines=r.io.level[:6],remote=r.board.remote,peer=r.p.adc[:6],
                 error=[c.report()['fault'] for c in (r.m,r.p)] if auto else [],
-                serial=[bytes(chip.tx[ch][-48:]).hex(' ') for chip,ch in ((r.m,1),(r.p,1),(r.p,0))])
+                serial=[bytes(chip.tx[ch][-48:]).hex(' ') for chip,ch in ((r.m,1),(r.p,1),(r.p,0),(r.m,0))])

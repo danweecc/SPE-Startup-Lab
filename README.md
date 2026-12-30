@@ -193,6 +193,8 @@ Open [the local control panel](http://127.0.0.1:17333/). Profile 7 models the Ju
 
 **Try the graphical tuner.** Stop the browser bench first. From `c-lab`, run `python compare_panel.py`. In the [comparison panel](c-lab/TR0003.md), choose **AUTO ATU**, select a profile and click **Load / reset**. Assign a preset or a local antenna sweep to ANT1. The [autonomous tuner](c-lab/AUTO-ATU.md) samples the simulated detectors as the relays change. The original firmware comparison requires your own matching package.
 
+**Virtual rear panel** — Open **Connections**, select **Rear I/O** and enable TCP. Connect an external radio, read AUX band and relay signals, or select PORT remote in place of USB. [Try the Icom example](docs/REAR-PANEL.md) or review the [45-build PORT traces](hardware/rear-panel/README.md).
+
 **Connecting SPE-dash** — Choose **LAB** on the same computer. The replacement server uses LAB2 on loopback port 17332. The browser control panel uses 17333. Run one target at a time. In the source checkout after v0.28.0, choose **Connections → Enable TCP** in the local web panel or **Virtual serial → Enable USB + CAT TCP** on desktop. [Connect three clients simultaneously](docs/SERIAL-CLIENTS.md) using USB on 17332, CAT1 on 17334 and CAT2 on 17335. The [connection guide](docs/DASH-CHECK.md) covers the matching bridge and dashboard versions. Keep physical COM, USB and AUTO selections disabled.
 
 ## How the two processors work together

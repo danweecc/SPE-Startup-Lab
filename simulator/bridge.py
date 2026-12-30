@@ -4,16 +4,11 @@ import os
 import socket
 
 PORTS = {"USB": 17332, "CAT1": 17334, "CAT2": 17335}
-CHANNELS = {"USB": 1, "CAT1": 1, "CAT2": 0}
+CHANNELS = {"REMOTE": 1, "ANT": 0, "USB": 1, "CAT1": 1, "CAT2": 0}
 
 
-class Bridge:
-    def __init__(self, port, endpoint="USB", inject=None, lines=True):
-        self.endpoint = endpoint
-        self.channel = CHANNELS[endpoint]
-        self.usb = endpoint == "USB"
-        self.inject = inject
-        self.lines = lines
+class Listener:
+    def __init__(self, port):
         self.server = socket.socket()
         try:
             if os.name != "nt":
@@ -32,13 +27,30 @@ class Bridge:
         self.last_tick = None
         self.rig = None
 
+    def close(self):
+        self.drop()
+        self.server.close()
+
+
+class Bridge(Listener):
+    def __init__(self, port, endpoint="USB", inject=None, lines=True):
+        self.endpoint = endpoint
+        self.channel = CHANNELS[endpoint]
+        self.peer = endpoint in ("CAT1", "CAT2")
+        self.usb = endpoint == "USB"
+        self.inject = inject
+        self.lines = lines
+        super().__init__(port)
+
     def deliver(self, r, data):
         if self.inject:
             self.inject(r, self.endpoint, data)
+        elif self.endpoint == "REMOTE":
+            r.send(data, remote=True)
         elif self.usb:
             r.send(data)
         else:
-            r.send(data, self.channel, True)
+            r.send(data, self.channel, self.peer)
 
     def consume(self, r, data):
         if not self.usb:
@@ -90,9 +102,9 @@ class Bridge:
             self.client.setblocking(False)
             self.client.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
             self.rig = r
-            self.cpu = r.m if self.usb else r.p
+            self.cpu = r.p if self.peer else r.m
             self.pos = len(self.cpu.tx[self.channel])
-        cpu = r.m if self.usb else r.p
+        cpu = r.p if self.peer else r.m
         if cpu is not self.cpu:
             self.cpu = cpu
             self.pos = 0
@@ -156,21 +168,24 @@ class Bridge:
         self.client = None
         self.pending.clear()
 
-    def close(self):
-        self.drop()
-        self.server.close()
-
 
 class SerialBridges:
     """One loopback listener per UART, all serviced on the same simulation thread."""
 
     def __init__(self, ports=None, *, inject=None, lines=True):
+        if ports and ports.get("REMOTE") is not None and ports.get("USB") is not None:
+            raise ValueError("USB and REMOTE share CPU1 UART2")
         self.links = {}
         for name, port in (PORTS if ports is None else ports).items():
             if port is None:
                 continue
             try:
-                self.links[name] = Bridge(port, name, inject, lines)
+                if name in ("IO", "AUX"):
+                    from rear import SignalBridge
+
+                    self.links[name] = SignalBridge(port, name)
+                else:
+                    self.links[name] = Bridge(port, name, inject, lines)
             except (OSError, OverflowError, KeyError) as exc:
                 self.close()
                 raise OSError(f"Cannot open {name} on 127.0.0.1:{port}: {exc}") from exc

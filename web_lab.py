@@ -20,6 +20,7 @@ from flash import Pair, profile, catalog, stock_catalog, seed_display
 from web_bench import AutoRig, Slot, guest, uploaded, program, instrumentation, image_snapshot, FAULTS
 from web_worker import Worker
 from bridge import SerialBridges, CHANNELS
+from rear import endpoints, signals
 import web_state
 from web_builds import versions,selected,BUNDLED,pickup_available
 from plant import swr
@@ -70,12 +71,12 @@ class Lab:
 
     @staticmethod
     def tcp_input(r, name, data):
-        peer=name!="USB"
+        peer=name in ("CAT1","CAT2")
         channel=CHANNELS[name]
         if isinstance(r,AutoRig):
             (r.p if peer else r.m).rx[channel].extend(data)
         else:
-            r.send(data,channel,peer)
+            r.send(data,channel,peer,remote=name=="REMOTE")
 
     def handle(self,d,raw,side,name):
         with selected(self.active):
@@ -295,9 +296,11 @@ class Lab:
         with (r.cores(False) if not self.variant and r.m.backend=="native" else nullcontext()):
             for _ in range(round(2*ms)):
                 if self.tcp:
+                    if "IO" in self.tcp.links:
+                        self.tcp.links["IO"].busy=bool(self.key_sequence or self.spike)
                     self.tcp.poll(r)
                     if getattr(r,"pickup",None):
-                        r.pickup.external={link.channel for link in self.tcp.links.values() if link.client and not link.usb}
+                        r.pickup.external={link.channel for link in self.tcp.links.values() if link.client and link.endpoint in ("CAT1","CAT2")}
                 if self.pending and not r.m.key and r.board.live:
                     key,hold=self.pending[0]
                     # AUTO needs counter gates and band setup before the TUNE
@@ -435,10 +438,16 @@ class Lab:
                 if not r.board.live or hasattr(r,"replacement"):
                     raise ValueError("Power on a stock or AUTO pair first")
                 try:
-                    self.tcp=SerialBridges(inject=self.tcp_input,lines=not self.variant)
+                    self.tcp=SerialBridges(endpoints(d.get('rear') is True,d.get('remote') is True),inject=self.tcp_input,lines=not self.variant)
                 except OSError as exc:
                     raise ValueError(str(exc)) from exc
             return self.snapshot()
+        if self.tcp and "IO" in self.tcp.links:
+            cable=self.tcp.links["IO"]
+            if op in ("release","stopRF") or (op=="run" and not d.get("value")):
+                cable.release()
+            elif (cable.owns or cable.remote) and op in ("signal","pins"):
+                raise ValueError("Release the external generator first")
         if op in ("saveState","loadState"):
             if self.tcp:raise ValueError("Disable TCP before saving or restoring a state")
             return self.checkpoint(d)
@@ -537,17 +546,20 @@ class Lab:
                 self.sp_request=(r.time,len(r.m.tx[1]))
                 r.g.key(0xa0)
         elif op=='serial':
-            ch,peer=CHANNELS[d["port"]],d["port"]!="USB"
+            if d["port"] not in CHANNELS:raise ValueError("Invalid UART")
+            if self.tcp and "REMOTE" in self.tcp.links and d["port"]=="USB":raise ValueError("UART2 assigned to PORT remote")
+            if d["port"]=="REMOTE" and not (self.tcp and "REMOTE" in self.tcp.links):raise ValueError("Select PORT remote first")
+            ch,peer=CHANNELS[d["port"]],d["port"] in ("CAT1","CAT2")
             data=bytes.fromhex(d['hex'])
             if not 1<=len(data)<=128:raise ValueError('Send 1 to 128 bytes')
-            if not peer and not r.io.online:raise ValueError('USB disconnected')
+            if d["port"]=="USB" and not r.io.online:raise ValueError('USB disconnected')
             chip=r.p if peer else r.m
             if len(chip.rx[ch])+len(data)>512:raise ValueError('UART input queue full')
             if getattr(r,'replacement',0)==1:
                 chip.rx[ch].extend(data)
                 chip.flag(0x81040 if ch else 0x81030,512 if ch else 1<<27)
             elif self.variant:chip.rx[ch].extend(data)
-            else:r.send(data,ch,peer)
+            else:r.send(data,ch,peer,remote=d["port"]=="REMOTE")
         elif op=='supply':
             if self.variant:raise ValueError('AUTO uses its own supply fixture')
             if r.ptt or r.plant.drive.enabled or (pickup and pickup.started):raise ValueError('Release RF and PTT first')
@@ -673,7 +685,7 @@ class Lab:
             from unified import Unified
             protection=Unified.protection_history(r.g)
         tcp={name:bool(link.client) for name,link in self.tcp.links.items()} if self.tcp else None
-        return dict(tcp=tcp,pickup=r.pickup.status(r) if getattr(r,"pickup",None) else None,thermal=dict(auto=isinstance(r,AutoRig),ramp=q.ramp_drive,variable=q.variable_pa,ambient=q.ambient,airflow=q.airflow,
+        return dict(rear=signals(r),tcp=tcp,pickup=r.pickup.status(r) if getattr(r,"pickup",None) else None,thermal=dict(auto=isinstance(r,AutoRig),ramp=q.ramp_drive,variable=q.variable_pa,ambient=q.ambient,airflow=q.airflow,
                     junction=None if q.junction is None else round(q.junction,1)),
                     protection=protection,peak=max(self.forward,default=0),mean=sum(self.forward)/max(len(self.forward),1),
                     stockSWR=None if self.variant else dict(response=q.response_mode,trim=getattr(q,"bridge_trim",False),

@@ -1,5 +1,7 @@
 # Browser front panel
 
+Use **Connections → Rear I/O → Enable TCP** for the [virtual rear panel and external radio example](REAR-PANEL.md).
+
 **Additional stock firmware.** Extract the [early 2K-FA packages](../hardware/early-2k/README.md) locally. Choose **Firmware → Open file…** and select an individual PK1, then press **ON**. IDs 38 to 44 run both stock processors. Use an existing AUTO profile for replacement testing.
 
 Run the same two virtual processors from a browser on Windows, macOS or Linux. A Python server runs the firmware. The browser draws the LCD, sends controls and plots simulated output. No USB adapter, physical amplifier or serial port is used.

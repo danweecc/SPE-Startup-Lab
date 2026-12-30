@@ -473,10 +473,10 @@ class Rig:
         self.release = self.time + hold
         self.note("matrix " + " + ".join(KEYS[k-1] for k in keys))
 
-    def send(self, packet, ch=1, peer=False):
+    def send(self, packet, ch=1, peer=False, remote=False):
         if not self.board.live:
             return
-        if not peer and ch == 1 and not self.io.online:
+        if not remote and not peer and ch == 1 and not self.io.online:
             self.note("USB blocked")
             return
         c = self.p if peer else self.m

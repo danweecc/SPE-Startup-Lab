@@ -294,3 +294,13 @@ textarea{width:100%;border:1px solid #344955;resize:vertical;min-height:164px;co
 .pickupControls input[type=number]{width:110px;padding:6px}
 .pickupControls .switch{font-size:13px}
 #tcpRow[hidden],#pickupChoice[hidden],#pickupPanel[hidden]{display:none}
+#rearPanel{background:#111b23;border:1px solid var(--line);border-radius:8px;margin:12px 0;padding:12px}
+#sockets{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:7px}
+.jack{text-align:center;color:var(--dim);font-size:12px;font-weight:600;padding:8px 0;border:1px solid var(--line);border-radius:5px;background:#19242e}
+.jack small{display:block;font-weight:400;font-size:11px}
+.jack.listen{color:#e5c689}
+.jack.linked{border-color:var(--accent);color:var(--accent);background:#133437}
+.jack i{display:block;margin:9px auto;width:42px;height:21px;background:radial-gradient(circle,#b9bdc1 1px,transparent 2px) 0 0/8px 8px,#060c13;clip-path:polygon(0 0,100% 0,92% 100%,8% 100%);border:2px solid #85919b}
+#jackUSB i{width:23px;clip-path:polygon(20% 0,80% 0,100% 20%,100% 100%,0 100%,0 20%);background:#111;border:5px double #a7b8c4}
+#jackIO i{width:21px;border-radius:50%;background:radial-gradient(circle,#dbb468 2px,#0d151e 3px);clip-path:none}
+#rearState{color:var(--ink);font:12px/1.8 Consolas,monospace;margin-top:10px}
