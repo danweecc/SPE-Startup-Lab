@@ -1,6 +1,6 @@
 # Connect your own software to Startup Lab
 
-Connect three applications to **one virtual amplifier**. Startup Lab listens on IPv4 loopback. Each interface accepts one active TCP client and carries bytes in both directions. No FTDI driver, physical radio or serial adapter is required for TCP clients. This feature is in the source checkout after v0.28.0.
+Connect three applications to **one virtual amplifier**. Startup Lab listens on IPv4 loopback. Each interface accepts one active TCP client and carries bytes in both directions. No FTDI driver, physical radio or serial adapter is required for TCP clients. These connections are available in v0.29.0.
 
 | Interface | Address | Guest UART | What to connect |
 |---|---|---|---|
@@ -22,6 +22,60 @@ For an alternative remote UART, the antenna controller, AUX band data and PTT/RF
 ![Connections tab with USB and both CAT sockets connected](images/web-tcp.png)
 
 Sockets are local and unauthenticated. Enable them only on a trusted host. The web control is unavailable with `--isolate`, `--origin` or a mixed processor pair. Keep the tab visible. Browser scheduling and Pause affect simulated time. Use the headless server for unattended tests.
+
+## Test your own client
+
+Use an ordinary TCP socket in any language. The lab is the server. Your program connects to 127.0.0.1 from the same machine. Send binary bytes on the serial sockets. Do not add HTTP headers, a WebSocket handshake, a newline or a text representation of hexadecimal bytes.
+
+| What your program does | Port | First test |
+|---|---:|---|
+| Controls the amplifier over USB | 17332 | Run python examples/read_lcd.py --raw. Omit --raw for LAB2 clocks and modem lines. |
+| Emulates radio 1 or 2 | 17334 or 17335 | Select Icom on that input and send the frequency broadcast below. |
+| Controls the amplifier through PORT | 17336 | Choose PORT remote instead of USB and run python examples/read_lcd.py --remote. |
+| Emulates a tunable antenna | 17337 | Enable Rear I/O. On a compatible stock setup send ASCII FA; and read through the semicolon. |
+| Drives PTT and supplies virtual RF | 17338 | Follow the [JSON sequence](REAR-PANEL.md#json-lines). Start at zero watts and check permit. |
+| Monitors AUX band outputs | 17339 | Enable Rear I/O. Send the get request below and read one line. |
+
+### Read an LCD frame
+
+With the simulator running, save this as lcd_test.py and run python lcd_test.py. Close any dashboard already using USB. For PORT remote change 17332 to 17336 and select the corresponding listener. Send the eight bytes exactly as shown. A single TCP read can return part of the 371-byte reply.
+
+~~~python
+import socket
+
+with socket.create_connection(("127.0.0.1", 17332), timeout=10) as client:
+    client.sendall(bytes.fromhex("55 55 55 55 55 01 80 80"))
+    with client.makefile("rb") as stream:
+        frame = stream.read(371)
+    if len(frame) != 371 or frame[:3] != b"\xaa" * 3:
+        raise ValueError("Disconnected or unexpected LCD header")
+    if sum(frame[7:-2]) % 65536 != int.from_bytes(frame[-2:], "little"):
+        raise ValueError("LCD checksum failed")
+    print("Verified LCD, first row of glyphs", frame[9:49].hex(" "))
+~~~
+
+### Simulate a radio or antenna
+
+On CAT1 send the eleven bytes **FE FE 00 A4 00 00 00 25 14 00 FD** to broadcast 14.250 MHz using Icom CI-V. For CAT2 try **FE FE 00 A4 00 00 00 10 07 00 FD** for 7.100 MHz. Select the matching INPUT and watch the band change. A broadcast needs no acknowledgement. Keep reading for radio polls and answer them using the protocol configured in the guest. Receiving a frequency over CAT does not itself produce RF or assert PTT.
+
+On the antenna socket the three bytes **46 41 3B** request frequency. A possible reply is FA00014250000; including the final semicolon. The guest can report a cached frequency or band midpoint. A silent socket may indicate an antenna configuration that suppresses replies. [See the build matrix](../hardware/rear-panel/README.md). This channel cannot set the VFO.
+
+### Monitor the virtual hardware
+
+This read-only example works alongside a radio on 17338. Repeat the request to sample changes. An unavailable AUX expander returns null. All signal readings are simulator estimates.
+
+~~~python
+import json
+import socket
+
+with socket.create_connection(("127.0.0.1", 17339), timeout=5) as client:
+    with client.makefile("rb") as stream:
+        client.sendall(b'{"op":"get"}\n')
+        state = json.loads(stream.readline(4096))
+        print(state["ms"], state["ptt"], state["permit"], state["aux"])
+~~~
+
+**Troubleshooting** — For a refused connection check that the board is powered on and the port is listening. For a timeout check for another client, pause, an inactive browser tab, or a protocol mismatch. Reconnect after changing firmware. TCP has no baud negotiation. The standard bridge does not reproduce baud mismatch errors. For software that only opens a COM port use the [virtual pair instructions](#raw-tcp-and-com-only-applications).
 
 ## Try two radios
 

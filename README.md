@@ -1,6 +1,6 @@
 # SPE Startup Lab
 
-[**Download v0.28.0 for Windows, macOS and Linux**](https://github.com/danweecc/SPE-Startup-Lab/releases/download/v0.28.0/SPE-Startup-Lab-v0.28.0.zip) · [Web manual](docs/WEB-LAB.md) · [Changelog](docs/REFERENCE.md#change-history) · [Hardware guide](hardware/README.md) · [Develop AUTO](docs/AUTO-STATUS.md)
+[**Download v0.29.0 for Windows, macOS and Linux**](https://github.com/danweecc/SPE-Startup-Lab/releases/download/v0.29.0/SPE-Startup-Lab-v0.29.0.zip) · [Web manual](docs/WEB-LAB.md) · [Changelog](docs/REFERENCE.md#change-history) · [Hardware guide](hardware/README.md) · [Develop AUTO](docs/AUTO-STATUS.md)
 
 Run both PIC32 processors of a virtual SPE Expert amplifier on your computer. Try the original firmware or the experimental AUTO pair, change the antenna load, and watch the LCD, relays, fans and radio respond. You can also connect [SPE-dash](docs/DASH-CHECK.md) or [your own serial client](docs/SERIAL-CLIENTS.md).
 
@@ -29,7 +29,21 @@ Run both PIC32 processors of a virtual SPE Expert amplifier on your computer. Tr
 | Investigate a firmware difference | [Model and revision register](docs/FIRMWARE-REGISTER.md) · [Stock issues](hardware/STOCK-FIRMWARE-ISSUES.md) · [Research library](docs/README.md) |
 | Build firmware | [Processor diagrams](#how-the-two-processors-work-together) · [AUTO feature audit](docs/AUTO-STATUS.md) |
 
-## What changed in v0.28.0
+## What changed in v0.29.0
+
+**Test your software against a virtual amplifier.** Power on a stock or matched AUTO pair and open **Connections → Enable TCP**. A dashboard can read the LCD over USB while two independent radio clients exchange CAT bytes. Each socket uses 127.0.0.1 on the same computer.
+
+[![USB and two radio clients connected to the same virtual amplifier](docs/images/web-tcp.png)](docs/SERIAL-CLIENTS.md)
+
+For PTT, RF drive, remote lines, antenna polling and AUX feedback, select **Rear I/O** before enabling TCP. Select **PORT remote instead of USB** to test a raw remote client on the shared CPU1 UART. This screenshot shows the example radio transmitting 5 W on input 1.
+
+[![PORT remote and virtual radio with PTT1, TX permit and 5 W of RF drive](docs/rear-panel.png)](docs/REAR-PANEL.md)
+
+[Write a client and check your first reply](docs/SERIAL-CLIENTS.md#test-your-own-client) · [Run the virtual radio](docs/REAR-PANEL.md) · [Compare all 45 stock builds](hardware/rear-panel/README.md)
+
+The simulator is v0.29.0. The bundled experimental firmware remains v0.28.0.
+
+## RF pickup in v0.28.0
 
 Choose **AUTO · RF pickup** to test a slow or unresponsive radio. Adjust delay, decay and residual power. Fail AN4 and the counter separately or remove their common sample. Watch how long CPU1 holds the transfer relays after PTT drops. [Try the guided experiment](docs/WEB-LAB.md#rf-pickup).
 
@@ -195,7 +209,7 @@ Open [the local control panel](http://127.0.0.1:17333/). Profile 7 models the Ju
 
 **Virtual rear panel** — Open **Connections**, select **Rear I/O** and enable TCP. Connect an external radio, read AUX band and relay signals, or select PORT remote in place of USB. [Try the Icom example](docs/REAR-PANEL.md) or review the [45-build PORT traces](hardware/rear-panel/README.md).
 
-**Connecting SPE-dash** — Choose **LAB** on the same computer. The replacement server uses LAB2 on loopback port 17332. The browser control panel uses 17333. Run one target at a time. In the source checkout after v0.28.0, choose **Connections → Enable TCP** in the local web panel or **Virtual serial → Enable USB + CAT TCP** on desktop. [Connect three clients simultaneously](docs/SERIAL-CLIENTS.md) using USB on 17332, CAT1 on 17334 and CAT2 on 17335. The [connection guide](docs/DASH-CHECK.md) covers the matching bridge and dashboard versions. Keep physical COM, USB and AUTO selections disabled.
+**Connecting SPE-dash** — Choose **LAB** on the same computer. The replacement server uses LAB2 on loopback port 17332. The browser control panel uses 17333. Run one target at a time. In v0.29.0, choose **Connections → Enable TCP** in the local web panel or **Virtual serial → Enable USB + CAT TCP** on desktop. [Connect three clients simultaneously](docs/SERIAL-CLIENTS.md) using USB on 17332, CAT1 on 17334 and CAT2 on 17335. The [connection guide](docs/DASH-CHECK.md) covers the matching bridge and dashboard versions. Keep physical COM, USB and AUTO selections disabled.
 
 ## How the two processors work together
 

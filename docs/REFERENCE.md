@@ -168,9 +168,16 @@ Run both PIC32 applications on a virtual board, watch SPI2 and LCD activity and 
 
 ## Change history
 
-### Unreleased
+### 0.29.0 - Virtual rear panel and simultaneous software clients
 
 - [Concurrent serial connections](SERIAL-CLIENTS.md) support USB on port 17332 and raw CAT1 and CAT2 on 17334 and 17335. The local web panel shows individual client states. Headless servers support alternate ports.
+
+- Added optional PORT remote on 17336, tunable antenna on 17337, virtual hardware control on 17338 and read-only AUX on 17339. USB and PORT remote share CPU1 UART2. Choose one.
+- Added a [virtual Icom exciter](../examples/virtual_radio.py), live connection and signal indicators, and client-owned drive release on disconnect or timeout. [Try the client examples](SERIAL-CLIENTS.md#test-your-own-client).
+- [Traced both PORT paths and AUX across 45 stock builds](../hardware/rear-panel/README.md). Verified the three-client and rear I/O tests across 37 AUTO profiles. The bundled v0.28.0 AUTO pair and stock packages are unchanged.
+
+[![Three applications connected over USB and both CAT ports](images/web-tcp.png)](SERIAL-CLIENTS.md)
+[![Virtual rear panel with PORT remote and a 5 W radio client](rear-panel.png)](REAR-PANEL.md)
 
 ### 0.28.0 - RF pickup, shared sensor loss and AUTO transfer supervision
 

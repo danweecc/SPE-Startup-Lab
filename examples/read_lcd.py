@@ -4,8 +4,9 @@ import socket
 import time
 
 
-def read_lcd(raw=False):
-    with socket.create_connection(("127.0.0.1", 17332), timeout=5) as s:
+def read_lcd(raw=False, remote=False):
+    raw = raw or remote
+    with socket.create_connection(("127.0.0.1", 17336 if remote else 17332), timeout=5) as s:
         deadline = time.monotonic() + 15
 
         def receive(n):
@@ -55,7 +56,9 @@ def read_lcd(raw=False):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--raw",action="store_true")
-    cells = read_lcd(parser.parse_args().raw)
+    parser.add_argument("--remote", action="store_true", help="Read raw PORT remote on 17336 instead of USB")
+    args = parser.parse_args()
+    cells = read_lcd(args.raw, args.remote)
     print("Verified LCD packet. Raw glyph codes, 8 rows of 40 cells")
     for i in range(0,320,40):
         print(cells[i:i+40].hex(" "))

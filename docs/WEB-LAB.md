@@ -48,7 +48,7 @@ Select **Smooth LCD** or **LCD 240 x 64** to see the guest framebuffer. In AUTO 
 
 ## Connect external software
 
-In the source checkout after v0.28.0, power on a stock or AUTO pair and choose **Connections → Enable TCP**. The local browser session opens three loopback ports on the same amplifier. Connect SPE-dash to USB on 17332 and radio applications to CAT1 on 17334 and CAT2 on 17335. Use **Disable TCP** to disconnect. The [connection guide](SERIAL-CLIENTS.md#browser-quick-start) covers raw CAT, virtual COM adapters, session limits and a two-radio example.
+In v0.29.0, power on a stock or AUTO pair and choose **Connections → Enable TCP**. The local browser session opens three loopback ports on the same amplifier. Connect SPE-dash to USB on 17332 and radio applications to CAT1 on 17334 and CAT2 on 17335. Use **Disable TCP** to disconnect. The [connection guide](SERIAL-CLIENTS.md#browser-quick-start) covers raw CAT, virtual COM adapters, session limits and a two-radio example.
 
 ![Three simultaneous connections](images/web-tcp.png)
 
