@@ -109,10 +109,10 @@ class Lab:
                 d.update(self.cut_settings)
             pickup=d.get("pickup",False)
             if type(pickup) is not bool or (pickup and not all(
-                    slot and not slot.stock and slot.version=="current" for slot in (a,b))):
-                raise ValueError("RF pickup requires both local development AUTO processors")
-            if pickup and not pickup_available(a.name):
-                raise ValueError("Rebuild local AUTO with the CPU1 RF transfer guard")
+                    slot and not slot.stock and slot.version==a.version for slot in (a,b))):
+                raise ValueError("RF pickup requires matching AUTO processors")
+            if pickup and not pickup_available(a.name,a.version):
+                raise ValueError("Choose bundled AUTO or rebuild local AUTO with the RF interlock")
             target=d.get("target")
             if target and a and b and (not a.stock or not b.stock):
                 raise ValueError("Manual stock target requires two stock images. Choose Automatic for AUTO or mixed pairs.")
@@ -390,7 +390,7 @@ class Lab:
             return {}
         if op=='experimental':
             previous=self.slots
-            version='current' if d.get('pickup') else BUNDLED
+            version=BUNDLED
             self.slots={1:guest(1,'1graphic',version=version),2:guest(2,'2auto',version=version)}
             try:
                 return self.manager(dict(op='program',profile=d['profile'],off=True,pickup=d.get('pickup',False)))['state']

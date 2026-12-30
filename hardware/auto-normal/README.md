@@ -2,9 +2,9 @@
 
 This is an offline comparison of the replacement C pair with the corresponding original applications. Each stock package supplies two processors. AUTO uses one replacement pair configured for 37 board profiles. The eight additional stock labels in the larger archive are outside this comparison. No physical equipment was used.
 
-## Try the development build
+## Try the comparison
 
-[Build both guests](../../docs/WEB-LAB.md#build-the-replacement-pair), select **current** for both processors and use a disposable EEPROM. The v0.27.0 bundle predates these changes.
+Select **Experimental AUTO** in v0.28.0 and use a disposable EEPROM. To test local changes, [build both guests](../../docs/WEB-LAB.md#build-the-replacement-pair) and stage **current** for both processors.
 
 * **PWR** steps LOW → MID → MAX → MID → LOW. The 1K Taurus alternates HALF and FULL. In Standby, choose a different level on each input and switch back with INPUT. The levels are held in CPU1 RAM for this session. Switching during Operate or asserting PTT does not trigger automatic level recall. Recalled changes still need a quiet, settled route.
 * **CAT** in Standby shows both radio names. Press CAT again or use an arrow for baud and CI-V where applicable. DISP closes the report. CAT then SET enters the selected input's radio editor. Simply viewing either report leaves the EEPROM unchanged.

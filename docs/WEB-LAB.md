@@ -78,7 +78,7 @@ Fresh synthetic boards start at backlight 16 and the firmware-specific contrast 
 
 ## Experimental firmware
 
-Choose **Experimental AUTO · v0.27.0** in **Firmware**, then press **ON**. This loads the bundled graphical CPU1 and radio CPU2 together. No compiler or local build is required. AUTO uses the June 2026 profile for the selected model. Uncheck **Auto-match** to pick another model. Selecting a different firmware or applying a new model replaces the virtual EEPROM. Use Firmware manager for a specific historical profile, the text guest or independent CPU selection.
+Choose **Experimental AUTO · v0.28.0** in **Firmware**, then press **ON**. This loads the bundled graphical CPU1 and radio CPU2 together. No compiler or local build is required. AUTO uses the June 2026 profile for the selected model. Uncheck **Auto-match** to pick another model. Selecting a different firmware or applying a new model replaces the virtual EEPROM. Use Firmware manager for a specific historical profile, the text guest or independent CPU selection.
 
 ![AUTO with Vector view in operate](images/experimental.png)
 
@@ -90,10 +90,10 @@ Frequency, drive, radio input, antenna, impedance and **Transmit / Release** sit
 
 ### RF pickup
 
-Use this local development mode to see whether AUTO waits for the exciter to stop before changing the transfer relays. The virtual radio sends the selected frequency over Icom CI-V for initial band selection. The antenna model keeps that frequency even with the carrier off. The independent counter sees pulses only while modelled input power is at least 1 mW.
+Use this bundled mode to see whether AUTO waits for the exciter to stop before changing the transfer relays. The virtual radio sends the selected frequency over Icom CI-V for initial band selection. The antenna model keeps that frequency even with the carrier off. The independent counter sees pulses only while modelled input power is at least 1 mW.
 
-1. With the [AUTO development environment](AUTO-STATUS.md) installed, rebuild the pair from the `c-lab` directory using `python -c "from build import build; build(watch=True,autonomous=True); build(watch=True,autonomous=True,graphics=True)"`. Restart the web server and reload the page. The v0.27.0 bundled images lack this mode.
-2. Choose **AUTO · RF pickup (local)** in the firmware list. To pick an exact profile, open **Firmware manager**, choose **Local development build**, stage **AUTO LCD** and **AUTO radio**, select the **AUTO board profile**, check **RF pickup** and press **Program**. Start with the default EEPROM and CAT settings.
+1. Extract v0.28.0 in a new folder, start its web server and reload the page. No compiler or separate firmware package is required.
+2. Choose **AUTO · RF pickup** in the firmware list. To pick an exact profile, open **Firmware manager**, choose **v0.28.0 · bundled**, stage **AUTO LCD** and **AUTO radio**, select the **AUTO board profile**, check **RF pickup** and press **Program**. Start with the default EEPROM and CAT settings.
 3. Press **ON**, wait for standby, then press **OP**. Select 7.140 MHz, 5 W, input 1 and ANT 1 with a 50 + j0 Ω load. Leave **RF drive**, **PTT** and **Wait for AUTO TX ready** checked.
 4. Set **Residual** to 0.25 W. Press **Transmit**, wait for 5 W in, then press **Release**. PTT drops while the carrier persists. Look for **RF held** and a blank first relay command. Press **Stop RF** on the same button to end the carrier. The timing trace remains until the next transmission.
 
@@ -107,7 +107,7 @@ Times are simulated milliseconds from release or loss of transmit permission. **
 
 #### Try losing both sensors
 
-The current **RF pickup** fixture includes a hypothetical extra RF detector ahead of the common pickup. It has no confirmed equivalent in the amplifiers. Rebuild local AUTO if the option is missing. Stock images and ordinary AUTO sessions do not get this input.
+The current **RF pickup** fixture includes a hypothetical extra RF detector ahead of the common pickup. It has no confirmed equivalent in the amplifiers. Stock images and ordinary AUTO sessions do not get this input.
 
 1. Select **Ignore inhibit**, **Fail AN4** and **Fail counter**. Transmit at 5 W, then release. The two primary inputs read zero. Look for **Extra detector RF present**, **No quiet permit** and no first relay command.
 2. Select **Disconnect extra detector** while RF is held. Press **Stop RF**. Even at zero watts the disconnected detector cannot grant permission.
@@ -117,7 +117,7 @@ The current **RF pickup** fixture includes a hypothetical extra RF detector ahea
 
 #### Lose the shared pickup
 
-With the current local AUTO build, clear **Fail AN4** and **Fail counter**, then select **Lose shared pickup**. Keep **Ignore inhibit** checked. At 5 W into the simulated matched load, wait for **Output without input sense** during TX. The simulated TR1 sample disappears from the counter, AN4, drive protection and ALC together. The PA can still produce output. Peak hold, if selected, takes time to decay. The separate hypothetical detector still sees the source.
+With the bundled v0.28.0 AUTO pair, clear **Fail AN4** and **Fail counter**, then select **Lose shared pickup**. Keep **Ignore inhibit** checked. At 5 W into the simulated matched load, wait for **Output without input sense** during TX. The simulated TR1 sample disappears from the counter, AN4, drive protection and ALC together. The PA can still produce output. Peak hold, if selected, takes time to decay. The separate hypothetical detector still sees the source.
 
 ![Shared pickup loss during simulated TX](images/web-shared.png)
 
@@ -140,7 +140,7 @@ The [444 current trials](../hardware/transfer-guard/interlock.csv) use the repla
 
 The [earlier two-sensor run](../hardware/transfer-guard/web-pickup.csv) showed the same 7 ms failure with both primary paths lost. Read the [matched measurements and limitations](../hardware/transfer-guard/README.md#independent-detector-experiment) before interpreting this result. The virtual EEPROM remained unchanged.
 
-Run `python tests/web_pickup_trials.py results.csv` from the project root with the development build. Each row records the state at 180 ms. Empty command fields mean no change had occurred yet. The final fields include recovery after waiting, stopping the carrier or reconnecting the detector. To exercise the controls in Chromium with Playwright installed, run `python tests/web_pickup_browser.py .` from the same directory. Use a separate output directory in place of `.` to keep the screenshots outside the project.
+Run `python tests/web_pickup_trials.py results.csv` from the project root with the bundled pair. Each row records the state at 180 ms. Empty command fields mean no change had occurred yet. The final fields include recovery after waiting, stopping the carrier or reconnecting the detector. To exercise the controls in Chromium with Playwright installed, run `python tests/web_pickup_browser.py .` from the same directory. Use a separate output directory in place of `.` to keep the screenshots outside the project.
 
 ### Try the meters and protection
 
@@ -388,7 +388,7 @@ Two replacements use the private paired protocol. With one replacement the stock
 
 ### Build the replacement pair
 
-The current source bundle is **v0_27_0**. Firmware manager also offers **v0_26_0**, **v0_25_0** and **v0_24_0**. To compare 40 m tuning, use the same profile, fresh EEPROM and EFHW load at 7.140 MHz with external RF and PTT released. Press **TUNE** in standby. Compare the settled SWR and elapsed simulated time. Open `hardware/efhw-search/index.html` locally for [reference results](../hardware/efhw-search/README.md).  To develop a new pair, install the root requirements, then run the following from the repository root. Select **current** in Firmware manager to stage your local builds. The first build makes the text variant and the second makes the graphical variant. Both build the radio processor.
+The current source bundle is **v0_28_0**. Firmware manager also offers **v0_27_0**, **v0_26_0**, **v0_25_0** and **v0_24_0**. To compare 40 m tuning, use the same profile, fresh EEPROM and EFHW load at 7.140 MHz with external RF and PTT released. Press **TUNE** in standby. Compare the settled SWR and elapsed simulated time. Open `hardware/efhw-search/index.html` locally for [reference results](../hardware/efhw-search/README.md).  To develop a new pair, install the root requirements, then run the following from the repository root. Select **current** in Firmware manager to stage your local builds. The first build makes the text variant and the second makes the graphical variant. Both build the radio processor.
 
 ~~~sh
 cd c-lab

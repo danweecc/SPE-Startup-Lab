@@ -456,7 +456,7 @@ function render(s){
 }
 function options(){
   $("library").replaceChildren(...files.map((f,i)=>new Option(f.name,i)));
-  if(pickupAvailable)$("library").add(new Option("AUTO · RF pickup (local)",PICKUP_PAIR));
+  if(pickupAvailable)$("library").add(new Option("AUTO · RF pickup",PICKUP_PAIR));
   if(bundle)$("library").add(new Option("Experimental AUTO \u00b7 "+bundle.replaceAll("_","."),AUTO_PAIR));
   // Preserve the server indexes for loading. Sort only the visible choices.
   const dateKey=name=>name.replace(/^(\d\d)_?(\d\d)_?(\d\d)/,"$3$2$1");

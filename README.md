@@ -1,6 +1,6 @@
 # SPE Startup Lab
 
-[**Download v0.27.0 for Windows, macOS and Linux**](https://github.com/danweecc/SPE-Startup-Lab/releases/download/v0.27.0/SPE-Startup-Lab-v0.27.0.zip) · [Web manual](docs/WEB-LAB.md) · [Changelog](docs/REFERENCE.md#change-history) · [Hardware guide](hardware/README.md) · [Develop AUTO](docs/AUTO-STATUS.md)
+[**Download v0.28.0 for Windows, macOS and Linux**](https://github.com/danweecc/SPE-Startup-Lab/releases/download/v0.28.0/SPE-Startup-Lab-v0.28.0.zip) · [Web manual](docs/WEB-LAB.md) · [Changelog](docs/REFERENCE.md#change-history) · [Hardware guide](hardware/README.md) · [Develop AUTO](docs/AUTO-STATUS.md)
 
 Run both PIC32 processors of a virtual SPE Expert amplifier on your computer. Try the original firmware or the experimental AUTO pair, change the antenna load, and watch the LCD, relays, fans and radio respond. You can also connect [SPE-dash](docs/DASH-CHECK.md) or [your own serial client](docs/SERIAL-CLIENTS.md).
 
@@ -24,12 +24,20 @@ Run both PIC32 processors of a virtual SPE Expert amplifier on your computer. Tr
 | Test another amplifier | [Amplifier gallery](#amplifier-gallery). Auto-match follows stock firmware. Clear it to select the hardware separately. |
 | Compare the new meters | Switch between Smooth LCD and Vector AUTO, or press DISP for the other panel layout. [Screenshots](docs/WEB-LAB.md#first-session) |
 | Tune a measured antenna | [Try the EFHW or TR0003 sweep](#try-a-measured-antenna-and-recorded-panel-audio) or open an S1P file. |
-| Test a slow or stuck exciter | [RF pickup in local AUTO builds](docs/WEB-LAB.md#rf-pickup) lets you disable both input sensors and test a [proposed independent RF interlock](hardware/transfer-guard/README.md#independent-detector-experiment). |
+| Test a slow or stuck exciter | [RF pickup in bundled AUTO](docs/WEB-LAB.md#rf-pickup) lets you disable both input sensors and test a [proposed independent RF interlock](hardware/transfer-guard/README.md#independent-detector-experiment). |
 | Test updates or reset one CPU | [Firmware manager](docs/WEB-LAB.md#independent-cpu-images) · [Virtual recovery](docs/APPLICATION-RECOVERY.md) |
 | Investigate a firmware difference | [Model and revision register](docs/FIRMWARE-REGISTER.md) · [Stock issues](hardware/STOCK-FIRMWARE-ISSUES.md) · [Research library](docs/README.md) |
 | Build firmware | [Processor diagrams](#how-the-two-processors-work-together) · [AUTO feature audit](docs/AUTO-STATUS.md) |
 
-## What changed in v0.27.0
+## What changed in v0.28.0
+
+Choose **AUTO · RF pickup** to test a slow or unresponsive radio. Adjust delay, decay and residual power. Fail AN4 and the counter separately or remove their common sample. Watch how long CPU1 holds the transfer relays after PTT drops. [Try the guided experiment](docs/WEB-LAB.md#rf-pickup).
+
+[![5 W still present after release with both primary sensors reading zero](docs/images/web-interlock.png)](docs/WEB-LAB.md#try-losing-both-sensors)
+
+The [bundled AUTO pair](c-lab/bundled/v0_28_0/manifest.json) adds [power recall, band preselection and the CAT report](hardware/auto-normal/README.md), [CPU2 release qualification](hardware/release-qualification/README.md) and a warning for output without input sensing. The additional RF detector in pickup mode is a proposed design. [Comparator, ALC and reset experiments](hardware/transfer-guard/input/README.md) explain why a clear alarm cannot prove silence. These models are for offline testing only.
+
+## Previous release · v0.27.0
 
 - Firmware choices are grouped by amplifier, newest dates first. **How to use** walks through a first transmission. **Open file…** accepts additional recognised packages.
 - The [bundled AUTO pair](c-lab/bundled/v0_27_0/manifest.json) adds numbered meter scales, a bounded 6 m search and [faster transmitter inhibition](hardware/release-expiry/README.md). Both CPUs should use the same version. Previous versions remain in Firmware manager.

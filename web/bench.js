@@ -10,7 +10,7 @@ function showSlots(result){
   const both=staged.length===2;
   const mixed=both&&staged[0].auto!==staged[1].auto;
   const mismatch=both&&!mixed&&!staged[0].auto&&staged[0].name.slice(-1)!==staged[1].name.slice(-1);
-  $("pickupChoice").hidden=!pickupAvailable||!both||!staged.every(x=>x.auto&&x.version==="current");
+  $("pickupChoice").hidden=!pickupAvailable||!both||!staged.every(x=>x.auto&&x.version===staged[0].version&&[bundle,"current"].includes(x.version));
   if($("pickupChoice").hidden)$("usePickup").checked=false;
   $("program").disabled=!both||mismatch;
   $("profile").disabled=mixed||!staged.some(x=>x.auto);

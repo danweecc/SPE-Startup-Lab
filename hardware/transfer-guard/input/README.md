@@ -47,4 +47,4 @@ The last case defeats a one-way latch. An independent indication must be paired 
 
 ## Reproduce
 
-From the project root with current AUTO guests, run `python tests/web_input_protection.py results`. The script writes the four CSVs in this directory's format. Use [the web controls](../../../docs/WEB-LAB.md#lose-the-shared-pickup) to try the fault interactively. The analog sweep and mechanical reset replay run separately from the paired CPU test.
+From the project root with bundled v0.28.0 AUTO guests, run `python tests/web_input_protection.py results`. The script writes the four CSVs in this directory's format. Use [the web controls](../../../docs/WEB-LAB.md#lose-the-shared-pickup) to try the fault interactively. The analog sweep and mechanical reset replay run separately from the paired CPU test.

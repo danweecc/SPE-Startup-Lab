@@ -16,7 +16,7 @@ A firmware check for PA output with no input indication could flag a fault alrea
 
 ### Proposed extra input
 
-Only the local web pickup fixture provisions CPU1 board option bit 11. A separate simulated detector samples exciter power upstream of the common failure. It reuses the nominal voltage scale of 1.5 V at 50 W and a 10-bit 3.3 V conversion. Two counts or more indicate RF, about 0.52 mW at the rounding boundary. The 1 mW comparison in the UI is separate. These assumptions do not specify safe switching power.
+Only the web pickup fixture provisions CPU1 board option bit 11. A separate simulated detector samples exciter power upstream of the common failure. It reuses the nominal voltage scale of 1.5 V at 50 W and a 10-bit 3.3 V conversion. Two counts or more indicate RF, about 0.52 mW at the rounding boundary. The 1 mW comparison in the UI is separate. These assumptions do not specify safe switching power.
 
 The fixture uses virtual RC2 and RC1 as a two-bit input. No real pin availability or actual wiring is implied. Code 4 means quiet, 2 means busy and 0 or 6 withholds permission. The processor sees only the digital lines. [CPU1](../../c-lab/watch.c) combines this veto with the original checks. The [transfer routine](../../c-lab/relay_lock.c) retains its 6 ms quiet interval and final recheck before a command. A held transfer with no primary indication raises notice bit 8 after 100 ms. The delay applies to the warning only.
 
@@ -24,7 +24,7 @@ Across [444 trials](interlock.csv), both inputs failed with 5 W sustained, with 
 
 **Failure boundary.** Forcing a valid-looking quiet code with both original inputs lost reproduced the [previous failure](web-pickup.csv) on every profile at 7 ms. The extra detector is an idealized model with no independent noise or latency. It does not protect against CPU reset, mechanical release, drive returning after a command, or an undetected faulty quiet indication. Command traces cannot establish RF at moving contacts. A physical design would need an independently validated sensing path and a means to keep RF suppressed throughout motion.
 
-Run `python tests/web_pickup_compare.py matched.csv` and `python tests/web_pickup_trials.py interlock.csv` from the repository root with locally rebuilt AUTO guests. The second file samples at 180 ms and records the first command again after recovery. The false-quiet control forces the processor input in the test harness. No sensor override is written to EEPROM.
+Run `python tests/web_pickup_compare.py matched.csv` and `python tests/web_pickup_trials.py interlock.csv` from the repository root with the bundled AUTO pair. The second file samples at 180 ms and records the first command again after recovery. The false-quiet control forces the processor input in the test harness. No sensor override is written to EEPROM.
 
 ## Results on 37 replacement profiles
 

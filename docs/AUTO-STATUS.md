@@ -1,14 +1,14 @@
-# Experimental AUTO feature audit · v0.27.0
+# Experimental AUTO feature audit · v0.28.0
 
 AUTO runs two replacement C programs inside Startup Lab. It is suitable for offline development and comparison. Do not install these images on an amplifier. The host supplies a virtual board, synthetic reset vector, peripheral responses, profile and test inputs. A successful virtual restart cannot qualify a real bootloader.
 
-## Local development build
+## Bundled AUTO
 
-The [normal operation comparison](../hardware/auto-normal/README.md) covers 37 paired stock and AUTO profiles, input power recall, receive band selection, the two-input CAT report, PTT timing and interrupted saves. Select **current** for both locally built processors to try these changes. The published v0.27.0 pair remains unchanged.
+The [normal operation comparison](../hardware/auto-normal/README.md) covers 37 paired stock and AUTO profiles, input power recall, receive band selection, the two-input CAT report, PTT timing and interrupted saves. Select **Experimental AUTO** for ordinary operation or [AUTO · RF pickup](WEB-LAB.md#rf-pickup) to inject detector failures. The extra detector is hypothetical. Read the [limits of the comparator and ALC](../hardware/transfer-guard/input/README.md).
 
 ## What to try
 
-Select **Experimental AUTO** in Firmware and press **ON**. Keep both processors on v0.27.0. The [browser manual](WEB-LAB.md#first-session) shows the panel. The following checks distinguish demonstrated behaviour from work that remains.
+Select **Experimental AUTO** in Firmware and press **ON**. Keep both processors on v0.28.0. The [browser manual](WEB-LAB.md#first-session) shows the panel. The following checks distinguish demonstrated behaviour from work that remains.
 
 | Function | Demonstrated | Remaining gap |
 |---|---|---|
@@ -23,7 +23,7 @@ Select **Experimental AUTO** in Firmware and press **ON**. Keep both processors 
 
 ## Development checks
 
-The prebuilt [version manifest](../c-lab/bundled/v0_27_0/manifest.json) covers graphical CPU1, text CPU1 and CPU2. For changes, follow the [build instructions](WEB-LAB.md#build-the-replacement-pair) and stage both locally built processors in Firmware manager. Use a separate disposable workspace with an independent EEPROM copy for write tests.
+The prebuilt [version manifest](../c-lab/bundled/v0_28_0/manifest.json) covers graphical CPU1, text CPU1 and CPU2. For changes, follow the [build instructions](WEB-LAB.md#build-the-replacement-pair) and stage both locally built processors in Firmware manager. Use a separate disposable workspace with an independent EEPROM copy for write tests.
 
 1. Exercise both inputs and compare the selected band, antenna and display before and after releasing PTT.
 2. Repeat with a fixed load and a measured sweep. Retain the final settled network and compare stored tuning bytes after restart.

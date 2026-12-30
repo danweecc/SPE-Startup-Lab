@@ -168,6 +168,13 @@ Run both PIC32 applications on a virtual board, watch SPI2 and LCD activity and 
 
 ## Change history
 
+### 0.28.0 - RF pickup, shared sensor loss and AUTO transfer supervision
+
+- Added [interactive pickup tests](WEB-LAB.md#rf-pickup) to the bundled pair across 37 profiles. The radio can continue after Release. Stop RF ends a held carrier.
+- Added independent AN4, counter and shared pickup faults, an experimental positive quiet indication, RA14 and analog inhibit status, command timing and a CPU1 mismatch warning. [Results and limits](../hardware/transfer-guard/input/README.md) include an exciter that ignores inhibit and RF returning during relay travel.
+- Updated [AUTO operation](../hardware/auto-normal/README.md) with input power recall, receive band selection and CAT reporting. [CPU2](../hardware/release-qualification/README.md) checks the local PTT, supply and SPI transaction before release. Added [early 1.5K-FA timing findings](../hardware/auto-normal/RF1-DELAY.md) and [CPU2 inhibit traces](../hardware/auto-normal/CPU2-INHIBIT.md).
+- Kept v0.27.0 available in Firmware manager. Pickup mode requires matching v0.28.0 or compatible local guests. No stock images were changed.
+
 ### 0.27.0 - Browser setup, AUTO meters and reset supervision
 
 - Added seven local [early 2K-FA revisions](../hardware/early-2k/README.md), including the different ATU activation order, calibration defaults, EEPROM layout and March 2013 band table. Existing profile numbers stay fixed.
