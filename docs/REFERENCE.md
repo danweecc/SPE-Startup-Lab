@@ -169,7 +169,7 @@ Run both PIC32 applications on a virtual board, watch SPI2 and LCD activity and 
 ### Unreleased
 
 - [Compared the EFHW antenna on 38 stock builds and 37 AUTO profiles](../c-lab/EFHW.md), including the released graphical pair and development pair.
-- Enabled example and uploaded antenna sweeps while a loaded board is off. Reserved space for generator status so the RF and PTT checkboxes stay in place.
+- Combined manual impedance, EFHW, TR0003 and file uploads in one per-antenna selector. Sweep mode disables manual R and X. Loads can be set while a loaded board is off. Reserved space for generator status so the RF and PTT checkboxes stay in place.
 - A tap on the web OFF button now leaves the board on. Hold it for one second, or use the Long press option for one-click operation.
 
 ### 0.23.0 - Recorded amplifier sounds and EFHW antenna sweep

@@ -71,12 +71,25 @@ if __name__=="__main__":
             page.click("#clicks")
             page.set_input_files("#file",sys.argv[1])
             page.wait_for_selector('[data-key="0"]:enabled')
-            assert page.is_enabled("#efhw") and page.is_enabled("#s1p")
+            assert page.is_enabled("#loadMode")
             assert page.is_disabled("#transmit")
-            page.set_input_files("#sample",root/"web/sweeps/EFHW.s1p")
+            page.fill("#r","30")
+            page.fill("#x","30")
+            with page.expect_file_chooser() as dialog:
+                page.select_option("#loadMode","upload")
+            dialog.value.set_files(root/"web/sweeps/EFHW.s1p")
             page.evaluate("()=>chain")
-            assert page.inner_text("#sweepName")=="EFHW.s1p",page.inner_text("#notice")
-            page.click("#efhw")
+            assert page.input_value("#loadMode")=="custom",page.inner_text("#notice")
+            assert page.is_disabled("#r") and page.is_disabled("#x")
+            page.select_option("#loadMode","manual")
+            assert page.input_value("#r")==page.input_value("#x")=="30"
+            page.select_option("#ant","2")
+            page.select_option("#loadMode","TR0003")
+            page.evaluate("()=>chain")
+            assert page.input_value("#loadMode")=="TR0003"
+            page.select_option("#ant","1")
+            assert page.input_value("#loadMode")=="manual"
+            page.select_option("#loadMode","EFHW")
             page.evaluate("()=>chain")
             assert not page.evaluate("last.live")
             page.click('[data-key="0"]')
@@ -84,15 +97,24 @@ if __name__=="__main__":
             def step(n):
                 page.evaluate("async n=>{for(let i=0;i<n&&last.live;i++)await command('advance',{ms:250})}",n)
             step(40)
-            assert page.is_checked("#useSweep") and "EFHW" in page.inner_text("#sweepName")
-            page.evaluate("""async()=>{
-                await command('signal',{ant:1,sweep:true,khz:7140,watts:5,port:1,
-                    enabled:true,ptt:true,r:50,x:0});
-                if(!last.enabled||!last.ptt)throw Error('EFHW signal was not applied');
-                await command('advance',{ms:100});
-                await command('release');
-            }""")
+            assert page.input_value("#loadMode")=="EFHW" and page.is_disabled("#r")
+            page.select_option("#ant","2")
+            page.fill("#freq","50.100")
+            page.click("#transmit")
+            page.evaluate("()=>chain")
+            assert page.evaluate("!last.enabled && !last.ptt")
+            assert "Outside" in page.inner_text("#notice"),page.inner_text("#notice")
+            page.select_option("#ant","1")
+            page.fill("#freq","7.140")
+            page.click("#transmit")
+            page.evaluate("()=>chain")
+            assert page.evaluate("last.enabled && last.ptt"),page.inner_text("#notice")
+            assert page.is_disabled("#loadMode")
+            page.evaluate("()=>command('advance',{ms:100})")
+            page.click("#transmit")
+            page.evaluate("()=>chain")
             assert page.evaluate("last.live && !last.enabled && !last.ptt")
+            assert page.is_enabled("#loadMode")
             print("Startup click samples",page.evaluate("clickSounds"))
             assert page.evaluate("clickSounds>0 && last.audio.clickCount>0")
             page.click("#clicks")
@@ -117,7 +139,7 @@ if __name__=="__main__":
                     off.click(delay=1150)
                 step(20)
                 assert not page.evaluate("last.live"),page.evaluate("[last.lines,last.ms,last.audio.board]")
-                assert page.is_enabled("#efhw") and page.is_enabled("#s1p")
+                assert page.is_enabled("#loadMode")
                 assert page.evaluate("clickSounds===0")
                 tones=page.evaluate("played")
                 print(mute,len(tones))

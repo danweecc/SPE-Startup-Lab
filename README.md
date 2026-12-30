@@ -91,7 +91,7 @@ These browser captures show five simulated amplifier models. The 1.3K-FA has two
 * **Windows setup.** Start-Web.cmd can install missing Python dependencies into a per-user environment on first launch.
 
 * **Hear the amplifier.** Power, transmit, band and ATU changes use [recorded relay sounds](web/sounds) with distinct pickup and release samples. CPU1 controls the timing of the recorded buzzer, including the shutdown Morse 73. Relay clicks start enabled. **Fan audio** is optional and starts off.
-* **Try a real antenna sweep.** Select an antenna, choose **EFHW example** and start at 7.140 MHz. The 5,001 measured points span 1 to 60 MHz, including the 6 metre band. [Compare the antenna impedance and simulated tuning results](#try-a-measured-antenna-and-recorded-panel-audio).
+* **Try a real antenna sweep.** Select an antenna, choose **EFHW** under **Antenna load** and start at 7.140 MHz. The 5,001 measured points span 1 to 60 MHz, including the 6 metre band. [Compare the antenna impedance and simulated tuning results](#try-a-measured-antenna-and-recorded-panel-audio).
 * **Check model coverage.** The [fidelity report](hardware/FIDELITY.md) covers 38 stock profiles. The distribution includes 37 stock packages and the same Experimental AUTO v0.22.2 images. [Full changelog](docs/REFERENCE.md#change-history)
 
 ## What changed in v0.22.2
@@ -186,7 +186,7 @@ The [catalogue](evidence/firmware-index-37.csv) has 37 profiles and 34 distinct 
 
 ### Try a measured antenna and recorded panel audio
 
-Load firmware and select ANT1 in the signal generator. Under **Antenna sweep**, select **EFHW example**, set 7.140 MHz, press **ON** if powered down and choose **Transmit**. Change frequency between transmissions to exercise the same antenna across bands. Clear the sweep checkbox to use a fixed impedance again. **Load .s1p** still accepts your own file.
+Load firmware and select ANT1 in the signal generator. Under **Antenna load**, select **EFHW**, set 7.140 MHz, press **ON** if powered down and choose **Transmit**. Change frequency between transmissions to exercise the same antenna across bands. Choose **Manual R / X** to restore your last fixed impedance. The other choices are **TR0003** and **Open .s1p file...**. Sweep mode disables R and X.
 
 The [NanoVNA-F Studio EFHW sweep](web/sweeps/EFHW.s1p) contains 5,001 complex 50 ohm S11 samples from 1 to 60 MHz, spaced 11.8 kHz apart. Startup Lab interpolates complex reflection coefficients before calculating impedance. The file describes one installation at its measurement reference plane. Narrow features between samples may be missed.
 

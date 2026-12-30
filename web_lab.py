@@ -497,10 +497,12 @@ class Lab:
             duration=number(d.get('peakMs',0),0,1000)
             inp=int(number(d['port'],1,2))
             ant=int(number(d['ant'],1,6))
-            load=Load(number(d['r'],0.1,5000),number(d['x'],-5000,5000))
             if d.get('sweep'):
                 if ant not in self.sweeps:raise ValueError("Load an S1P file for this antenna first")
                 load=self.sweeps[ant]
+                load.impedance(f)  # Reject gaps before enabling RF or PTT.
+            else:
+                load=Load(number(d['r'],0.1,5000),number(d['x'],-5000,5000))
             q.loads.profiles[ant]=load
             q.loads.last=None
             q.drive.port,q.drive.power,q.drive.khz=inp,power,f
@@ -528,8 +530,13 @@ class Lab:
             r.plant.drive.enabled=False
         elif op=='sweep':
             ant=int(number(d['ant'],1,6))
-            self.sweeps[ant]=(Sweep(ROOT/"web"/"sweeps"/"EFHW.s1p")
-                              if d.get("example")=="EFHW" else Sweep.from_text(d["data"]))
+            example=d.get("example")
+            if example is None:
+                self.sweeps[ant]=Sweep.from_text(d["data"])
+            elif example in ("EFHW","TR0003"):
+                self.sweeps[ant]=Sweep(ROOT/"web"/"sweeps"/(example+".s1p"))
+            else:
+                raise ValueError("Unknown antenna example")
         elif op!='poll':
             raise ValueError("Unknown control")
         return self.snapshot()

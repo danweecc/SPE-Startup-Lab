@@ -52,6 +52,16 @@
 <label>DRIVE · W<input id="power" type="number" min="0" max="400" value="5" step=".5"></label>
 <label>RADIO<select id="port"><option value="1">Input 1</option><option value="2">Input 2</option></select></label>
 <label>ANTENNA<select id="ant"></select></label>
+<label class="loadChoice">ANTENNA LOAD<select id="loadMode">
+<option value="manual">Manual R / X</option>
+<optgroup label="Sample sweeps">
+<option value="EFHW">EFHW (1-60 MHz)</option>
+<option value="TR0003">TR0003 (1-30 MHz)</option>
+</optgroup>
+<option value="custom" hidden>My sweep</option>
+<option value="upload">Open .s1p file...</option>
+</select></label>
+<input id="sample" type="file" hidden accept=".s1p">
 <label>R · Ω<input type="number" id="r" value="50" min=".1" max="5000" step=".1"></label>
 <label>X · Ω<input type="number" id="x" value="0" min="-5000" max="5000" step=".1"></label>
 <button id="transmit" class="primary" aria-pressed="false">Transmit</button>
@@ -74,9 +84,6 @@
 <label>PEAK · W<input id="peakW" type="number" min="0" max="400" value="0"></label>
 <label>DURATION · ms<input id="peakMs" type="number" min="0" max="1000" step=".5" value="0"></label></div>
 <p>Use RF and PTT together. Zero disables the spike. The comparator uses the 2K drawing’s 85 W reference as a simulation assumption. Other models’ limits are unknown. Never use this as a drive recommendation.</p></details>
-<h3>Antenna sweep</h3>
-<div class="bar files"><button id="efhw" title="Measured EFHW, 1 to 60 MHz, 5001 points">EFHW example</button><button id="s1p">Load .s1p</button><input id="sample" type="file" hidden accept=".s1p"><label class="inline"><input type="checkbox" id="useSweep"><span id="sweepName">Use sweep</span></label></div>
-<p>Choose the antenna in Signal generator above. Each antenna keeps its own impedance or sweep.</p>
 </article>
 <article><h2>Simulated readings <span id="route">INPUT — · ANT —</span></h2>
 <p><strong>For firmware testing only.</strong> Levels and trip points are estimates. The models have not been validated on physical amplifiers.</p>

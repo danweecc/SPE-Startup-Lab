@@ -396,7 +396,7 @@ function render(s){
   $("sequenceRow").hidden=!s?.auto||!!s?.bench?.mixed;
   const sending=!!(s?.enabled||s?.ptt||s?.sequencing);
   const tx=$("transmit");
-  tx.disabled=!s?.live||txBusy;
+  tx.disabled=!s?.live||txBusy||loadingSweep;
   tx.classList.toggle("danger",sending);
   tx.classList.toggle("primary",!sending);
   tx.setAttribute("aria-pressed",String(sending));
@@ -423,7 +423,7 @@ function render(s){
     el.classList.toggle("lit",!!live&&(!mask||!(s.led&mask)));
   }
   for(const id of ["play","step"])$(id).disabled=!live;
-  for(const id of ["s1p","efhw"])$(id).disabled=!s;
+  $("loadMode").disabled=!s||sending||loadingSweep;
   $("restart").disabled=$("unload").disabled=!s;
   $("play").textContent=s?.running?"Pause":"Resume";
   const values={
@@ -451,7 +451,7 @@ function options(){
   $("library").disabled=files.length+packages.length+Number(!!bundle)<(current===-1?1:2);
 }
 const stateValues=["freq","power","port","ant","peakW","peakMs","alcDelay","r","x"];
-const stateChecks=["rf","ptt","alc","useSweep"];
+const stateChecks=["rf","ptt","alc"];
 $("saveState").onclick=()=>queue(async()=>{
   if(!confirm("Save the current board? This replaces any previous local state for this firmware pair and hardware."))return;
   const ui={values:stateValues.map(id=>$(id).value),checks:stateChecks.map(id=>$(id).checked),loads:[...loads]};
@@ -466,7 +466,7 @@ $("loadState").onclick=()=>queue(async()=>{
   render(state);
   stateValues.forEach((id,i)=>$(id).value=ui.values[i]);
   antenna();
-  for(const id of ["r","x"])$(id).value=ui.values[stateValues.indexOf(id)];
+  if(!$("r").disabled)for(const id of ["r","x"])$(id).value=ui.values[stateValues.indexOf(id)];
   stateChecks.forEach((id,i)=>$(id).checked=ui.checks[i]);
   $("stateResult").textContent="Restored at "+(state.ms/1000).toFixed(3)+" s · Press Resume to continue";
   notice("Board restored and paused. Press Resume to continue.");
@@ -474,8 +474,16 @@ $("loadState").onclick=()=>queue(async()=>{
 function antenna(){
   const a=loads.get($("ant").value);
   $("r").value=a?.r??50;$("x").value=a?.x??0;
-  $("useSweep").checked=!!a?.sweep;
-  $("sweepName").textContent=a?.name||"Use sweep";
+  const custom=$("loadMode").querySelector('[value="custom"]');
+  custom.hidden=!(a?.name&&(!a.mode||a.mode==="custom"));
+  custom.textContent=custom.hidden?"My sweep":a.name;
+  $("loadMode").value=a?.sweep?(a.mode||"custom"):"manual";
+  $("loadMode").title=$("loadMode").selectedOptions[0].textContent;
+  for(const id of ["r","x"]){
+    $(id).disabled=!!a?.sweep;
+    $(id).placeholder=a?.sweep?"Auto":"";
+    if(a?.sweep)$(id).value="";
+  }
 }
 function reset(){
   if(typeof priorBoard!=="undefined")priorBoard="";
@@ -554,32 +562,53 @@ $("lcd").onclick=$("lcdZoom").onclick=()=>{
   sizeLCD($("lcdLarge"));
   lcd(last,"lcdLarge");
 };
-// Remember edits even if the user changes antennas before keying up.
-for(const id of ["r","x","useSweep"])$(id).addEventListener("change",()=>{
+// The selected antenna owns its manual values and its last loaded sweep.
+for(const id of ["r","x"])$(id).addEventListener("input",()=>{
   const ant=$("ant").value;
-  loads.set(ant,{...loads.get(ant),r:$("r").valueAsNumber,x:$("x").valueAsNumber,
-    sweep:$("useSweep").checked});
+  loads.set(ant,{...loads.get(ant),r:$("r").valueAsNumber,x:$("x").valueAsNumber});
 });
 $("ant").onchange=antenna;
-$("s1p").onclick=()=>$("sample").click();
-$("efhw").onclick=()=>assignSweep(null);
+let loadingSweep=false;
+$("loadMode").onchange=()=>{
+  const ant=$("ant").value, mode=$("loadMode").value;
+  const a=loads.get(ant)||{};
+  if(mode==="upload"){
+    antenna();
+    $("sample").click();
+  }else if(mode==="manual"||mode==="custom"){
+    loads.set(ant,{...a,sweep:mode==="custom"});
+    antenna();
+  }else assignSweep(mode);
+};
 $("sample").onchange=e=>{
-  const f=e.target.files[0];e.target.value="";
-  if(f)assignSweep(f);
+  const file=e.target.files[0];
+  e.target.value="";
+  if(file)assignSweep("custom",file);
 };
-function assignSweep(f){
+function assignSweep(mode,file){
   const ant=$("ant").value;
+  loadingSweep=true;
+  $("loadMode").disabled=true;
+  $("transmit").disabled=true;
   queue(async()=>{
-    if(f?.size>1000000)throw Error("Sweep exceeds 1 MB");
-    render(await request({op:"sweep",ant:+ant,...(f?{data:await f.text()}:{example:"EFHW"})}));
-    loads.set(ant,{...loads.get(ant),name:f?.name||"EFHW 1-60 MHz",sweep:true});
-    if($("ant").value===ant)antenna();
-    notice("Sweep loaded for ANT "+ant+(last?.live?". Choose Transmit to activate.":". Press ON when ready."));
+    try{
+      if(file?.size>1000000)throw Error("Sweep exceeds 1 MB");
+      const input=file?{data:await file.text()}:{example:mode};
+      const state=await request({op:"sweep",ant:+ant,...input});
+      loads.set(ant,{...loads.get(ant),name:file?.name||mode,mode,sweep:true});
+      render(state);
+      notice("ANT "+ant+" uses "+(file?.name||mode)+" on the next transmission.");
+    }finally{
+      loadingSweep=false;
+      $("loadMode").disabled=!last||!!(last.enabled||last.ptt||last.sequencing);
+      $("transmit").disabled=!last?.live||txBusy;
+      antenna();
+    }
   });
-};
+}
 function releaseSignals(){return command("release")}
 $("transmit").onclick=async()=>{
-  if(txBusy||!last?.live)return;
+  if(txBusy||loadingSweep||!last?.live)return;
   requestAnimationFrame(frameBench);
   txBusy=true;
   $("transmit").disabled=true;
@@ -587,7 +616,8 @@ $("transmit").onclick=async()=>{
     if(last.enabled||last.ptt||last.sequencing)return await releaseSignals();
     const ant=$("ant").value;
     const v=id=>$(id).valueAsNumber;
-    const a={r:v("r"),x:v("x"),sweep:$("useSweep").checked};
+    const saved=loads.get(ant);
+    const a=saved?.sweep?{sweep:true}:{r:v("r"),x:v("x"),sweep:false};
     const d={op:"signal",sequence:$("sequence").checked,khz:Math.round(v("freq")*1000),watts:v("power"),alc:$("alc").checked,alcDelay:v("alcDelay"),peakW:v("peakW"),peakMs:v("peakMs"),
       port:+$("port").value,enabled:$("rf").checked,ptt:$("ptt").checked,ant:+ant,...a};
     if(!d.enabled&&!d.ptt)return notice("Select RF drive or PTT first.",true);
