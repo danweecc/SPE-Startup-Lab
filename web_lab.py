@@ -36,6 +36,10 @@ ASSETS = {"/": ("index.html","text/html"), "/style.css": ("style.css","text/css"
           "/instruments.js": ("instruments.js","text/javascript"), "/audio.js": ("audio.js","text/javascript"), "/vector.js": ("vector.js","text/javascript"), "/compare.js": ("compare.js","text/javascript"), "/bench.js": ("bench.js","text/javascript"), "/app.js": ("app.js","text/javascript")}
 
 
+for clip in ("key","release","band","band-release","atu-a","atu-b","power-on","power-off","buzzer","fan"):
+    ASSETS[f"/sounds/{clip}.wav"]=(f"sounds/{clip}.wav","audio/wav")
+
+
 def number(v,lo,hi):
     if type(v) not in (int,float) or not lo <= v <= hi:
         raise ValueError("Control outside simulator limits")
@@ -270,7 +274,15 @@ class Lab:
                 if word!=self.relay_word:
                     changed=word^self.relay_word
                     self.click_count+=1
-                    self.clicks.append((r.time,(word&changed).bit_count(),(self.relay_word&changed).bit_count()))
+                    keys=(1<<42)|(1<<23)  # K_IN / K_OUT
+                    if changed & keys:
+                        kind="key" if changed & keys & word else "release"
+                    elif changed>>26 or changed & 0xfc00:
+                        routing=changed & ((-1<<26)|0xfc00)  # filter, input or antenna
+                        kind="band" if word & routing else "band-release"
+                    else:
+                        kind="atu-a" if word & changed else "atu-b"
+                    self.clicks.append((r.time,(word&changed).bit_count(),(self.relay_word&changed).bit_count(),kind))
                     self.relay_word=word
                 if self.variant and self.variant!='mixed2':
                     pitch=r.m.c.get(0x6040+4*179)
@@ -516,7 +528,8 @@ class Lab:
             r.plant.drive.enabled=False
         elif op=='sweep':
             ant=int(number(d['ant'],1,6))
-            self.sweeps[ant]=Sweep.from_text(d['data'])
+            self.sweeps[ant]=(Sweep(ROOT/"web"/"sweeps"/"EFHW.s1p")
+                              if d.get("example")=="EFHW" else Sweep.from_text(d["data"]))
         elif op!='poll':
             raise ValueError("Unknown control")
         return self.snapshot()
@@ -637,7 +650,7 @@ class Handler(BaseHTTPRequestHandler):
     def reply(self,code,body,mime='application/json'):
         if not isinstance(body,bytes):body=json.dumps(body,allow_nan=False).encode()
         self.send_response(code)
-        self.send_header("Content-Type",mime+"; charset=utf-8")
+        self.send_header("Content-Type",mime if mime=="audio/wav" else mime+"; charset=utf-8")
         self.send_header("Content-Length",str(len(body)))
         self.send_header("Cache-Control","no-store")
         self.send_header("Content-Security-Policy","default-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'")

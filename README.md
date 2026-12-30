@@ -176,6 +176,23 @@ The [catalogue](evidence/firmware-index-37.csv) has 37 profiles and 34 distinct 
 | ![RF source and six antenna ports](docs/images/radio.png) | ![Virtual power supply, fans, fault inputs and SPI disconnect](docs/images/board.png) |
 | Set frequency, drive and PTT separately. Assign a 50 Ω load or an S11 sweep to a port. | Change the virtual supply, inject a fan or protection fault, or interrupt SPI. |
 
+### Try a measured antenna and recorded panel audio
+
+Power on the virtual amplifier and select ANT1 in the signal generator. Under **Antenna sweep**, select **EFHW example**, set 7.140 MHz and choose **Transmit**. Change frequency between transmissions to exercise the same antenna across bands. Clear the sweep checkbox to use a fixed impedance again. **Load .s1p** still accepts your own file.
+
+The [NanoVNA-F Studio EFHW sweep](web/sweeps/EFHW.s1p) contains 5,001 complex 50 ohm S11 samples from 1 to 60 MHz, spaced 11.8 kHz apart. Startup Lab interpolates complex reflection coefficients before calculating impedance. The file describes one installation at its measurement reference plane. Narrow features between samples may be missed.
+
+| MHz | Interpolated impedance (ohms) | Bare SWR | Tuned SWR, side 0 at source | Tuned SWR, side 0 at load |
+|---:|---:|---:|---:|---:|
+| 7.140 | 96.02 + j10.14 | 1.95 | 1.95 | 1.03 |
+| 14.050 | 56.65 + j5.88 | 1.18 | 1.17 | 1.02 |
+| 14.200 | 76.89 + j3.35 | 1.54 | 1.54 | 1.04 |
+| 50.100 | 37.93 + j44.05 | 2.73 | 1.79 | 1.79 |
+
+The final two columns are isolated stock 1.3K-FA tuner simulations using `08_06_26_A_V3.pk2` and [tuner.trial](simulator/tuner.py) with band indices 2, 4, 4 and 9, initial L=10 and C=100, and both values of `flip`. They illustrate sensitivity to the assumed capacitor wiring. Full startup, stored tuning memories and physical losses can give different results.
+
+**Sound** controls all panel audio. **Relay clicks**, **Fan audio** and **Volume** are saved in this browser. Interact with the page to enable playback. Power, transmit, routing and ATU each have distinct recorded pickup and release sounds. Simultaneous changes use one representative sound. Fan pitch and volume follow the fastest simulated rotor. The firmware times the buzzer, including shutdown Morse. All models share these approximate [recorded effects](web/sounds). The [extraction script](experiments/panel_samples.py) lists the source intervals. The original full recording stays local.
+
 ### Run the experimental pair without an SPE package
 
 To modify the bundled replacement programs, compile them locally. Install the root requirements above, then use a fresh workspace. The native helper build needs a C compiler. See [build setup](c-lab/UNIFIED.md).

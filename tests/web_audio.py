@@ -20,7 +20,9 @@ if __name__=="__main__":
                 window.clickSounds=0;
                 const original=AudioBufferSourceNode.prototype.start;
                 AudioBufferSourceNode.prototype.start=function(t){
-                  clickSounds++;
+                  if(this.loop)played.push([this.playbackRate.value*2000,this.context.state,"sample"]);
+                  else if(this.buffer.duration>2)window.fans=(window.fans||0)+1;
+                  else clickSounds++;
                   return original.call(this,t);
                 };
                 const start=OscillatorNode.prototype.start;
@@ -44,6 +46,17 @@ if __name__=="__main__":
             def step(n):
                 page.evaluate("async n=>{for(let i=0;i<n&&last.live;i++)await command('advance',{ms:250})}",n)
             step(40)
+            page.click("#efhw")
+            page.evaluate("()=>chain")
+            assert page.is_checked("#useSweep") and "EFHW" in page.inner_text("#sweepName")
+            page.evaluate("""async()=>{
+                await command('signal',{ant:1,sweep:true,khz:7140,watts:5,port:1,
+                    enabled:true,ptt:true,r:50,x:0});
+                if(!last.enabled||!last.ptt)throw Error('EFHW signal was not applied');
+                await command('advance',{ms:100});
+                await command('release');
+            }""")
+            assert page.evaluate("last.live && !last.enabled && !last.ptt")
             print("Startup click samples",page.evaluate("clickSounds"))
             assert page.evaluate("clickSounds>0 && last.audio.clickCount>0")
             page.click("#clicks")
@@ -61,6 +74,7 @@ if __name__=="__main__":
                 assert page.evaluate("clickSounds===0")
                 tones=page.evaluate("played")
                 print(mute,len(tones))
+                if not mute:assert sum(len(t)==3 for t in tones)>=10
                 assert not tones if mute else len(tones)>=10 and all(t[1]=="running" for t in tones)
             page.uncheck("#target")
             page.select_option("#model","1")
@@ -71,6 +85,15 @@ if __name__=="__main__":
             page.click("#restart")
             page.evaluate("()=>chain")
             assert page.evaluate("last.wiring==='2K-FA'&&last.active[0].endsWith('.pk2')")
+            page.click("#sound")
+            page.evaluate("""()=>{
+                window.fans=0;
+                const state={live:true,running:true,bench:{fan:[1500,0,0,0]}};
+                panelAudio.update(last.audio,state);
+                panelAudio.update(last.audio,state);
+                panelAudio.update(last.audio,{...state,running:false});
+            }""")
+            assert page.evaluate("fans===1")
             assert not errors,errors
             browser.close()
     finally:

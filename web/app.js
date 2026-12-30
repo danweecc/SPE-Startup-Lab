@@ -345,7 +345,7 @@ function render(s){
     pa.replaceChildren(...versions.map(([key,db])=>new Option(key+" · "+db+" dB",key)));
   }
   if(s?.paVersion)pa.value=s.paVersion;
-  if(typeof panelAudio!=="undefined")panelAudio.update(s?.audio);
+  if(typeof panelAudio!=="undefined")panelAudio.update(s?.audio,s);
   if(typeof instruments!=="undefined")instruments(s);
   updateSpeed(s);
   $("sequenceRow").hidden=!s?.auto||!!s?.bench?.mixed;
@@ -377,7 +377,7 @@ function render(s){
     const mask=+el.dataset.mask;
     el.classList.toggle("lit",!!live&&(!mask||!(s.led&mask)));
   }
-  for(const id of ["play","step","s1p"])$(id).disabled=!live;
+  for(const id of ["play","step","s1p","efhw"])$(id).disabled=!live;
   $("restart").disabled=$("unload").disabled=!s;
   $("play").textContent=s?.running?"Pause":"Resume";
   const values={
@@ -516,13 +516,17 @@ for(const id of ["r","x","useSweep"])$(id).addEventListener("change",()=>{
 });
 $("ant").onchange=antenna;
 $("s1p").onclick=()=>$("sample").click();
+$("efhw").onclick=()=>assignSweep(null);
 $("sample").onchange=e=>{
-  const f=e.target.files[0],ant=$("ant").value;e.target.value="";
-  if(!f)return;
+  const f=e.target.files[0];e.target.value="";
+  if(f)assignSweep(f);
+};
+function assignSweep(f){
+  const ant=$("ant").value;
   queue(async()=>{
-    if(f.size>1000000)throw Error("Sweep exceeds 1 MB");
-    render(await request({op:"sweep",ant:+ant,data:await f.text()}));
-    loads.set(ant,{...loads.get(ant),name:f.name,sweep:true});
+    if(f?.size>1000000)throw Error("Sweep exceeds 1 MB");
+    render(await request({op:"sweep",ant:+ant,...(f?{data:await f.text()}:{example:"EFHW"})}));
+    loads.set(ant,{...loads.get(ant),name:f?.name||"EFHW 1-60 MHz",sweep:true});
     if($("ant").value===ant)antenna();
     notice("Sweep loaded for ANT "+ant+". Choose Transmit to activate.");
   });

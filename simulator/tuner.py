@@ -13,7 +13,7 @@ def settings(buf):
         return dict(start=0xD310, st=0x2D8, en=0x3AD, lc=0x7A4, tab=0x162F,
                     delay=47, ratio=0x312, stubs=[0xBF68, 0xBA18, 0xBCE0],
                     counter=0x18D), dis(buf)
-    return json.loads((Path(__file__).resolve().parents[1] / "evidence" / ("evidence/atu-profiles.json")).read_text())[
+    return json.loads((Path(__file__).resolve().parents[1] / "evidence" / "atu-profiles.json").read_text())[
         i
     ], dis(buf)
 
