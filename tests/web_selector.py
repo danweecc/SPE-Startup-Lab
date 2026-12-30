@@ -16,13 +16,15 @@ if __name__=="__main__":
             page.on("pageerror",lambda e:errors.append(str(e)))
             page.goto(url)
             page.wait_for_selector("#left button")
+            package_count=page.evaluate("packages.length")
+            assert package_count in (37,38)
             assert page.locator("#model option").count()==5
             assert page.is_checked("#target") and not page.is_visible("#paChoice")
             assert page.input_value("#lcdView")=="smooth"
             assert page.is_disabled("#model") and not page.is_visible("#applyBoard")
             with page.expect_file_chooser():
                 page.click("#upload")
-            assert page.locator("#library option").count()==39
+            assert page.locator("#library option").count()==package_count+2
             page.select_option("#library","-1000")
             page.wait_for_selector('[data-key="0"]:enabled')
             assert page.evaluate("last.auto && !last.live && last.family===2")
@@ -50,6 +52,21 @@ if __name__=="__main__":
             page.select_option("#lcdView","vector")
             page.click("#unload")
             page.wait_for_selector("#unload:disabled")
+            if package_count==38:
+                page.select_option("#library",label="1.5K-FA \u00b7 13_02_19_B.pk3")
+                page.wait_for_selector('[data-key="0"]:enabled')
+                assert page.input_value("#model")=="3" and not page.evaluate("last.live")
+                assert not page.locator('#profile option[value="13_02_19_B.pk3"]').count()
+                page.click('[data-key="0"]')
+                page.wait_for_selector("#play:enabled")
+                page.click("#play")
+                page.evaluate("async()=>{for(let i=0;i<12;i++)await command('advance',{ms:250})}")
+                assert page.evaluate('last.lines.join(" ").includes("Standby")')
+                page.click('[data-key="17"]')
+                page.evaluate("async()=>{for(let i=0;i<3;i++)await command('advance',{ms:250})}")
+                assert page.evaluate('last.lines.join(" ").includes("CAT")')
+                page.click("#unload")
+                page.wait_for_selector("#unload:disabled")
             name="08_06_26_A_V3.pk2"
             page.select_option("#library",label="1.3K-FA · "+name)
             page.wait_for_selector('[data-key="0"]:enabled')
@@ -107,7 +124,7 @@ if __name__=="__main__":
             page.uncheck("#target")
             page.click("#unload")
             page.wait_for_selector("#unload:disabled")
-            assert page.locator("#library option").count()==39
+            assert page.locator("#library option").count()==package_count+2
             page.select_option("#model","5")
             assert not page.is_visible("#panelStyle")
             assert page.inner_text("#mark")=="TAURUS"
@@ -134,7 +151,7 @@ if __name__=="__main__":
                     rect('[data-key="13"]').right<rect('#right .leds').left;
                 }""")
             assert not errors,errors
-            print("Five models, 37 packages, two matching modes, automatic load, manual reload and unload passed")
+            print(f"Five models, {package_count} packages, two matching modes, automatic load, manual reload and unload passed")
             browser.close()
     finally:
         proc.terminate()

@@ -1,7 +1,7 @@
 """CPU1 antenna detector transfer functions. Synthetic stimulus, no ADC overrides."""
 
 from functools import lru_cache
-from flash import catalog
+from flash import stock_catalog as catalog
 
 
 @lru_cache(None)

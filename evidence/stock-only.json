@@ -1,0 +1,27 @@
+[
+  {
+    "id": 37,
+    "name": "13_02_19_B.pk3",
+    "sha256": "108b15124d92812917485616ebedb6757d8f4f331784b6fd65c1bf837952f46c",
+    "images": [
+      {
+        "sha": "5a6f63ea213a549e3174cbcfb991a1648a5dda27d395ae2f2451aa9600c80d34",
+        "irq": 102348,
+        "end": 103072,
+        "lat": [
+          26996
+        ],
+        "entry": 87884
+      },
+      {
+        "sha": "f921d88f17e9d29bdcbf050a8ce5484896e185c55fa8b024d4634400716cd624",
+        "irq": 21552,
+        "end": 22348,
+        "lat": [],
+        "entry": 18000
+      }
+    ],
+    "fixture_identity": 25,
+    "stock_only": true
+  }
+]

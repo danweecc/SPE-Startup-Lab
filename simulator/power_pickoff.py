@@ -9,7 +9,10 @@ import csv
 @lru_cache(None)
 def curves():
     with (Path(__file__).resolve().parents[1] / "evidence" / ("meter-37.csv")).open() as f:
-        return {x["build"]: x for x in csv.DictReader(f)}
+        records = {x["build"]: x for x in csv.DictReader(f)}
+    with (Path(__file__).resolve().parents[1] / "evidence/meter-stock-only.csv").open() as f:
+        records.update({x["build"]: x for x in csv.DictReader(f)})
+    return records
 
 
 def deciwatts(row, a, operate, temp=24):

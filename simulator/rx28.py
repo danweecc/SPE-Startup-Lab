@@ -35,7 +35,7 @@ def seed_board(r,i,n,cat=False,tuner=False,identity=None):
         else 46
         if i in (2, 8, 36)
         else 25
-        if i in (3, 20, 21, 22, 23, 29, 30, 31, 32, 33)
+        if i in (3, 20, 21, 22, 23, 29, 30, 31, 32, 33, 37)
         else 255
     )
     if identity is not None:
@@ -49,7 +49,7 @@ def seed_board(r,i,n,cat=False,tuner=False,identity=None):
         m.ee[0x80DC] = 2
     else:
         m.ee[0x80E2:0x80E4] = bytes([251, 251])
-    m.ee[0x8029] = 0 if i in (3, 9, 11, 12, 13, 14, 20, 21, 29, 30, 31, 32, 33) else 7
+    m.ee[0x8029] = 0 if i in (3, 9, 11, 12, 13, 14, 20, 21, 29, 30, 31, 32, 33, 37) else 7
     if cat:
         m.ee[0x8029] = 255
     if tuner:

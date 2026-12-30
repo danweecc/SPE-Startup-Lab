@@ -17,7 +17,7 @@ ENCODED = ("6", "10/12/15", "17/20", "30", "40/60", "80", "160")
 
 @lru_cache(None)
 def identify(m, p, name=None):
-    from flash import catalog
+    from flash import stock_catalog as catalog
 
     hits = [
         x["name"] for x in catalog() if tuple(i["sha"] for i in x["images"]) == (m, p)

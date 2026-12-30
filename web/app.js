@@ -576,8 +576,8 @@ queue(async()=>{
     $("model").add(new Option(name,i));
     fixtures[i]=info.builds.find(n=>n.startsWith("08_06_26_A")&&n.endsWith(".pk"+i));
   });
-  for(const name of info.builds){
-    const li=document.createElement("li");li.textContent=name;$("supported").append(li);
+  for(const name of [...info.builds,...(info.stockOnly||[])]){
+    const li=document.createElement("li");li.textContent=name+((info.stockOnly||[]).includes(name)?" (stock only)":"");$("supported").append(li);
   }
   for(let i=1;i<=6;i++)$("ant").add(new Option("ANT "+i,i));
   localStates=!!info.localStates;
@@ -585,7 +585,7 @@ queue(async()=>{
   packages=info.packages||[];
   options();
   $("model").value=2;face(2);render(null);
-  notice("Preview a panel or load firmware to detect the model automatically. "+info.builds.length+" supported builds.");
+  notice("Preview a panel or load firmware to detect the model automatically. "+(info.builds.length+(info.stockOnly||[]).length)+" supported builds.");
   if(!info.packages||typeof panelAudio==="undefined"||typeof instruments==="undefined"){
     $("target").disabled=$("sound").disabled=true;
     notice("Older server detected. Open the updated Start-Web session for sound, target selection and instruments.",true);

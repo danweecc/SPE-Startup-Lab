@@ -1,6 +1,8 @@
 # What changed in SPE calibration, CAT and protection?
 
-[Chronological table for every package](history-timeline.md) | [632 individual changes and additions](../evidence/history-changes.csv) | [Inventory and hashes](../evidence/firmware-index-37.csv)
+**Earlier 1.5K-FA release.** [February versus July 2019](PK3-2019.md) adds a separate stock comparison. The February build waits longer before reacting to drive and SWR fault inputs. July changes Icom message handling and makes drive timing depend on COMBINER.
+
+[Chronological table for the original 37 packages](history-timeline.md) | [632 individual changes and additions](../evidence/history-changes.csv) | [Inventory and hashes](../evidence/firmware-index-37.csv)
 
 ## Thermal derating by revision
 

@@ -16,7 +16,7 @@ from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "simulator"))
-from flash import Pair, profile, catalog, seed_display
+from flash import Pair, profile, catalog, stock_catalog, seed_display
 from web_bench import AutoRig, Slot, guest, uploaded, program, instrumentation, image_snapshot, FAULTS
 from web_worker import Worker
 import web_state
@@ -68,7 +68,7 @@ class Lab:
     @staticmethod
     def target_info(name,default):
         if not name:return default
-        target=next((x for x in catalog() if x["name"]==name),None)
+        target=next((x for x in stock_catalog() if x["name"]==name),None)
         if not target:raise ValueError("Unknown virtual board profile")
         return target
 
@@ -107,6 +107,8 @@ class Lab:
             if target and a and b and (not a.stock or not b.stock):
                 raise ValueError("Manual stock target requires two stock images. Choose Automatic for AUTO or mixed pairs.")
             self.target_info(target,None)
+            if a and b and bool(a.stock)!=bool(b.stock) and (a.stock or b.stock).get("stock_only"):
+                raise ValueError("This profile supports stock processors only")
             def capture(pair,targets,slots):
                 from web_recovery import Interrupted
                 self.interrupted=Interrupted(pair,targets,slots)
@@ -569,7 +571,7 @@ class Lab:
 def local_packages(folder):
     if not folder:return {}
     base=Path(folder).expanduser().resolve()
-    allowed={x["name"] for x in catalog()}
+    allowed={x["name"] for x in stock_catalog()}
     found={}
     for path in base.rglob("*"):
         if path.name not in allowed or not path.is_file() or not path.resolve().is_relative_to(base):continue
@@ -577,6 +579,21 @@ def local_packages(folder):
         match=profile(path.read_bytes(),path.name)
         if match and match["name"]==path.name:found[path.name]=path
     return dict(sorted(found.items(),key=lambda item:item[0][-1]))
+
+
+def discover_packages(folder, origin, config):
+    """Private local additions supplement the bundled files on loopback only."""
+    if folder is not None or origin:
+        return local_packages(folder)
+    packages = local_packages(ROOT / "firmware")
+    if config.is_file():
+        try:
+            location = config.read_text(encoding="utf-8-sig").strip()
+        except (OSError, UnicodeError):
+            return packages
+        for name, path in local_packages(location).items():
+            packages.setdefault(name, path)
+    return dict(sorted(packages.items(), key=lambda item:item[0][-1]))
 
 
 class Server(ThreadingHTTPServer):
@@ -656,7 +673,7 @@ class Handler(BaseHTTPRequestHandler):
                 if server.isolate and d.get("op") in ("loadState","saveState"):
                     raise ValueError("State files require a local non-isolated session")
                 if d.get("op")=="catalog":
-                    return self.reply(200,dict(localStates=not server.isolate,experimental=BUNDLED,packages=list(server.packages),versions=versions(),models=MODELS,builds=[x['name'] for x in catalog()]))
+                    return self.reply(200,dict(localStates=not server.isolate,experimental=BUNDLED,packages=list(server.packages),versions=versions(),models=MODELS,stockOnly=[x['name'] for x in stock_catalog() if x.get('stock_only')],builds=[x['name'] for x in catalog()]))
             local=self.path=="/api" and d.get("op")=="local"
             if local:
                 path=server.packages.get(d.get("name"))
@@ -714,12 +731,7 @@ def main():
         print("Port 8765 in use. Opening a separate local session.")
         server=Server(0)
     config=Path.home()/".spe-startup-lab"/"library.txt"
-    folder=args.library
-    if folder is None and (ROOT/"firmware").is_dir() and not args.origin:
-        folder=ROOT/"firmware"
-    if folder is None and config.is_file() and not args.origin:
-        folder=config.read_text(encoding="utf-8-sig").strip()
-    server.packages=local_packages(folder)
+    server.packages=discover_packages(args.library, args.origin, config)
     server.isolate=bool(args.isolate or args.origin)
     if args.origin:
         parsed=urlsplit(args.origin)

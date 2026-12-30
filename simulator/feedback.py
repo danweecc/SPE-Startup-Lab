@@ -6,7 +6,7 @@ from rf_layout import reference, route
 
 def fan_source(z, sha):
     """Find the two repeated halfword loads in the four capture handlers."""
-    from flash import catalog
+    from flash import stock_catalog as catalog
     from collections import Counter
 
     gp = 65536 + int(z[0x102c].split()[-1], 0)

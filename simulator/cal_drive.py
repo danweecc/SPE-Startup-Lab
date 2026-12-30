@@ -39,7 +39,16 @@ def sweep(b,t,live):
                     u.reg_write(UC_MIPS_REG_A3,22)
                 u.reg_write(UC_MIPS_REG_V1,0xa0000000)
                 u.reg_write(UC_MIPS_REG_T1,0xa0003000)
-            try:u.emu_start(BASE+j,BASE+end,count=500)
+            start=j
+            if k==0x6ad4 and d[j]=='lhu $a1, -0x7e4c($gp)':
+                # February 2019 rebuilds the input pointer on warm branches.
+                # Replay the register and stack setup as well as the lookup.
+                start=0x6a3c
+                u.reg_write(UC_MIPS_REG_SP,0xa000f000)
+                u.reg_write(UC_MIPS_REG_T1,0)
+                u.reg_write(UC_MIPS_REG_A1,0)
+                u.mem_write(0x1582,bytes([2,2]))
+            try:u.emu_start(BASE+start,BASE+end,count=500)
             except Exception:raise ValueError((t['file'],temp)) from None
             assert u.reg_read(UC_MIPS_REG_PC)==BASE+end,(t['file'],temp,hex(u.reg_read(UC_MIPS_REG_PC)))
             values.append(u.reg_read(UC_MIPS_REG_A0))

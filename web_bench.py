@@ -7,7 +7,7 @@ from types import SimpleNamespace
 import base64
 import sys
 
-from flash import PAGE, PF, Pair as FlashPair, profile, catalog
+from flash import PAGE, PF, Pair as FlashPair, profile, stock_catalog as catalog
 from plant import counts, network, swr
 
 CROOT=Path(__file__).resolve().parent/'c-lab'

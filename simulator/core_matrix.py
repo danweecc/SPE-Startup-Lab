@@ -50,12 +50,22 @@ def compare(args):
 
 
 def jobs(root):
+    if not root.exists():
+        raise FileNotFoundError(root)
     files = (
         {p.name: p for p in root.rglob("*.pk?")} if root.is_dir() else {root.name: root}
     )
-    for spec in catalog():
-        if root.is_file() and root.name != spec["name"]:
-            continue
+    # Historical multi-build reports use the matched AUTO matrix. A named
+    # package can also request a newly traced stock-only pair.
+    from flash import stock_catalog
+    specs = catalog()
+    if root.is_file():
+        specs = [s for s in stock_catalog() if s["name"] == root.name]
+        if not specs:
+            raise ValueError(f"Unknown stock package {root.name}")
+    for spec in specs:
+        if spec["name"] not in files:
+            raise FileNotFoundError(root / spec["name"])
         p = files[spec["name"]]
         if digest(p.read_bytes()) != spec["sha256"]:
             raise ValueError(p)

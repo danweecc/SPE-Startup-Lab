@@ -8,12 +8,13 @@ import cal_trace
 import guard_cal
 import guard_heat
 import guard_map
-from flash import catalog, load
+from flash import stock_catalog, load
 
 
 def locations(i, n):
     # tx, operate, screen, dispatch, fault, SWR reload PC, MAX PC, mirror
     additions = {
+        37: (0x376, 0x372, 0x459, 0xDF24, 0x398, 0x2F18, 0x6AD4, 0x3B9),
         31: (895, 891, 1125, 0xE354, 928, 0x2F30, 0x7064, 961),
         34: (966, 960, 1229, 0x107C4, 1012, 0x3274, 0x75DC, 1051),
         35: (966, 960, 1229, 0x10750, 1012, 0x3274, 0x75CC, 1051),
@@ -36,7 +37,7 @@ def locations(i, n):
             else [0x10740, 0xD4E4, 0xE13C, 0x10704, 0xE1D0, 0xF6FC][i - 25]
         ),
         "fault": hex(new[4] if new else [0x3F4, 0x344, 0x35C, 0x3E4, 928, 932][i - 25]),
-        "enabled_screens": "[21,22]" if taurus or i == 36 else "[18,19,20]",
+        "enabled_screens": "[18,19]" if i == 37 else "[21,22]" if taurus or i == 36 else "[18,19,20]",
         "queue": "0x1818",
     }
     # SWR pin countdown reload in the state machine just after the drive comparator.
@@ -120,9 +121,15 @@ def build(i, n, a, b):
 if __name__ == "__main__":
     extra = {p.name: p for p in map(Path, sys.argv[1:])}
     out = {}
-    for s in catalog()[25:]:
+    dest = Path("evidence/extra-profiles.json")
+    previous = json.loads(dest.read_text()) if dest.exists() else {}
+    for s in stock_catalog()[25:]:
         n = s["name"]
         if s["id"] in (32, 33):
+            continue
+        if n not in extra and s.get("stock_only"):
+            sha = s["images"][0]["sha"]
+            out[sha] = previous[sha]
             continue
         if n not in extra:
             raise ValueError(f"Include {n} to regenerate all profiles")

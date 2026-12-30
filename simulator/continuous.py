@@ -11,7 +11,7 @@ IO = 0x1F800000
 PC = UC_MIPS_REG_PC
 
 
-from flash import load as package, catalog, digest
+from flash import load as package, stock_catalog as catalog, digest
 
 
 class Chip(Board):

@@ -47,6 +47,11 @@ def parse(x):
     return records
 
 
+def stock_catalog():
+    """Stock applications include packages without a compiled AUTO board ID."""
+    return catalog() + json.loads((Path(__file__).resolve().parents[1] / "evidence" / "stock-only.json").read_text())
+
+
 def catalog():
     return json.loads((Path(__file__).resolve().parents[1] / "evidence" / ("builds-lab.json")).read_text())
 
@@ -62,7 +67,7 @@ _CONTRAST_113 = {
 
 def seed_display(ee, cpu1):
     sha = digest(cpu1)
-    match = next((row for row in catalog() if row["images"][0]["sha"] == sha), None)
+    match = next((row for row in stock_catalog() if row["images"][0]["sha"] == sha), None)
     if match and ee[0x7FFF:0x8001] == b"\xff\xff":
         ee[0x7FFF:0x8001] = bytes((16, 113 if match["name"] in _CONTRAST_113 else 108))
 
@@ -70,7 +75,7 @@ def seed_display(ee, cpu1):
 def profile(x, path=None):
     """A digest may have several release labels. Prefer the matching name."""
     h = digest(x)
-    matches = [r for r in catalog() if r["sha256"] == h]
+    matches = [r for r in stock_catalog() if r["sha256"] == h]
     if path is not None:
         for r in matches:
             if Path(path).name.casefold() == r["name"].casefold():

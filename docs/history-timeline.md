@@ -1,5 +1,7 @@
 # Calibration by release
 
+For the earlier 1.5K-FA package `13_02_19_B.pk3`, see the [supplementary comparison](PK3-2019.md).
+
 See [test conditions and interpretation](HISTORY-37.md). P and R identify equal fallback vectors. Parentheses count changed cells since the preceding listed release of that model. T identifies an equal MAX curve. The last two columns give active overdrive timers in simulated milliseconds and the highest menu CI-V address in hex. Identities are decimal input bytes reaching Standby.
 
 ## 1.3K-FA

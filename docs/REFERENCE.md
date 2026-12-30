@@ -166,6 +166,10 @@ Run both PIC32 applications on a virtual board, watch SPI2 and LCD activity and 
 
 ## Change history
 
+### Unreleased
+
+- Added local stock support for 1.5K-FA `13_02_19_B.pk3` and [compared protection, calibration and Icom CAT with July 2019](PK3-2019.md). Local library discovery now supplements the bundled files. Explicit library paths remain exclusive.
+
 ### 0.22.2 - Experimental CPU1 LCD numerals
 
 * Redrew the large numerals in CPU1 at approximately 14 percent less height. [Compare the actual LCD pages](WEB-LAB.md#cpu1-lcd-numerals). Restored original Vector sizing. The included CPU2 radio image is byte-identical to v0.22.0.

@@ -678,5 +678,25 @@
   "enable": 941,
   "ptt_first": false,
   "antenna_swr": 830
+ },
+ "5a6f63ea213a549e3174cbcfb991a1648a5dda27d395ae2f2451aa9600c80d34": {
+  "tx": 886,
+  "op": 882,
+  "lc": 1832,
+  "bypass": 420,
+  "input": 1112,
+  "freq": [
+   1132,
+   1096
+  ],
+  "band": 5502,
+  "stride": 20,
+  "table": 3684,
+  "bank": 1122,
+  "bands": 12,
+  "state": 691,
+  "enable": 881,
+  "ptt_first": false,
+  "antenna_swr": 782
  }
 }

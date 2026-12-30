@@ -1,0 +1,130 @@
+[
+  {
+    "id": 37,
+    "file": "13_02_19_B.pk3",
+    "arm": 500,
+    "gap": 250,
+    "alternate_arm": 500,
+    "alternate_gap": 250,
+    "fault": "0x398",
+    "drive": "0x2d70",
+    "thermal_trip": 107,
+    "max_pc": "0x6ab0",
+    "spi": "0x6878",
+    "cold": 10,
+    "steps": "0=110 21=111 22=112 23=113 24=114 25=115 27=116 29=117 31=118 33=119 35=120",
+    "selector_ram": "0x1a3",
+    "inputs_for_245": "15 25",
+    "p1_variants": "230 245",
+    "identity_trials": {
+      "15": "Standby",
+      "25": "Standby",
+      "35": "Wrong Firmware",
+      "42": "Wrong Firmware",
+      "44": "Wrong Firmware",
+      "46": "Wrong Firmware"
+    },
+    "calibration_fields": 73,
+    "antenna_qualifier": [
+      {
+        "selector": 13,
+        "swr_x100": 350,
+        "bypass": 0,
+        "first_tick": null
+      },
+      {
+        "selector": 13,
+        "swr_x100": 351,
+        "bypass": 0,
+        "first_tick": 501
+      },
+      {
+        "selector": 13,
+        "swr_x100": 351,
+        "bypass": 1,
+        "first_tick": null
+      },
+      {
+        "selector": 15,
+        "swr_x100": 500,
+        "bypass": 0,
+        "first_tick": null
+      },
+      {
+        "selector": 15,
+        "swr_x100": 501,
+        "bypass": 0,
+        "first_tick": 501
+      },
+      {
+        "selector": 15,
+        "swr_x100": 501,
+        "bypass": 1,
+        "first_tick": null
+      },
+      {
+        "selector": 23,
+        "swr_x100": 350,
+        "bypass": 0,
+        "first_tick": null
+      },
+      {
+        "selector": 23,
+        "swr_x100": 351,
+        "bypass": 0,
+        "first_tick": 501
+      },
+      {
+        "selector": 23,
+        "swr_x100": 351,
+        "bypass": 1,
+        "first_tick": null
+      },
+      {
+        "selector": 25,
+        "swr_x100": 500,
+        "bypass": 0,
+        "first_tick": null
+      },
+      {
+        "selector": 25,
+        "swr_x100": 501,
+        "bypass": 0,
+        "first_tick": 501
+      },
+      {
+        "selector": 25,
+        "swr_x100": 501,
+        "bypass": 1,
+        "first_tick": null
+      }
+    ]
+  },
+  {
+    "id": 20,
+    "file": "29_07_19_A.pk3",
+    "arm": 80,
+    "gap": 40,
+    "alternate_arm": 200,
+    "alternate_gap": 50,
+    "fault": "0x39c",
+    "drive": "0x2dfc",
+    "thermal_trip": 107,
+    "max_pc": "0x6a40",
+    "spi": "0x6804",
+    "cold": 10,
+    "steps": "0=110 21=111 22=112 23=113 24=114 25=115 27=116 29=117 31=118 33=119 35=120",
+    "selector_ram": "0x1a3",
+    "inputs_for_245": "15 25",
+    "p1_variants": "230 245",
+    "identity_trials": {
+      "15": "Standby",
+      "25": "Standby",
+      "35": "Wrong Firmware",
+      "42": "Wrong Firmware",
+      "44": "Wrong Firmware",
+      "46": "Wrong Firmware"
+    },
+    "calibration_fields": 73
+  }
+]

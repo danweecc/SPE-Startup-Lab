@@ -1,7 +1,7 @@
 """Build-bound private EEPROM snapshots shared by the panel and C lab."""
 
 from durable_loader import seal, session
-from flash import catalog
+from flash import stock_catalog as catalog
 
 SIZE = 262144
 
