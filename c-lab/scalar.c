@@ -296,7 +296,7 @@ void tune_tick(u32 flags) {
   if (!f) {
     fast = mapped || sim_read(V_TUNE) == 3;
     f = sim_read(V_KHZ);
-    if (f < (recall ? 1 : 1800) || f > (recall ? 65000 : 30000)) {
+    if (recall ? (f < 1 || f > 65000) : !search_frequency(f)) {
       fail(INVALID);
       return;
     }

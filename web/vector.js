@@ -7,6 +7,7 @@ function vectorPanel(canvas,s,enabled,negative,layout="modern"){
   const visible=!!(enabled&&s?.live&&v);
   canvas.hidden=visible;
   if(svg)svg.toggleAttribute("hidden",!visible);
+  if(svg&&(!visible||v.mode!==4||svg.tuneBoard!==s.audio?.board))svg.lastTune=null;
   if(!visible)return;
   const ns="http://www.w3.org/2000/svg";
   const node=(tag,attrs)=>{
@@ -64,7 +65,17 @@ function vectorPanel(canvas,s,enabled,negative,layout="modern"){
     text(40,224,"Lower power pending",30,muted);
     return;
   }
-  if(rfWarning || (layout==="modern" && v.page===0 && !menu && !fault &&
+  if(!fault && v.mode===4){
+    // Keep the latest valid CPU1 bridge reading visible between RF pulses.
+    svg.tuneBoard=s.audio?.board;
+    if(v.swrAtu!=null)svg.lastTune=v.swrAtu;
+    text(28,100,"ATU SWR",25,muted);
+    text(25,196,num(svg.lastTune,100,2),100,accent,700,"start",410);
+    text(510,116,"ANT SWR",26,muted);
+    text(926,116,num(v.swrAnt,100,2),36,ink,700,"end");
+    text(510,176,"L "+num(v.ind)+"    C "+num(v.cap),34,ink);
+    text(510,230,v.watts?"PROBE "+num(v.watts)+" W":"BETWEEN PULSES",24,muted);
+  }else if(rfWarning || (layout==="modern" && v.page===0 && !menu && !fault &&
                    !v.monitor && v.mode!==4 && v.mode!==5 && !lines.includes("MANUAL / TUNE SAVE"))){
     const max=v.mode===9||v.mode===1?100:[0,2000,1300,1500,1500,1000][s.family]||1500;
     const patternId=canvas.id+"Track";

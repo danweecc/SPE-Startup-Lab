@@ -17,19 +17,19 @@ For example, the [2019 1.5K-FA comparison](docs/PK3-2019.md) uses the same virtu
 
 ## Try the simulator
 
-**[Open the browser simulator](docs/WEB-LAB.md)** with [Start-Web.cmd](Start-Web.cmd) or `python web_lab.py` after installing the [requirements](requirements.txt). Select **Experimental AUTO · v0.22.2** or one of the [37 bundled stock firmware packages](firmware/) in **Firmware**, then press **ON**. Use **Open file…** for [13_02_19_B.pk3](docs/PK3-2019.md). That brings support to 38 stock packages. AUTO covers 37 profiles. The board starts powered off. Hold **OFF** for one second to request shutdown, or select **Long press** and click **OFF**. Auto-match follows the package. Uncheck Auto-match beside Amplifier to choose a model independently. Smooth LCD is the default. **Startup Lab does not guarantee real-time execution.** Check the [speed indicator](docs/WEB-LAB.md#simulation-speed) beside the simulation clock. Use **Transmit** and **Release** to switch the selected RF drive and PTT signals together.
+**[Open the browser simulator](docs/WEB-LAB.md)** with [Start-Web.cmd](Start-Web.cmd) or `python web_lab.py` after installing the [requirements](requirements.txt). Select **Experimental AUTO · v0.24.0** or one of the [37 bundled stock firmware packages](firmware/) in **Firmware**, then press **ON**. Use **Open file…** for [13_02_19_B.pk3](docs/PK3-2019.md). That brings support to 38 stock packages. AUTO covers 37 profiles. The board starts powered off. Hold **OFF** for one second to request shutdown, or select **Long press** and click **OFF**. Auto-match follows the package. Uncheck Auto-match beside Amplifier to choose a model independently. Smooth LCD is the default. **Startup Lab does not guarantee real-time execution.** Check the [speed indicator](docs/WEB-LAB.md#simulation-speed) beside the simulation clock. Use **Transmit** and **Release** to switch the selected RF drive and PTT signals together.
 
 [![Experimental AUTO running in operate with Smooth LCD on a simulated silver 1.3K-FA](docs/images/bench-auto.png)](docs/WEB-LAB.md)
 
 **Try our replacement firmware** by choosing Experimental AUTO and pressing **ON**. The graphical CPU1 and radio CPU2 are precompiled for the simulator. Use **Smooth LCD** for the screenshot above or **LCD 240 x 64** for integer pixels. The compact generator below the front panel keeps Transmit and Release beside frequency and drive. Solid blocks on the power and SWR bars show the reading, and dithered blocks show the remaining range. Press **DISP** to switch layouts. Leave **Wait for AUTO TX ready** checked for a normal transmission. [See the meter views and RF sequencing tests](docs/WEB-LAB.md#try-the-meters-and-protection). AUTO uses the selected amplifier model, initially the 1.3K-FA. To compare models, uncheck **Auto-match**, select another amplifier and choose **Apply hardware**. This starts a fresh virtual EEPROM. Use **Restart** to keep your settings on the same board.
 
-The ZIP and source tree include [SPE application packages and their usage notice](firmware/README.md) and the [experimental v0.22.2 build manifest](c-lab/bundled/v0_22_2/manifest.json). SPE retains its rights in the stock firmware.
+The ZIP and source tree include [SPE application packages and their usage notice](firmware/README.md) and the [experimental v0.24.0 build manifest](c-lab/bundled/v0_24_0/manifest.json). SPE retains its rights in the stock firmware.
 
 [Original firmware issues by model and build](hardware/STOCK-FIRMWARE-ISSUES.md) · [CPU1 timing, RF sensing and full EEPROM rollback](hardware/SAVE-TIMING.md)
 
 [37-profile endurance and RF timeout results](hardware/PANEL-AND-RF.md#endurance-across-37-profiles)
 
-**[Download v0.23.0 ZIP](https://github.com/danweecc/SPE-Startup-Lab/releases/download/v0.23.0/SPE-Startup-Lab-v0.23.0.zip)** · [Changelog](docs/REFERENCE.md#change-history) · [Quick start](#quick-start) · [CPU block diagrams](#how-the-two-processors-work-together) · [Hardware discoveries](#what-we-have-learned-about-the-hardware) · [Replacement firmware](#replacement-firmware-in-development) · [Test SPE-dash](docs/DASH-CHECK.md) · [Research library](docs/README.md)
+**[Download v0.24.0 ZIP](https://github.com/danweecc/SPE-Startup-Lab/releases/download/v0.24.0/SPE-Startup-Lab-v0.24.0.zip)** · [Changelog](docs/REFERENCE.md#change-history) · [Quick start](#quick-start) · [CPU block diagrams](#how-the-two-processors-work-together) · [Hardware discoveries](#what-we-have-learned-about-the-hardware) · [Replacement firmware](#replacement-firmware-in-development) · [Test SPE-dash](docs/DASH-CHECK.md) · [Research library](docs/README.md)
 
 ![Simulated 1.3K-FA showing the 40 m power meter, front-panel buttons and both directions of SPI2 traffic](docs/images/live.png)
 
@@ -39,7 +39,7 @@ The ZIP and source tree include [SPE application packages and their usage notice
 
 ## Run the web server
 
-Extract the [v0.23.0 ZIP](https://github.com/danweecc/SPE-Startup-Lab/releases/tag/v0.23.0) and open a terminal in its top-level folder. Use 64-bit Python 3.12 in a virtual environment.
+Extract the [v0.24.0 ZIP](https://github.com/danweecc/SPE-Startup-Lab/releases/tag/v0.24.0) and open a terminal in its top-level folder. Use 64-bit Python 3.12 in a virtual environment.
 
 ~~~sh
 python -m pip install -r requirements.txt
@@ -85,6 +85,12 @@ These browser captures show five simulated amplifier models. The 1.3K-FA has two
 | ![Standard blue trim](docs/15k-standard-panel.png) | ![Yellow Taurus trim and Dual LDMOS marking](docs/taurus-15k-panel.png) |
 | **1K-FA Taurus** | **2K-FA** |
 | ![Green Taurus trim](docs/taurus-1k-panel.png) | ![Four-column 2K keypad](docs/2k-fa-panel.png) |
+
+## What changed in v0.24.0
+
+* **Try AUTO on 6 m.** Select ANT1, EFHW and 50.100 MHz. In standby with external RF and PTT released, press **TUNE**. All 37 AUTO profiles saved a simulated 1.06 match at this frequency. [Results, protection limits and test data](c-lab/EFHW-6M.md)
+* **Watch the tuner work.** Compare the bare antenna with the latest ATU reading in the [web lab](docs/WEB-LAB.md#watch-the-atu-search). Vector AUTO shows L, C and the latest valid reading between pulses. Smooth LCD still shows the guest display.
+* **Set up before power-on.** Choose a sweep or manual R and X for each antenna. The generator controls stay in place during transmission. Hold **OFF** for a second to request shutdown.
 
 ## What changed in v0.23.0
 
@@ -197,7 +203,7 @@ The [NanoVNA-F Studio EFHW sweep](web/sweeps/EFHW.s1p) contains 5,001 complex 50
 | 14.200 | 76.89 + j3.35 | 1.54 | 1.54 | 1.04 |
 | 50.100 | 37.93 + j44.05 | 2.73 | 1.79 | 1.79 |
 
-[Compare stock and experimental tuning across 38 stock builds](c-lab/EFHW.md). The dual-processor tests use the same EFHW file at 12 selected frequencies. The study separates completed searches, protection stops and unsupported frequencies.
+[Compare stock and experimental tuning across 38 stock builds](c-lab/EFHW-6M.md). The dual-processor tests use the same EFHW file at 12 selected frequencies. The study separates completed searches, protection stops and unsupported frequencies.
 
 The final two columns are isolated stock 1.3K-FA tuner simulations using `08_06_26_A_V3.pk2` and [tuner.trial](simulator/tuner.py) with band indices 2, 4, 4 and 9, initial L=10 and C=100, and both values of `flip`. They illustrate sensitivity to the assumed capacitor wiring. Full startup, stored tuning memories and physical losses can give different results.
 

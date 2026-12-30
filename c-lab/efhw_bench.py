@@ -17,7 +17,8 @@ def batch(task):
     i, path, engine, folder = task
     if engine == "bundled":
         from build import image_dirs
-        image_dirs.set({k:ROOT/"c-lab/bundled/v0_22_2" for k in ("1","2")})
+        from web_builds import BUNDLED, folder as approved
+        image_dirs.set({k:approved(BUNDLED) for k in ("1","2")})
     name = path.name
     sweep = Sweep(SWEEP)
     target = folder / f"{engine}-{i:02d}.csv"
@@ -61,7 +62,10 @@ if __name__ == "__main__":
         tasks.append((i,p,"stock",folder))
         if i != 37:
             tasks.append((i,p,"auto",folder))
-    if "--bundled" in sys.argv:
+    if "--auto-only" in sys.argv:
+        tasks = [(i,p,mode,folder) for i,p,e,folder in tasks if e=="auto"
+                 for mode in ("auto","bundled")]
+    elif "--bundled" in sys.argv:
         tasks = [(i,p,"bundled",folder) for i,p,e,folder in tasks if e=="auto"]
     with ProcessPoolExecutor(int(sys.argv[3])) as pool:
         for row in pool.map(batch,tasks):

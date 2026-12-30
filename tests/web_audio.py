@@ -163,6 +163,28 @@ if __name__=="__main__":
                 panelAudio.update(last.audio,{...state,running:false});
             }""")
             assert page.evaluate("fans===1")
+            page.select_option("#model","2")
+            page.select_option("#library","-1000")
+            page.evaluate("()=>chain")
+            assert page.evaluate("last.auto && !last.live"),page.inner_text("#notice")
+            page.select_option("#ant","1")
+            page.select_option("#loadMode","EFHW")
+            page.evaluate("()=>chain")
+            page.fill("#freq","50.100")
+            page.click('[data-key="0"]')
+            step(4)
+            page.select_option("#lcdView","vector")
+            page.click('[data-key="9"]')
+            page.evaluate("()=>chain")
+            values=set()
+            for _ in range(30):
+                page.evaluate("()=>command('advance',{ms:100})")
+                if page.evaluate("last.operating.mode===4"):
+                    values.add(page.inner_text("#swr"))
+                    assert page.inner_text("#antennaSwr")=="2.73"
+            assert len(values)>4,(values,page.inner_text("#notice"),page.evaluate("[last.operating,last.tuning]"),errors)
+            assert page.evaluate("last.tuning.best[4]<1.1 && last.tuning.count>10 && !last.ptt && !last.enabled")
+            print("AUTO EFHW 6m",page.evaluate("last.tuning.best"),len(values))
             assert not errors,errors
             browser.close()
     finally:

@@ -107,6 +107,15 @@ function face(id){
       btn.textContent=(wide&&({11:"POWER",12:"DISPLAY",13:"OPERATE",15:"◀ ▲",16:"▼ ▶"})[k])||labels[k];
       btn.dataset.key=k;
       btn.onclick=()=>{
+        if(k===9&&last?.auto&&!last.bench?.mixed&&!last.enabled&&!last.ptt&&!last.sequencing){
+          // Refresh the load before AUTO probes. Never key the generator here.
+          const input=generatorInput();
+          return queue(async()=>{
+            if(!last?.live||last.enabled||last.ptt||last.sequencing)return;
+            await request({...input,op:"signal",enabled:false,ptt:false});
+            render(await request({op:"key",key:9,hold:$("hold").checked?3500:null}));
+          });
+        }
         if(k)return command("key",{key:k,hold:$("hold").checked?3500:null});
         if(!last?.live) return queue(async()=>{
           if(last && !last.live)render(await request({op:"restart"}));
@@ -426,11 +435,13 @@ function render(s){
   $("loadMode").disabled=!s||sending||loadingSweep;
   $("restart").disabled=$("unload").disabled=!s;
   $("play").textContent=s?.running?"Pause":"Resume";
+  const probe=s?.operating?.mode===4?s?.tuning?.points?.at(-1):null;
+  $("swrLabel").textContent=probe?"ATU SWR #"+probe[0]:"ATU SWR";
   const values={
     clock:((s?.ms||0)/1000).toFixed(3)+" s",status:!s?"Preview":!live?"Power off":s.running?"Running":"Paused",
     route:s?"INPUT "+s.route[0]+" · ANT "+s.route[2]:"INPUT — · ANT —",
     source:s?.sequencing?"WAITING FOR TX":(s?.driveSeen?"OVERDRIVE SEEN · ":"")+(s?.enabled?"RF ON":"RF OFF")+(s?.ptt?" · PTT "+s.ptt:""),
-    watts:s?.watts.toFixed(1),temp:s?.temp.toFixed(1),swr:s?.swr?.toFixed(2),
+    watts:s?.watts.toFixed(1),temp:s?.temp.toFixed(1),swr:(probe?.[4]??s?.swr)?.toFixed(2),antennaSwr:s?.antennaSwr?.toFixed(2),
     state:s?(s.valid?s.state:"No antenna sample at this frequency"):"No simulation running",
     ind:s?.network.L,cap:s?.network.C,filter:s?"0x"+s.filter.toString(16).toUpperCase():null,
     words:s?.words.toLocaleString(),writes:s?.writes,adc:s?s.adc.join(" · ")+" / "+s.pepADC:null
@@ -606,6 +617,13 @@ function assignSweep(mode,file){
     }
   });
 }
+function generatorInput(){
+  const ant=$("ant").value;
+  const v=id=>$(id).valueAsNumber;
+  const load=loads.get(ant)?.sweep?{sweep:true}:{r:v("r"),x:v("x"),sweep:false};
+  return {ant:+ant,port:+$("port").value,khz:Math.round(v("freq")*1000),watts:v("power"),
+          alc:$("alc").checked,alcDelay:v("alcDelay"),...load};
+}
 function releaseSignals(){return command("release")}
 $("transmit").onclick=async()=>{
   if(txBusy||loadingSweep||!last?.live)return;
@@ -614,16 +632,13 @@ $("transmit").onclick=async()=>{
   $("transmit").disabled=true;
   try{
     if(last.enabled||last.ptt||last.sequencing)return await releaseSignals();
-    const ant=$("ant").value;
-    const v=id=>$(id).valueAsNumber;
-    const saved=loads.get(ant);
-    const a=saved?.sweep?{sweep:true}:{r:v("r"),x:v("x"),sweep:false};
-    const d={op:"signal",sequence:$("sequence").checked,khz:Math.round(v("freq")*1000),watts:v("power"),alc:$("alc").checked,alcDelay:v("alcDelay"),peakW:v("peakW"),peakMs:v("peakMs"),
-      port:+$("port").value,enabled:$("rf").checked,ptt:$("ptt").checked,ant:+ant,...a};
+    const d={...generatorInput(),op:"signal",sequence:$("sequence").checked,
+      peakW:$("peakW").valueAsNumber,peakMs:$("peakMs").valueAsNumber,
+      enabled:$("rf").checked,ptt:$("ptt").checked};
     if(!d.enabled&&!d.ptt)return notice("Select RF drive or PTT first.",true);
     await queue(async()=>{
-      render(await request(d));loads.set(ant,{...loads.get(ant),...a});
-      notice("Signal set to "+d.khz+" kHz · ANT "+ant);
+      render(await request(d));
+      notice("Signal set to "+d.khz+" kHz · ANT "+d.ant);
     });
   }finally{
     txBusy=false;

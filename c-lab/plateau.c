@@ -1,6 +1,7 @@
 /* Virtual PIC32 only. Bounded search, no PA permission and no EEPROM writes.
  * The 8-neighbour trajectory is ours. Only scalar bridge ADCs are available. */
 #include "lab.h"
+#include "match.h"
 
 typedef struct {
   int l, c, side, swr;
@@ -73,7 +74,7 @@ void plateau_tick(u32 flags) {
   }
   if (!frequency) {
     frequency = sim_read(V_KHZ);
-    if (frequency < 1800 || frequency > 30000) {
+    if (!search_frequency(frequency)) {
       fail(INVALID);
       return;
     }

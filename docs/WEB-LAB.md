@@ -70,7 +70,7 @@ Fresh synthetic boards start at backlight 16 and the firmware-specific contrast 
 
 ## Experimental firmware
 
-Choose **Experimental AUTO · v0.22.2** in **Firmware**, then press **ON**. This loads the bundled graphical CPU1 and radio CPU2 together. No compiler or local build is required. AUTO uses the June 2026 profile for the selected model. Uncheck **Auto-match** to pick another model. Selecting a different firmware or applying a new model replaces the virtual EEPROM. Use Firmware manager for a specific historical profile, the text guest or independent CPU selection.
+Choose **Experimental AUTO · v0.24.0** in **Firmware**, then press **ON**. This loads the bundled graphical CPU1 and radio CPU2 together. No compiler or local build is required. AUTO uses the June 2026 profile for the selected model. Uncheck **Auto-match** to pick another model. Selecting a different firmware or applying a new model replaces the virtual EEPROM. Use Firmware manager for a specific historical profile, the text guest or independent CPU selection.
 
 ![AUTO with Vector view in operate](images/experimental.png)
 
@@ -277,6 +277,16 @@ Once firmware is loaded you can set up the generator and load an antenna sweep e
 
 To try EFHW, select it on ANT1. Set 7.140 MHz, power on the virtual board and press **Transmit**. Press **Release**, switch to 14.200 MHz and transmit again. The interpolated bare SWR changes from about 1.95 to 1.54. The active ATU can change the displayed SWR. [See the sweep and tuner comparison](../README.md#try-a-measured-antenna-and-recorded-panel-audio).
 
+### Watch the ATU search
+
+1. Select **Experimental AUTO**, the 1.3K-FA and **Vector AUTO**. Choose ANT1 and EFHW. Set 50.100 MHz and 5 W.
+2. Press **ON** and allow startup to finish in standby. Leave the generator released. **TUNE** applies the selected load and frequency before AUTO sends its own short probes. You do not need to press Transmit.
+3. Watch the simulated readings. **ANT SWR** stays near 2.73 because the antenna impedance is fixed at this frequency. **ATU SWR** shows the match seen through the network. The number after # identifies the latest probe during tuning. Browser refresh can skip short steps.
+4. Compare the vector view with **Smooth LCD**. Vector holds the last valid CPU1 reading between pulses. Smooth and 240 x 64 show the firmware pixels, including any gaps. The simulator calculates its own network SWR independently of the firmware detector, so the readings can differ.
+
+For a stock example, select 08_06_26_A_V3.pk2 and set ANT1 to **Manual R / X** with R = 30 and X = +30 at 7.140 MHz. In the simulator, press TUNE and supply 5 W with PTT and RF enabled when the guest requests drive. Release after the test. The stock LCD showed 1.74, 1.32, 1.12 and 1.36 during one search. With EFHW at the same frequency it stayed near 1.50 early in the search. Several relay combinations can give nearly identical detector codes. These are [simulation examples](../c-lab/EFHW-6M.md), with no hardware calibration implied.
+
+
 Load a 50 Ω Touchstone S11 sweep for each desired antenna using **Open .s1p file...**. Interpolation uses complex reflection coefficients between passive samples. Frequencies outside the sweep or next to an invalid sample are rejected before keying. TR0003 has 23 non-passive points. Choose **PA VERSION** on the amplifier while powered off. Gain applies in OPERATE. Use **Key-down spike** for a brief peak at the start of a transmission. [Gain assumptions, input protection and the 37-profile AUTO stress tests](AUTO-ATU-STRESS.md) explain how to interpret the results. The [input protection study](../hardware/INPUT-OVERDRIVE.md) explains the PA saturation and ALC models. Select **ALC cable** and set the response delay before transmitting. The input and ALC readouts show the simulated response. Full-scale detector channels can limit the guest meter at high output. The graph is a rolling sample history. L and C are relay codes and the filter field is the raw expander selection. SWR, temperature and watts are simulated quantities. No power or safety conclusion about a real amplifier follows from these readings.
 
 ## Independent CPU images
@@ -304,7 +314,7 @@ Two replacements use the private paired protocol. With one replacement the stock
 
 ### Build the replacement pair
 
-The bundled version is **v0_22_2**. To develop a new pair, install the root requirements, then run the following from the repository root. Select **current** in Firmware manager to stage your local builds. The first build makes the text variant and the second makes the graphical variant. Both build the radio processor.
+The bundled version is **v0_24_0**. To develop a new pair, install the root requirements, then run the following from the repository root. Select **current** in Firmware manager to stage your local builds. The first build makes the text variant and the second makes the graphical variant. Both build the radio processor.
 
 ~~~sh
 cd c-lab

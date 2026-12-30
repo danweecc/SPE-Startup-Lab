@@ -5,7 +5,8 @@ static int valid(const int *v) {
   for (int i = 0; i < 3; i++)
     if ((unsigned)v[i] > 9000)
       return 0;
-  return (unsigned)v[5] <= 700 && v[3] >= 4000 && v[3] <= 10000 &&
+  /* The nominal stray term reaches round(54000 * 157 / 10000). */
+  return (unsigned)v[5] <= 848 && v[3] >= 4000 && v[3] <= 10000 &&
          v[4] >= 4000 && v[4] <= 10000;
 }
 #ifndef FLOAT_ONLY
@@ -80,7 +81,8 @@ int cap_units(int f, int c) {
   for (int i = 0; i < 10; i++)
     if (c & (1 << i))
       sum += half_pf[i];
-  return (sum * f * 10 + 3183) / 6366;
+  /* 5,259 half-pF units at 54 MHz exceed signed 32-bit after scaling. */
+  return ((unsigned)sum * f * 10u + 3183u) / 6366u;
 }
 static int code(int f, int b) {
   int c = 0;
@@ -92,7 +94,7 @@ static int code(int f, int b) {
 /* Series then shunt and shunt then series. Include the two axis
    projections if the corresponding ideal roots are nonphysical. */
 int analytic(int f, const struct estimate *z, struct match *m) {
-  if (!m || !z || f < 1800 || f > 30000 || z->r < 1000 || z->r > 80000 ||
+  if (!m || !z || !search_frequency(f) || z->r < 1000 || z->r > 80000 ||
       z->x < -100000 || z->x > 100000)
     return 0;
   int r = (z->r + 5) / 10, h = z->x / 10, den = r * r + h * h;

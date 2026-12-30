@@ -1,4 +1,6 @@
-# EFHW tuning comparison
+# EFHW tuning comparison for v0.23.0
+
+This is the baseline. Use commit 74299ac for the original runner. See the [v0.24.0 comparison](EFHW-6M.md) for 6 m support and current instructions.
 
 Across 37 matched profiles, AUTO reached SWR 1.50 or lower in **296 of 444** cases. Stock reached it in **185 of 444**. The extra 111 matches came from 7.140, 10.120 and 14.200 MHz. The 38th stock image has no equivalent AUTO profile.
 

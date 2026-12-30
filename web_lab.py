@@ -583,6 +583,8 @@ class Lab:
                     lines=m.screen(),ptt=r.ptt,sequencing=bool(self.key_sequence),enabled=q.drive.enabled,route=q.loads.route,
                     valid=q.loads.valid,watts=round(q.forward,2),temp=round(q.temp,1),
                     swr=round(swr(q.z),2) if q.forward and q.z.real>0 else None,
+                    antennaSwr=round(swr(q.load),2) if q.loads.valid and q.load.real>0 and
+                               (q.forward or (isinstance(r,AutoRig) and r.tracking)) else None,
                     state=q.state,network=m.i2c.decode(),words=r.n,
                     writes=m.eeops['w'],pending=len(self.pending),adc=m.adc[:5],
                     filter=m.i2c.word(33)>>10 if family==1 else m.i2c.word(34))

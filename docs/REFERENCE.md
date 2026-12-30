@@ -166,7 +166,10 @@ Run both PIC32 applications on a virtual board, watch SPI2 and LCD activity and 
 
 ## Change history
 
-### Unreleased
+### 0.24.0 - AUTO tuning on 6 m and live SWR
+
+- Extended the experimental search to 50-54 MHz. [Repeated the EFHW comparison and checked 99 detector and admission cases](../c-lab/EFHW-6M.md). The conservative SWR cutoff remains in place.
+- [Separated ANT and ATU readings](WEB-LAB.md#watch-the-atu-search). AUTO now applies generator settings before probing. Vector AUTO keeps the last valid bridge reading visible between pulses. Stock LCD pixels still come from the guest.
 
 - [Compared the EFHW antenna on 38 stock builds and 37 AUTO profiles](../c-lab/EFHW.md), including the released graphical pair and development pair.
 - Combined manual impedance, EFHW, TR0003 and file uploads in one per-antenna selector. Sweep mode disables manual R and X. Loads can be set while a loaded board is off. Reserved space for generator status so the RF and PTT checkboxes stay in place.
