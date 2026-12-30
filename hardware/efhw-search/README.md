@@ -35,7 +35,7 @@ The largest gap across all 38 was about 0.022 on the 2011 2K-FA, from 1.4741 to 
 
 ## Testing a 40 m change in AUTO
 
-I changed the [development CPU1 search](../../c-lab/scalar.c) for pulsed operation at 7,000–7,300 kHz. For a near match with measured reflection code above 135 and at most 476, it tries L offsets of ±1, ±2 and ±3 and then the same C offsets around the best measured L. It stops early at 90 or below, requires an improvement of more than 40 counts to replace the candidate and reserves two of 40 readings for verification and fallback. Other bands retain the previous trim. The web v0.25.0 bundle is unchanged.
+I changed the [development CPU1 search](../../c-lab/scalar.c) for pulsed operation at 7,000–7,300 kHz. For a near match with measured reflection code above 135 and at most 476, it tries L offsets of ±1, ±2 and ±3 and then the same C offsets around the best measured L. It stops early at 90 or below, requires an improvement of more than 40 counts to replace the candidate and reserves two of 40 readings for verification and fallback. Other bands retain the previous trim. The trial is bundled as v0.26.0. Firmware manager retains v0.25.0 for the baseline.
 
 | Comparison | Median SWR, old → trial | Median ms | Median changes |
 |---|---:|---:|---:|

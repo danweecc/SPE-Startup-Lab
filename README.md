@@ -17,13 +17,13 @@ For example, the [2019 1.5K-FA comparison](docs/PK3-2019.md) uses the same virtu
 
 ## Try the simulator
 
-**[Open the browser simulator](docs/WEB-LAB.md)** with [Start-Web.cmd](Start-Web.cmd) or `python web_lab.py` after installing the [requirements](requirements.txt). Select **Experimental AUTO · v0.25.0** or one of the [37 bundled stock firmware packages](firmware/) in **Firmware**, then press **ON**. Use **Open file…** for [13_02_19_B.pk3](docs/PK3-2019.md). That brings support to 38 stock packages. AUTO covers 37 profiles. The board starts powered off. Hold **OFF** for one second to request shutdown, or select **Long press** and click **OFF**. Auto-match follows the package. Uncheck Auto-match beside Amplifier to choose a model independently. Smooth LCD is the default. **Startup Lab does not guarantee real-time execution.** Check the [speed indicator](docs/WEB-LAB.md#simulation-speed) beside the simulation clock. Use **Transmit** and **Release** to switch the selected RF drive and PTT signals together.
+**[Open the browser simulator](docs/WEB-LAB.md)** with [Start-Web.cmd](Start-Web.cmd) or `python web_lab.py` after installing the [requirements](requirements.txt). Select **Experimental AUTO · v0.26.0** or one of the [37 bundled stock firmware packages](firmware/) in **Firmware**, then press **ON**. Use **Open file…** for [13_02_19_B.pk3](docs/PK3-2019.md). That brings support to 38 stock packages. AUTO covers 37 profiles. The board starts powered off. Hold **OFF** for one second to request shutdown, or select **Long press** and click **OFF**. Auto-match follows the package. Uncheck Auto-match beside Amplifier to choose a model independently. Smooth LCD is the default. **Startup Lab does not guarantee real-time execution.** Check the [speed indicator](docs/WEB-LAB.md#simulation-speed) beside the simulation clock. Use **Transmit** and **Release** to switch the selected RF drive and PTT signals together.
 
 [![Experimental AUTO running in operate with Smooth LCD on a simulated silver 1.3K-FA](docs/images/bench-auto.png)](docs/WEB-LAB.md)
 
 **Try our replacement firmware** by choosing Experimental AUTO and pressing **ON**. The graphical CPU1 and radio CPU2 are precompiled for the simulator. Use **Smooth LCD** for the screenshot above or **LCD 240 x 64** for integer pixels. The compact generator below the front panel keeps Transmit and Release beside frequency and drive. Solid blocks on the power and SWR bars show the reading, and dithered blocks show the remaining range. Press **DISP** to switch layouts. Leave **Wait for AUTO TX ready** checked for a normal transmission. [See the meter views and RF sequencing tests](docs/WEB-LAB.md#try-the-meters-and-protection). AUTO uses the selected amplifier model, initially the 1.3K-FA. To compare models, uncheck **Auto-match**, select another amplifier and choose **Apply hardware**. This starts a fresh virtual EEPROM. Use **Restart** to keep your settings on the same board.
 
-The ZIP and source tree include [SPE application packages and their usage notice](firmware/README.md) and the [experimental v0.25.0 build manifest](c-lab/bundled/v0_25_0/manifest.json). SPE retains its rights in the stock firmware.
+The ZIP and source tree include [SPE application packages and their usage notice](firmware/README.md) and the [experimental v0.26.0 build manifest](c-lab/bundled/v0_26_0/manifest.json). SPE retains its rights in the stock firmware.
 
 [Original firmware issues by model and build](hardware/STOCK-FIRMWARE-ISSUES.md) · [CPU1 timing, RF sensing and full EEPROM rollback](hardware/SAVE-TIMING.md)
 
@@ -31,7 +31,7 @@ The ZIP and source tree include [SPE application packages and their usage notice
 
 **[Connect your software over virtual USB or COM](docs/SERIAL-CLIENTS.md)** · [Tested Python LCD reader](examples/read_lcd.py) · [7.025 MHz detector and foldback results](hardware/efhw-response/README.md)
 
-**[Download v0.25.0 ZIP](https://github.com/danweecc/SPE-Startup-Lab/releases/download/v0.25.0/SPE-Startup-Lab-v0.25.0.zip)** · [Changelog](docs/REFERENCE.md#change-history) · [Quick start](#quick-start) · [CPU block diagrams](#how-the-two-processors-work-together) · [Hardware discoveries](#what-we-have-learned-about-the-hardware) · [Replacement firmware](#replacement-firmware-in-development) · [Test SPE-dash](docs/DASH-CHECK.md) · [Research library](docs/README.md)
+**[Download v0.26.0 ZIP](https://github.com/danweecc/SPE-Startup-Lab/releases/download/v0.26.0/SPE-Startup-Lab-v0.26.0.zip)** · [Changelog](docs/REFERENCE.md#change-history) · [Quick start](#quick-start) · [CPU block diagrams](#how-the-two-processors-work-together) · [Hardware discoveries](#what-we-have-learned-about-the-hardware) · [Replacement firmware](#replacement-firmware-in-development) · [Test SPE-dash](docs/DASH-CHECK.md) · [Research library](docs/README.md)
 
 ![Simulated 1.3K-FA showing the 40 m power meter, front-panel buttons and both directions of SPI2 traffic](docs/images/live.png)
 
@@ -41,7 +41,7 @@ The ZIP and source tree include [SPE application packages and their usage notice
 
 ## Run the web server
 
-Extract the [v0.25.0 ZIP](https://github.com/danweecc/SPE-Startup-Lab/releases/tag/v0.25.0) and open a terminal in its top-level folder. Use 64-bit Python 3.12 in a virtual environment.
+Extract the [v0.26.0 ZIP](https://github.com/danweecc/SPE-Startup-Lab/releases/tag/v0.26.0) and open a terminal in its top-level folder. Use 64-bit Python 3.12 in a virtual environment.
 
 ~~~sh
 python -m pip install -r requirements.txt
@@ -89,6 +89,14 @@ These browser captures show five simulated amplifier models. The 1.3K-FA has two
 | ![Green Taurus trim](docs/taurus-1k-panel.png) | ![Four-column 2K keypad](docs/2k-fa-panel.png) |
 
 ## In development
+
+## What changed in v0.26.0
+
+**Try the new AUTO search on 40 m.** Select ANT1 and the EFHW sweep at 7.025 or 7.140 MHz. In standby, release external PTT and RF, then press **TUNE**. The new search improved the simulated match at both frequencies across all 37 AUTO profiles. It took longer at 7.140 MHz. Firmware manager still offers v0.25.0 for comparison.
+
+**Explore 660 measured loads.** Open `hardware/efhw-search/index.html` from the extracted ZIP in a browser. The [study](hardware/efhw-search/README.md) compares stock with v0.25.0 across 11 bands and adds the v0.26.0 search on 40 m. Detector rounding affects the high-SWR results. These are simulator tests only.
+
+**Correction to the 7.025 MHz study.** The earlier test sampled before the relays settled. Stock CPU1 restored a 1.0196 match in the disputed run. See the [EEPROM trace](hardware/efhw-search/restore.csv) and [38 stock replays](hardware/efhw-search/held.csv).
 
 ## What changed in v0.25.0
 

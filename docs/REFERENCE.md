@@ -166,6 +166,12 @@ Run both PIC32 applications on a virtual board, watch SPI2 and LCD activity and 
 
 ## Change history
 
+### 0.26.0 - 40 m tuning and EFHW comparisons
+
+- Bundled the revised AUTO search for both LCD variants. The 40 m trim improved 65 of 81 paired trials and tied 16. Median network changes rose from 8 to 10.
+- Corrected the [stock endpoint measurement](../hardware/efhw-response/README.md) and checked the settled network against virtual EEPROM in 34 trials.
+- Added the [38-build study](../hardware/efhw-dynamic/README.md), [offline explorer and 660-load comparison](../hardware/efhw-search/README.md), five simulated radio responses and an adaptive probe experiment. The default probe stays at 5 W. Protection thresholds are unchanged.
+
 ### 0.25.0 - Detector dynamics and CPU1 metering
 
 - Added optional stock detector noise, ripple, envelope response and radio foldback. [34 EFHW searches](../hardware/efhw-response/README.md) compare the effects at 7.025 MHz.

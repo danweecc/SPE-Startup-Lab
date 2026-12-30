@@ -21,8 +21,8 @@ def batch(task):
         graphical=True
     elif graphical:
         from build import image_dirs
-        from web_builds import PREVIOUS, folder as approved
-        image_dirs.set({k:approved(PREVIOUS) for k in ("1","2")})
+        from web_builds import LEGACY, folder as approved
+        image_dirs.set({k:approved(LEGACY) for k in ("1","2")})
     name = path.name
     sweep = Sweep(SWEEP)
     prefix = "stock-web" if engine=="stock" and web_bridge else engine

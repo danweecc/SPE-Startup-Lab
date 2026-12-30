@@ -25,6 +25,7 @@ jobs:
       - run: python fast_blocks.py
       - run: python c-lab/check_qualification.py
       - run: python tests/qualify_fidelity.py
+      - run: python tests/test_efhw_evidence.py
       - working-directory: c-lab
         env:
           PYTHONPATH: ../simulator:../experiments:.

@@ -1,6 +1,6 @@
 """Offline web fixture regression for the calibrated and earlier AUTO bundles."""
 from web_bundle import Lab, BUNDLED
-from web_builds import PREVIOUS
+from web_builds import PREVIOUS, LEGACY
 
 
 def check(version, profile, expected):
@@ -12,7 +12,7 @@ def check(version, profile, expected):
     send("program",profile=profile)
     lab.running=False
     r=lab.r
-    assert r.probe.stock_bridge==(version==BUNDLED)
+    assert r.probe.stock_bridge==(version!=LEGACY)
     assert not r.probe.normalize_bridge
     lab.advance(800)
     send("sweep",example="EFHW",ant=1)
@@ -32,7 +32,8 @@ def check(version, profile, expected):
 
 
 if __name__=="__main__":
-    check(PREVIOUS,"08_06_26_A_V3.pk2",112)
+    check(LEGACY,"08_06_26_A_V3.pk2",112)
+    check(PREVIOUS,"08_06_26_A_V3.pk2",52)
     check(BUNDLED,"08_06_26_A_V3.pk2",52)
     check(BUNDLED,"17_05_11_A.pk1",39)
     check(BUNDLED,"29_04_25_A_T.pk4",52)
