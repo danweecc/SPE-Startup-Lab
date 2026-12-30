@@ -1,5 +1,7 @@
 # From input overdrive to PA bias withdrawal
 
+[Repeated overdrive, bias recovery, IC5 and timed peripheral tests](DRIVE-BURSTS.md)
+
 **The stock processor waits for a persistent fault. The 2011 2K-FA schematic also shows an analog path that can inhibit bias without waiting for CPU1.** Neither observation establishes the instant when RF at the output or at any relay becomes negligible. These are offline tests. Never interpret a timeout as a permissible duration of overdrive.
 
 [152 stock traces](response-study/drive.csv) · [Test source](../simulator/drive_delay.py) · [Related RA15 and recovery tests](PROTECTION-TIMING.md) · [Bias circuit](BIAS-READINESS.md)

@@ -32,6 +32,8 @@ class TimedIO:
         self.busy_until = self.contended_until = start
         self.nacks = self.collisions = 0
         self.blocked = False
+        self.write_ms = 0
+        self.dirty = False
         self.capture = EdgeCapture()
         self.reads = 0
         chip.bench_io = self
@@ -101,6 +103,10 @@ class TimedIO:
         # I2C2. NACK the entire transaction even if the busy interval
         # ends between the address byte and a later data byte.
         if k == 0x5208 and not read and value & 7:
+            if value & 4:
+                if self.dirty and not self.blocked:
+                    self.busy_until = max(self.busy_until, self.now + self.write_ms)
+                self.dirty = False
             self.blocked = False
         if k == 0x5250 and not read:
             collision = self.now < self.contended_until
@@ -112,6 +118,8 @@ class TimedIO:
                 self.nacks += 1
                 self.collisions += int(collision)
                 return True
+            if self.write_ms and len(c.bus[1]) >= 3 and c.bus[1][0] & 0xf1 == 0xa0:
+                self.dirty = True
         if k == 0x5260 and read and self.blocked:
             c.c.put(IO + k, 255)
             return True
@@ -167,3 +175,136 @@ class RecoveryBench:
                     self.flash[i].erase(addr)
                 else:
                     self.flash[i].write(addr, data)
+
+
+class Controller:
+    """PIC32MX register subset for disposable simulation, times in ms."""
+    def __init__(self, runtime, chip, side):
+        self.runtime, self.chip, self.side = runtime, chip, side
+        cfg = runtime.config[side]
+        self.forced = bool(cfg & (1 << 23))
+        self.on = self.forced
+        self.ps = (cfg >> 16) & 31
+        self.last = runtime.rig.time
+        self.key = self.control = 0
+        self.pending = None
+        self.flash = runtime.flash[side]
+        self.addr = PF + len(self.flash.pf) - PAGE
+        chip.u.mem_map(self.addr, PAGE, 1)
+        chip.u.mem_write(self.addr, bytes(self.flash.pf[-PAGE:]))
+        chip.controller = self
+
+    def access(self, k, read, value):
+        if k not in (0, 4, 8, 12, 0xf400, 0xf404, 0xf408, 0xf40c, 0xf410):
+            return False
+        c = self.chip.c
+        if read:
+            state = ((int(self.on) << 15) | self.ps << 2 if not k else
+                     self.control if k == 0xf400 else 0)
+            c.put(IO + k, state)
+            return True
+        value &= 0xffffffff
+        now = self.runtime.rig.time
+        if k == 0xf410:
+            self.key = 1 if value == 0xaa996655 else (
+                2 if value == 0x556699aa and self.key == 1 else 0)
+            return True
+        alias = k & 15
+        old = int(self.on) << 15 if k < 16 else self.control
+        new = {0: value, 4: old & ~value, 8: old | value, 12: old ^ value}[alias]
+        if k < 16:
+            enabled = self.forced or bool(new & 32768)
+            if enabled != self.on or new & 1:
+                self.last = now
+            if new & 1:
+                self.chip.watchdog += 1
+            self.on = enabled
+            return True
+        if self.pending:
+            return True
+        self.control = (new & 0x400f) | (old & 0x2000)
+        unlocked = self.key == 2
+        self.key = 0
+        if new & 0x8000:
+            op = new & 15
+            addr = c.get(IO + 0xf420)
+            if not unlocked or not new & 0x4000:
+                self.control |= 0x2000
+            elif op == 0:
+                self.control &= ~0x2000
+            elif ((op == 1 and self.addr <= addr <= self.addr + PAGE - 4 and addr % 4 == 0)
+                  or (op == 4 and addr == self.addr)):
+                word = c.get(IO + 0xf430).to_bytes(4, 'little')
+                self.pending = (now + (self.runtime.erase_ms if op == 4 else
+                                       self.runtime.word_ms), addr, None if op == 4 else word)
+                self.control |= 0x8000
+            else:
+                self.control |= 0x2000
+        return True
+
+    def advance(self, now):
+        if self.on and now - self.last >= 1 << self.ps:
+            self.runtime.reset(self.side)
+            return
+        if self.pending and now >= self.pending[0]:
+            _, addr, word = self.pending
+            self.pending = None
+            self.control &= ~0x8000
+            try:
+                if word is None:
+                    self.flash.erase(addr)
+                else:
+                    self.flash.write(addr, word)
+            except ValueError:
+                self.control |= 0x2000
+            self.chip.u.mem_write(self.addr, bytes(self.flash.pf[-PAGE:]))
+
+
+class Runtime:
+    """Optional Rig-wide timing. No physical devices or installed fuse assumptions."""
+    def __init__(self, rig, *, config=(0, 0), baud=9600, channel=1, depth=8,
+                 write_ms=5, word_ms=1, erase_ms=5):
+        if len(config) != 2 or any(not isinstance(x, int) or not 0 <= x <= 0xffffffff
+                                   or (x >> 16) & 31 > 20 for x in config):
+            raise ValueError("supply two DEVCFG1 samples with WDTPS <= 20")
+        if any(not isfinite(x) or x <= 0 for x in (write_ms, word_ms, erase_ms)):
+            raise ValueError("invalid operation duration")
+        if channel not in (0, 1) or any(c.bench_io or c.rx[channel] for c in (rig.m, rig.p)):
+            raise ValueError("requires idle UARTs")
+        for c in (rig.m, rig.p):
+            if any(lo < PF + 0x80000 and hi >= PF + 0x80000 - PAGE
+                   for lo, hi, _ in c.u.mem_regions()):
+                raise ValueError("scratch page already mapped")
+        self.rig, self.config = rig, tuple(config)
+        self.write_ms, self.word_ms, self.erase_ms = write_ms, word_ms, erase_ms
+        self.serial = channel, baud, depth
+        self.resets = [0, 0]
+        self.ports = [None, None]
+        self.flash = [Flash(image) for image in rig.images]
+        for i in (0, 1):
+            self.bind(i)
+
+    def bind(self, i):
+        chip = (self.rig.m, self.rig.p)[i]
+        old = self.ports[i]
+        port = TimedIO(chip, self.rig.time, *self.serial)
+        port.write_ms = self.write_ms
+        if old:
+            port.busy_until = old.busy_until
+            port.contended_until = old.contended_until
+        self.ports[i] = port
+        Controller(self, chip, i)
+
+    def reset(self, i):
+        self.rig.hold_reset(i, True)
+        self.rig.hold_reset(i, False)
+        self.resets[i] += 1
+        (self.rig.m, self.rig.p)[i].flag(0xf600, 16)
+
+    def advance(self):
+        for i, chip in enumerate((self.rig.m, self.rig.p)):
+            if self.rig.held_reset[i] or not self.rig.board.live:
+                chip.controller.last = self.rig.time
+                continue
+            self.ports[i].advance(self.rig.time)
+            chip.controller.advance(self.rig.time)

@@ -57,7 +57,7 @@ Use **State & EEPROM** to resume a local stock board. **Instruments** and **Comp
 
 ## How much of the hardware is simulated?
 
-The [fidelity report](hardware/fidelity/README.md) covers 38 stock package labels and 37 replacement profiles. It flags fixed peripheral replies, synthetic inputs, register readback and untested code paths. [How to reproduce the audit](hardware/FIDELITY.md) explains the tests and the differences between models. The [38-profile drive protection study](hardware/DRIVE-RESPONSE.md) traces the first RF1 inhibit write 81 to 1,032 ms after sustained RA14 assertion and explains the separate 2K-FA analog bias path. These observations describe the simulator only.
+The [fidelity report](hardware/fidelity/README.md) covers 38 stock package labels and 37 replacement profiles. It flags fixed peripheral replies, synthetic inputs, register readback and untested code paths. [How to reproduce the audit](hardware/FIDELITY.md) explains the tests and the differences between models. The [38-profile drive protection study](hardware/DRIVE-RESPONSE.md) traces the first RF1 inhibit write 81 to 1,032 ms after sustained RA14 assertion and explains the separate 2K-FA analog bias path. The [repeated pulse study](hardware/DRIVE-BURSTS.md) shows how recovery timers affect short overloads and describes optional UART, EEPROM and watchdog timing. These observations describe the simulator only.
 
 ## PC requirements and speed
 

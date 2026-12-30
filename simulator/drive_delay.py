@@ -23,7 +23,7 @@ def addresses(i,name):
     return int(ref['state'],16)+4,int(ref['fault_word'],16)
 
 
-def trial(task):
+def keyed(task):
     i,name,path=task
     timer,fault=addresses(i,name)
     r=configured((i,name,*load(path)),cat=True,tuner=True)
@@ -47,6 +47,13 @@ def trial(task):
         r.setptt(1)
         r.advance(r.time+450)
     assert not m.lines[5]&2 and not m.c.get(fault)&2 and m.pins(0)&16384, name
+    return r,timer,fault
+
+
+def trial(task):
+    i,name,_=task
+    r,timer,fault=keyed(task)
+    m=r.m
     cp=Checkpoint(r)
     def port_a(u,op,a,size,value,data):
         if pulse and not m.pins(0)&16384 and 'read' not in times:

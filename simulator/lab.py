@@ -94,6 +94,7 @@ def display_policy(buf):
 
 class Device(Chip):
     bench_io = None
+    controller = None
 
     def __init__(self, b, i):
         self.key = None
@@ -216,6 +217,8 @@ class Device(Chip):
 
     def io(self, u, op, a, size, value, data):
         k = a - IO
+        if self.controller and self.controller.access(k, op == UC_MEM_READ, value):
+            return
         if self.bench_io and self.bench_io.access(k, op == UC_MEM_READ, value):
             return
         if k == 0x7040 and op == UC_MEM_WRITE and getattr(self, "timed_lcd", None):
@@ -333,6 +336,16 @@ class SpiRestart:
 
 
 class Rig:
+    timing = None
+
+    def enable_timing(self, **options):
+        """Opt in while paused. Guest NVM uses a disposable scratch page."""
+        from timed_io import Runtime
+        if self.timing or self._parallel is not None or self.flash:
+            raise RuntimeError("requires idle scheduler and no existing flash fixture")
+        self.timing = Runtime(self, **options)
+        return self.timing
+
     def __init__(self, path, ee=None, delta=18000, *, package_name=None):
         self.package_name = package_name if isinstance(path, tuple) else Path(path).name
         a, b = path if isinstance(path, tuple) else package(path)
@@ -420,6 +433,8 @@ class Rig:
                 old.timed_lcd.reconnect(chip)
             chip.ee[:] = old.ee
             self.m = chip
+        if self.timing:
+            self.timing.bind(i)
         self.io.refresh()
         # Keep the previous CPU1 observation on a peer reset, but never
         # count it as evidence that the restarted peer has reported.
@@ -465,8 +480,11 @@ class Rig:
             self.note("USB blocked")
             return
         c = self.p if peer else self.m
-        c.rx[ch].extend(packet)
-        c.flag(0x81040 if ch else 0x81030, 512 if ch else 1 << 27)
+        if self.timing and c.bench_io.channel == ch:
+            c.bench_io.send(packet)
+        else:
+            c.rx[ch].extend(packet)
+            c.flag(0x81040 if ch else 0x81030, 512 if ch else 1 << 27)
         self.note(("peer" if peer else "main") + f" UART{ch+1} " + packet.hex())
 
     def command(self, k):
@@ -498,6 +516,8 @@ class Rig:
 
     def _slice(self):
         self._execute_slice()
+        if self.timing:
+            self.timing.advance()
         if getattr(self, "scope", None):
             self.scope.sample(self)
 
@@ -511,7 +531,7 @@ class Rig:
 
     def cores(self, parallel=False):
         """C timer, arbitration, ISR and foreground execution, offline only."""
-        if self.clocks or any(self.held_reset) or any(c.irq_budget is not None for c in (self.m,self.p)):
+        if self.timing or self.clocks or any(self.held_reset) or any(c.irq_budget is not None for c in (self.m,self.p)):
             from contextlib import nullcontext
             return nullcontext(self)
         from core_loop import cores
@@ -519,6 +539,8 @@ class Rig:
 
     def parallel(self):
         """Opt in for the lifetime of a with block on the owning thread."""
+        if self.timing:
+            raise RuntimeError("timed reset requires sequential dispatch")
         from parallel_pair import parallel
         return parallel(self)
 
