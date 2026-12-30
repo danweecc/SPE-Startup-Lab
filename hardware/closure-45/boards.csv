@@ -1,0 +1,46 @@
+id,build,model,filter,fan,code,tris1b,ic5con2,oc2con2,tx1,tx2,if1,if2
+0,09_11_21_B_V3.pk2,1.3K-FA,direct,dual,1,0x7c00,0x8286,0x800e,18,18,6,6
+1,15_04_26_A_V3.pk2,1.3K-FA,direct,dual,1,0x7c00,0x8286,0x800e,18,18,6,6
+2,24_01_24_A_V3.pk3,1.5K-FA,direct,dual,1,0x7c00,0x8286,0x800e,18,18,6,6
+3,13_05_21_A.pk3,1.5K-FA,direct,dual,2,0x7c00,0x8286,0x800e,18,18,6,6
+4,13_08_20_D.pk1,2K-FA,encoded,shared,2,0x7c00,0x0,0x0,18,18,6,6
+5,08_06_26_A.pk1,2K-FA,encoded,shared,2,0x7c00,0x0,0x0,18,18,6,6
+6,08_06_26_A_T.pk4,1.5K Taurus,direct,dual,1,0x7c00,0x8286,0x800e,18,18,6,6
+7,08_06_26_A_V3.pk2,1.3K-FA,direct,dual,1,0x7c00,0x8286,0x800e,18,18,6,6
+8,08_06_26_A_V3.pk3,1.5K-FA,direct,dual,1,0x7c00,0x8286,0x800e,18,18,6,6
+9,31_07_18_C_15s.pk2,1.3K-FA,direct,dual,2,0x7c00,0x8286,0x800e,18,18,6,6
+10,13_08_20_A.pk1,2K-FA,encoded,shared,2,0x7c00,0x0,0x0,18,18,6,6
+11,14_10_15_A_15s.pk2,1.3K-FA,direct,OC2,2,0x7c00,0x8286,0x800e,18,18,6,6
+12,30_09_20_D.pk2,1.3K-FA,direct,dual,2,0x7c00,0x8286,0x800e,18,18,6,6
+13,02_12_20_C.pk2,1.3K-FA,direct,dual,2,0x7c00,0x8286,0x800e,18,18,6,6
+14,09_03_21_A.pk2,1.3K-FA,direct,dual,2,0x7c00,0x8286,0x800e,18,18,6,6
+15,09_11_21_C_V3.pk2,1.3K-FA,direct,dual,1,0x7c00,0x8286,0x800e,18,18,6,6
+16,21_09_22_A_V3.pk2,1.3K-FA,direct,dual,1,0x7c00,0x8286,0x800e,18,18,6,6
+17,19_09_23_A_V3.pk2,1.3K-FA,direct,dual,1,0x7c00,0x8286,0x800e,18,18,6,6
+18,26_07_24_A_V3.pk2,1.3K-FA,direct,dual,1,0x7c00,0x8286,0x800e,18,18,6,6
+19,22_10_24_A_V3.pk2,1.3K-FA,direct,dual,1,0x7c00,0x8286,0x800e,18,18,6,6
+20,29_07_19_A.pk3,1.5K-FA,direct,dual,2,0x7c00,0x8286,0x800e,18,18,6,6
+21,01_07_21_A.pk3,1.5K-FA,direct,dual,2,0x7c00,0x8286,0x800e,18,18,6,6
+22,28_09_21_A_V3.pk3,1.5K-FA,direct,dual,1,0x7c00,0x8286,0x800e,18,18,6,6
+23,18_10_21_B_V3.pk3,1.5K-FA,direct,dual,1,0x7c00,0x8286,0x800e,18,18,6,6
+24,17_05_11_A.pk1,2K-FA,encoded,shared,2,0x7c00,0x0,0x0,1,1,0,0
+25,08_06_26_A_T.pk5,1K Taurus,direct,dual,1,0x7c00,0x8286,0x800e,18,18,6,6
+26,16_03_16_A_3s.pk1,2K-FA,encoded,shared,2,0x7c00,0x0,0x0,18,18,6,6
+27,11_10_17_C_3s.pk1,2K-FA,encoded,shared,2,0x7c00,0x0,0x0,18,18,6,6
+28,02_05_24_A_T.pk4,1.5K Taurus,direct,dual,1,0x7c00,0x8286,0x800e,18,18,6,6
+29,17_04_20_E.pk3,1.5K-FA,direct,dual,2,0x7c00,0x8286,0x800e,18,18,6,6
+30,09_04_21_B.pk3,1.5K-FA,direct,dual,2,0x7c00,0x8286,0x800e,18,18,6,6
+31,17_04_20_A.pk3,1.5K-FA,direct,dual,2,0x7c00,0x8286,0x800e,18,18,6,6
+32,30_09_20_D.pk3,1.5K-FA,direct,dual,2,0x7c00,0x8286,0x800e,18,18,6,6
+33,02_12_20_C.pk3,1.5K-FA,direct,dual,2,0x7c00,0x8286,0x800e,18,18,6,6
+34,28_03_25_A_T.pk4,1.5K Taurus,direct,dual,1,0x7c00,0x8286,0x800e,18,18,6,6
+35,29_04_25_A_T.pk4,1.5K Taurus,direct,dual,1,0x7c00,0x8286,0x800e,18,18,6,6
+36,29_07_25_A_V3.pk3,1.5K-FA,direct,dual,1,0x7c00,0x8286,0x800e,18,18,6,6
+37,13_02_19_B.pk3,1.5K-FA,direct,dual,2,0x7c00,0x8286,0x800e,18,18,6,6
+38,14_10_11_D.pk1,2K-FA,encoded,shared,2,0x7c00,0x0,0x0,1,1,0,0
+39,12_05_12_G.pk1,2K-FA,encoded,shared,2,0x7c00,0x0,0x0,1,1,0,0
+40,120512_I.pk1,2K-FA,encoded,shared,2,0x7c00,0x0,0x0,1,1,0,0
+41,120512_Jq.pk1,2K-FA,encoded,shared,2,0x7c00,0x0,0x0,1,1,0,0
+42,10_11_12_B.pk1,2K-FA,encoded,shared,2,0x7c00,0x0,0x0,1,1,0,0
+43,231112_H.pk1,2K-FA,encoded,shared,2,0x7c00,0x0,0x0,1,1,0,0
+44,19_03_13_R.pk1,2K-FA,encoded,shared,2,0x7c00,0x0,0x0,21,21,7,7

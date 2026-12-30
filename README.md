@@ -65,7 +65,7 @@ Use **State & EEPROM** to resume a local stock board. **Instruments** and **Comp
 
 Across **45 stock firmware labels**, each processor pair booted, answered the LCD request, changed band over CAT, entered and exited SET, and reached keyed operation. During a sustained simulated drive fault, RF1 was high on 29 of 45 at 500 ms and all 45 at 1,800 ms. The separate [AUTO comparison](hardware/auto-45/README.md) matched on **37 of 37** replacement profiles.
 
-The bars show how many register access combinations found in the stock code also appeared during the test runs. Each combination counts once per firmware label, processor, register offset, access width and direction.
+The bars show how many register access combinations found in the stock code appeared in the original Python reference workloads. Each combination counts once per firmware label, processor, register offset, access width and direction.
 
 | Hardware function | Observed in simulation | Seen / identified |
 |---|---|---:|
@@ -81,9 +81,11 @@ The bars show how many register access combinations found in the stock code also
 | Flash programming and software reset | `░░░░░░░░░░░░` 0.0% | 0 / 705 |
 | Overall | `██████████░░` 87.4% | 6,694 / 7,657 |
 
-**Coverage measures what the tests exercised.** Even a 100% row can include simplified responses or simulated inputs. The stock runs skipped flash programming and software reset. Separate [recovery tests](docs/APPLICATION-RECOVERY.md) exercise the simulator’s update model. Physical recovery and analog accuracy remain unverified.
+The [45-label follow-up](hardware/closure-45/README.md) reproduced **153** further combinations with both processors running, bringing paired coverage to **6,847 / 7,657 (89.4%)**. Isolated guest routines exercised the other 810, including scratch flash and software reset. The [instruction log](hardware/closure-45/resolved.csv) distinguishes the two methods.
 
-[Full fidelity report](hardware/fidelity/README.md) · [Unobserved register accesses](hardware/fidelity/unseen.csv) · [Audit method and limitations](hardware/FIDELITY.md)
+**Coverage measures what the tests exercised.** Even a 100% row can include simplified responses or simulated inputs. The paired workloads skipped flash programming and software reset. Separate [recovery tests](docs/APPLICATION-RECOVERY.md) exercise the simulator’s update model. Physical recovery and analog accuracy remain unverified.
+
+[Full fidelity report](hardware/fidelity/README.md) · [Original coverage gaps](hardware/fidelity/unseen.csv) · [Audit method and limitations](hardware/FIDELITY.md)
 
 The [38-profile drive protection study](hardware/DRIVE-RESPONSE.md) traces the first RF1 inhibit write 81 to 1,032 ms after sustained RA14 assertion and explains the separate 2K-FA analog bias path. The [repeated pulse study](hardware/DRIVE-BURSTS.md) shows how recovery timers affect short overloads and describes optional UART, EEPROM and watchdog timing. These observations describe the simulator only.
 

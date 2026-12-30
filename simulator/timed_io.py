@@ -187,6 +187,8 @@ class Controller:
         self.ps = (cfg >> 16) & 31
         self.last = runtime.rig.time
         self.key = self.control = 0
+        self.system_key = 0
+        self.reset_armed = self.reset_requested = False
         self.pending = None
         self.flash = runtime.flash[side]
         self.addr = PF + len(self.flash.pf) - PAGE
@@ -195,6 +197,24 @@ class Controller:
         chip.controller = self
 
     def access(self, k, read, value):
+        # Optional application software-reset model. Keep the ordinary
+        # fail-stop guard unless explicitly enabled on a disposable rig.
+        if getattr(self.runtime, 'software_reset', False):
+            if k == 0xf230 and not read:
+                self.system_key = 1 if value == 0xaa996655 else (
+                    2 if value == 0x556699aa and self.system_key == 1 else 0)
+                return True
+            if k in (0xf610, 0xf614, 0xf618, 0xf61c):
+                if read:
+                    self.chip.c.put(IO + k, int(self.reset_armed) if k == 0xf610 else 0)
+                    if k == 0xf610 and self.reset_armed:
+                        self.reset_requested = True
+                        # Rebind at the next scheduler boundary, outside Unicorn.
+                elif self.system_key == 2:
+                    old = int(self.reset_armed)
+                    self.reset_armed = bool({0: value, 4: old & ~value,
+                                             8: old | value, 12: old ^ value}[k & 15] & 1)
+                return True
         if k not in (0, 4, 8, 12, 0xf400, 0xf404, 0xf408, 0xf40c, 0xf410):
             return False
         c = self.chip.c
@@ -243,6 +263,9 @@ class Controller:
         return True
 
     def advance(self, now):
+        if self.reset_requested:
+            self.runtime.reset(self.side, cause=0x40)
+            return
         if self.on and now - self.last >= 1 << self.ps:
             self.runtime.reset(self.side)
             return
@@ -263,7 +286,7 @@ class Controller:
 class Runtime:
     """Optional Rig-wide timing. No physical devices or installed fuse assumptions."""
     def __init__(self, rig, *, config=(0, 0), baud=9600, channel=1, depth=8,
-                 write_ms=5, word_ms=1, erase_ms=5):
+                 write_ms=5, word_ms=1, erase_ms=5, software_reset=False):
         if len(config) != 2 or any(not isinstance(x, int) or not 0 <= x <= 0xffffffff
                                    or (x >> 16) & 31 > 20 for x in config):
             raise ValueError("supply two DEVCFG1 samples with WDTPS <= 20")
@@ -275,6 +298,7 @@ class Runtime:
             if any(lo < PF + 0x80000 and hi >= PF + 0x80000 - PAGE
                    for lo, hi, _ in c.u.mem_regions()):
                 raise ValueError("scratch page already mapped")
+        self.software_reset = software_reset
         self.rig, self.config = rig, tuple(config)
         self.write_ms, self.word_ms, self.erase_ms = write_ms, word_ms, erase_ms
         self.serial = channel, baud, depth
@@ -295,11 +319,11 @@ class Runtime:
         self.ports[i] = port
         Controller(self, chip, i)
 
-    def reset(self, i):
+    def reset(self, i, cause=16):
         self.rig.hold_reset(i, True)
         self.rig.hold_reset(i, False)
         self.resets[i] += 1
-        (self.rig.m, self.rig.p)[i].flag(0xf600, 16)
+        (self.rig.m, self.rig.p)[i].flag(0xf600, cause)
 
     def advance(self):
         for i, chip in enumerate((self.rig.m, self.rig.p)):

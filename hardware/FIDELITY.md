@@ -8,6 +8,8 @@
 
 Use this audit to answer two questions. Did the firmware reach the state under test? What did the simulator supply when the firmware accessed a peripheral? The counts cannot be converted into a percentage of hardware accuracy.
 
+[Follow-up on all 963 missing accesses](closure-45/README.md) · [Instruction evidence](closure-45/resolved.csv) · [AUTO fault matrix](closure-45/active.csv)
+
 ## What worked
 
 Both processors ran for all 45 stock package labels, including the February 2019 standard 1.5K-FA. Three labels duplicate other images. Each run returned a 371-byte LCD response to command 0x80, changed the displayed band from 40 m to 20 m after a CI-V message, opened SET, returned to standby with DISPLAY and showed PA OUT after OPERATE. Both UART receive registers on both chips were read in the supplementary run. This checks reception and application state under the selected fixtures. It does not qualify physical USB, bit timing or every CAT protocol.

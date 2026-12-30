@@ -81,6 +81,28 @@ class TestBursts(unittest.TestCase):
                 flash=[Flash(b'boot')])
         return Controller(rt, chip, 0), memory, resets
 
+    def test_opt_in_reset(self):
+        ctl, memory, resets = self.fixture(0)
+        self.assertFalse(ctl.access(0xf618, False, 1))
+        ctl.runtime.software_reset = True
+        ctl.runtime.reset = lambda side, cause: resets.append((side, cause))
+        for keys in ((), (0x556699aa,), (0xaa996655, 0, 0x556699aa)):
+            for key in keys:
+                ctl.access(0xf230, False, key)
+            ctl.access(0xf618, False, 1)
+            ctl.access(0xf610, True, 0)
+            self.assertFalse(ctl.reset_requested)
+        for key in (0, 0xaa996655, 0x556699aa):
+            ctl.access(0xf230, False, key)
+        ctl.access(0xf618, False, 1)
+        ctl.advance(0)
+        self.assertFalse(resets)
+        ctl.access(0xf610, True, 0)
+        self.assertEqual(memory[IO+0xf610], 1)
+        self.assertFalse(resets)
+        ctl.advance(1)
+        self.assertEqual(resets, [(0, 0x40)])
+
     def test_fused_watchdog(self):
         ctl, memory, resets = self.fixture((1 << 23) | (3 << 16))
         ctl.access(4, False, 0x8000)

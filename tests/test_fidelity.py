@@ -3,6 +3,8 @@ import csv
 import io
 import json
 import math
+import os
+from pathlib import Path
 import struct
 import unittest
 from collections import Counter
@@ -16,6 +18,64 @@ from pa_supply import profiles, current_code, sample10, Settings, Supply
 
 
 class Coverage(unittest.TestCase):
+    def test_supplemental_accesses(self):
+        folder = Path(os.environ.get('SPE_AUDIT_RESULTS', ROOT/'hardware/closure-45'))
+        keys = 'id cpu offset size op'.split()
+        def key(r):
+            return tuple(r[k] for k in keys)
+        baseline = {key(r): r for r in read(ROOT/'hardware/fidelity/unseen.csv')}
+        rows = read(folder/'resolved.csv')
+        self.assertEqual(len(rows), 963)
+        self.assertEqual({key(r) for r in rows}, set(baseline))
+        self.assertEqual(Counter(r['mode'] for r in rows), {'paired':153, 'isolated':810})
+        for r in rows:
+            src = baseline[key(r)]
+            self.assertEqual(r['register'], src['register'])
+            self.assertIn(r['pc'], src['sites'].split())
+            self.assertGreater(int(r['hits']), 0)
+            paired = r['phase'] in ('edges', 'counter', 'cat')
+            self.assertEqual(paired, r['mode']=='paired')
+        boards = read(folder/'boards.csv')
+        self.assertEqual([r['build'] for r in boards], [r['name'] for r in stock_catalog()])
+        self.assertEqual(sum(int(r['if1'])>0 and int(r['if2'])>0 for r in boards), 38)
+        for r in boards:
+            self.assertEqual(r['ic5con2']=='0x0', r['model']=='2K-FA')
+            self.assertEqual(r['oc2con2']=='0x0', r['model']=='2K-FA')
+
+    def test_failure_matrix(self):
+        folder = Path(os.environ.get('SPE_AUDIT_RESULTS', ROOT/'hardware/closure-45'))
+        cases = 'hang1 hang2 reset1 reset2 rail1 rail2 spi both'.split()
+        rows = read(folder/'active.csv')
+        self.assertEqual(len(rows), 296)
+        self.assertEqual({(int(r['id']),r['case']) for r in rows},
+                         {(i,c) for i in range(37) for c in cases})
+        for r in rows:
+            self.assertEqual((r['bias_off'],r['inhibit_mask'],r['ee_equal']), ('1','3','1'))
+            self.assertEqual(r['contacts']=='0', r['case']=='both')
+        drive = read(folder/'drive.csv')
+        self.assertEqual(len(drive), 148)
+        self.assertEqual({(int(r['id']),r['fault'],r['responsive']) for r in drive},
+                         {(i,c,v) for i in range(37) for c in ('reset1','reset2') for v in '01'})
+        for r in drive:
+            self.assertEqual((r['ee_equal'],r['held_exposures'],r['fast_exposures']), ('1','0','0'))
+            if r['fault'] == 'reset1':
+                self.assertEqual((float(r['edge_ms']),float(r['drive_at_edge_W'])), (3,10))
+            else:
+                self.assertEqual(int(r['edges']), 0)
+        rollback = (folder/'recovery.csv' if 'SPE_AUDIT_RESULTS' in os.environ
+                    else ROOT/'hardware/auto-45/rollback.csv')
+        self.assertEqual([(int(r['profile']), r['cut_recoveries'], r['snapshot_match'])
+                          for r in read(rollback)], [(i,'2','1') for i in range(37)])
+        for name in ('descriptor','cold','fault','torn'):
+            rows = read(folder/(name+'.csv'))
+            self.assertEqual([int(r.get('id',r.get('profile'))) for r in rows], list(range(37)))
+            for r in rows:
+                if name == 'descriptor':
+                    self.assertEqual(r['restart_state'], '10')
+                    self.assertTrue(int(r['missing_cpu1_fault']) and int(r['missing_cpu2_fault']))
+                if name == 'torn':
+                    self.assertEqual((r['changed_bytes'],r['recovered']), ('3','2'))
+
     def test_early_2k(self):
         folder = ROOT / 'hardware/early-2k'
         layouts = json.loads((ROOT / 'evidence/rf-layouts.json').read_text())

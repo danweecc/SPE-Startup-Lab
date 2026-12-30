@@ -14,7 +14,11 @@ def main():
     parser.add_argument('--library',type=Path,help='Optional additional local stock packages')
     parser.add_argument('--workers',type=int,default=2)
     parser.add_argument('--built',action='store_true',help='Reuse already compiled local C guests')
+    parser.add_argument('--supplemental', action='store_true',
+                        help='Run only the 45-label access follow-up and 37-profile failure matrix')
     args = parser.parse_args()
+    if args.supplemental and not (args.work and args.library and args.built):
+        parser.error('--supplemental needs --work, --library and --built (local AUTO guests)')
     if not __debug__ or args.workers<1:
         parser.error('Use assertions and at least one worker')
     env = dict(os.environ)
@@ -29,6 +33,23 @@ def main():
         return
     work = args.work.resolve()
     work.mkdir(parents=True,exist_ok=False)
+    if args.supplemental:
+        options = ['--library', args.library.resolve(), '--workers', str(args.workers)]
+        run('simulator/fidelity_live.py', work/'live.csv', *options)
+        run('simulator/fidelity_cat.py', work, *options)
+        run('simulator/fidelity_routines.py', work/'probe.csv', *options)
+        run('simulator/fidelity_join.py', work)
+        for script, name in [('auto_cold','cold'), ('descriptor_probe','descriptor'),
+                             ('autonomous_faults','fault'), ('active_faults','active'),
+                             ('async_reset','drive'),
+                             ('native_storage','recovery'), ('torn_target','torn')]:
+            run(script+'.py', work/(name+'.csv'), *(['--audit'] if name=='recovery' else []),
+                cwd=ROOT/'c-lab')
+        env['SPE_AUDIT_RESULTS'] = str(work)
+        run('tests/test_fidelity.py', 'Coverage.test_supplemental_accesses',
+            'Coverage.test_failure_matrix')
+        print(work/'resolved.csv')
+        return
     stock = work/'stock'
     auto = work/'auto'
     library = ['--library',args.library.resolve()] if args.library else []
