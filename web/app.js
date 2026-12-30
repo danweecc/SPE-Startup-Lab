@@ -45,7 +45,50 @@ panelStyle.onchange=()=>{
   $("case").dataset.finish=panelStyle.value;
   lcd(last);
 };
+// A normal web click must not synthesize a long OFF contact.
+let offHold=null;
+function cancelOff(hint=false){
+  if(!offHold)return;
+  clearTimeout(offHold.timer);
+  offHold.button.classList.remove("holdingOff");
+  offHold=null;
+  if(hint)notice("Hold OFF for one second, or select Long press and click OFF.");
+}
+window.addEventListener("blur",()=>cancelOff());
+document.addEventListener("visibilitychange",()=>{if(document.hidden)cancelOff()});
+function wireOff(button){
+  button.title="Hold for one second to power down";
+  button.setAttribute("aria-label","OFF - hold for one second");
+  const begin=()=>{
+    if(offHold||button.disabled||$("hold").checked||!last?.live)return;
+    const board=last.audio.board;
+    button.classList.add("holdingOff");
+    offHold={board,button,timer:setTimeout(()=>{
+      cancelOff();
+      if(button.isConnected&&last?.live&&last.audio.board===board){
+        notice("OFF sent to the virtual front panel.");
+        command("key",{key:10,hold:1150});
+      }
+    },1000)};
+  };
+  button.onpointerdown=e=>{if(e.isPrimary&&e.button===0)begin()};
+  button.onpointerup=e=>{if(e.isPrimary)cancelOff(true)};
+  button.onpointerleave=button.onpointercancel=e=>{if(e.isPrimary)cancelOff()};
+  button.oncontextmenu=e=>e.preventDefault();
+  button.onblur=()=>cancelOff();
+  button.onkeydown=e=>{
+    if(e.key==="Escape")cancelOff();
+    if(e.key!=="Enter"&&e.key!==" ")return;
+    if(e.repeat){e.preventDefault();return}
+    if(!$("hold").checked){e.preventDefault();begin()}
+  };
+  button.onkeyup=e=>{if(e.key==="Enter"||e.key===" ")cancelOff(true)};
+  button.onclick=()=>{
+    if($("hold").checked)command("key",{key:10,hold:3500});
+  };
+}
 function face(id){
+  cancelOff();
   $("panelChoice").hidden=id!==2;
   $("case").dataset.finish=panelStyle.value;
   $("case").dataset.family=id;
@@ -69,6 +112,7 @@ function face(id){
           if(last && !last.live)render(await request({op:"restart"}));
         });
       };
+      if(k===10)wireOff(btn);
       grid.append(btn);
     }
     for(const [mask,name] of lights){
@@ -329,6 +373,7 @@ const fanPanel=(()=>{
   };
 })();
 function render(s){
+  if(offHold&&(!s?.live||s.audio.board!==offHold.board))cancelOff();
   fanPanel(s);
   $("feedback").textContent=s?.inputW!=null&&s.live?
     "Input "+s.inputW.toFixed(2)+" W · ALC "+s.alcV.toFixed(2)+" V"+(s.bench?.peer?.[2]===1023?" · Current ADC at full scale":s.clipped||s.adc?.includes(1023)?" · RF ADC at full scale":""):"Exciter off";
@@ -377,7 +422,8 @@ function render(s){
     const mask=+el.dataset.mask;
     el.classList.toggle("lit",!!live&&(!mask||!(s.led&mask)));
   }
-  for(const id of ["play","step","s1p","efhw"])$(id).disabled=!live;
+  for(const id of ["play","step"])$(id).disabled=!live;
+  for(const id of ["s1p","efhw"])$(id).disabled=!s;
   $("restart").disabled=$("unload").disabled=!s;
   $("play").textContent=s?.running?"Pause":"Resume";
   const values={
@@ -528,7 +574,7 @@ function assignSweep(f){
     render(await request({op:"sweep",ant:+ant,...(f?{data:await f.text()}:{example:"EFHW"})}));
     loads.set(ant,{...loads.get(ant),name:f?.name||"EFHW 1-60 MHz",sweep:true});
     if($("ant").value===ant)antenna();
-    notice("Sweep loaded for ANT "+ant+". Choose Transmit to activate.");
+    notice("Sweep loaded for ANT "+ant+(last?.live?". Choose Transmit to activate.":". Press ON when ready."));
   });
 };
 function releaseSignals(){return command("release")}

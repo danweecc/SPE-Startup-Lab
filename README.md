@@ -17,7 +17,7 @@ For example, the [2019 1.5K-FA comparison](docs/PK3-2019.md) uses the same virtu
 
 ## Try the simulator
 
-**[Open the browser simulator](docs/WEB-LAB.md)** with [Start-Web.cmd](Start-Web.cmd) or `python web_lab.py` after installing the [requirements](requirements.txt). Select **Experimental AUTO · v0.22.2** or one of the [37 bundled stock firmware packages](firmware/) in **Firmware**, then press **ON**. Use **Open file…** for [13_02_19_B.pk3](docs/PK3-2019.md). That brings support to 38 stock packages. AUTO covers 37 profiles. The board starts powered off. Auto-match follows the package. Uncheck Auto-match beside Amplifier to choose a model independently. Smooth LCD is the default. **Startup Lab does not guarantee real-time execution.** Check the [speed indicator](docs/WEB-LAB.md#simulation-speed) beside the simulation clock. Use **Transmit** and **Release** to switch the selected RF drive and PTT signals together.
+**[Open the browser simulator](docs/WEB-LAB.md)** with [Start-Web.cmd](Start-Web.cmd) or `python web_lab.py` after installing the [requirements](requirements.txt). Select **Experimental AUTO · v0.22.2** or one of the [37 bundled stock firmware packages](firmware/) in **Firmware**, then press **ON**. Use **Open file…** for [13_02_19_B.pk3](docs/PK3-2019.md). That brings support to 38 stock packages. AUTO covers 37 profiles. The board starts powered off. Hold **OFF** for one second to request shutdown, or select **Long press** and click **OFF**. Auto-match follows the package. Uncheck Auto-match beside Amplifier to choose a model independently. Smooth LCD is the default. **Startup Lab does not guarantee real-time execution.** Check the [speed indicator](docs/WEB-LAB.md#simulation-speed) beside the simulation clock. Use **Transmit** and **Release** to switch the selected RF drive and PTT signals together.
 
 [![Experimental AUTO running in operate with Smooth LCD on a simulated silver 1.3K-FA](docs/images/bench-auto.png)](docs/WEB-LAB.md)
 
@@ -186,7 +186,7 @@ The [catalogue](evidence/firmware-index-37.csv) has 37 profiles and 34 distinct 
 
 ### Try a measured antenna and recorded panel audio
 
-Power on the virtual amplifier and select ANT1 in the signal generator. Under **Antenna sweep**, select **EFHW example**, set 7.140 MHz and choose **Transmit**. Change frequency between transmissions to exercise the same antenna across bands. Clear the sweep checkbox to use a fixed impedance again. **Load .s1p** still accepts your own file.
+Load firmware and select ANT1 in the signal generator. Under **Antenna sweep**, select **EFHW example**, set 7.140 MHz, press **ON** if powered down and choose **Transmit**. Change frequency between transmissions to exercise the same antenna across bands. Clear the sweep checkbox to use a fixed impedance again. **Load .s1p** still accepts your own file.
 
 The [NanoVNA-F Studio EFHW sweep](web/sweeps/EFHW.s1p) contains 5,001 complex 50 ohm S11 samples from 1 to 60 MHz, spaced 11.8 kHz apart. Startup Lab interpolates complex reflection coefficients before calculating impedance. The file describes one installation at its measurement reference plane. Narrow features between samples may be missed.
 
@@ -196,6 +196,8 @@ The [NanoVNA-F Studio EFHW sweep](web/sweeps/EFHW.s1p) contains 5,001 complex 50
 | 14.050 | 56.65 + j5.88 | 1.18 | 1.17 | 1.02 |
 | 14.200 | 76.89 + j3.35 | 1.54 | 1.54 | 1.04 |
 | 50.100 | 37.93 + j44.05 | 2.73 | 1.79 | 1.79 |
+
+[Compare stock and experimental tuning across 38 stock builds](c-lab/EFHW.md). The dual-processor tests use the same EFHW file at 12 selected frequencies. The study separates completed searches, protection stops and unsupported frequencies.
 
 The final two columns are isolated stock 1.3K-FA tuner simulations using `08_06_26_A_V3.pk2` and [tuner.trial](simulator/tuner.py) with band indices 2, 4, 4 and 9, initial L=10 and C=100, and both values of `flip`. They illustrate sensitivity to the assumed capacitor wiring. Full startup, stored tuning memories and physical losses can give different results.
 

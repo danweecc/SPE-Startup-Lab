@@ -36,8 +36,8 @@ def stock(saved,band,f,z):
 def points(path):
     return list(samples(Sweep(path)))
 
-def replacement(i,f,z,stuck=(),noisy=False,*,ppm=0,seed=None,replay=False):
-    r=Pair(i,journal=True)
+def replacement(i,f,z,stuck=(),noisy=False,*,ppm=0,seed=None,replay=False,graphics=False):
+    r=Pair(i,journal=True,graphics=graphics)
     r.frequency_khz=f
     q=Probe(i,z,noisy)
     if ppm:
@@ -81,7 +81,7 @@ def replacement(i,f,z,stuck=(),noisy=False,*,ppm=0,seed=None,replay=False):
     final=round(swr(q.model(f,z,l,c if h is not None else 0,h or 0)),4)
     if isinstance(replay,list) and result=='saved':
         saved=bytes(r.m.ee)
-        again=Pair(i,journal=True,restart=saved)
+        again=Pair(i,journal=True,restart=saved,graphics=graphics)
         again.frequency_khz=f
         plant=Probe(i,z,noisy)
         again.advance(400,stimulus=plant)

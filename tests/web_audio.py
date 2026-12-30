@@ -34,6 +34,33 @@ if __name__=="__main__":
             page.goto(url)
             assert not page.is_checked("#fanAudio")
             page.check("#fanAudio")
+            for width in (1440,920,768,430,390,320):
+                page.set_viewport_size(dict(width=width,height=900))
+                page.evaluate("""()=>{
+                    const box=document.getElementById("source");
+                    const feedback=document.getElementById("feedback");
+                    const generator=document.getElementById("generator");
+                    const pos=()=>["rf","ptt","sequence"].map(id=>{
+                        const r=document.getElementById(id).getBoundingClientRect();
+                        const g=generator.getBoundingClientRect();
+                        return [r.x-g.x,r.y-g.y];
+                    });
+                    for(const hidden of [true,false]){
+                        document.getElementById("sequenceRow").hidden=hidden;
+                        let initial;
+                        for(const label of ["RF OFF","RF ON \u00b7 PTT 1","WAITING FOR TX",
+                                            "OVERDRIVE SEEN \u00b7 RF OFF \u00b7 PTT 2","RF OFF"]){
+                            box.textContent=label;
+                            feedback.textContent=label==="RF OFF"?"Exciter off":"Input 15.0 W / ALC 1.25 V / ADC clipped";
+                            const now=JSON.stringify(pos());
+                            initial??=now;
+                            if(initial!==now||box.scrollWidth>box.clientWidth||
+                               generator.scrollWidth>generator.clientWidth)
+                                throw Error(innerWidth+"px "+label+" "+initial+" -> "+now);
+                        }
+                    }
+                }""")
+            page.set_viewport_size(dict(width=1440,height=1024))
             page.click("#sound")
             page.click("#sound")
             assert page.get_attribute("#clicks","aria-pressed")=="true"
@@ -44,13 +71,19 @@ if __name__=="__main__":
             page.click("#clicks")
             page.set_input_files("#file",sys.argv[1])
             page.wait_for_selector('[data-key="0"]:enabled')
+            assert page.is_enabled("#efhw") and page.is_enabled("#s1p")
+            assert page.is_disabled("#transmit")
+            page.set_input_files("#sample",root/"web/sweeps/EFHW.s1p")
+            page.evaluate("()=>chain")
+            assert page.inner_text("#sweepName")=="EFHW.s1p",page.inner_text("#notice")
+            page.click("#efhw")
+            page.evaluate("()=>chain")
+            assert not page.evaluate("last.live")
             page.click('[data-key="0"]')
             page.wait_for_selector("#play:enabled")
             def step(n):
                 page.evaluate("async n=>{for(let i=0;i<n&&last.live;i++)await command('advance',{ms:250})}",n)
             step(40)
-            page.click("#efhw")
-            page.evaluate("()=>chain")
             assert page.is_checked("#useSweep") and "EFHW" in page.inner_text("#sweepName")
             page.evaluate("""async()=>{
                 await command('signal',{ant:1,sweep:true,khz:7140,watts:5,port:1,
@@ -71,9 +104,20 @@ if __name__=="__main__":
                     page.evaluate("()=>chain")
                     step(40)
                 page.evaluate("played.length=0")
-                page.click('[data-key="10"]')
+                off=page.locator('[data-key="10"]')
+                off.click()
+                step(14)
+                assert page.evaluate("last.live"),"short OFF tap caused shutdown"
+                if mute:
+                    off.focus()
+                    page.keyboard.down("Space")
+                    page.wait_for_timeout(1150)
+                    page.keyboard.up("Space")
+                else:
+                    off.click(delay=1150)
                 step(20)
                 assert not page.evaluate("last.live"),page.evaluate("[last.lines,last.ms,last.audio.board]")
+                assert page.is_enabled("#efhw") and page.is_enabled("#s1p")
                 assert page.evaluate("clickSounds===0")
                 tones=page.evaluate("played")
                 print(mute,len(tones))
