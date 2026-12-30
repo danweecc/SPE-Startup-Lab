@@ -292,8 +292,6 @@ class Plant:
         )
         r.board.inject(self)
         if front and not r.board.pa_model and not r.board.supply:
-            from pa_supply import profiles
+            from pa_supply import profiles, current_code, sample10
             info=profiles()[m.spec["sha"]]
-            raw=r.board.amps*10/info["gain"]
-            code=512+round(raw/.8695) if info["taurus"] else round(raw/.8064)
-            p.adc[2]=min(1023,max(0,code))
+            p.adc[2]=sample10(current_code(info,r.board.amps))

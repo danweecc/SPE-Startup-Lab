@@ -2,9 +2,9 @@
 from math import exp, sqrt
 from radio_alc import RadioALC
 
-# Illustrative saturation knees, indexed by the board's SPI 23 power field.
-LEVELS = {1:(800,1100,2000), 2:(500,900,1300), 3:(500,1000,1500),
-          4:(500,1000,1500), 5:(500,1000)}
+from board_profiles import FAMILIES
+
+LEVELS = {family: board.levels for family,board in FAMILIES.items()}
 
 class Load:
     def __init__(self,r,x):
@@ -17,7 +17,7 @@ class Load:
 class FrontEnd:
     def __init__(self, family):
         self.levels=LEVELS[family]
-        self.reference_v={2:50.3,5:38.0}.get(family,48.0)
+        self.reference_v=FAMILIES[family].reference_v
 
         self.ramp_w=0.
         self.radio=RadioALC("Open cable")

@@ -6,6 +6,7 @@ from functools import lru_cache
 import rsp
 from supply_logic import signals
 from wiring import selector_2011
+from board_profiles import FAMILIES
 
 @lru_cache(maxsize=1)
 def profiles():
@@ -39,6 +40,16 @@ def profiles():
                 row["files"]+=(base+".pk3",)
     return out
 
+def current_code(info, amps, scale=1.0):
+    """Unclipped count. The two Taurus families share a midpoint sensor."""
+    board = FAMILIES[int(info["files"][0][-1])]
+    return board.current_zero + round(amps * 10 * scale / info["gain"] / board.current_step)
+
+
+def sample10(code):
+    return max(0, min(1023, code))
+
+
 @dataclass(frozen=True)
 class Settings:
     volts: tuple
@@ -54,6 +65,7 @@ class Settings:
     reference_2011: bool=False
     module: str=""
     continuous_limit: bool=False
+    sensor_ms: float=0.0  # Optional first-order response, not a measured constant.
     def __post_init__(self):
         if self.module and self.module not in rsp.MODULES:raise ValueError("Unknown PA module")
         if self.continuous_limit and self.module!="RSP-3000-48":raise ValueError("Continuous mode needs RSP-3000-48")
@@ -62,7 +74,7 @@ class Settings:
         if self.codes and (len(self.codes)!=3 or not 0<=self.codes[0]<self.codes[1]<self.codes[2]<=255 or
                            any(int(k)!=k for k in self.codes)):
             raise ValueError('P1 knots must be three increasing bytes')
-        for key,lo,hi in [('rise',0,10000),('fall',0,10000),('resistance',0,10),('bias',0,100),
+        for key,lo,hi in [('sensor_ms',0,10000),('rise',0,10000),('fall',0,10000),('resistance',0,10),('bias',0,100),
                           ('load',0,100),('sensor',.01,10),('voltage_sensor',.01,10)]:
             if not lo<=getattr(self,key)<=hi:raise ValueError(f'{key} must be within {lo} to {hi}')
 
@@ -77,6 +89,7 @@ class Supply:
         rsp.reset(self)
         self.bias_block='Waiting'
         self.saved=board.r.p.adc[1:3]
+        self.measured_a=self.measured_v=0.
         self.rail=self.target=self.current=self.out=0.
         self.command='Waiting'
         self.saturated=False
@@ -168,11 +181,25 @@ class Supply:
 
     def inject(self,b):
         # Use nominal calibration, never auto-cancel a changed virtual EEPROM trim.
-        raw=self.current*10*self.cfg.sensor/self.info['gain']
-        i=512+round(raw/.8695) if self.info['taurus'] else round(raw/.8064)
-        v=round(b.vout*10*self.cfg.voltage_sensor/.782)
-        self.saturated=max(v,i)>1023
-        b.r.p.adc[1:3]=[min(1023,v),min(1023,i)]
+        a,v = self.current,b.vout
+        if self.cfg.sensor_ms:
+            # Integrate once per simulated time step, even on repeated ADC reads.
+            now = b.r.time
+            last = getattr(self, "_sample_ms", now - b.r.delta/36000)
+            dt = now - last
+            if dt < 0:
+                self.measured_a = self.measured_v = 0.
+                dt = b.r.delta/36000
+            self._sample_ms = now
+            alpha = -math.expm1(-dt/self.cfg.sensor_ms)
+            self.measured_a += (a-self.measured_a)*alpha
+            self.measured_v += (v-self.measured_v)*alpha
+            a,v = self.measured_a,self.measured_v
+        i = current_code(self.info,a,self.cfg.sensor)
+        v = round(v*10*self.cfg.voltage_sensor/.782)
+        self.saturated = min(i,v)<0 or max(i,v)>1023
+        b.r.p.adc[1:3]=[sample10(v),sample10(i)]
+
 
 def configure(board,settings=None):
     old=board.pa_model

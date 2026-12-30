@@ -12,6 +12,8 @@
 
 Use these results to compare firmware revisions, reproduce state transitions and test fault handling under identical simulated conditions. Treat displayed levels and thresholds as indicative. Do not use them for equipment calibration, component ratings or safe operating limits. A passing simulation does not qualify replacement firmware for installation.
 
+[Simulator fidelity audit](FIDELITY.md) compares stock peripheral access, host assistance and replacement firmware dependencies. See [the generated report](fidelity/README.md) for per-profile results and unobserved registers.
+
 ## Hardware investigations
 
 **[Manual ATU SAVE persisted stale L/C values on 13 builds](STALE-SAVE.md).** Correctly seeding the 1K Taurus record adds one case to the earlier 12. Cold boots confirmed the overwrite. The matched automatic search produced the same result in both timing cases.

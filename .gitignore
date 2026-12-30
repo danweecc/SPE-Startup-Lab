@@ -3,6 +3,8 @@ __pycache__/
 *.pk[1-9]
 *.PK[1-9]
 *.zip
+!hardware/fidelity/events.zip
+!hardware/fidelity/inputs.zip
 *.bin
 !spe-font.bin
 *.eep

@@ -24,6 +24,7 @@ jobs:
       - run: python -m pip install -r requirements.txt -r c-lab/requirements.txt
       - run: python fast_blocks.py
       - run: python c-lab/check_qualification.py
+      - run: python tests/qualify_fidelity.py
       - working-directory: c-lab
         env:
           PYTHONPATH: ../simulator:../experiments:.

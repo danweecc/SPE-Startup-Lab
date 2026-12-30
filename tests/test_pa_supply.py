@@ -13,7 +13,9 @@ def fixture(info,sha):
 
 class Test(unittest.TestCase):
     def test_feedback(self):
-        self.assertEqual(sum(len(p['files']) for p in profiles().values()),37)
+        from flash import stock_catalog
+        self.assertCountEqual([n for p in profiles().values() for n in p['files']],
+                              [r['name'] for r in stock_catalog()])
         for sha,p in profiles().items():
             r=fixture(p,sha)
             b=r.board

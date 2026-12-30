@@ -55,6 +55,10 @@ The server opens a private local browser tab. Keep the terminal open and the lin
 
 Use **State & EEPROM** to resume a local stock board. **Instruments** and **Compare** help trace changes between runs. The [illustrated manual](docs/WEB-LAB.md) covers the signal generator, antenna loads, USB, CAT, protection and automation.
 
+## How much of the hardware is simulated?
+
+The [fidelity report](hardware/fidelity/README.md) covers 38 stock package labels and 37 replacement profiles. It flags fixed peripheral replies, synthetic inputs, register readback and untested code paths. [How to reproduce the audit](hardware/FIDELITY.md) explains the tests and the differences between models. All 38 stock packages showed the RF1 inhibit command by the 1.8-second drive fault sample. Nine still had RF1 low at 500 ms. These observations describe the simulator only.
+
 ## PC requirements and speed
 
 Speed can change during a session. At **0.50×**, a 10-second firmware countdown takes about 20 seconds on your watch. Use the simulation clock to compare boot times, ATU searches and protection delays. Use elapsed time on your computer to judge how responsive the simulator feels.

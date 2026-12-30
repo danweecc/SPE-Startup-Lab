@@ -1,6 +1,7 @@
 """Virtual wiring selected by application pair. No physical series inference."""
 
 from functools import lru_cache
+from typing import NamedTuple
 
 MODELS = {
     "pk1": "2K-FA",
@@ -9,6 +10,26 @@ MODELS = {
     "pk4": "1.5K Taurus",
     "pk5": "1K Taurus",
 }
+
+class BoardFamily(NamedTuple):
+    controller: str
+    levels: tuple
+    reference_v: float
+    current_zero: int = 0
+    current_step: float = .8064
+    power_pad: str = ""
+
+
+# Indicative transfer curves. Exact package overrides remain in identify().
+FAMILIES = {
+    1: BoardFamily("encoded", (800,1100,2000), 48.),
+    2: BoardFamily("direct", (500,900,1300), 50.3),
+    3: BoardFamily("direct", (500,1000,1500), 48.),
+    4: BoardFamily("direct", (500,1000,1500), 48., 512, .8695, "RA6"),
+    5: BoardFamily("direct", (500,1000), 38., 512, .8695),
+}
+BY_MODEL = {model:FAMILIES[int(ext[-1])] for ext,model in MODELS.items()}
+
 SELECT = ("6/4", "10", "12", "15", "17", "20", "30", "40", "80", "160")
 WORDS = {1 << i: band for i, band in enumerate(SELECT)}
 WORDS[0x8080] = "60"
@@ -28,7 +49,7 @@ def identify(m, p, name=None):
     if not hits:
         return ("Unknown", "raw", None, False, "raw")
     model = " or ".join(sorted({MODELS[h.split(".")[-1]] for h in hits}))
-    if model == "2K-FA":
+    if all(BY_MODEL[MODELS[h[-3:]]].controller == "encoded" for h in hits):
         return (
             model,
             "encoded",
@@ -57,7 +78,7 @@ def profile(r):
         "rails": rails,
         "fan": fan,
         "four_m": "1.3K-FA" in model,
-        "power_pad": "RA6" if model == "1.5K Taurus" else None,
+        "power_pad": (BY_MODEL[model].power_pad or None) if model in BY_MODEL else None,
     }
 
 
