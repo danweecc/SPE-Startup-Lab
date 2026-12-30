@@ -48,12 +48,17 @@ u32 relay_pending(void) {
 static void transfer_monitor(u32 now,u32 gate,u32 analog,u32 moving,u32 waiting) {
   static u32 since, watching, notice, last_alert, last_match;
   u32 alerts=0;
-  if (waiting && (analog || gate>=2)) {
+  extern u32 independent_rf_block(void);
+  u32 blocked=independent_rf_block();
+  if (waiting && (analog || gate>=2 || blocked)) {
     if (!watching) { since=last_match=now; watching=1; }
     /* A completed gate can still describe the preceding RF tail. The
      * veto is immediate. Only the diagnostic waits for disagreement. */
     if (gate!=3 || adc(4)) last_match=now;
-    if (now-since>=100) alerts|=RF_HELD;
+    if (now-since>=100) {
+      alerts|=RF_HELD;
+      if (blocked && gate<2 && !adc(4)) alerts|=RF_NO_PERMIT;
+    }
     if (now-last_match>=22) alerts|=RF_COUNTER_ONLY;
     if (moving) alerts|=RF_IN_TRAVEL;
   } else watching=0;

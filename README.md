@@ -24,7 +24,7 @@ Run both PIC32 processors of a virtual SPE Expert amplifier on your computer. Tr
 | Test another amplifier | [Amplifier gallery](#amplifier-gallery). Auto-match follows stock firmware. Clear it to select the hardware separately. |
 | Compare the new meters | Switch between Smooth LCD and Vector AUTO, or press DISP for the other panel layout. [Screenshots](docs/WEB-LAB.md#first-session) |
 | Tune a measured antenna | [Try the EFHW or TR0003 sweep](#try-a-measured-antenna-and-recorded-panel-audio) or open an S1P file. |
-| Test a slow or stuck exciter | [RF pickup in local AUTO builds](docs/WEB-LAB.md#rf-pickup) lets you vary decay, leave residual RF and fail either sensor. |
+| Test a slow or stuck exciter | [RF pickup in local AUTO builds](docs/WEB-LAB.md#rf-pickup) lets you disable both input sensors and test a [proposed independent RF interlock](hardware/transfer-guard/README.md#independent-detector-experiment). |
 | Test updates or reset one CPU | [Firmware manager](docs/WEB-LAB.md#independent-cpu-images) · [Virtual recovery](docs/APPLICATION-RECOVERY.md) |
 | Investigate a firmware difference | [Model and revision register](docs/FIRMWARE-REGISTER.md) · [Stock issues](hardware/STOCK-FIRMWARE-ISSUES.md) · [Research library](docs/README.md) |
 | Build firmware | [Processor diagrams](#how-the-two-processors-work-together) · [AUTO feature audit](docs/AUTO-STATUS.md) |

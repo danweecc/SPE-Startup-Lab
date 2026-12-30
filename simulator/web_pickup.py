@@ -14,6 +14,7 @@ class Pickup:
             an4=True,
             counter=True,
             peak=False,
+            disconnected=False,
         )
         self.next_cat = 0
         self.stop()
@@ -22,7 +23,7 @@ class Pickup:
         self.start = self.muted = self.quiet = self.edge = None
         self.tail = self.actual = self.edge_power = self.notice = 0
         self.started = False
-        self.counter_khz = self.adc = 0
+        self.counter_khz = self.adc = self.permit = 0
 
     def cut(self):
         # Keep the timing trace until the next transmission.
@@ -82,6 +83,11 @@ class Pickup:
     def sample(self, rig):
         g, front = rig.g, rig.board.front
         self.actual = front.actual
+        # Separate hypothetical detector before the shared input sampler.
+        # Quantized voltage, no access to AN4, counter flags or PTT.
+        counts = min(1023, round(1023 * 1.5 * sqrt(self.actual / 50) / 3.3))
+        self.permit = 0 if self.settings["disconnected"] else (2 if counts >= 2 else 4)
+        rig.m.port[2] = (rig.m.port.get(2, 0) & ~6) | self.permit
         cfg = self.settings
         self.counter_khz = (
             rig.plant.drive.khz if cfg["counter"] and self.actual >= 0.001 else 0
@@ -117,6 +123,7 @@ class Pickup:
             settings=self.settings.copy(),
             watts=round(self.actual, 6),
             counter=self.counter_khz,
+            permit=self.permit,
             adc=self.adc,
             notice=rig.g.get(928),
             seen=self.notice,

@@ -4,6 +4,7 @@ from playwright.sync_api import sync_playwright
 import sys, subprocess, pathlib
 
 out = pathlib.Path(sys.argv[1])
+out.mkdir(exist_ok=True, parents=True)
 proc = subprocess.Popen(
     [sys.executable, "-u", "web_lab.py", "--port", "0", "--no-open", "--isolate"],
     stdout=subprocess.PIPE,
@@ -69,6 +70,23 @@ try:
             )
             page.check("#failCounter")
             page.wait_for_selector("#blindPickup")
+            page.set_viewport_size(dict(width=1440, height=990))
+            page.click("#transmit")
+            wait("last.pickup.watts===5 && last.pickup.contacts===3")
+            page.click("#transmit")
+            wait("last.pickup.notice===9 && last.pickup.permit===2")
+            assert page.evaluate("last.pickup.command===null")
+            page.locator("#generator").screenshot(path=out / "interlock.png")
+            page.check("#disconnectGuard")
+            wait("last.pickup.permit===0")
+            page.click("#transmit")
+            wait("!last.pickup.watts && last.pickup.quiet!=null")
+            page.wait_for_timeout(450)
+            assert page.evaluate(
+                "last.pickup.command===null && last.pickup.contacts===3"
+            )
+            page.uncheck("#disconnectGuard")
+            wait("last.pickup.contacts===0 && last.pickup.permit===4")
             assert not errors, errors
         finally:
             if errors:

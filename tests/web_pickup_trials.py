@@ -9,7 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from web_lab import Lab, catalog
 
 
-def test_profile(name):
+def operating(name):
     lab = Lab()
 
     def send(op, **kw):
@@ -23,17 +23,35 @@ def test_profile(name):
     assert not r.g.frequency_khz and r.g.get(108) == 7140, name
     send("key", key=13)
     lab.advance(600)
+    return lab, send, r
+
+
+def test_profile(name):
+    lab, send, r = operating(name)
     saved = bytes(r.m.ee)
     rows = []
-    for case in ("peak", "slow", "blind", "counter_loss", "residual", "ignore", "both"):
+    for case in (
+        "peak",
+        "slow",
+        "blind",
+        "counter_loss",
+        "residual",
+        "ignore",
+        "both",
+        "both_decay",
+        "both_residual",
+        "late_loss",
+        "unplugged",
+    ):
+        dual = case in ("both", "both_decay", "both_residual")
         cfg = dict(
             delay=12,
             decay=3,
-            an4=case not in ("blind", "both"),
+            an4=not dual and case != "blind",
             peak=case == "peak",
-            counter=case not in ("counter_loss", "both"),
-            residual=0.25 if case == "residual" else 0,
-            ignore=case in ("ignore", "blind", "counter_loss", "both"),
+            counter=not dual and case != "counter_loss",
+            residual=0.25 if case in ("residual", "both_residual") else 0,
+            ignore=case in ("ignore", "blind", "counter_loss", "both", "late_loss"),
         )
         send("pickup", **cfg)
         send(
@@ -60,25 +78,32 @@ def test_profile(name):
             bool(s["pickup"]["adc"]) == cfg["an4"]
             and bool(s["pickup"]["counter"]) == cfg["counter"]
         )
+        if case == "late_loss":
+            send("pickup", an4=False, counter=False)
+        if case == "unplugged":
+            send("pickup", disconnected=True)
         send("release")
         lab.advance(8)
         assert send("poll")["pickup"]["watts"] == 5, (name, case)
         lab.advance(172)
         p = send("poll")["pickup"]
         assert p["mask"] == 3 and r.m.lines[5] & 2, (name, case, p)
-        if case == "slow":
+        if case in ("slow", "both_decay"):
             assert (
                 37 <= p["quiet"] <= 41
                 and p["command"] > p["quiet"]
                 and not p["contacts"]
                 and not p["seen"]
             ), (name, case, p)
-        elif case == "both":
-            # A negative control. Both inputs lie, so loss of protection is expected.
+        elif case == "unplugged":
             assert (
-                p["watts"] == 5 and p["command"] is not None and p["commandW"] == 5
+                not p["watts"]
+                and not p["permit"]
+                and p["seen"] & 8
+                and p["command"] is None
+                and p["contacts"] == 3
             ), p
-            send("stopRF")
+            send("pickup", disconnected=False)
         elif case == "peak":
             assert (
                 not p["watts"]
@@ -88,12 +113,19 @@ def test_profile(name):
             ), p
         else:
             assert (
-                p["watts"] == (0.25 if case == "residual" else 5)
+                p["watts"] == (0.25 if case in ("residual", "both_residual") else 5)
                 and p["seen"] & 1
                 and p["command"] is None
                 and p["contacts"] == 3
             ), (name, case, p)
             assert bool(p["seen"] & 2) == (case == "blind"), (name, case, p)
+            if dual or case == "late_loss":
+                assert (
+                    p["permit"] == 2
+                    and p["seen"] & 8
+                    and not p["adc"]
+                    and not p["counter"]
+                ), p
             send("stopRF")
         lab.advance(1600 if case == "peak" else 350)
         end = send("poll")["pickup"]
@@ -103,6 +135,11 @@ def test_profile(name):
             and not end["counter"]
             and not end["watts"]
         ), (name, case, end)
+        assert (
+            end["command"] is not None
+            and end["commandW"] < 0.001
+            and end["permit"] == 4
+        ), end
         rows.append(
             [
                 name,
@@ -123,8 +160,60 @@ def test_profile(name):
                 ],
                 end["contacts"],
                 end["command"],
+                p["permit"],
+                end["commandW"],
             ]
         )
+    # Negative control, fixture fault only. A valid-looking stuck quiet
+    # signal plus both dead primary inputs defeats the added interlock.
+    original = r.pickup.sample
+
+    def false_quiet(rig):
+        original(rig)
+        rig.m.port[2] = (rig.m.port[2] & ~6) | 4
+
+    r.pickup.sample = false_quiet
+    send("pickup", an4=False, counter=False, ignore=True)
+    send(
+        "signal",
+        port=1,
+        ant=1,
+        watts=5,
+        khz=7140,
+        r=50,
+        x=0,
+        sequence=True,
+        enabled=True,
+        ptt=True,
+    )
+    lab.advance(220)
+    assert r.g.get(110) == 3 and r.pickup.actual == 5
+    send("release")
+    lab.advance(180)
+    p = send("poll")["pickup"]
+    assert p["command"] is not None and p["commandW"] == 5, p
+    send("stopRF")
+    lab.advance(350)
+    end = send("poll")["pickup"]
+    rows.append(
+        [
+            name,
+            "false_quiet",
+            p["watts"],
+            p["adc"],
+            p["counter"],
+            p["inhibit"],
+            p["quiet"],
+            p["command"],
+            p["commandW"],
+            p["contacts"],
+            p["seen"],
+            end["contacts"],
+            end["command"],
+            4,
+            end["commandW"],
+        ]
+    )
     assert saved == bytes(r.m.ee)
     return rows
 
@@ -135,7 +224,7 @@ if __name__ == "__main__":
     with open(sys.argv[1], "w", newline="") as f, ProcessPoolExecutor(7) as pool:
         w = csv.writer(f, lineterminator="\n")
         w.writerow(
-            "profile case drive_W AN4 counter_kHz inhibit_ms quiet_ms command_ms command_W transfer_bits warnings final_bits final_command_ms".split()
+            "profile case drive_W AN4 counter_kHz inhibit_ms quiet_ms command_ms command_W transfer_bits warnings final_bits final_command_ms permit final_command_W".split()
         )
         for rows in pool.map(test_profile, [r["name"] for r in catalog()]):
             w.writerows(rows)

@@ -90,11 +90,13 @@ u32 live_counter_activity(void);
 static volatile u32 gate_at, empty_gates, busy_gates;
 u32 transfer_gate_state(void) {
   extern u32 counter_is_pickup(void);
-  if (!counter_is_pickup()) return 0;
+  extern u32 independent_rf_block(void);
+  u32 block=independent_rf_block();
+  if (!counter_is_pickup()) return block;
   if ((MX_SFR(0xc00)&0x800a)!=0x800a || status.ms-gate_at>10) return 1;
   if (busy_gates>=2) return 3;
   if (busy_gates || live_counter_activity()) return 2;
-  return empty_gates<2;
+  return block || empty_gates<2;
 }
 u32 live_counter_activity(void) {
   return first_seen || MX_SFR(0xc10) || (MX_SFR(0x81030)&32);

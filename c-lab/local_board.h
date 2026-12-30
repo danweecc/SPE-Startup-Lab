@@ -21,6 +21,11 @@ void local_write(u32 k,u32 v) {
 /* A clock fixture may continuously inject pulses in receive. A pickup
  * fixture must treat them as a veto, including with a dead AN4 channel. */
 u32 counter_is_pickup(void) { return board_id[4]&256; }
+/* Hypothetical dual-rail detector on the virtual fixture only.
+ * RC2:RC1 = 10 quiet, 01 busy, otherwise no valid permission. */
+u32 independent_rf_block(void) {
+  return (board_id[4]&2048u) && (pins(2)&6u)!=4u;
+}
 void local_init(void) {
   for (u32 i=0;i<277;i++) operating.application[i]=0;
   for (u32 i=0;i<96;i++) operating.supervision[i]=0;

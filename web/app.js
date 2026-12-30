@@ -639,7 +639,7 @@ function assignSweep(mode,file){
     }
   });
 }
-const pickupInputs={delay:"rfDelay",decay:"rfDecay",residual:"rfFloor",ignore:"rfIgnore",peak:"rfPeak",an4:"failADC",counter:"failCounter"};
+const pickupInputs={delay:"rfDelay",decay:"rfDecay",residual:"rfFloor",ignore:"rfIgnore",peak:"rfPeak",an4:"failADC",counter:"failCounter",disconnected:"disconnectGuard"};
 const failure=k=>k==="an4"||k==="counter";
 for(const [key,id] of Object.entries(pickupInputs)){
   const el=$(id);
@@ -662,9 +662,10 @@ function pickupReadout(s){
   }
   $("blindPickup").hidden=p.settings.an4||p.settings.counter;
   const flags=p.notice||p.seen;
-  const reasons=[flags&4?"RF during travel":"",flags&2?"Counter only":"",flags&1?"RF held":""].filter(Boolean);
+  const reasons=[flags&8?"No quiet permit":"",flags&4?"RF during travel":"",flags&2?"Counter only":"",flags&1?"RF held":""].filter(Boolean);
   const status=reasons.length?" · "+(p.notice?"":"Earlier ")+reasons.join(" / "):"";
-  $("pickupLive").textContent=p.watts.toFixed(3)+" W in · AN4 "+p.adc+" · "+(p.counter/1000).toFixed(3)+" MHz pickup · "+(p.mask===3?"Inhibited":"Input "+p.mask+" permitted")+status;
+  const detector=p.permit===4?"quiet":p.permit===2?"RF present":"invalid";
+  $("pickupLive").textContent=p.watts.toFixed(3)+" W in · AN4 "+p.adc+" · "+(p.counter/1000).toFixed(3)+" MHz pickup · Extra detector "+detector+" · "+(p.mask===3?"Inhibited":"Input "+p.mask+" permitted")+status;
   const ms=v=>v==null?"—":v+" ms";
   $("pickupTimes").textContent="Inhibit "+ms(p.inhibit)+"   /   Below 1 mW "+ms(p.quiet)+"   /   First relay command "+ms(p.command)+(p.command==null?"":" at "+p.commandW+" W");
 }

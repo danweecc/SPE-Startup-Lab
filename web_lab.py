@@ -438,7 +438,7 @@ class Lab:
                 settings=pickup.settings.copy()
                 for k,limit in (("delay",1000),("decay",1000),("residual",400)):
                     settings[k]=number(d.get(k,settings[k]),0,limit)
-                for k in ("an4","counter","ignore","peak"):
+                for k in ("an4","counter","ignore","peak","disconnected"):
                     if type(d.get(k,settings[k])) is not bool:raise ValueError("Expected a pickup switch")
                     settings[k]=d.get(k,settings[k])
                 if pickup.start is not None and pickup.started and any(

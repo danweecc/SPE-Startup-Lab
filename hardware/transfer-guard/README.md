@@ -4,6 +4,26 @@
 
 **The input counter can now stop a transfer even if the input ADC reads zero.** This applies when the counter represents an RF pickup. The two channels share the upstream sampling transformer in the 2K reference design. Independent software decisions cannot protect against failure of that common pickup.
 
+## Independent detector experiment
+
+**CPU1 cannot establish input silence from the measured PA signals alone in this model.** The [matched experiment](matched.csv) keys the same 5 W source twice at 7.140 MHz into a matched load. Both original input paths work during transmit and fail on release. One radio stops after a 2 ms inhibit delay. The other ignores inhibit. The two trials have identical history through PA shutdown.
+
+At 3, 4, 5 and 6 ms after release the sources delivered 0 W and 5 W respectively on every profile. All 148 comparisons agreed on AN0 through AN4, AN8, counter input frequency, CPU2 current ADC, inhibit mask and bias inhibit. The PA output goes away when bias is inhibited in this model, while the peak detector remembers the preceding transmission. This result depends on the simulator's detector routing. Real leakage or an undiscovered sensor could change the observation.
+
+A firmware check for PA output with no input indication could flag a fault already present during transmit. It would miss this loss at release. A longer timer still expires against a radio that continues indefinitely. Without independent evidence, the conservative response to a known sensing failure is to retain inhibition and withhold switching. That also prevents automatic return to receive.
+
+### Proposed extra input
+
+Only the local web pickup fixture provisions CPU1 board option bit 11. A separate simulated detector samples exciter power upstream of the common failure. It reuses the nominal voltage scale of 1.5 V at 50 W and a 10-bit 3.3 V conversion. Two counts or more indicate RF, about 0.52 mW at the rounding boundary. The 1 mW comparison in the UI is separate. These assumptions do not specify safe switching power.
+
+The fixture uses virtual RC2 and RC1 as a two-bit input. No real pin availability or actual wiring is implied. Code 4 means quiet, 2 means busy and 0 or 6 withholds permission. The processor sees only the digital lines. [CPU1](../../c-lab/watch.c) combines this veto with the original checks. The [transfer routine](../../c-lab/relay_lock.c) retains its 6 ms quiet interval and final recheck before a command. A held transfer with no primary indication raises notice bit 8 after 100 ms. The delay applies to the warning only.
+
+Across [444 trials](interlock.csv), both inputs failed with 5 W sustained, with 0.25 W residual and at the release edge with 5 W sustained. All 111 trials held the existing transfer commands for the full 180 ms observation. Stop RF then allowed transfer at 186 ms. Another 37 held through loss of the added detector. The [web manual](../../docs/WEB-LAB.md#try-losing-both-sensors) gives the controls and timing results.
+
+**Failure boundary.** Forcing a valid-looking quiet code with both original inputs lost reproduced the [previous failure](web-pickup.csv) on every profile at 7 ms. The extra detector is an idealized model with no independent noise or latency. It does not protect against CPU reset, mechanical release, drive returning after a command, or an undetected faulty quiet indication. Command traces cannot establish RF at moving contacts. A physical design would need an independently validated sensing path and a means to keep RF suppressed throughout motion.
+
+Run `python tests/web_pickup_compare.py matched.csv` and `python tests/web_pickup_trials.py interlock.csv` from the repository root with locally rebuilt AUTO guests. The second file samples at 180 ms and records the first command again after recovery. The false-quiet control forces the processor input in the test harness. No sensor override is written to EEPROM.
+
 ## Results on 37 replacement profiles
 
 The [407 trials](pickup.csv) used the [paired guest builds](guests.sha256). Each profile ran the same 11 cases. The 37 cases per row below describe agreement across profiles, not independent confirmation of the electrical assumptions.

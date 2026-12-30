@@ -18,7 +18,7 @@ def pickup_available(cpu="cpu1graphic.elf"):
     if cpu not in FILES[:2] or not (BASE/"cpu2auto.elf").is_file():
         return False
     try:
-        return b"transfer_gate_state" in (BASE/cpu).read_bytes()
+        return b"independent_rf_block" in (BASE/cpu).read_bytes()
     except OSError:
         return False
 

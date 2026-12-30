@@ -105,7 +105,7 @@ class AutoRig:
         raw=bool(int.from_bytes(job[2][0x1f10:0x1f14],"little") & 512)
         token=web_pair.set(True)
         try:
-            self.g=Pair(job[0],graphics=graphics,journal=True,restart=ee,images=job[2:],raw_bridge=raw,rf_pickup=pickup)
+            self.g=Pair(job[0],graphics=graphics,journal=True,restart=ee,images=job[2:],raw_bridge=raw,rf_pickup=pickup,independent_rf=pickup)
         finally:
             web_pair.reset(token)
         self.m,self.p=self.g.m,self.g.p

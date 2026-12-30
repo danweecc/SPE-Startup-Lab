@@ -105,9 +105,19 @@ Use this local development mode to see whether AUTO waits for the exciter to sto
 
 Times are simulated milliseconds from release or loss of transmit permission. **Below 1 mW** uses the simulated carrier even if a sensor fails. **First relay command** records the first change in transfer outputs. Physical contact motion and RF at the contacts are outside this measurement. Pickup sensitivity, delay and decay are test assumptions without hardware calibration.
 
+#### Try losing both sensors
+
+The current **RF pickup** fixture includes a hypothetical extra RF detector ahead of the common pickup. It has no confirmed equivalent in the amplifiers. Rebuild local AUTO if the option is missing. Stock images and ordinary AUTO sessions do not get this input.
+
+1. Select **Ignore inhibit**, **Fail AN4** and **Fail counter**. Transmit at 5 W, then release. The two primary inputs read zero. Look for **Extra detector RF present**, **No quiet permit** and no first relay command.
+2. Select **Disconnect extra detector** while RF is held. Press **Stop RF**. Even at zero watts the disconnected detector cannot grant permission.
+3. Reconnect the detector by clearing that box. Watch for **quiet** and a first relay command. Clear the other faults before your next trial.
+
+![Independent detector blocking transfer with both original inputs at zero](images/web-interlock.png)
+
 #### What the 37 profiles did
 
-The [259 web backend trials](../hardware/transfer-guard/web-pickup.csv) use the replacement AUTO pair with 37 board profiles. Each test used 5 W at 7.140 MHz, a matched load, 12 ms delay and 3 ms decay.
+The [444 current trials](../hardware/transfer-guard/interlock.csv) use the replacement AUTO pair with 37 board profiles. Each test used 5 W at 7.140 MHz, a matched load, 12 ms delay and 3 ms decay.
 
 | Trial | Result after Release |
 | --- | --- |
@@ -115,11 +125,14 @@ The [259 web backend trials](../hardware/transfer-guard/web-pickup.csv) use the 
 | Peak hold | Power fell at the same rate. AN4 delayed the first command until 1,269 ms. |
 | 0.25 W residual or ignored inhibit | No transfer command during the 180 ms observation. Transfer resumed after Stop RF. |
 | Ignored inhibit and either sensor failed | The remaining sensor held the transfer through the observation. **Counter only** identifies the failed AN4 case. |
-| Ignored inhibit and both sensors failed | **All 37 issued a command at 7 ms with 5 W still present.** AUTO subsequently reported RF during transfer. |
+| Both failed before TX or at release | Transfer held with 5 W still present. It also held at 0.25 W residual. |
+| Both failed and the radio decayed normally | First command at 46 ms with 0.084 mW remaining. |
+| Extra detector disconnected at release | Transfer stayed blocked until reconnection even with RF off. |
+| Extra detector falsely indicated quiet and both primary paths failed | **All 37 commanded transfer at 7 ms with 5 W present.** This deliberately injected failure is a test-only control. |
 
-The last row is a deliberate failure demonstration. The web panel warns when both sensors are disabled. The simulator cannot establish whether physical contacts would switch under power. All seven cases left the virtual EEPROM unchanged.
+The [earlier two-sensor run](../hardware/transfer-guard/web-pickup.csv) showed the same 7 ms failure with both primary paths lost. Read the [matched measurements and limitations](../hardware/transfer-guard/README.md#independent-detector-experiment) before interpreting this result. The virtual EEPROM remained unchanged.
 
-Run `python tests/web_pickup_trials.py results.csv` from the project root with the development build. Each row records the state at 180 ms. Empty command fields mean no change had occurred yet. The last two fields include recovery after waiting or stopping the carrier. To exercise the controls in Chromium with Playwright installed, run `python tests/web_pickup_browser.py .` from the same directory. Use a separate output directory in place of `.` to keep the screenshots outside the project.
+Run `python tests/web_pickup_trials.py results.csv` from the project root with the development build. Each row records the state at 180 ms. Empty command fields mean no change had occurred yet. The final fields include recovery after waiting, stopping the carrier or reconnecting the detector. To exercise the controls in Chromium with Playwright installed, run `python tests/web_pickup_browser.py .` from the same directory. Use a separate output directory in place of `.` to keep the screenshots outside the project.
 
 ### Try the meters and protection
 

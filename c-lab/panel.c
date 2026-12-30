@@ -135,6 +135,7 @@ static void render(const u32 *v) {
   if (transfer_notice && !v[FAULTS]) {
     text(6, 2, "RF WARNING");
     text(6, 17, transfer_notice & RF_IN_TRAVEL ? "RF DURING RELAY TRAVEL" :
+                transfer_notice & RF_NO_PERMIT ? "NO RF QUIET PERMIT" :
                 transfer_notice & RF_COUNTER_ONLY ? "COUNTER RF / NO INPUT ADC" :
                 "RF STILL PRESENT");
     text(6, 33, "CHECK EXCITER AND RF INPUT");
