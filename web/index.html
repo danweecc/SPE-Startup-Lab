@@ -78,7 +78,8 @@
 <div class="bar files"><button id="s1p">Load .s1p</button><input id="sample" type="file" hidden accept=".s1p"><label class="inline"><input type="checkbox" id="useSweep"><span id="sweepName">Use sweep</span></label></div>
 <p>Choose the antenna in Signal generator above. Each antenna keeps its own impedance or sweep.</p>
 </article>
-<article><h2>Measurements <span id="route">INPUT — · ANT —</span></h2>
+<article><h2>Simulated readings <span id="route">INPUT — · ANT —</span></h2>
+<p><strong>For firmware testing only.</strong> Levels and trip points are estimates. The models have not been validated on physical amplifiers.</p>
 <div class="meters"><div>RF OUTPUT<br><strong id="watts">—</strong><small> W</small></div><div>ATU SWR<br><strong id="swr">—</strong></div><div>HEATSINK<br><strong id="temp">—</strong><small> °C</small></div></div>
 <canvas id="plot" width="820" height="152" aria-label="Recent output power, variable scale"></canvas>
 <div id="state">No simulation running</div>

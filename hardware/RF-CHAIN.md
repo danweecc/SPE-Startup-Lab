@@ -1,5 +1,7 @@
 # From the directional couplers to the LCD and PA inhibit
 
+> **Simulation limits.** The [hardware models](README.md#how-to-interpret-the-results) have not been validated on physical amplifiers. Use the estimates to test firmware behavior. They cannot establish calibration values or safe operating limits.
+
 [Power meter calibration, verification procedure and protection thresholds across 37 builds](POWER-CALIBRATION.md)
 
 [Hardware index](README.md) · [Per-pin table](wiring.csv) · [Detector trials](chain.csv) · [Identity sweep](rf-ident.csv) · [Protection trials](pa-full.csv) · [Fan trials](fan-matrix.csv)

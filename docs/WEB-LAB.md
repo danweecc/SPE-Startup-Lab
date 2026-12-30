@@ -2,6 +2,8 @@
 
 Run the same two virtual processors from a browser on Windows, macOS or Linux. A Python server runs the firmware. The browser draws the LCD, sends controls and plots simulated output. No USB adapter, physical amplifier or serial port is used.
 
+> **The meters show estimates for firmware testing.** The hardware models have not been validated on physical amplifiers. A simulated warning shows how the code responds to the modeled inputs. Its displayed wattage, SWR or temperature cannot establish a real trip point. [Model limitations](../hardware/README.md#how-to-interpret-the-results)
+
 ![Browser showing the stock 1.3K-FA standby screen and RF bench](images/web-lab.png)
 
 ## First session

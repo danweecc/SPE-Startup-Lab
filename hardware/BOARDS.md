@@ -1,5 +1,7 @@
 # Virtual motherboards, fan PWM and band selection
 
+> **Simulation limits.** The [hardware models](README.md#how-to-interpret-the-results) have not been validated on physical amplifiers. Use the estimates to test firmware behavior. They cannot establish calibration values or safe operating limits.
+
 [Hardware guide](README.md) · [CPU pins](PINS.md) · [37-build results](board-builds.csv) · [Event log](board-events.csv) · [GPIO activity](gpio-activity.csv)
 
 **The smaller amplifiers use a separate band output bank.** In the firmware studied, looking for two replacement GPIO pins for the 2K decoder misses the change in encoding. CPU1 sends a band pattern to address 0x22. CPU2 also has a second temperature-responsive PWM output, with direct evidence linking it to fan monitoring in later revisions.

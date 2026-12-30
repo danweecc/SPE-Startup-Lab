@@ -2,6 +2,8 @@
 
 Run both PIC32 processors of an SPE Expert amplifier on your computer. Change the radio frequency, press a front-panel key or interrupt the link between the processors. Watch the LCD, relay commands and SPI traffic respond together.
 
+> **For firmware testing only.** Startup Lab models the amplifier hardware using theoretical analysis of schematics, component data and firmware behavior. We have not validated these models against physical amplifiers. Treat simulated power, SWR, temperature, timing and protection thresholds as estimates. Do not use them to calibrate equipment or determine safe operating limits. [How to interpret the results](hardware/README.md#how-to-interpret-the-results)
+
 ## Four parts of Startup Lab
 
 | Part | What it does | Where to start |
@@ -11,7 +13,7 @@ Run both PIC32 processors of an SPE Expert amplifier on your computer. Change th
 | **3. Alternative firmware development** | Develops and tests our experimental CPU1 and CPU2 firmware in C. Run AUTO on the virtual boards and compare its behavior with the original SPE applications. | [Replacement firmware](#replacement-firmware-in-development) and [C sources](c-lab/) |
 | **4. Firmware and hardware research** | Documents how SPE wired the boards and how its firmware changed across models and releases. The studies distinguish schematic evidence, emulator observations and open questions. | [Revision notes by model and date](docs/HISTORY-37.md#calibration-by-family), [firmware register](docs/FIRMWARE-REGISTER.md), [hardware guide](hardware/README.md) and [research library](docs/README.md) |
 
-For example, the [2019 1.5K-FA comparison](docs/PK3-2019.md) uses the same virtual fault inputs with two stock firmware versions. It shows how quickly each version responds and how COMBINER changes that response. These measurements give the alternative firmware a reference for its own tests.
+For example, the [2019 1.5K-FA comparison](docs/PK3-2019.md) uses the same virtual fault inputs with two stock firmware versions. It shows how quickly each version responds and how COMBINER changes that response. The alternative firmware can run the same test for comparison.
 
 ## Try the simulator
 
@@ -337,7 +339,7 @@ The [autonomous pair](c-lab/AUTONOMOUS.md) runs its own foreground loops. The [i
 |---|---|
 | [simulator](simulator/) | PIC32 execution, virtual peripherals, front panel and reusable analysis modules |
 | [c-lab](c-lab/) | Replacement CPU1 and CPU2 C sources, build tools, browser interface and trials |
-| [hardware](hardware/) | Signal maps, reference circuit analysis and per-model hardware tests |
+| [hardware](hardware/) | Signal maps, reference circuit analysis and per-model simulation tests |
 | [docs](docs/) | User guides, research by topic, screenshots and [release history](docs/REFERENCE.md#change-history) |
 | [experiments](experiments/) | Batch experiments and report generators |
 | [tests](tests/) | Offline checks and separate package-dependent trials |

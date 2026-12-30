@@ -1,5 +1,7 @@
 # Continuous carriers, cooling and thermal protection
 
+> **Simulation limits.** The [hardware models](README.md#how-to-interpret-the-results) have not been validated on physical amplifiers. Use the estimates to test firmware behavior. They cannot establish calibration values or safe operating limits.
+
 [Offline trace viewer](carrier-view.html) · [110-row comparison](../evidence/carrier-summary.csv) · [Power timer disassembly and thresholds](OUTPUT-LEVELS.md) · [Board signals](CONTROL.md#fans-temperature-and-power)
 
 **Simulation only.** The original application pairs execute in Startup Lab. Drive, detector calibration, gain, current, temperature, fan motion and airflow are simulated. Never use these loads, durations or temperature steps as operating limits or a test procedure on an amplifier. AUTO is experimental and lacks demonstrated parity with stock protection.

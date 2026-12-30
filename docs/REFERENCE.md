@@ -168,6 +168,8 @@ Run both PIC32 applications on a virtual board, watch SPI2 and LCD activity and 
 
 ### Unreleased
 
+- Labelled the browser readings as simulated estimates and [documented the limits of the hardware models](../hardware/README.md#how-to-interpret-the-results). Qualification results describe software tests in the simulator.
+
 - [Compared SPE-dash menu handling](DASH-MENUS.md) across seven additional releases. The report separates read-only checks from CAT choice coverage and SET save effects.
 
 - Split the [stock firmware revision log](HISTORY-37.md#calibration-by-family) into dated entries for all 38 packages, oldest first within each model.

@@ -1,5 +1,7 @@
 # What changed in SPE calibration, CAT and protection?
 
+> **Reading the numbers.** Firmware constants describe internal comparisons. The hardware models have not been validated against physical units. Simulated levels, thresholds and delays are indicative and should only be used for firmware testing. [How to interpret the results](../hardware/README.md#how-to-interpret-the-results)
+
 **Earlier 1.5K-FA release.** [February versus July 2019](PK3-2019.md) adds a separate stock comparison. The February build waits longer before reacting to drive and SWR fault inputs. July changes Icom message handling and makes drive timing depend on COMBINER.
 
 [Dated revision notes](#calibration-by-family) | [Calibration table for 38 packages](history-timeline.md) | [632 individual changes and additions](../evidence/history-changes.csv) | [Inventory and hashes](../evidence/firmware-index-37.csv)

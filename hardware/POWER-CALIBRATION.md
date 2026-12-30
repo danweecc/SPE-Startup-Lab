@@ -1,5 +1,7 @@
 # Power meter calibration and protection
 
+> **Simulation limits.** The [hardware models](README.md#how-to-interpret-the-results) have not been validated on physical amplifiers. Use the estimates to test firmware behavior. They cannot establish calibration values or safe operating limits.
+
 [Hardware reference](README.md) · [Calibration editors and EEPROM](../docs/CALIBRATION.md) · [RF measurement chain](RF-CHAIN.md) · [37-build thresholds and code offsets](rf-study/multiplier-limits.csv) · [Paired trials](rf-study/multiplier-trials.csv)
 
 **The RF multiplier changes more than the meter.** Every tested application contains a sustained power comparison using the corrected PA reading. The 1K Taurus panel selects only HALF and FULL, neither of which reduced in [the reachable-level replay](OUTPUT-LEVELS.md). Eight also use it to decide whether to start the software timer for an asserted SWR protection input. A meter adjustment can therefore change the detector level at which protection responds. The numerical comparison constants stay fixed.

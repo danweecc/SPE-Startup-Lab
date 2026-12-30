@@ -1,5 +1,7 @@
 # Stock output protection by power level
 
+> **Simulation limits.** The [hardware models](README.md#how-to-interpret-the-results) have not been validated on physical amplifiers. Use the estimates to test firmware behavior. They cannot establish calibration values or safe operating limits.
+
 [Hardware index](README.md) · [Output comparison and timer CSV](../evidence/output-levels.csv) · [Calibration and detector paths](POWER-CALIBRATION.md) · [Input drive protection](INPUT-OVERDRIVE.md)
 
 See [the carrier and thermal study](CARRIER-THERMAL.md) for timed MAX, MID and LOW runs, fan response, interruptions and AUTO differences.

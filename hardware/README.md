@@ -1,5 +1,19 @@
 # SPE Expert hardware reference
 
+## How to interpret the results
+
+**Startup Lab is a firmware test environment.** The hardware models are theoretical reconstructions based on available schematics, component data and the way the original firmware uses each peripheral. We have not qualified the models by testing them against physical amplifiers. Individual observations from owners help us choose assumptions, but they do not establish accuracy across bands, power levels, hardware revisions or operating conditions.
+
+| Evidence | What it tells us | What remains unverified |
+|---|---|---|
+| A comparison constant in a firmware image | The value that the code checks on that path | The actual power, SWR or temperature that produces that value at the sensor |
+| A simulated fault input | How the firmware responds and when it issues an inhibit command in the simulation | The physical trip point, detector delay and time until RF disappears |
+| A relay or fan command | Which output the code selects and in what order | Contact settling, airflow and heatsink temperature on a real unit |
+
+Use these results to compare firmware revisions, reproduce state transitions and test fault handling under identical simulated conditions. Treat displayed levels and thresholds as indicative. Do not use them for equipment calibration, component ratings or safe operating limits. A passing simulation does not qualify replacement firmware for installation.
+
+## Hardware investigations
+
 **[Manual ATU SAVE persisted stale L/C values on 13 builds](STALE-SAVE.md).** Correctly seeding the 1K Taurus record adds one case to the earlier 12. Cold boots confirmed the overwrite. The matched automatic search produced the same result in both timing cases.
 
 [80 and 250 ms switching, lost ATU requests, queue capacity and 2K filter model](SWITCH-PERIOD.md)
