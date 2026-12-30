@@ -13,8 +13,9 @@ CLICKS = {
     "power-off": (186.369, 186.511),
     "key": (48.520, 48.617),
     "release": (51.336, 51.428),
-    "band": (99.960, 100.019),
-    "band-release": (99.908, 99.948),
+    # The pair around 99.9 s includes 3 and 6 kHz buzzer tones.
+    "band": (110.593, 110.663),
+    "band-release": (110.219, 110.259),
     "atu-a": (119.335, 119.381),
     "atu-b": (119.384, 119.425),
 }
