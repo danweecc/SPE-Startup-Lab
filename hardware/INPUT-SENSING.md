@@ -8,6 +8,8 @@
 
 [AN4 versus RA14 across 37 builds and the web RF model](INPUT-OVERDRIVE.md)
 
+[Shared pickup loss, comparator limits and AUTO mismatch warning](transfer-guard/input/README.md)
+
 ## Signal map
 
 The reference is the [2K-FA schematic exhibit](https://speexpertamps.groups.io/g/main/attachment/18266/0/Expert+Exhibit+2K-FA_+Schematics.pdf), PDF pages 31, 14, 17, 15 and 18. The RF path through K3 is distinct from the sampled signal. The CPU1 board uses two subsystems on the same FREQ_PW_IN net.

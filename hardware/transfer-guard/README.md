@@ -4,6 +4,8 @@
 
 **The input counter can now stop a transfer even if the input ADC reads zero.** This applies when the counter represents an RF pickup. The two channels share the upstream sampling transformer in the 2K reference design. Independent software decisions cannot protect against failure of that common pickup.
 
+[Can the existing drive comparator replace the extra detector?](input/README.md)
+
 ## Independent detector experiment
 
 **CPU1 cannot establish input silence from the measured PA signals alone in this model.** The [matched experiment](matched.csv) keys the same 5 W source twice at 7.140 MHz into a matched load. Both original input paths work during transmit and fail on release. One radio stops after a 2 ms inhibit delay. The other ignores inhibit. The two trials have identical history through PA shutdown.

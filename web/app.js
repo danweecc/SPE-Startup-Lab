@@ -639,7 +639,7 @@ function assignSweep(mode,file){
     }
   });
 }
-const pickupInputs={delay:"rfDelay",decay:"rfDecay",residual:"rfFloor",ignore:"rfIgnore",peak:"rfPeak",an4:"failADC",counter:"failCounter",disconnected:"disconnectGuard"};
+const pickupInputs={delay:"rfDelay",decay:"rfDecay",residual:"rfFloor",ignore:"rfIgnore",peak:"rfPeak",an4:"failADC",counter:"failCounter",disconnected:"disconnectGuard",shared_loss:"sharedLoss"};
 const failure=k=>k==="an4"||k==="counter";
 for(const [key,id] of Object.entries(pickupInputs)){
   const el=$(id);
@@ -660,12 +660,16 @@ function pickupReadout(s){
     if(el.type==="number")el.value=p.settings[key];
     else el.checked=failure(key)?!p.settings[key]:p.settings[key];
   }
-  $("blindPickup").hidden=p.settings.an4||p.settings.counter;
+  $("blindPickup").hidden=!p.settings.shared_loss&&(p.settings.an4||p.settings.counter);
+  $("blindPickup").textContent=p.settings.shared_loss?
+    "Shared pickup lost. Counter, AN4, ALC and drive protection lose their source.":
+    "AN4 and counter disabled. Only the proposed extra detector can see persistent input RF.";
   const flags=p.notice||p.seen;
-  const reasons=[flags&8?"No quiet permit":"",flags&4?"RF during travel":"",flags&2?"Counter only":"",flags&1?"RF held":""].filter(Boolean);
+  const reasons=[p.seen&16?"Output without input sense":"",flags&8?"No quiet permit":"",flags&4?"RF during travel":"",flags&2?"Counter only":"",flags&1?"RF held":""].filter(Boolean);
   const status=reasons.length?" · "+(p.notice?"":"Earlier ")+reasons.join(" / "):"";
   const detector=p.permit===4?"quiet":p.permit===2?"RF present":"invalid";
   $("pickupLive").textContent=p.watts.toFixed(3)+" W in · AN4 "+p.adc+" · "+(p.counter/1000).toFixed(3)+" MHz pickup · Extra detector "+detector+" · "+(p.mask===3?"Inhibited":"Input "+p.mask+" permitted")+status;
+  $("driveProtection").textContent="RA14 "+(p.ra14_low?"LOW · drive trip":"HIGH · no trip")+" / Analog inhibit "+(p.analog_inhibit?"active":"inactive")+" / No trip does not prove silence.";
   const ms=v=>v==null?"—":v+" ms";
   $("pickupTimes").textContent="Inhibit "+ms(p.inhibit)+"   /   Below 1 mW "+ms(p.quiet)+"   /   First relay command "+ms(p.command)+(p.command==null?"":" at "+p.commandW+" W");
 }

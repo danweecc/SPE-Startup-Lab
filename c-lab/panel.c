@@ -137,6 +137,7 @@ static void render(const u32 *v) {
     text(6, 17, transfer_notice & RF_IN_TRAVEL ? "RF DURING RELAY TRAVEL" :
                 transfer_notice & RF_NO_PERMIT ? "NO RF QUIET PERMIT" :
                 transfer_notice & RF_COUNTER_ONLY ? "COUNTER RF / NO INPUT ADC" :
+                transfer_notice & RF_INPUT_LOST ? "OUTPUT / NO INPUT SENSE" :
                 "RF STILL PRESENT");
     text(6, 33, "CHECK EXCITER AND RF INPUT");
     text(6, 49, "RELEASE PTT AND STOP RF");

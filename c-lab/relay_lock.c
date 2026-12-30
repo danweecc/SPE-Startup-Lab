@@ -45,9 +45,18 @@ u32 relay_pending(void) {
 #if AUTONOMOUS
 /* An edge after a coil command cannot be undone. Keep the PA inhibited,
  * hold the next command, and retain a visible indication after the edge. */
-static void transfer_monitor(u32 now,u32 gate,u32 analog,u32 moving,u32 waiting) {
+static void transfer_monitor(u32 now,u32 gate,u32 analog,u32 moving,u32 waiting,u32 released) {
   static u32 since, watching, notice, last_alert, last_match;
   u32 alerts=0;
+  /* Observe only during admitted TX. A pulse at key-up or the output
+   * envelope after bias withdrawal must not qualify this diagnostic.
+   * No transfer permission is derived from a missing indication. */
+  static u32 suspect, began;
+  extern u32 counter_is_pickup(void);
+  if (released && counter_is_pickup() && adc(2) && !adc(4) && gate<2) {
+    if (!suspect) { suspect=1; began=now; }
+    if (now-began>=25) alerts|=RF_INPUT_LOST;
+  } else suspect=0;
   extern u32 independent_rf_block(void);
   u32 blocked=independent_rf_block();
   if (waiting && (analog || gate>=2 || blocked)) {
@@ -83,7 +92,7 @@ u32 transfer_step(u32 tx) {
   u32 gate=transfer_gate_state();
   u32 moving=sense!=cmd;
   u32 released=tx && granted && sense==3 && cmd==3 && !status.fault && sim_read(992);
-  transfer_monitor(now,gate,rf,moving,!released && (tx || cmd || moving || returning));
+  transfer_monitor(now,gate,rf,moving,!released && (tx || cmd || moving || returning),released);
   rf |= gate!=0;
 #else
   u32 released=tx && granted && sense==3 && cmd==3 && !status.fault;

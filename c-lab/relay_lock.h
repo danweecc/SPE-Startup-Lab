@@ -13,4 +13,5 @@ u32 transfer_gate_state(void);
 #define RF_COUNTER_ONLY 2u
 #define RF_IN_TRAVEL 4u
 #define RF_NO_PERMIT 8u
+#define RF_INPUT_LOST 16u
 #endif

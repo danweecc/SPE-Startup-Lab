@@ -15,6 +15,7 @@ class Pickup:
             counter=True,
             peak=False,
             disconnected=False,
+            shared_loss=False,
         )
         self.next_cat = 0
         self.stop()
@@ -90,11 +91,11 @@ class Pickup:
         rig.m.port[2] = (rig.m.port.get(2, 0) & ~6) | self.permit
         cfg = self.settings
         self.counter_khz = (
-            rig.plant.drive.khz if cfg["counter"] and self.actual >= 0.001 else 0
+            rig.plant.drive.khz if cfg["counter"] and front.sensed >= 0.001 else 0
         )
         g.frequency_khz = self.counter_khz
         if not cfg["peak"]:
-            rig.m.adc[4] = min(1023, round(1023 * 1.5 * sqrt(self.actual / 50) / 3.3))
+            rig.m.adc[4] = 0 if cfg["shared_loss"] else counts
         if not cfg["an4"]:
             rig.m.adc[4] = 0
         self.adc = rig.m.adc[4]
@@ -124,6 +125,8 @@ class Pickup:
             watts=round(self.actual, 6),
             counter=self.counter_khz,
             permit=self.permit,
+            ra14_low=not bool(rig.m.port.get(0, 0) & 0x4000),
+            analog_inhibit=rig.board.comparators.inhibit,
             adc=self.adc,
             notice=rig.g.get(928),
             seen=self.notice,

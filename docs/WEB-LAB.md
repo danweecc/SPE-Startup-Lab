@@ -115,6 +115,14 @@ The current **RF pickup** fixture includes a hypothetical extra RF detector ahea
 
 ![Independent detector blocking transfer with both original inputs at zero](images/web-interlock.png)
 
+#### Lose the shared pickup
+
+With the current local AUTO build, clear **Fail AN4** and **Fail counter**, then select **Lose shared pickup**. Keep **Ignore inhibit** checked. At 5 W into the simulated matched load, wait for **Output without input sense** during TX. The simulated TR1 sample disappears from the counter, AN4, drive protection and ALC together. The PA can still produce output. Peak hold, if selected, takes time to decay. The separate hypothetical detector still sees the source.
+
+![Shared pickup loss during simulated TX](images/web-shared.png)
+
+**RA14 HIGH** means no drive trip. It does not establish that the exciter stopped. The warning uses about 25 ms of sustained output with both primary inputs absent, so a fault starting at release can escape this check. Press **Release**, observe the extra detector holding the transfer, then press **Stop RF**. Clear the fault switches before the next test. [Results and assumptions](../hardware/transfer-guard/input/README.md).
+
 #### What the 37 profiles did
 
 The [444 current trials](../hardware/transfer-guard/interlock.csv) use the replacement AUTO pair with 37 board profiles. Each test used 5 W at 7.140 MHz, a matched load, 12 ms delay and 3 ms decay.

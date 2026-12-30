@@ -74,7 +74,7 @@ try:
             page.click("#transmit")
             wait("last.pickup.watts===5 && last.pickup.contacts===3")
             page.click("#transmit")
-            wait("last.pickup.notice===9 && last.pickup.permit===2")
+            wait("(last.pickup.notice&9)===9 && last.pickup.permit===2")
             assert page.evaluate("last.pickup.command===null")
             page.locator("#generator").screenshot(path=out / "interlock.png")
             page.check("#disconnectGuard")
@@ -87,6 +87,22 @@ try:
             )
             page.uncheck("#disconnectGuard")
             wait("last.pickup.contacts===0 && last.pickup.permit===4")
+            page.uncheck("#failADC")
+            page.uncheck("#failCounter")
+            page.check("#sharedLoss")
+            wait(
+                "last.pickup.settings.shared_loss && last.pickup.settings.an4 && last.pickup.settings.counter"
+            )
+            page.click("#transmit")
+            wait("last.pickup.watts===5 && (last.pickup.notice&16)")
+            assert page.evaluate(
+                "!last.pickup.ra14_low && !last.pickup.analog_inhibit && !last.pickup.counter && !last.pickup.adc"
+            )
+            page.locator("#generator").screenshot(path=out / "shared.png")
+            page.click("#transmit")
+            wait("last.pickup.active && (last.pickup.notice&8)")
+            page.click("#transmit")
+            wait("last.pickup.contacts===0 && !last.pickup.watts")
             assert not errors, errors
         finally:
             if errors:

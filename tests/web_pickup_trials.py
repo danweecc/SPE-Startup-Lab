@@ -78,6 +78,7 @@ def test_profile(name):
             bool(s["pickup"]["adc"]) == cfg["an4"]
             and bool(s["pickup"]["counter"]) == cfg["counter"]
         )
+        assert bool(s["pickup"]["seen"] & 16) == dual, (name, case, s["pickup"])
         if case == "late_loss":
             send("pickup", an4=False, counter=False)
         if case == "unplugged":
@@ -93,7 +94,7 @@ def test_profile(name):
                 37 <= p["quiet"] <= 41
                 and p["command"] > p["quiet"]
                 and not p["contacts"]
-                and not p["seen"]
+                and p["seen"] == (16 if dual else 0)
             ), (name, case, p)
         elif case == "unplugged":
             assert (

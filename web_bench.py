@@ -192,9 +192,10 @@ class AutoRig:
                 request=front.ramp(request,self.p.adc[2],self.g.family in (4,5))
             else:
                 front.ramp_w=0.
-            front.sample(.5,request,d.port,self.m,operate)
+            pickup_ok=not self.pickup or not self.pickup.settings["shared_loss"]
+            front.sample(.5,request,d.port,self.m,operate,pickup_ok=pickup_ok)
             if self.pickup:self.pickup.sample(self)
-            self.board.trip=front.protect(.5,operate,detector)
+            self.board.trip=front.protect(.5,operate,detector,pickup_ok=pickup_ok)
         for name,chip,portno,bit,high in [('Drive trip',self.m,0,14,False),('SWR trip',self.m,0,15,False),('AL high',self.p,0,14,True)]:
             active=name in self.board.faults or name in self.board.trip
             chip.port[portno]=(chip.port.get(portno,0)&~(1<<bit))|((active==high)<<bit)

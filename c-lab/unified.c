@@ -845,7 +845,7 @@ void combined(u32 tick) {
     if (notice)
       lcd(3, notice&RF_IN_TRAVEL ? "RF DURING TRANSFER" :
              notice & RF_NO_PERMIT ? "NO RF QUIET PERMIT" :
-                notice&RF_COUNTER_ONLY ? "RF DETECTOR MISMATCH" : "RF STILL PRESENT");
+             notice&(RF_COUNTER_ONLY|RF_INPUT_LOST) ? "RF DETECTOR MISMATCH" : "RF STILL PRESENT");
 #endif
     redraw = 0;
   }

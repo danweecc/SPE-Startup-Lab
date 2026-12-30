@@ -1,0 +1,10 @@
+KIN,KOUT,selector,K3,K15,filter,ant
+0,0,aux+radio1+radio2,selected,bypass,,bypass
+0,1,aux+radio1+radio2,selected,bypass,,
+0,moving,aux+radio1+radio2,selected,bypass,,bypass
+1,0,aux+radio1+radio2,selected,pa,pa,
+1,1,aux+radio1+radio2,selected,pa,pa,pa
+1,moving,aux+radio1+radio2,selected,pa,pa,pa
+moving,0,aux+radio1+radio2,selected,bypass+pa,pa,bypass
+moving,1,aux+radio1+radio2,selected,bypass+pa,pa,pa
+moving,moving,aux+radio1+radio2,selected,bypass+pa,pa,bypass+pa

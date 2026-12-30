@@ -86,19 +86,20 @@ class FrontEnd:
         # Smooth transition between small-signal gain and saturation.
         return linear/(1+(linear/self.ceiling)**6)**(1/6)
 
-    def sample(self, dt, watts, port, chip, operate):
+    def sample(self, dt, watts, port, chip, operate, *, pickup_ok=True):
         self.actual=self.radio.step(dt,watts,port,
             chip.lines.get(6,3) if operate and self.radio.elapsed>=self.delay else 3,
-            chip.pots[0])
-        vin=1.5*sqrt(self.actual/50)
+            chip.pots[0], held_input=None if pickup_ok else 0.0)
+        self.sensed=self.actual if pickup_ok else 0.0
+        vin=1.5*sqrt(self.sensed/50)
         self.peak=max(vin,self.peak*exp(-dt/220))
         chip.adc[4]=min(1023,round(self.peak*1023/3.3))
         return self.actual
 
-    def protect(self,dt,operate,detector):
+    def protect(self,dt,operate,detector, *, pickup_ok=True):
         # D11 discharge. Model the direct inhibit separately from the
         # thresholded D1/C1 output. Saturation and charging are approximations.
-        vin=max(1.5*sqrt(self.actual/50), self.fast*exp(-dt/.0463))
+        vin=max(1.5*sqrt(self.actual/50) if pickup_ok else 0.0, self.fast*exp(-dt/.0463))
         reference=1.5*sqrt(detector.watts_limit/50)
         error=vin-reference
         target=vin+error*1000/4.02

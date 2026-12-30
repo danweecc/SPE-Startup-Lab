@@ -77,6 +77,7 @@
 <strong>RF pickup</strong><span id="pickupLive" class="grow"></span>
 </div>
 <div id="pickupTimes"></div>
+<div id="driveProtection"></div>
 <strong id="blindPickup" role="alert" hidden>AN4 and counter disabled. Only the proposed extra detector can see persistent input RF.</strong>
 <div class="bar pickupControls">
 <label>INHIBIT DELAY · ms<input id="rfDelay" type="number" min="0" max="1000" step="0.5" required value="12"></label>
@@ -86,6 +87,7 @@
 <label class="switch"><input type="checkbox" id="rfPeak">220 ms peak hold</label>
 <label class="switch"><input type="checkbox" id="failADC">Fail AN4</label>
 <label class="switch"><input type="checkbox" id="failCounter">Fail counter</label>
+<label class="switch"><input type="checkbox" id="sharedLoss">Lose shared pickup</label>
 <label class="switch"><input type="checkbox" id="disconnectGuard">Disconnect extra detector</label>
 </div>
 <p>Release drops PTT. RF can continue until you stop it. The extra detector is hypothetical. Disconnecting it blocks transfer. Timings start at release or loss of permission and refer to commands, not moving contacts.</p>

@@ -287,7 +287,7 @@ textarea{width:100%;border:1px solid #344955;resize:vertical;min-height:164px;co
 
 #pickupPanel{margin-top:8px;border-top:1px solid var(--line);padding-top:8px}
 #pickupPanel .bar{gap:6px 14px}
-#pickupLive,#pickupTimes{font:13px ui-monospace,monospace;line-height:1.5;overflow-wrap:anywhere}
+#pickupLive,#pickupTimes,#driveProtection{font:13px ui-monospace,monospace;line-height:1.5;overflow-wrap:anywhere}
 #pickupLive{color:var(--accent)}
 #pickupTimes,#pickupPanel p{color:var(--dim);margin:4px 0 7px}
 #pickupPanel p{font-size:12px;margin-bottom:0}
