@@ -166,7 +166,11 @@ Run both PIC32 applications on a virtual board, watch SPI2 and LCD activity and 
 
 ## Change history
 
-### 0.22.1 - Vector LCD typography
+### 0.22.2 - Experimental CPU1 LCD numerals
+
+* Redrew the large numerals in CPU1 at approximately 14 percent less height. [Compare the actual LCD pages](WEB-LAB.md#cpu1-lcd-numerals). Restored original Vector sizing. The included CPU2 radio image is byte-identical to v0.22.0.
+
+### 0.22.1 - Vector LCD typography (intermediate tag)
 
 * Reduced the largest frequency and power numerals and adjusted spacing in the [three Vector layouts](WEB-LAB.md#vector-layouts). The AUTO binaries are unchanged.
 

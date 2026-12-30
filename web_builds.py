@@ -8,7 +8,7 @@ BASE=Path(__file__).resolve().parent/'c-lab'/'build'
 APPROVED=BASE/'approved'
 FILES=('cpu1graphic.elf','cpu1auto.elf','cpu2auto.elf')
 
-BUNDLED='v0_22_0'
+BUNDLED='v0_22_2'
 SNAPSHOT=BASE.parent/'bundled'/BUNDLED
 
 def versions():

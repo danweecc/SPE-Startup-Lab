@@ -10,7 +10,7 @@ from math import hypot
 
 
 @lru_cache(None)
-def numeral(c, n):
+def numeral(c, n, *, width=None, height=None):
     def bar(x, y, x1, y1):
         t = max(
             0,
@@ -28,10 +28,12 @@ def numeral(c, n):
         return 0.67 <= hypot(dx, dy) <= 1.66
 
     pixels = []
-    for j in range(7 * n):
-        for i in range(5 * n):
-            u = (i + 0.5) / n
-            v = (j + 0.5) / n
+    width = width or 5 * n
+    height = height or 7 * n
+    for j in range(height):
+        for i in range(width):
+            u = (i + 0.5) * 5 / width
+            v = (j + 0.5) * 7 / height
             if c == "0":
                 on = ring(3.5, 3.5)
             elif c == "1":

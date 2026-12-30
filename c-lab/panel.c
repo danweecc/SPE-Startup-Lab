@@ -28,15 +28,21 @@ static void text(u32 x, u32 top, const char *s) {
   }
 }
 static void number(u32 x, u32 top, u32 v, u32 width, u32 places, u32 n) {
-  if (y - top >= 7 * n)
+  /* Keep the original field centres. Rasterize smaller outlines in the
+   * build step so the foreground still draws just one scan line. */
+  u32 h = n == 4 ? D4_H : D3_H, w = n == 4 ? D4_W : D3_W;
+  top += (7*n - h) / 2;
+  if (y - top >= h)
     return;
+  u32 pitch = w + n;
+  x += width * (6*n - pitch) / 2;
   u32 div = 1;
   for (u32 i = 1; i < width; i++)
     div *= 10;
   u32 started = 0;
-  for (u32 i = width; i; i--, x += 6 * n, div /= 10) {
+  for (u32 i = width; i; i--, x += pitch, div /= 10) {
     if (i == places) {
-      if (y - top >= 6 * n)
+      if (y - top >= h - n)
         for (u32 k = 0; k < n; k++)
           pixel(x + k);
       x += 2 * n;
@@ -45,8 +51,8 @@ static void number(u32 x, u32 top, u32 v, u32 width, u32 places, u32 n) {
     started = started || digit || i <= places + 1;
     if (!started)
       continue;
-    u32 row = (n == 4 ? digits4 : digits3)[digit * 7 * n + y - top];
-    for (u32 j = 0; j < n * 5; j++)
+    u32 row = (n == 4 ? digits4 : digits3)[digit * h + y - top];
+    for (u32 j = 0; j < w; j++)
       if (row & (1u << j))
         pixel(x + j);
   }

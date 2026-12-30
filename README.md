@@ -2,19 +2,19 @@
 
 Run both PIC32 processors of an SPE Expert amplifier on your computer. Change the radio frequency, press a front-panel key or interrupt the link between the processors. Watch the LCD, relay commands and SPI traffic respond together.
 
-**[Open the browser simulator](docs/WEB-LAB.md)** with [Start-Web.cmd](Start-Web.cmd) or `python web_lab.py` after installing the [requirements](requirements.txt). Select **Experimental AUTO · v0.22.0** or one of the [37 stock firmware packages](firmware/) in **Firmware**, then press **ON**. Use **Open file…** for a local package. The board starts powered off. Auto-match follows the package. Uncheck Auto-match beside Amplifier to choose a model independently. Smooth LCD is the default. The clock shows simulation speed relative to real time. Use **Transmit** and **Release** to switch the selected RF drive and PTT signals together.
+**[Open the browser simulator](docs/WEB-LAB.md)** with [Start-Web.cmd](Start-Web.cmd) or `python web_lab.py` after installing the [requirements](requirements.txt). Select **Experimental AUTO · v0.22.2** or one of the [37 stock firmware packages](firmware/) in **Firmware**, then press **ON**. Use **Open file…** for a local package. The board starts powered off. Auto-match follows the package. Uncheck Auto-match beside Amplifier to choose a model independently. Smooth LCD is the default. The clock shows simulation speed relative to real time. Use **Transmit** and **Release** to switch the selected RF drive and PTT signals together.
 
-[![Experimental AUTO running in operate with Vector view on a simulated silver 1.3K-FA](docs/images/bench-auto.png)](docs/WEB-LAB.md)
+[![Experimental AUTO running in operate with Smooth LCD on a simulated silver 1.3K-FA](docs/images/bench-auto.png)](docs/WEB-LAB.md)
 
-**Try our replacement firmware** by choosing Experimental AUTO and pressing **ON**. The graphical CPU1 and radio CPU2 are precompiled for the simulator. Select **Vector** under LCD View to reproduce the screenshot above. The compact generator below the front panel keeps Transmit and Release beside frequency and drive. Solid blocks on the power and SWR bars show the reading, and dithered blocks show the remaining range. Press **DISP** to switch layouts. Leave **Wait for AUTO TX ready** checked for a normal transmission. [See the meter views and RF sequencing tests](docs/WEB-LAB.md#try-the-meters-and-protection). AUTO uses the selected amplifier model, initially the 1.3K-FA. To compare models, uncheck **Auto-match**, select another amplifier and choose **Apply hardware**. This starts a fresh virtual EEPROM. Use **Restart** to keep your settings on the same board.
+**Try our replacement firmware** by choosing Experimental AUTO and pressing **ON**. The graphical CPU1 and radio CPU2 are precompiled for the simulator. Use **Smooth LCD** for the screenshot above or **LCD 240 x 64** for integer pixels. The compact generator below the front panel keeps Transmit and Release beside frequency and drive. Solid blocks on the power and SWR bars show the reading, and dithered blocks show the remaining range. Press **DISP** to switch layouts. Leave **Wait for AUTO TX ready** checked for a normal transmission. [See the meter views and RF sequencing tests](docs/WEB-LAB.md#try-the-meters-and-protection). AUTO uses the selected amplifier model, initially the 1.3K-FA. To compare models, uncheck **Auto-match**, select another amplifier and choose **Apply hardware**. This starts a fresh virtual EEPROM. Use **Restart** to keep your settings on the same board.
 
-The ZIP and source tree include [SPE application packages and their usage notice](firmware/README.md) and the [experimental v0.22.0 build manifest](c-lab/bundled/v0_22_0/manifest.json). SPE retains its rights in the stock firmware.
+The ZIP and source tree include [SPE application packages and their usage notice](firmware/README.md) and the [experimental v0.22.2 build manifest](c-lab/bundled/v0_22_2/manifest.json). SPE retains its rights in the stock firmware.
 
 [Original firmware issues by model and build](hardware/STOCK-FIRMWARE-ISSUES.md) · [CPU1 timing, RF sensing and full EEPROM rollback](hardware/SAVE-TIMING.md)
 
 [37-profile endurance and RF timeout results](hardware/PANEL-AND-RF.md#endurance-across-37-profiles)
 
-**[Download v0.22.1 ZIP](https://github.com/danweecc/SPE-Startup-Lab/releases/download/v0.22.1/SPE-Startup-Lab-v0.22.1.zip)** · [Changelog](docs/REFERENCE.md#change-history) · [Quick start](#quick-start) · [CPU block diagrams](#how-the-two-processors-work-together) · [Hardware discoveries](#what-we-have-learned-about-the-hardware) · [Replacement firmware](#replacement-firmware-in-development) · [Test SPE-dash](docs/DASH-CHECK.md) · [Research library](docs/README.md)
+**[Download v0.22.2 ZIP](https://github.com/danweecc/SPE-Startup-Lab/releases/download/v0.22.2/SPE-Startup-Lab-v0.22.2.zip)** · [Changelog](docs/REFERENCE.md#change-history) · [Quick start](#quick-start) · [CPU block diagrams](#how-the-two-processors-work-together) · [Hardware discoveries](#what-we-have-learned-about-the-hardware) · [Replacement firmware](#replacement-firmware-in-development) · [Test SPE-dash](docs/DASH-CHECK.md) · [Research library](docs/README.md)
 
 ![Simulated 1.3K-FA showing the 40 m power meter, front-panel buttons and both directions of SPI2 traffic](docs/images/live.png)
 
@@ -24,7 +24,7 @@ The ZIP and source tree include [SPE application packages and their usage notice
 
 ## Run the web server
 
-Extract the [v0.22.1 ZIP](https://github.com/danweecc/SPE-Startup-Lab/releases/tag/v0.22.1) and open a terminal in its top-level folder. Use 64-bit Python 3.12 in a virtual environment.
+Extract the [v0.22.2 ZIP](https://github.com/danweecc/SPE-Startup-Lab/releases/tag/v0.22.2) and open a terminal in its top-level folder. Use 64-bit Python 3.12 in a virtual environment.
 
 ~~~sh
 python -m pip install -r requirements.txt
@@ -63,9 +63,13 @@ These browser captures show five simulated amplifier models. The 1.3K-FA has two
 | **1K-FA Taurus** | **2K-FA** |
 | ![Green Taurus trim](docs/taurus-1k-panel.png) | ![Four-column 2K keypad](docs/2k-fa-panel.png) |
 
-## What changed in v0.22.1
+## What changed in v0.22.2
 
-The [three Vector layouts](docs/WEB-LAB.md#vector-layouts) use slightly smaller numerals and more space around the units. The bundled AUTO firmware remains v0.22.0. Stock LCD pixels and firmware-generated menus are unchanged.
+The experimental CPU1 draws smaller digits directly into the 240 by 64 LCD. Press **DISP** to compare the meter and numeric pages. The [independent Vector layouts](docs/WEB-LAB.md#vector-layouts) retain their original sizing.
+
+| Power and SWR | Frequency on receive |
+|---|---|
+| ![CPU1 meter page](docs/images/auto-exact.png) | ![CPU1 frequency page](docs/images/auto-freq.png) |
 
 ## What changed in v0.22.0
 

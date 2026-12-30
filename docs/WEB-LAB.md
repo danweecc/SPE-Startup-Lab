@@ -6,7 +6,7 @@ Run the same two virtual processors from a browser on Windows, macOS or Linux. A
 
 ## First session
 
-[Start the local server](#start-locally), then select **Experimental AUTO** and press **ON**. For the example below, choose **Vector** under LCD view, press **OP** and let the virtual supply settle. Use **Transmit** with the default virtual 50 ohm load. Read output and SWR, then choose **Release**. Both the simulated PTT and RF stop while the checkboxes retain the next test configuration.
+[Start the local server](#start-locally), then select **Experimental AUTO** and press **ON**. For the example below, keep **Smooth LCD**, set 14.200 MHz, press **OP** and let the virtual supply settle. Use **Transmit** with the default virtual 50 ohm load. Read output and SWR, then choose **Release**. Both the simulated PTT and RF stop while the checkboxes retain the next test configuration.
 
 ![AUTO with a virtual 5 W drive, power and SWR bars and the compact signal generator](images/bench-auto.png)
 
@@ -22,9 +22,17 @@ With AUTO running, choose **Vector** under **LCD view**. The layout selector cha
 
 ![Classic frequency and status row](images/bench-classic.png)
 
-**Large digits** gives the most space to frequency and watts. The v0.22.1 web display reduces the largest numerals by about 13 percent and leaves extra room for units.
+**Large digits** gives the most space to frequency and watts.
 
 ![Large digits at 7.140 MHz in standby](images/bench-large.png)
+
+### CPU1 LCD numerals
+
+Select **Smooth LCD** or **LCD 240 x 64** to see the guest framebuffer. In AUTO v0.22.2 the power, SWR and tuning digits are 13 by 18 pixels, previously 15 by 21. The alternate receive page uses 17 by 24 pixels for the frequency, previously 20 by 28. Small labels and bar positions are unchanged. The [font generator](../c-lab/panel_font.py) samples numeral outlines at build time. [CPU1](../c-lab/panel.c) draws one scan line per foreground pass.
+
+| Main page during TX | DISP page after release |
+|---|---|
+| ![Firmware showing 498 W and SWR 1.00](images/auto-exact.png) | ![Firmware showing 14.200 MHz](images/auto-freq.png) |
 
 ## Resume a local stock board
 
@@ -60,7 +68,7 @@ Fresh synthetic boards start at backlight 16 and the firmware-specific contrast 
 
 ## Experimental firmware
 
-Choose **Experimental AUTO · v0.22.0** in **Firmware**, then press **ON**. This loads the bundled graphical CPU1 and radio CPU2 together. No compiler or local build is required. AUTO uses the June 2026 profile for the selected model. Uncheck **Auto-match** to pick another model. Selecting a different firmware or applying a new model replaces the virtual EEPROM. Use Firmware manager for a specific historical profile, the text guest or independent CPU selection.
+Choose **Experimental AUTO · v0.22.2** in **Firmware**, then press **ON**. This loads the bundled graphical CPU1 and radio CPU2 together. No compiler or local build is required. AUTO uses the June 2026 profile for the selected model. Uncheck **Auto-match** to pick another model. Selecting a different firmware or applying a new model replaces the virtual EEPROM. Use Firmware manager for a specific historical profile, the text guest or independent CPU selection.
 
 ![AUTO with Vector view in operate](images/experimental.png)
 
@@ -76,7 +84,7 @@ Choose 1.3K-FA, press ON, wait for standby, then press OP. Set 14.200 MHz, 5 W, 
 
 | Default LCD | DISP during transmission |
 | --- | --- |
-| ![Power and antenna SWR](images/auto-power.png) | ![Numeric power and bridge readings](images/auto-numeric.png) |
+| ![Power and antenna SWR](images/auto-meters.png) | ![Numeric power and bridge readings](images/auto-details.png) |
 
 | Vector instrument view | 85 Ω test load |
 | --- | --- |
@@ -281,7 +289,7 @@ Two replacements use the private paired protocol. With one replacement the stock
 
 ### Build the replacement pair
 
-The bundled version is **v0_22_0**. To develop a new pair, install the root requirements, then run the following from the repository root. Select **current** in Firmware manager to stage your local builds. The first build makes the text variant and the second makes the graphical variant. Both build the radio processor.
+The bundled version is **v0_22_2**. To develop a new pair, install the root requirements, then run the following from the repository root. Select **current** in Firmware manager to stage your local builds. The first build makes the text variant and the second makes the graphical variant. Both build the radio processor.
 
 ~~~sh
 cd c-lab
