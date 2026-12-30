@@ -2,9 +2,9 @@
 
 [37-build calibration and hardware history](HISTORY-37.md) · [Release-by-release tables](history-timeline.md) · [Field changes](../evidence/history-changes.csv)
 
-This inventory covers 37 application labels in the research collection, grouped by model and sorted by release date. SPE may have issued other versions. The [CSV](../evidence/firmware-index-37.csv) includes full SHA-256 checksums and provenance. The [firmware changelog](https://github.com/danweecc/SPE-dash/blob/main/tools/menu-lab/FIRMWARE.md) describes observed differences.
+This inventory covers **38 stock application labels** grouped by model and sorted by release date. The 37 bundled labels have 34 distinct package hashes. The locally supplied [February 2019 1.5K-FA package](PK3-2019.md) adds a 35th distinct hash. SPE may have issued other versions. The [original CSV](../evidence/firmware-index-37.csv) records 37 labels and their sources. The [stock supplement](../evidence/stock-only.json) records the user-supplied package and both processor hashes. The [firmware changelog](https://github.com/danweecc/SPE-dash/blob/main/tools/menu-lab/FIRMWARE.md) describes observed differences.
 
-[The six new profiles and April 2020 A/E comparison](APRIL-2020.md) cover IDs 31–36. The 37 labels have 34 distinct package hashes. Preserve the original filename when two models share the same bytes. This inventory describes the source checkout. The v0.18.0 release archive has 31 labels.
+[The six new profiles and April 2020 A/E comparison](APRIL-2020.md) cover IDs 31–36. ID 37 runs the two original applications only. AUTO profiles cover IDs 0 through 36. Preserve the original filename when two models share the same bytes. This inventory describes the source checkout. The v0.18.0 release archive has 31 labels.
 
 **How to interpret menu support**
 
@@ -34,6 +34,7 @@ The [built-in index](https://github.com/danweecc/SPE-dash/blob/main/core/menu-li
 
 | Date | Package | Lab ID | SPE-dash settings |
 |---|---|---:|---|
+| 2019-02-13 | [`13_02_19_B.pk3`](PK3-2019.md) | 37 | Stock simulation tested. Settings match unverified. |
 | 2019-07-29 | `29_07_19_A.pk3` | 20 | Built in · 29_07_19_A |
 | 2020-04-17 | `17_04_20_A.pk3` | 31 | Startup Lab tested · dashboard match unverified |
 | 2020-04-17 | `17_04_20_E.pk3` | 29 | Survey passed · 29_07_19_A |
@@ -79,4 +80,4 @@ The [built-in index](https://github.com/danweecc/SPE-dash/blob/main/core/menu-li
 - The March 2021 PK2 filename ends in A but the application reports B. Display suffixes can vary with hardware identity.
 - The 2016 and 2017 2K-FA menu surveys differed on OTHER SETTINGS. That also blocked verification of the dependent antenna pages. Neither version is cleared for unrestricted use.
 - The 2024 PK4 and 2026 PK5 reached the dashboard, which could not select a settings library in these tests. The original non-Taurus 1K-FA has no firmware image in this collection.
-- The separate 1.5K-FA service file `recovery_nm.pk3` identifies itself as `06_08_18_A/primer`. It is a single-processor EEPROM recovery utility and is excluded from the 37 application labels.
+- The separate 1.5K-FA service file `recovery_nm.pk3` identifies itself as `06_08_18_A/primer`. It is a single-processor EEPROM recovery utility and is excluded from the 38 application labels.

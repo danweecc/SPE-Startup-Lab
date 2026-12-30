@@ -1,6 +1,6 @@
 # Calibration by release
 
-For the earlier 1.5K-FA package `13_02_19_B.pk3`, see the [supplementary comparison](PK3-2019.md).
+The [February 2019 1.5K-FA supplement](PK3-2019.md) compares 73 calibration fields with July. Its CI-V menu maximum was not surveyed. The field-change CSV and the other historical studies retain their original 37 packages.
 
 See [test conditions and interpretation](HISTORY-37.md). P and R identify equal fallback vectors. Parentheses count changed cells since the preceding listed release of that model. T identifies an equal MAX curve. The last two columns give active overdrive timers in simulated milliseconds and the highest menu CI-V address in hex. Identities are decimal input bytes reaching Standby.
 
@@ -25,7 +25,8 @@ See [test conditions and interpretation](HISTORY-37.md). P and R identify equal 
 
 | Package | Accepted | P0 | RF | P1 L/M/H | I offset/gain | V gain | MAX curve / cold reduction | Arm/gap | CI-V |
 |---|---|---|---|---|---|---|---|---|---|
-| 29_07_19_A.pk3 | 15 25 | P6 | R6 | 80/166/230 | -1/69 | 1010 | T4 / 10 | 80/40 | - |
+| [13_02_19_B.pk3](PK3-2019.md) | 15 25 | P6 | R6 | 80/166/230 | -1/69 | 1010 | T4 / 10 | 500/250 | Unsurveyed |
+| 29_07_19_A.pk3 | 15 25 | P6 (0) | R6 (0) | 80/166/230 | -1/69 | 1010 | T4 / 10 | 80/40 | - |
 | 17_04_20_A.pk3 | 15 25 | P5 (29) | R5 (30) | 80/166/230 | -1/69 | 1010 | T5 / 7 | 80/40 | - |
 | 17_04_20_E.pk3 | 15 25 | P3 (30) | R3 (29) | 80/166/230 | -1/69 | 1010 | T6 / 4 | 80/2 | - |
 | 30_09_20_D.pk3 | 15 25 | P3 (0) | R3 (0) | 95/175/235 | -1/69 | 1010 | T3 / 20 | 80/2 | - |

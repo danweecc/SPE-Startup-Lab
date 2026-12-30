@@ -168,7 +168,9 @@ Run both PIC32 applications on a virtual board, watch SPI2 and LCD activity and 
 
 ### Unreleased
 
-- Added local stock support for 1.5K-FA `13_02_19_B.pk3` and [compared protection, calibration and Icom CAT with July 2019](PK3-2019.md). Local library discovery now supplements the bundled files. Explicit library paths remain exclusive.
+- Added [1.5K-FA 13 February 2019 B](FIRMWARE-REGISTER.md#15k-fa) to the stock simulator. Local discovery supplements the 37 bundled packages with recognized files from the configured library. An explicit library path remains exclusive. AUTO retains 37 profiles.
+- Extended the [1.5K-FA release comparison](PK3-31.md) and [calibration timeline](history-timeline.md#15k-fa). The [February and July trials](PK3-2019.md) show faster fault detection in July, COMBINER-dependent drive timing and a new preference for Icom transmit-frequency reports. All 73 mapped calibration fields matched.
+- Organized the [project overview](../README.md#four-parts-of-startup-lab) around CPU simulation, model-specific hardware, alternative firmware development and technical research.
 
 ### 0.22.2 - Experimental CPU1 LCD numerals
 

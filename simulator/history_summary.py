@@ -21,6 +21,8 @@ def summarize():
     out = [
         "# Calibration by release",
         "",
+        "The [February 2019 1.5K-FA supplement](PK3-2019.md) compares 73 calibration fields with July. Its CI-V menu maximum was not surveyed. The field-change CSV and the other historical studies retain their original 37 packages.",
+        "",
         "See [test conditions and interpretation](HISTORY-37.md). P and R identify equal fallback vectors. Parentheses count changed cells since the preceding listed release of that model. T identifies an equal MAX curve. The last two columns give active overdrive timers in simulated milliseconds and the highest menu CI-V address in hex. Identities are decimal input bytes reaching Standby.",
         "",
     ]
@@ -76,6 +78,12 @@ def summarize():
                 format(int(caps[i]), "02X") if int(caps[i]) else "-",
             ]
         )
+        if spec["file"] == "29_07_19_A.pk3":
+            # The paired trial verified identical calibration defaults and MAX
+            # curves. Keep the published 37-build field-change series intact.
+            feb = ["[13_02_19_B.pk3](PK3-2019.md)", "15 25", *line[2:8], "500/250", "Unsurveyed"]
+            out.append("| " + " | ".join(feb) + " |")
+            line[2:4] = [tag + " (0)" for tag in line[2:4]]
         out.append("| " + " | ".join(line) + " |")
         last[m] = (spec["file"], values)
     out.extend(

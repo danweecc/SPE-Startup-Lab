@@ -2,7 +2,20 @@
 
 Run both PIC32 processors of an SPE Expert amplifier on your computer. Change the radio frequency, press a front-panel key or interrupt the link between the processors. Watch the LCD, relay commands and SPI traffic respond together.
 
-**[Open the browser simulator](docs/WEB-LAB.md)** with [Start-Web.cmd](Start-Web.cmd) or `python web_lab.py` after installing the [requirements](requirements.txt). Select **Experimental AUTO · v0.22.2** or one of the [37 bundled stock firmware packages](firmware/) in **Firmware**, then press **ON**. The [February 2019 1.5K-FA package](docs/PK3-2019.md) is also recognized when supplied locally, bringing stock support to 38 packages. AUTO covers 37 profiles. Use **Open file…** for a local package. The board starts powered off. Auto-match follows the package. Uncheck Auto-match beside Amplifier to choose a model independently. Smooth LCD is the default. The clock shows simulation speed relative to real time. Use **Transmit** and **Release** to switch the selected RF drive and PTT signals together.
+## Four parts of Startup Lab
+
+| Part | What it does | Where to start |
+|---|---|---|
+| **1. CPU simulator** | Runs the CPU1 and CPU2 programs together. Follow instructions, interrupts and timing as the processors exchange SPI messages. | [How the processors work together](#how-the-two-processors-work-together) and [simulator source](simulator/) |
+| **2. Amplifier hardware models** | Connects the simulated processors to each model's front panel, EEPROM, power supply, RF detectors, filters, ATU and cooling system. Change the load or drive and watch how the firmware responds. | [Virtual motherboards](hardware/BOARDS.md) and [amplifier gallery](#amplifier-gallery) |
+| **3. Alternative firmware development** | Develops and tests our experimental CPU1 and CPU2 firmware in C. Run AUTO on the virtual boards and compare its behavior with the original SPE applications. | [Replacement firmware](#replacement-firmware-in-development) and [C sources](c-lab/) |
+| **4. Firmware and hardware research** | Documents how SPE wired the boards and how its firmware changed across models and releases. The studies distinguish schematic evidence, emulator observations and open questions. | [Firmware register](docs/FIRMWARE-REGISTER.md), [hardware guide](hardware/README.md) and [research library](docs/README.md) |
+
+For example, the [2019 1.5K-FA comparison](docs/PK3-2019.md) uses the same virtual fault inputs with two stock firmware versions. It shows how quickly each version responds and how COMBINER changes that response. These measurements give the alternative firmware a reference for its own tests.
+
+## Try the simulator
+
+**[Open the browser simulator](docs/WEB-LAB.md)** with [Start-Web.cmd](Start-Web.cmd) or `python web_lab.py` after installing the [requirements](requirements.txt). Select **Experimental AUTO · v0.22.2** or one of the [37 bundled stock firmware packages](firmware/) in **Firmware**, then press **ON**. On this development branch, use **Open file…** for [13_02_19_B.pk3](docs/PK3-2019.md). That brings support to 38 stock packages. AUTO covers 37 profiles. The board starts powered off. Auto-match follows the package. Uncheck Auto-match beside Amplifier to choose a model independently. Smooth LCD is the default. The clock shows simulation speed relative to real time. Use **Transmit** and **Release** to switch the selected RF drive and PTT signals together.
 
 [![Experimental AUTO running in operate with Smooth LCD on a simulated silver 1.3K-FA](docs/images/bench-auto.png)](docs/WEB-LAB.md)
 

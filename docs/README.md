@@ -2,7 +2,7 @@
 
 [Run the lab](../README.md) · [Hardware guide](../hardware/README.md) · [Replacement firmware](DEVELOPMENT.md) · [Full reference and release history](REFERENCE.md)
 
-Most investigations use subsets of the [37-profile catalogue](../evidence/firmware-index-37.csv). Read the cohort and stimulus for each study before applying its conclusions to another revision. The older 1K-FA and the 1K Taurus are different designs.
+The [firmware register](FIRMWARE-REGISTER.md) covers 38 stock labels, including the [February 2019 1.5K-FA comparison](PK3-2019.md). Most investigations use subsets of the [37-profile catalogue](../evidence/firmware-index-37.csv). Read the cohort and stimulus for each study before applying its conclusions to another revision. The older 1K-FA and the 1K Taurus are different designs.
 
 | Follow a question | Read in this order |
 |---|---|

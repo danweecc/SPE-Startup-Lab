@@ -21,6 +21,7 @@ class HistoryTests(unittest.TestCase):
             self.assertEqual(len(rows), n)
             self.assertEqual({r["id"]: r["file"] for r in rows}, ids)
         text, changes = summarize()
+        self.assertIn("[13_02_19_B.pk3](PK3-2019.md) | 15 25 | P6 | R6 | 80/166/230 | -1/69 | 1010 | T4 / 10 | 500/250 | Unsurveyed", text)
         self.assertEqual(text, Path("docs/history-timeline.md").read_text())
         self.assertEqual(
             [[str(v) for v in row] for row in changes],
