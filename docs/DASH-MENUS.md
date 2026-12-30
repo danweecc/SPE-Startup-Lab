@@ -1,6 +1,8 @@
 # Which settings menus can SPE-dash use?
 
-Start with the [38-release register](FIRMWARE-REGISTER.md). The model and version displayed on SYSTEM INFO matter because the same bytes can run different board paths. The register distinguishes the 25 built-in menu libraries, downloaded matches and laboratory observations. The additional surveys below did not change the downloadable list.
+**Early 2K-FA.** [Seven 2011 to 2013 builds](../hardware/early-2k/README.md#early-2k-fa-settings-in-spe-dash-0522) failed normal server connection in the simulator. Six matched the 2011 menu library and restored both inputs through a separate LCD adapter. March 2013 added 60 m and refused full restore. None is cleared for live use.
+
+Start with the [45-release register](FIRMWARE-REGISTER.md). The model and version displayed on SYSTEM INFO matter because the same bytes can run different board paths. The register distinguishes the 25 built-in menu libraries, downloaded matches and laboratory observations. The additional surveys below did not change the downloadable list.
 
 ## What a successful check means
 

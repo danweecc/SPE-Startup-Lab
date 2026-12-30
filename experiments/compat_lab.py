@@ -17,10 +17,10 @@ from core_matrix import jobs
 from rx28 import configured
 
 
-def test(job, identity, server):
+def test(job, identity, server, *, boot_ms=2100, warmup_steps=4000):
     r = configured(job, identity=identity)
     with r.cores():
-        r.advance(2100)
+        r.advance(boot_ms)
         if "CAT NONE" in "".join(r.m.screen()):
             r.advance(10000)
     print(job[:2], identity, r.m.screen()[1], flush=True)
@@ -66,7 +66,7 @@ def test(job, identity, server):
                     return json.load(ex)
 
             with r.cores():
-                for _ in range(4000):
+                for _ in range(warmup_steps):
                     bridge.poll(r)
                     r.step()
                 before = bytes(r.m.ee)

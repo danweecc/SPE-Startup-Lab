@@ -62,7 +62,7 @@ At 40 m the LOW/MID/MAX P0 fallback codes change from 35/90/155 to 24/75/130, RF
 | B | 16 / 64 | 146 | 9.009 | 1.296 |
 | R | 16 / 64 | 169 | 10.092 | 1.142 |
 
-[Boot and drive checks](web.csv) found RF1 high at the first 1,001 ms sample after sustained simulated drive trip in each release. This measures the digital output with 1 ms sampling. It cannot establish analog shutdown delay. All seven share a modeled admission code of 350 and detector factors of 150 forward and 100 reverse. [Backend parity](parity.csv) covers ten checkpoints through 4.2 s for reference, native sequential and parallel execution. [Fidelity tests](../FIDELITY.md) cover LCD response, CAT band selection, SET entry and protection. Full menu equivalence and settings restore remain unverified.
+[Boot and drive checks](web.csv) found RF1 high at the first 1,001 ms sample after sustained simulated drive trip in each release. This measures the digital output with 1 ms sampling. It cannot establish analog shutdown delay. All seven share a modeled admission code of 350 and detector factors of 150 forward and 100 reverse. [Backend parity](parity.csv) covers ten checkpoints through 4.2 s for reference, native sequential and parallel execution. [Fidelity tests](../FIDELITY.md) cover LCD response, CAT band selection, SET entry and protection. The settings tests below use a separate menu adapter.
 
 ## Repeat offline
 
@@ -72,3 +72,53 @@ Set up the [experiment environment](../../experiments/README.md) with simulator,
 python experiments/early_2k.py LIBRARY web.csv
 python c-lab/early_atu.py LIBRARY sequence.csv
 ```
+
+## Early 2K-FA settings in SPE-dash 0.5.22
+
+**None of the seven qualified for normal connected backup and restore.** Six passed an isolated test of the SPE-dash menu engine. The seventh has a different antenna grid. Keep all seven off the downloadable clearance list pending a supported connection path.
+
+| Firmware | Six menu checks against 17_05_11_A | Backup through the LCD adapter | Restore and cold restart |
+|---|---|---|---|
+| 14 Oct 2011 D | Matched | Both inputs | Matched |
+| 12 May 2012 G, I, Jq | Matched on each | Both inputs | Matched on each |
+| 10 Nov 2012 B | Matched | Both inputs | Matched |
+| 23 Nov 2012 H | Matched | Both inputs | Matched |
+| 19 Mar 2013 R | Partial, 60 m added | Antenna page locked | Refused with zero writes |
+
+### Connection test
+
+The [stock server](https://github.com/danweecc/SPE-dash/tree/7615328) used a fresh configuration, LAB2 on localhost, a 4.5 s virtual boot and 40,000 further simulation steps before the settings request. On all seven it refused the request because the amplifier was offline. Three separate command 0x90 probes per build produced zero UART response bytes in 350 ms windows. Command 0x80 returned 371-byte LCD frames. The August 2020 D control came online and passed the server survey over the same bridge. These results cover the simulated serial path and timing tested here. They do not prove that STATUS is absent in every mode.
+
+In a separate check we sent 0x90, 0x80, 0x90, 0x81 and 0x90 on a fresh board, allowing 500 ms per command. The received byte counts show that enabling or ending remote LCD mode did not change STATUS availability.
+
+| Release | STATUS before | LCD on | STATUS during | LCD off | STATUS after |
+|---|---:|---:|---:|---:|---:|
+| May 2011 A, menu reference | 0 | 371 | 0 | 0 | 0 |
+| All seven additions | 0 | 371 | 0 | 8 | 0 |
+| August 2020 D, control | 76 | 371 | 76 | 8 | 76 |
+
+### Menu engine test
+
+The [offline Rust adapter](../../experiments/early.rs) invokes SPE-dash's original menu jobs directly. It passes only approved key requests to the [dual-processor runner](../../experiments/early_menus.py), which reads the firmware's LCD replies. It does not fabricate a STATUS packet. This isolates the menu logic from the server's connection check. No change was made to the live dashboard.
+
+[Results by build](menus.csv) cover MAIN, antenna assignments, tunable antennas, RX-only antennas, power-supply fan and CAT. All seven surveys and backup reads issued zero CPU1 EEPROM writes. The six complete reads took 254 keys each. The March read took 183 because the antenna page was locked. All seven exported both CAT inputs. The fan page was recognized but exported an empty settings map, so the backup cannot be assumed to preserve the selected fan mode. Only the tested combinations are covered.
+
+On a separate disposable boot for each of the six matches, we changed the first 40 m assignment on inputs 1 and 2 from ANT1 to ANT4 and ANT5 respectively, and swapped the CAT selections from NONE / ICOM to ICOM / NONE. The original backup restored NONE on input 1 and ICOM ALL at 9600 baud on input 2. The 40 m assignments returned to ANT1. Each restore used 532 key requests and 216 EEPROM write requests. A fresh read and a read after restarting both CPUs matched the original model, release, hardware descriptor, active input, CAT and both SET scopes with zero readback writes.
+
+**This is a logical settings restore.** Of 90 changed bytes per restore, four were the intended edits at 0x8005, 0x8019, 0x8029 and 0x8044. The other 86 began erased on these synthetic boards. They were populated during the saves. A settings export cannot replace a full EEPROM snapshot.
+
+The March 2013 R build showed three extra antenna stops for 60 m. SPE-dash's [hardware check](https://github.com/danweecc/SPE-dash/blob/7615328/core/src/menu/hardware.rs) expects ten bands for library 24. Its refusal after 110 keys and zero writes is the expected safeguard. An eleven-band profile needs separate testing before restoring this release.
+
+### Repeat the settings tests
+
+Use a disposable checkout of SPE-dash at 7615328 and the [batch environment](../../experiments/README.md) from the Startup Lab root. Set DASH to that checkout and LIBRARY to the directory containing the seven PK1 files. Leave LAB2 port 17332 free. In PowerShell run
+
+```powershell
+$env:SPE_FAST = "native"
+New-Item -ItemType Directory -Force "$DASH/server/examples" | Out-Null
+Copy-Item experiments/early.rs "$DASH/server/examples/early.rs"
+cargo build --locked --manifest-path "$DASH/server/Cargo.toml" --bin spe-server --example early
+python experiments/early_menus.py "$LIBRARY" "$DASH/server/target/debug/examples/early.exe" "$DASH/server/target/debug/spe-server.exe" private-results
+```
+
+Use a new results directory. Keep the raw JSON files private. The CSV omits the full SYSTEM INFO screens. To repeat the separate positive control, use the same LAB2 test with 13_08_20_D.pk1.

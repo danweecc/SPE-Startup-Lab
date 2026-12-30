@@ -16,6 +16,28 @@ def observations(name, build):
 
 
 class MenuRevisions(unittest.TestCase):
+    def test_early_2k(self):
+        with (EVIDENCE.parent / "hardware/early-2k/menus.csv").open(encoding="utf8") as f:
+            data = list(csv.DictReader(f))
+        self.assertEqual([int(r["id"]) for r in data], list(range(38, 45)))
+        for row in data:
+            self.assertEqual(row["lab2"], "refused")
+            self.assertEqual(row["library"], "17_05_11_A")
+            self.assertEqual(row["pages"], "6")
+            for field in ("survey_writes", "read_writes", "status_bytes"):
+                self.assertEqual(row[field], "0")
+            if row["id"] == "44":
+                self.assertIn("ANTENNA", row["locked"])
+                self.assertEqual(row["survey"], "partial")
+                self.assertEqual((row["restored"], row["restore_writes"]), ("0", "0"))
+                self.assertFalse(row["cold_match"])
+            else:
+                self.assertEqual(row["survey"], "safe")
+                self.assertFalse(row["locked"])
+                self.assertEqual(row["reread_writes"], "0")
+                for field in ("restored", "readback_equal", "cold_match"):
+                    self.assertEqual(row[field], "1")
+
     def test_survey_scope(self):
         data = rows("menu-revisions")
         self.assertEqual(len(data), 17)

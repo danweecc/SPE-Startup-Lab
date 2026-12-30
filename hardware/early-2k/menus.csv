@@ -1,0 +1,8 @@
+id,file,status_bytes,lab2,library,survey,pages,survey_writes,read_keys,read_writes,locked,restore_keys,restore_writes,changed_bytes,restored,readback_equal,reread_writes,cold_match
+38,14_10_11_D.pk1,0,refused,17_05_11_A,safe,6,0,254,0,,532,216,90,1,1,0,1
+39,12_05_12_G.pk1,0,refused,17_05_11_A,safe,6,0,254,0,,532,216,90,1,1,0,1
+40,120512_I.pk1,0,refused,17_05_11_A,safe,6,0,254,0,,532,216,90,1,1,0,1
+41,120512_Jq.pk1,0,refused,17_05_11_A,safe,6,0,254,0,,532,216,90,1,1,0,1
+42,10_11_12_B.pk1,0,refused,17_05_11_A,safe,6,0,254,0,,532,216,90,1,1,0,1
+43,231112_H.pk1,0,refused,17_05_11_A,safe,6,0,254,0,,532,216,90,1,1,0,1
+44,19_03_13_R.pk1,0,refused,17_05_11_A,partial,6,0,183,0,SET ANTENNA vs. INPUT 1,110,0,0,0,0,,
