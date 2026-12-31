@@ -1,5 +1,7 @@
 # Browser front panel
 
+The number beside **SPE Startup Lab** identifies the simulator. The **Firmware** selector identifies the guest application, which can have a different version.
+
 Use **Connections → Rear I/O → Enable TCP** for the [virtual rear panel and external radio example](REAR-PANEL.md).
 
 **Additional stock firmware.** Extract the [early 2K-FA packages](../hardware/early-2k/README.md) locally. Choose **Firmware → Open file…** and select an individual PK1, then press **ON**. IDs 38 to 44 run both stock processors. Use an existing AUTO profile for replacement testing.

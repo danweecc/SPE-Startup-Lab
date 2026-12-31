@@ -168,6 +168,11 @@ Run both PIC32 applications on a virtual board, watch SPI2 and LCD activity and 
 
 ## Change history
 
+### 0.29.3 - Simulator version in the web interface
+
+- The header displays the Startup Lab version independently of the selected firmware and PA version.
+- Release checks compare the version displayed in the packaged HTML with the GitHub tag.
+
 ### 0.29.2 - Cross-platform serial client qualification
 
 - Added [Visual C build instructions](SERIAL-CLIENTS.md#visual-c-on-windows) for the C adapter and examples.

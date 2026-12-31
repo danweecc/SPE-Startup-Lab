@@ -1,6 +1,6 @@
 # SPE Startup Lab
 
-[**Download v0.29.2 for Windows, macOS and Linux**](https://github.com/danweecc/SPE-Startup-Lab/releases/download/v0.29.2/SPE-Startup-Lab-v0.29.2.zip) · [Web manual](docs/WEB-LAB.md) · [Changelog](docs/REFERENCE.md#change-history) · [Hardware guide](hardware/README.md) · [Develop AUTO](docs/AUTO-STATUS.md)
+[**Download v0.29.3 for Windows, macOS and Linux**](https://github.com/danweecc/SPE-Startup-Lab/releases/download/v0.29.3/SPE-Startup-Lab-v0.29.3.zip) · [Web manual](docs/WEB-LAB.md) · [Changelog](docs/REFERENCE.md#change-history) · [Hardware guide](hardware/README.md) · [Develop AUTO](docs/AUTO-STATUS.md)
 
 Run both PIC32 processors of a virtual SPE Expert amplifier on your computer. Try the original firmware or the experimental AUTO pair, change the antenna load, and watch the LCD, relays, fans and radio respond. You can also connect [SPE-dash](docs/DASH-CHECK.md) or [your own serial client](docs/SERIAL-CLIENTS.md).
 
@@ -29,7 +29,11 @@ Run both PIC32 processors of a virtual SPE Expert amplifier on your computer. Tr
 | Investigate a firmware difference | [Model and revision register](docs/FIRMWARE-REGISTER.md) · [Stock issues](hardware/STOCK-FIRMWARE-ISSUES.md) · [Research library](docs/README.md) |
 | Build firmware | [Processor diagrams](#how-the-two-processors-work-together) · [AUTO feature audit](docs/AUTO-STATUS.md) |
 
-## What changed in v0.29.2
+## What changed in v0.29.3
+
+The web header shows the simulator version beside **SPE Startup Lab**, even before loading a firmware image. Include this number and the selected firmware when reporting a problem.
+
+## Visual C and client testing in v0.29.2
 
 [Build the C client with Visual Studio](docs/SERIAL-CLIENTS.md#visual-c-on-windows) or [run the client tests locally](docs/SERIAL-CLIENTS.md#automated-client-tests). Each release now runs the Python and C examples against the downloaded ZIP on Windows, macOS and Linux. [View the four GitHub Actions results](https://github.com/danweecc/SPE-Startup-Lab/actions/workflows/serial-clients.yml).
 
@@ -49,7 +53,7 @@ For PTT, RF drive, remote lines, antenna polling and AUX feedback, select **Rear
 
 [Write a client and check your first reply](docs/SERIAL-CLIENTS.md#test-your-own-client) · [Run the virtual radio](docs/REAR-PANEL.md) · [Compare all 45 stock builds](hardware/rear-panel/README.md)
 
-The simulator is v0.29.2. The bundled experimental firmware remains v0.28.0.
+The simulator is v0.29.3. The bundled experimental firmware remains v0.28.0.
 
 ## RF pickup in v0.28.0
 

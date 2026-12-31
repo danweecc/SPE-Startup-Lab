@@ -60,7 +60,7 @@ jobs:
           archive="SPE-Startup-Lab-$TAG.zip"
           gh release download "$TAG" --repo "$GITHUB_REPOSITORY" -p "$archive" -p "$archive.sha256"
           python - "$archive" <<'PY'
-          import hashlib, pathlib, sys, zipfile
+          import hashlib, os, pathlib, re, sys, zipfile
           path = pathlib.Path(sys.argv[1])
           expected = pathlib.Path(str(path) + ".sha256").read_text().split()[0]
           actual = hashlib.sha256(path.read_bytes()).hexdigest()
@@ -69,6 +69,10 @@ jobs:
           print(path, actual)
           with zipfile.ZipFile(path) as z:
               z.extractall("release")
+          page = (pathlib.Path("release") / path.stem / "web/index.html").read_text(encoding="utf8")
+          version = re.search(r'<small id="labVersion"[^>]*>([^<]+)</small>', page)
+          if not version or version[1] != os.environ["TAG"]:
+              raise SystemExit("Web UI version does not match release tag")
           PY
           mv "release/${archive%.zip}" package
       - name: Build simulator
