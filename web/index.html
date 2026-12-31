@@ -4,7 +4,7 @@
 </head><body>
 <header><div class="wrap bar">
 <svg viewBox="0 0 48 38" width="44" aria-hidden="true"><path d="M1 20H9L15 8L22 33L28 3L35 24L39 16H47" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg>
-<h1>SPE <span>Startup Lab</span> <small id="labVersion" title="Simulator version">v0.29.4</small></h1><span class="badge">DUAL PIC32</span><div class="space"></div>
+<h1>SPE <span>Startup Lab</span> <small id="labVersion" title="Simulator version">v0.29.5</small></h1><span class="badge">DUAL PIC32</span><div class="space"></div>
 <span id="status">Preview</span><button id="help">How to use</button>
 </div></header>
 <main class="wrap">
@@ -168,7 +168,14 @@
 <h2>Virtual connections <span id="wake"></span></h2>
 <div id="cables" class="bar"></div>
 <div class="bar programs"><button id="pins" class="primary">Apply lines</button><button id="clearPins">Release both PTTs</button><span id="pinInfo"></span></div>
-<div class="bar programs"><label>UART<select id="uart"><option>USB</option><option>CAT1</option><option>CAT2</option><option>ANT</option></select></label><label class="grow">SEND HEX BYTES<input id="hex" placeholder="55 55 55 01 11 11"></label><button id="send">Send</button></div>
+<form id="serialSend" class="bar programs" autocomplete="off">
+<label>UART<select id="uart"><option>USB</option><option>CAT1</option><option>CAT2</option><option>ANT</option></select></label>
+<label>SEND AS<select id="sendFormat"><option value="hex">Hex</option><option value="ascii">ASCII</option></select></label>
+<label class="grow">HEX BYTES<input id="hex" placeholder="55 55 55 01 11 11" spellcheck="false"></label>
+<label class="grow" hidden>ASCII TEXT<input id="asciiText" placeholder="FA;" spellcheck="false" autocapitalize="off" autocorrect="off"></label>
+<label hidden>LINE ENDING<select id="lineEnding"><option value="none">None</option><option>CR</option><option>LF</option><option>CRLF</option></select></label>
+<button id="send" type="submit">Send</button>
+</form>
 <div class="bar programs" id="tcpRow" hidden><label><input id="rearEnable" type="checkbox">Rear I/O</label><label><input id="remoteEnable" type="checkbox">PORT remote instead of USB</label><button id="tcpToggle">Enable TCP</button><span id="tcpStatus"></span></div>
 <section id="rearPanel" aria-label="Virtual rear panel">
 <div id="sockets"></div><div id="rearState"></div>

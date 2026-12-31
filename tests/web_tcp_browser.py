@@ -62,10 +62,15 @@ try:
                 ) % 65536 == int.from_bytes(data[-2:], "little")
                 assert page.input_value("#serialView") == "hex"
                 page.select_option("#serialView", "ascii")
-                assert page.evaluate("serialAscii('46 41 3b 0d 0a 09 5c 00 fe ff')") == r"FA;\r\n\t\\\x00\xFE\xFF"
+                assert (
+                    page.evaluate("serialAscii('46 41 3b 0d 0a 09 5c 00 fe ff')")
+                    == r"FA;\r\n\t\\\x00\xFE\xFF"
+                )
                 wait(r"document.getElementById('serial').textContent.includes('\\x')")
                 page.select_option("#serialView", "both")
-                wait("document.getElementById('serial').textContent.split('\\n').length > 4")
+                wait(
+                    "document.getElementById('serial').textContent.split('\\n').length > 4"
+                )
                 assert page.evaluate("localStorage.getItem('serialView')") == "both"
                 page.select_option("#serialView", "hex")
                 print(page.inner_text("#tcpStatus"))
@@ -101,6 +106,66 @@ try:
                     radio.wait()
                 page.click("#tcpToggle")
                 wait("!last.tcp")
+            # Verify both input formats with a real stock antenna controller.
+            page.wait_for_function(
+                "Array.from(document.querySelector('#library').options).some(o=>o.text.includes('09_11_21_B_V3'))"
+            )
+            idx = page.evaluate(
+                "Array.from(document.querySelector('#library').options).find(o=>o.text.includes('09_11_21_B_V3')).value"
+            )
+            page.select_option("#library", idx)
+            wait("!!last && !last.auto")
+            page.click('[data-key="0"]')
+            wait("last.live && last.ms>3300")
+            page.click('[data-tab="wiring"]')
+            page.select_option("#serialView", "both")
+            page.select_option("#uart", "ANT")
+            assert page.input_value("#sendFormat") == "hex"
+            page.fill("#hex", "46 41 3B")
+            page.click("#send")
+            wait("last.bench.serial[3].length===41")
+            first = page.evaluate("last.bench.serial[3]")
+            assert bytes.fromhex(first).startswith(b"FA0")
+            page.select_option("#sendFormat", "ascii")
+            assert page.input_value("#lineEnding") == "none"
+            page.fill("#asciiText", "FA;")
+            page.press("#asciiText", "Enter")
+            wait("last.bench.serial[3].length===83")
+            assert page.evaluate("last.bench.serial[3]") == first + " " + first
+            page.locator("#wiring").screenshot(path=out / "ascii-send.png")
+            page.select_option("#sendFormat", "hex")
+            assert page.input_value("#hex") == "46 41 3B"
+            page.select_option("#sendFormat", "ascii")
+            assert page.input_value("#asciiText") == "FA;"
+            # Capture encoded sends without feeding arbitrary data to a guest.
+            page.evaluate(
+                "window.sent=[];window.origCommand=window.command;window.command=(op,data)=>{if(op==='serial')sent.push(data.hex);else return origCommand(op,data)}"
+            )
+            for ending, suffix in [
+                ("none", ""),
+                ("CR", " 0d"),
+                ("LF", " 0a"),
+                ("CRLF", " 0d 0a"),
+            ]:
+                page.select_option("#lineEnding", ending)
+                page.fill("#asciiText", r" A\r ")
+                page.click("#send")
+                assert page.evaluate("sent.at(-1)") == "20 41 5c 72 20" + suffix
+            for invalid in ("é", "a" * 127):
+                page.fill("#asciiText", invalid)
+                page.click("#send")
+                assert page.evaluate("sent.length") == 4
+                assert not page.locator("#asciiText").evaluate("el=>el.validity.valid")
+            page.fill("#asciiText", "a" * 126)
+            page.click("#send")
+            assert page.evaluate("sent.at(-1).split(' ').length") == 128
+            page.evaluate("window.command=window.origCommand")
+            page.evaluate("command('unload')")
+            page.reload()
+            page.wait_for_function(
+                "document.querySelector('#sendFormat').value==='ascii'"
+            )
+            assert page.input_value("#lineEnding") == "none"
             assert not errors, errors
         finally:
             if errors:

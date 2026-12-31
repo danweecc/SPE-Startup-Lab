@@ -179,7 +179,7 @@ with socket.create_connection(("127.0.0.1", 17332), timeout=10) as client:
 
 On CAT1 send the eleven bytes **FE FE 00 A4 00 00 00 25 14 00 FD** to broadcast 14.250 MHz using Icom CI-V. For CAT2 try **FE FE 00 A4 00 00 00 10 07 00 FD** for 7.100 MHz. Select the matching INPUT and watch the band change. A broadcast needs no acknowledgement. Keep reading for radio polls and answer them using the protocol configured in the guest. Receiving a frequency over CAT does not itself produce RF or assert PTT.
 
-On the antenna socket the three bytes **46 41 3B** request frequency. A possible reply is FA00014250000; including the final semicolon. The guest can report a cached frequency or band midpoint. A silent socket may indicate an antenna configuration that suppresses replies. [See the build matrix](../hardware/rear-panel/README.md). This channel cannot set the VFO.
+In Virtual connections select **ANT → Send as → ASCII**, type **FA;** and leave the line ending at **None**. On the antenna socket the three bytes **46 41 3B** request frequency. A possible reply is FA00014250000; including the final semicolon. The guest can report a cached frequency or band midpoint. A silent socket may indicate an antenna configuration that suppresses replies. [See the build matrix](../hardware/rear-panel/README.md). This channel cannot set the VFO.
 
 ### Monitor the virtual hardware
 

@@ -168,6 +168,10 @@ Run both PIC32 applications on a virtual board, watch SPI2 and LCD activity and 
 
 ## Change history
 
+### 0.29.5 - Send ASCII commands
+
+- Virtual connections accepts printable ASCII or hex bytes. Select an optional CR, LF or CRLF ending and use Enter or Send. The input format and transmit display are independent.
+
 ### 0.29.4 - ASCII serial monitor
 
 - Choose Hex, ASCII or Hex + ASCII in Virtual connections. The browser remembers the selection and shows control bytes as escapes. Sending and TCP traffic are unchanged.

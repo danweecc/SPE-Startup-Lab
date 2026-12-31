@@ -1,10 +1,12 @@
 # Browser front panel
 
-In **Connections → TX display**, select **Hex**, **ASCII** or **Hex + ASCII** for the most recent 48 transmitted bytes on each UART. ASCII shows printable characters directly. Carriage return, line feed and tab appear as \r, \n and \t. Other non-printing bytes use \xNN, and a literal backslash appears twice. The browser remembers the view. **Send hex bytes** still accepts hexadecimal input.
+In **Connections → TX display**, select **Hex**, **ASCII** or **Hex + ASCII** for the most recent 48 transmitted bytes on each UART. ASCII shows printable characters directly. Carriage return, line feed and tab appear as \r, \n and \t. Other non-printing bytes use \xNN, and a literal backslash appears twice. The browser remembers the view. Use **Send as** independently to choose how to enter commands.
 
-For example, load 09_11_21_B_V3.pk2, press ON, wait for standby and select ANT. Send 46 41 3B (FA followed by a semicolon). In Hex + ASCII the reply appears in both forms. The reported frequency depends on the active band and settings.
+For example, load 09_11_21_B_V3.pk2, press ON, wait for standby and select ANT. Choose **Send as → ASCII**, type **FA;** including the semicolon, leave **Line ending** at **None** and press Enter or **Send**. This sends the same bytes as **46 41 3B** in Hex mode. In Hex + ASCII the reply appears in both forms. The reported frequency depends on the active band and settings.
 
-![Antenna frequency reply in hexadecimal and ASCII](images/serial-ascii.png)
+![Sending the same frequency query in Hex and ASCII and comparing both replies](images/serial-ascii.png)
+
+ASCII sends printable characters exactly as entered, including spaces. A typed \r is a literal backslash and r. Use the line ending selector to append CR, LF or CRLF. The 128-byte limit includes the ending. Use Hex for binary traffic such as CI-V. The browser remembers the format, keeps separate drafts while switching modes and starts each new session with no line ending.
 
 The number beside **SPE Startup Lab** identifies the simulator. The **Firmware** selector identifies the guest application, which can have a different version.
 

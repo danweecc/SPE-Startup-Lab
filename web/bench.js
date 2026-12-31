@@ -84,7 +84,39 @@ $("pins").onclick=()=>command("pins",{lines:Array.from({length:6},(_,i)=>$("line
   ptt:+$("line6").checked+2*$("line7").checked});
 $("clearPins").onclick=releaseSignals;
 $("tcpToggle").onclick=()=>command("tcp",{enabled:!last?.tcp,rear:$("rearEnable").checked,remote:$("remoteEnable").checked});
-$("send").onclick=()=>command("serial",{port:$("uart").value==="USB" && last?.tcp?.REMOTE!==undefined?"REMOTE":$("uart").value,hex:$("hex").value});
+const sendFormat=$("sendFormat"), asciiText=$("asciiText"), lineEnding=$("lineEnding");
+function showSendFormat(){
+  const ascii=sendFormat.value==="ascii";
+  $("hex").parentElement.hidden=ascii;
+  asciiText.parentElement.hidden=lineEnding.parentElement.hidden=!ascii;
+  asciiText.setCustomValidity("");
+}
+if(localStorage.getItem("sendFormat")==="ascii")sendFormat.value="ascii";
+showSendFormat();
+sendFormat.onchange=()=>{
+  showSendFormat();
+  localStorage.setItem("sendFormat",sendFormat.value);
+};
+asciiText.oninput=lineEnding.onchange=()=>asciiText.setCustomValidity("");
+$("serialSend").onsubmit=event=>{
+  event.preventDefault();
+  if($("send").disabled)return;
+  let hex=$("hex").value;
+  if(sendFormat.value==="ascii"){
+    const suffix={none:"",CR:"\r",LF:"\n",CRLF:"\r\n"}[lineEnding.value];
+    const text=asciiText.value+suffix;
+    if(/[^\x20-\x7e]/.test(asciiText.value)){
+      asciiText.setCustomValidity("Use printable ASCII characters. Choose Hex for binary data.");
+    }else if(!text.length||text.length>128){
+      asciiText.setCustomValidity("Send 1 to 128 bytes including the line ending.");
+    }
+    if(!asciiText.reportValidity())return;
+    hex=Array.from(text,c=>c.charCodeAt(0).toString(16).padStart(2,"0")).join(" ");
+  }
+  const uart=$("uart").value;
+  const port=uart==="USB"&&last?.tcp?.REMOTE!==undefined?"REMOTE":uart;
+  command("serial",{port,hex});
+};
 for(const id of ["inject","clear"])$(id).onclick=()=>command("fault",{name:$("fault").value,on:id==="inject"});
 $("supply").onclick=()=>command("supply",{on:last.bench.supply!=="PA model"});
 const serialView=$("serialView");
