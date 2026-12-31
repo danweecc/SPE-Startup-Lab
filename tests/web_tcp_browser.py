@@ -60,6 +60,14 @@ try:
                 assert data[:3] == b"\xaa" * 3 and sum(
                     data[7:-2]
                 ) % 65536 == int.from_bytes(data[-2:], "little")
+                assert page.input_value("#serialView") == "hex"
+                page.select_option("#serialView", "ascii")
+                assert page.evaluate("serialAscii('46 41 3b 0d 0a 09 5c 00 fe ff')") == r"FA;\r\n\t\\\x00\xFE\xFF"
+                wait(r"document.getElementById('serial').textContent.includes('\\x')")
+                page.select_option("#serialView", "both")
+                wait("document.getElementById('serial').textContent.split('\\n').length > 4")
+                assert page.evaluate("localStorage.getItem('serialView')") == "both"
+                page.select_option("#serialView", "hex")
                 print(page.inner_text("#tcpStatus"))
                 page.locator("#wiring").screenshot(path=out / "tcp.png")
                 a.close()

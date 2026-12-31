@@ -1,5 +1,11 @@
 # Browser front panel
 
+In **Connections → TX display**, select **Hex**, **ASCII** or **Hex + ASCII** for the most recent 48 transmitted bytes on each UART. ASCII shows printable characters directly. Carriage return, line feed and tab appear as \r, \n and \t. Other non-printing bytes use \xNN, and a literal backslash appears twice. The browser remembers the view. **Send hex bytes** still accepts hexadecimal input.
+
+For example, load 09_11_21_B_V3.pk2, press ON, wait for standby and select ANT. Send 46 41 3B (FA followed by a semicolon). In Hex + ASCII the reply appears in both forms. The reported frequency depends on the active band and settings.
+
+![Antenna frequency reply in hexadecimal and ASCII](images/serial-ascii.png)
+
 The number beside **SPE Startup Lab** identifies the simulator. The **Firmware** selector identifies the guest application, which can have a different version.
 
 Use **Connections → Rear I/O → Enable TCP** for the [virtual rear panel and external radio example](REAR-PANEL.md).

@@ -87,7 +87,40 @@ $("tcpToggle").onclick=()=>command("tcp",{enabled:!last?.tcp,rear:$("rearEnable"
 $("send").onclick=()=>command("serial",{port:$("uart").value==="USB" && last?.tcp?.REMOTE!==undefined?"REMOTE":$("uart").value,hex:$("hex").value});
 for(const id of ["inject","clear"])$(id).onclick=()=>command("fault",{name:$("fault").value,on:id==="inject"});
 $("supply").onclick=()=>command("supply",{on:last.bench.supply!=="PA model"});
+const serialView=$("serialView");
+const savedSerialView=localStorage.getItem("serialView");
+if(["hex","ascii","both"].includes(savedSerialView))serialView.value=savedSerialView;
+function serialAscii(hex){
+  return hex.split(" ").map(pair=>{
+    const byte=parseInt(pair,16);
+    if(byte===13)return "\\r";
+    if(byte===10)return "\\n";
+    if(byte===9)return "\\t";
+    if(byte===92)return "\\\\";
+    return byte>=32&&byte<=126?String.fromCharCode(byte):"\\x"+pair.toUpperCase();
+  }).join("");
+}
+function drawSerial(s){
+  const view=serialView.value;
+  $("serialHint").textContent="Last 48 bytes per UART"+(view==="hex"?"":" · Controls shown as \\r, \\n, \\t or \\xNN");
+  if(!s?.bench)return;
+  const labels=[s.tcp?.REMOTE!==undefined?"REMOTE":"USB","CAT1","CAT2","ANT"];
+  const text=labels.map((label,i)=>{
+    const hex=s.bench.serial[i];
+    const prefix=(label+" TX").padEnd(11);
+    if(!hex)return prefix+"—";
+    if(view==="hex")return prefix+hex;
+    const ascii=serialAscii(hex);
+    return prefix+(view==="both"?hex+"\n"+" ".repeat(prefix.length)+ascii:ascii);
+  }).join("\n");
+  if($("serial").textContent!==text)$("serial").textContent=text;
+}
+serialView.onchange=()=>{
+  localStorage.setItem("serialView",serialView.value);
+  drawSerial(last);
+};
 function displayBench(s){
+  drawSerial(s);
   $("tcpRow").hidden=!localStates||!!s?.bench?.mixed;
   $("tcpToggle").disabled=!s?.live;
   $("tcpToggle").textContent=s?.tcp?"Disable TCP":"Enable TCP";
@@ -131,7 +164,7 @@ function displayBench(s){
   }
   $("pinInfo").textContent=s.auto?"AUTO supports virtual UARTs and PTT. External wake is unavailable.":"Wake inputs persist through ON and Restart. USB wakes with RTS on and DTR off.";
   $("wake").textContent="PTT "+["OFF","1","2","BOTH"][s.ptt]+(b.remote?" · REMOTE ACTIVE":"");
-  $("serial").textContent=[s.tcp?.REMOTE!==undefined?"REMOTE":"USB","CAT1","CAT2","ANT"].map((label,i)=>label+" TX   "+(b.serial[i]||"—")).join("\n");
+
   const values={"PA rail · V":b.volts,"Current · A":b.amps,"RF1 command":b.bias?"Inhibit":"Released",
     "ALC fixture":b.alc,"P0 / P1":b.pots.map(v=>v??"—").join(" / "),"Fans · rpm":b.fan.join(" / ")||"—",
     "Expanders 20 / 21 / 22":b.words.join(" / "),"CPU2 ADC 0–5":b.peer.join(" "),

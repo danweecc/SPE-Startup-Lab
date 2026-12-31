@@ -4,7 +4,7 @@
 </head><body>
 <header><div class="wrap bar">
 <svg viewBox="0 0 48 38" width="44" aria-hidden="true"><path d="M1 20H9L15 8L22 33L28 3L35 24L39 16H47" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg>
-<h1>SPE <span>Startup Lab</span> <small id="labVersion" title="Simulator version">v0.29.3</small></h1><span class="badge">DUAL PIC32</span><div class="space"></div>
+<h1>SPE <span>Startup Lab</span> <small id="labVersion" title="Simulator version">v0.29.4</small></h1><span class="badge">DUAL PIC32</span><div class="space"></div>
 <span id="status">Preview</span><button id="help">How to use</button>
 </div></header>
 <main class="wrap">
@@ -173,7 +173,8 @@
 <section id="rearPanel" aria-label="Virtual rear panel">
 <div id="sockets"></div><div id="rearState"></div>
 </section>
-<output id="serial"></output>
+<div class="bar"><label>TX DISPLAY<select id="serialView"><option value="hex">Hex</option><option value="ascii">ASCII</option><option value="both">Hex + ASCII</option></select></label><span id="serialHint">Last 48 bytes per UART</span></div>
+<output id="serial" aria-label="UART transmit data"></output>
 </article>
 <article id="monitor" hidden>
 <h2>Hardware monitor <span>VIRTUAL SIGNALS</span></h2>

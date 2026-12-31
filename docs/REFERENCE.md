@@ -168,6 +168,10 @@ Run both PIC32 applications on a virtual board, watch SPI2 and LCD activity and 
 
 ## Change history
 
+### 0.29.4 - ASCII serial monitor
+
+- Choose Hex, ASCII or Hex + ASCII in Virtual connections. The browser remembers the selection and shows control bytes as escapes. Sending and TCP traffic are unchanged.
+
 ### 0.29.3 - Simulator version in the web interface
 
 - The header displays the Startup Lab version independently of the selected firmware and PA version.
