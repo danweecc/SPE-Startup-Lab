@@ -4,6 +4,8 @@
 
 Run both PIC32 processors of a virtual SPE Expert amplifier on your computer. Try the original firmware or the experimental AUTO pair, change the antenna load, and watch the LCD, relays, fans and radio respond. You can also connect [SPE-dash](docs/DASH-CHECK.md) or [your own serial client](docs/SERIAL-CLIENTS.md).
 
+**Project status · Maintenance mode** — v0.29.5 is the current release. Major simulator and replacement firmware development is on hold. Small UI improvements, reproducible bug fixes and compatibility updates remain in scope. [See the simulator status and limits](#simulator-status).
+
 ## Quick start
 
 1. **Extract the ZIP** and install 64-bit Python 3.12. No amplifier, serial driver or PIC32 compiler is needed.
@@ -104,7 +106,7 @@ Use **State & EEPROM** to resume a local stock board. **Instruments** and **Comp
 |---|---|---|
 | **1. CPU simulator** | Runs the CPU1 and CPU2 programs together. Follow instructions, interrupts and timing as the processors exchange SPI messages. | [How the processors work together](#how-the-two-processors-work-together) and [simulator source](simulator/) |
 | **2. Amplifier hardware models** | Connects the simulated processors to each model's front panel, EEPROM, power supply, RF detectors, filters, ATU and cooling system. Change the load or drive and watch how the firmware responds. | [Virtual motherboards](hardware/BOARDS.md) and [amplifier gallery](#amplifier-gallery) |
-| **3. Alternative firmware development** | Develops and tests our experimental CPU1 and CPU2 firmware in C. Run AUTO on the virtual boards and compare its behavior with the original SPE applications. | [Replacement firmware](#replacement-firmware-in-development) and [C sources](c-lab/) |
+| **3. Alternative firmware development** | Includes experimental CPU1 and CPU2 firmware written in C. Run AUTO on the virtual boards and compare its behavior with the original SPE applications. | [Replacement firmware](#experimental-replacement-firmware) and [C sources](c-lab/) |
 | **4. Firmware and hardware research** | Documents how SPE wired the boards and how its firmware changed across models and releases. The studies distinguish schematic evidence, emulator observations and open questions. | [Revision notes by model and date](docs/HISTORY-37.md#calibration-by-family), [firmware register](docs/FIRMWARE-REGISTER.md), [hardware guide](hardware/README.md) and [research library](docs/README.md) |
 
 ## PC requirements and speed
@@ -132,29 +134,47 @@ These browser captures show five simulated amplifier models. The 1.3K-FA has two
 | **1K-FA Taurus** | **2K-FA** |
 | ![Green Taurus trim](docs/taurus-1k-panel.png) | ![Four-column 2K keypad](docs/2k-fa-panel.png) |
 
+## Simulator status
+
+Startup Lab supports offline firmware testing and software integration. The stock test set covers **45 firmware labels across 42 distinct packages**. The [release ZIP](https://github.com/danweecc/SPE-Startup-Lab/releases/tag/v0.29.5) includes 37 labels. The [2019 1.5K-FA](docs/PK3-2019.md) and [seven early 2K-FA releases](hardware/early-2k/README.md) require separate files.
+
+| Area | Status | What you can test and where the limits are |
+|---|---|---|
+| Dual PIC32 execution | Tested | Boot both applications and trace clocks, interrupts, timers and SPI traffic. Timing depends on the model and host. |
+| Front panel and web interface | Tested | Operate the LCD, keys, LEDs and buzzer. View fans and hear relay changes. |
+| USB, PORT, CAT1 and CAT2 | Tested | [Connect Python, C or SPE-dash clients](docs/SERIAL-CLIENTS.md) over loopback. Raw TCP omits baud mismatch errors. |
+| EEPROM and settings | Tested | Save and restore virtual state, compare EEPROM contents and test interrupted writes. |
+| Frequency counter and ATU | Modelled | Test band selection and tuning with [antenna sweeps](docs/WEB-LAB.md). Detector response and radio foldback are estimates. |
+| GPIO, expanders and relays | Partly verified | Trace firmware commands and switching order. Some pin assignments and physical contact timings remain uncertain. |
+| RF, PA supply, protection and cooling | Approximate | Exercise faults, power changes and thermal derating. Treat thresholds, readings and delays as indicative. |
+| Bootloader and recovery | Simulation only | [Test interrupted updates and rollback](docs/APPLICATION-RECOVERY.md). Recovery on a physical amplifier remains unverified. |
+| [Replacement AUTO firmware](docs/AUTO-STATUS.md) | Experimental | Runs on 37 simulated profiles. Some functions still depend on the host. **Do not flash AUTO to an amplifier.** |
+
+The hardware models draw on firmware traces, available schematics and limited observations. They have not been fully validated against physical amplifiers. Do not use simulated readings to calibrate equipment or set safe operating limits.
+
 ## How much of the hardware is simulated?
 
 ### Simulator completeness chart
 
 Across **45 stock firmware labels**, each processor pair booted, answered the LCD request, changed band over CAT, entered and exited SET, and reached keyed operation. During a sustained simulated drive fault, RF1 was high on 29 of 45 at 500 ms and all 45 at 1,800 ms. The separate [AUTO comparison](hardware/auto-45/README.md) matched on **37 of 37** replacement profiles.
 
-The bars show how many register access combinations found in the stock code appeared in the original Python reference workloads. Each combination counts once per firmware label, processor, register offset, access width and direction.
+The bars include the original audit and the [follow-up tests](hardware/closure-45/README.md) with both processors running. The last column counts combinations exercised only in isolated routines. Each combination counts once per firmware label, processor, register offset, access width and direction.
 
-| Hardware function | Observed in simulation | Seen / identified |
-|---|---|---:|
-| GPIO | `████████████` 100.0% | 926 / 926 |
-| ADC | `████████████` 100.0% | 627 / 627 |
-| LCD parallel interface (PMP) | `████████████` 100.0% | 180 / 180 |
-| SPI | `████████████` 100.0% | 92 / 92 |
-| Interrupt control | `████████████` 100.0% | 882 / 882 |
-| Clock, cache, DMA and system key | `████████████` 100.0% | 630 / 630 |
-| Timers, input capture and output compare | `███████████░` 93.9% | 1,192 / 1,269 |
-| I2C | `███████████░` 94.5% | 1,028 / 1,088 |
-| Serial ports (UART) | `███████████░` 90.4% | 1,137 / 1,258 |
-| Flash programming and software reset | `░░░░░░░░░░░░` 0.0% | 0 / 705 |
-| Overall | `██████████░░` 87.4% | 6,694 / 7,657 |
+| Hardware function | Paired coverage | Paired / identified | Isolated only |
+|---|---|---:|---:|
+| GPIO | `████████████` 100.0% | 926 / 926 | 0 |
+| ADC | `████████████` 100.0% | 627 / 627 | 0 |
+| LCD parallel interface (PMP) | `████████████` 100.0% | 180 / 180 | 0 |
+| SPI | `████████████` 100.0% | 92 / 92 | 0 |
+| Interrupt control | `████████████` 100.0% | 882 / 882 | 0 |
+| Clock, cache, DMA and system key | `████████████` 100.0% | 630 / 630 | 0 |
+| Timers, input capture and output compare | `████████████` 100.0% | 1,269 / 1,269 | 0 |
+| I2C | `███████████░` 94.5% | 1,028 / 1,088 | 60 |
+| Serial ports (UART) | `███████████░` 96.4% | 1,213 / 1,258 | 45 |
+| Flash programming and software reset | `░░░░░░░░░░░░` 0.0% | 0 / 705 | 705 |
+| **Overall** | `███████████░` **89.4%** | **6,847 / 7,657** | **810** |
 
-The [45-label follow-up](hardware/closure-45/README.md) reproduced **153** further combinations with both processors running, bringing paired coverage to **6,847 / 7,657 (89.4%)**. Isolated guest routines exercised the other 810, including scratch flash and software reset. The [instruction log](hardware/closure-45/resolved.csv) distinguishes the two methods.
+The follow-up added 77 timer and input capture combinations and 76 UART combinations to the original 6,694. The [instruction log](hardware/closure-45/resolved.csv) records how the remaining 810 were exercised in isolation, including flash programming and software reset.
 
 The [reset and relay study](hardware/reset-retention/README.md) traces the 2K-FA input and output relays through separate control paths. It covers 45 stock application pairs, 37 AUTO profiles, serial timing, journal corruption and virtual update recovery.
 
@@ -332,7 +352,9 @@ The [hardware guide](hardware/README.md) follows signals from the connector to t
 | Why can tuning take so long? | The same relay state can recur within the search. [14.050 MHz trace](docs/SEARCH-14050.md) · [ATU studies](docs/ATU-STUDY.md) |
 | What causes a warning? | Raw detector, calibrated and hardware protection paths differ. [RF measurement chain](hardware/RF-CHAIN.md) · [Meter calibration](hardware/POWER-CALIBRATION.md) |
 
-## Replacement firmware in development
+<a id="replacement-firmware-in-development"></a>
+
+## Experimental replacement firmware
 
 [Current feature audit and recovery limits](docs/AUTO-STATUS.md) · [Reset experiments](hardware/reset-inputs/README.md)
 
