@@ -140,6 +140,14 @@ For sustained tests keep the port open, read polls and supply replies as require
 
 [Serial client qualification](https://github.com/danweecc/SPE-Startup-Lab/actions/workflows/serial-clients.yml) checks the published ZIP and SHA-256 on every release starting with v0.29.2. It also tests the checkout on relevant pushes and pull requests. Python 3.12 runs alongside GCC on Linux, Apple Clang on macOS and both MinGW GCC and Visual C on Windows.
 
+### macOS runner availability
+
+The main check waits for a separate macOS job started by GitHub Actions. If GitHub reports that no hosted runner acquired the job, and no runner or steps were recorded, the check retries that job after 30 seconds and then 60 seconds. The limit is three attempts in total. Queue time is additional. The job summary links to each attempt. A failed test, failed build or manual cancellation does not trigger a capacity retry.
+
+For a single final failure notice, choose **Only notify for failed workflows** in [GitHub's personal Actions notification settings](https://github.com/settings/notifications). GitHub records individual attempts in the Actions history. Other notification integrations may also report those attempts. Each push and release is a separate qualification. Fork and Dependabot pull requests use a direct read-only macOS test because dispatching a job requires write access to Actions.
+
+### Test coverage
+
 Each job boots the bundled 09_11_21_B_V3.pk2 firmware, verifies the Python and C LCD clients on USB and PORT remote, and checks that both CAT examples move the displayed band from 40 m to 20 m. Linux and macOS also replay fragmented LCD data through a virtual terminal. The tests allocate temporary loopback ports. They never open a physical serial device.
 
 To repeat locally from the project root, install the simulator requirements and pySerial, then run **python tests/serial_clients.py**. Use **python tests/serial_clients.py --cc cl** in a Visual Studio developer prompt for MSVC. The optional native simulator backend speeds up these tests.

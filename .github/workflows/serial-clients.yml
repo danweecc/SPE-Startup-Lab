@@ -7,6 +7,8 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/serial-clients.yml'
+      - '.github/workflows/client-platform.yml'
+      - '.github/scripts/*macos*.py'
       - 'examples/**'
       - 'docs/SERIAL-CLIENTS.md'
       - 'tests/serial_clients.py'
@@ -15,6 +17,8 @@ on:
   pull_request:
     paths:
       - '.github/workflows/serial-clients.yml'
+      - '.github/workflows/client-platform.yml'
+      - '.github/scripts/*macos*.py'
       - 'examples/**'
       - 'docs/SERIAL-CLIENTS.md'
       - 'tests/serial_clients.py'
@@ -32,64 +36,39 @@ jobs:
       matrix:
         include:
           - {os: ubuntu-latest, compiler: gcc}
-          - {os: macos-latest, compiler: clang}
           - {os: windows-latest, compiler: gcc}
           - {os: windows-latest, compiler: cl}
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 12
-    env:
-      PYTHONUTF8: '1'
-      SPE_FAST: native
-      SPE_LCD_MODULE: LT-24064A1-603
+
+    uses: ./.github/workflows/client-platform.yml
+    with:
+      os: ${{ matrix.os }}
+      compiler: ${{ matrix.compiler }}
+      tag: ${{ github.event.release.tag_name || '' }}
+
+  # Never give a fork or Dependabot PR a workflow dispatch token.
+  mac-read-only:
+    if: github.actor == 'dependabot[bot]' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork)
+    uses: ./.github/workflows/client-platform.yml
+
+  mac:
+    name: macOS / clang
+    if: github.actor != 'dependabot[bot]' && (github.event_name != 'pull_request' || !github.event.pull_request.head.repo.fork)
+    runs-on: ubuntu-latest
+    timeout-minutes: 85
+    permissions:
+      actions: write
+      checks: read
+      contents: read
     steps:
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v6
         with:
-          python-version: '3.12'
-      - uses: actions/checkout@v4
-        if: github.event_name != 'release'
-        with:
+          ref: ${{ github.event.pull_request.base.sha || github.sha }}
           persist-credentials: false
-      - name: Verify and extract published distribution
-        if: github.event_name == 'release'
-        shell: bash
+          sparse-checkout: .github/scripts
+      - name: Check retry policy
+        run: python3 .github/scripts/test_macos.py
+      - name: Qualify macOS with up to three runner requests
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.event.release.tag_name }}
-        run: |
-          set -eu
-          archive="SPE-Startup-Lab-$TAG.zip"
-          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" -p "$archive" -p "$archive.sha256"
-          python - "$archive" <<'PY'
-          import hashlib, os, pathlib, re, sys, zipfile
-          path = pathlib.Path(sys.argv[1])
-          expected = pathlib.Path(str(path) + ".sha256").read_text().split()[0]
-          actual = hashlib.sha256(path.read_bytes()).hexdigest()
-          if actual != expected:
-              raise SystemExit(f"Checksum mismatch for {path}")
-          print(path, actual)
-          with zipfile.ZipFile(path) as z:
-              z.extractall("release")
-          page = (pathlib.Path("release") / path.stem / "web/index.html").read_text(encoding="utf8")
-          version = re.search(r'<small id="labVersion"[^>]*>([^<]+)</small>', page)
-          if not version or version[1] != os.environ["TAG"]:
-              raise SystemExit("Web UI version does not match release tag")
-          PY
-          mv "release/${archive%.zip}" package
-      - name: Build simulator
-        working-directory: ${{ github.event_name == 'release' && 'package' || '.' }}
-        run: |
-          python -m pip install -r requirements.txt pyserial==3.5
-          python fast_blocks.py
-      - name: Test Python and C clients
-        if: matrix.compiler != 'cl'
-        working-directory: ${{ github.event_name == 'release' && 'package' || '.' }}
-        run: python tests/serial_clients.py --cc ${{ matrix.compiler }}
-      - name: Test Python and Visual C clients
-        if: matrix.compiler == 'cl'
-        working-directory: ${{ github.event_name == 'release' && 'package' || '.' }}
-        shell: cmd
-        run: |
-          for /f "usebackq tokens=*" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath`) do set "VSROOT=%%i"
-          if not defined VSROOT exit /b 1
-          call "%VSROOT%\Common7\Tools\VsDevCmd.bat" -arch=x64 -host_arch=x64 || exit /b 1
-          python tests/serial_clients.py --cc cl
+          TAG: ${{ github.event.release.tag_name || '' }}
+        run: python3 .github/scripts/macos.py

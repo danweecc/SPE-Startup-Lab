@@ -1,0 +1,87 @@
+name: Serial client platform
+run-name: macOS client for ${{ inputs.tag || inputs.sha || github.sha }}
+on:
+  workflow_call:
+    inputs:
+      os:
+        type: string
+        default: macos-latest
+      compiler:
+        type: string
+        default: clang
+      tag:
+        type: string
+        default: ''
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: Commit to test
+        type: string
+        required: true
+      tag:
+        description: Published ZIP tag, if testing a release
+        type: string
+        default: ''
+permissions:
+  contents: read
+jobs:
+  client:
+    runs-on: ${{ inputs.os || 'macos-latest' }}
+    timeout-minutes: 12
+    env:
+      PYTHONUTF8: '1'
+      SPE_FAST: native
+      SPE_LCD_MODULE: LT-24064A1-603
+    steps:
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: actions/checkout@v6
+        if: inputs.tag == ''
+        with:
+          persist-credentials: false
+          ref: ${{ inputs.sha || github.sha }}
+      - name: Verify and extract published distribution
+        if: inputs.tag != ''
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -eu
+          archive="SPE-Startup-Lab-$TAG.zip"
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" -p "$archive" -p "$archive.sha256"
+          python - "$archive" <<'PY'
+          import hashlib, os, pathlib, re, sys, zipfile
+          path = pathlib.Path(sys.argv[1])
+          expected = pathlib.Path(str(path) + ".sha256").read_text().split()[0]
+          actual = hashlib.sha256(path.read_bytes()).hexdigest()
+          if actual != expected:
+              raise SystemExit(f"Checksum mismatch for {path}")
+          print(path, actual)
+          with zipfile.ZipFile(path) as z:
+              z.extractall("release")
+          page = (pathlib.Path("release") / path.stem / "web/index.html").read_text(encoding="utf8")
+          version = re.search(r'<small id="labVersion"[^>]*>([^<]+)</small>', page)
+          if not version or version[1] != os.environ["TAG"]:
+              raise SystemExit("Web UI version does not match release tag")
+          PY
+          mv "release/${archive%.zip}" package
+      - name: Build simulator
+        working-directory: ${{ inputs.tag != '' && 'package' || '.' }}
+        run: |
+          python -m pip install -r requirements.txt pyserial==3.5
+          python fast_blocks.py
+      - name: Test Python and C clients
+        if: (inputs.compiler || 'clang') != 'cl'
+        working-directory: ${{ inputs.tag != '' && 'package' || '.' }}
+        run: python tests/serial_clients.py --cc ${{ (inputs.compiler || 'clang') }}
+      - name: Test Python and Visual C clients
+        if: (inputs.compiler || 'clang') == 'cl'
+        working-directory: ${{ inputs.tag != '' && 'package' || '.' }}
+        shell: cmd
+        run: |
+          for /f "usebackq tokens=*" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath`) do set "VSROOT=%%i"
+          if not defined VSROOT exit /b 1
+          call "%VSROOT%\Common7\Tools\VsDevCmd.bat" -arch=x64 -host_arch=x64 || exit /b 1
+          python tests/serial_clients.py --cc cl
