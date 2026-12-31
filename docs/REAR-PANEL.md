@@ -1,5 +1,7 @@
 # Virtual rear panel
 
+[Connect with a COM-style API in Python or C](SERIAL-CLIENTS.md#use-tcp-like-a-com-port-in-python-and-c). Both clients accept the same socket URLs.
+
 Open **Connections** on a running stock or matched AUTO pair in the local web interface. Select **Rear I/O** before **Enable TCP**. Choose **PORT remote instead of USB** if you want a raw remote client. Disable TCP to change listeners. The panel represents logical connections. Green means a connected client, amber means listening and grey means closed. The two PORT labels represent circuits on one physical connector.
 
 ![Virtual radio supplying 5 W with PTT1 and transmit permission on the Connections tab](rear-panel.png)

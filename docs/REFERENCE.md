@@ -168,6 +168,11 @@ Run both PIC32 applications on a virtual board, watch SPI2 and LCD activity and 
 
 ## Change history
 
+### 0.29.1 - COM-style Python and C clients
+
+- Use a serial device name or a socket URL with [pySerial or the included C adapter](SERIAL-CLIENTS.md#use-tcp-like-a-com-port-in-python-and-c). The guide includes LCD and CAT examples, compiler commands and handling for short reads.
+- Simulator and bundled firmware unchanged from v0.29.0. See the [rear panel screenshots](#0290---virtual-rear-panel-and-simultaneous-software-clients) below.
+
 ### 0.29.0 - Virtual rear panel and simultaneous software clients
 
 - [Concurrent serial connections](SERIAL-CLIENTS.md) support USB on port 17332 and raw CAT1 and CAT2 on 17334 and 17335. The local web panel shows individual client states. Headless servers support alternate ports.

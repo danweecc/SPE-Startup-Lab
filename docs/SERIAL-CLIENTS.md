@@ -1,6 +1,6 @@
 # Connect your own software to Startup Lab
 
-Connect three applications to **one virtual amplifier**. Startup Lab listens on IPv4 loopback. Each interface accepts one active TCP client and carries bytes in both directions. No FTDI driver, physical radio or serial adapter is required for TCP clients. These connections are available in v0.29.0.
+Connect three applications to **one virtual amplifier**. Startup Lab listens on IPv4 loopback. Each interface accepts one active TCP client and carries bytes in both directions. No FTDI driver, physical radio or serial adapter is required for TCP clients. These connections are available from v0.29.0. For v0.29.1 and later, [use the same Python or C code with COM and TCP](#use-tcp-like-a-com-port-in-python-and-c).
 
 | Interface | Address | Guest UART | What to connect |
 |---|---|---|---|
@@ -22,6 +22,106 @@ For an alternative remote UART, the antenna controller, AUX band data and PTT/RF
 ![Connections tab with USB and both CAT sockets connected](images/web-tcp.png)
 
 Sockets are local and unauthenticated. Enable them only on a trusted host. The web control is unavailable with `--isolate`, `--origin` or a mixed processor pair. Keep the tab visible. Browser scheduling and Pause affect simulated time. Use the headless server for unattended tests.
+
+## Use TCP like a COM port in Python and C
+
+Keep the protocol parser and change where it reads and writes. Both examples below use the same device strings. Start the local web lab, load a stock or matched AUTO pair, press ON and choose **Connections → Enable TCP**. Close any other client using the same socket first.
+
+| Device string | Connects to | Example operation |
+|---|---|---|
+| socket://127.0.0.1:17332 | USB | Read the LCD using the supplied programs |
+| socket://127.0.0.1:17334 | CAT1 | Send a radio frequency broadcast on input 1 |
+| socket://127.0.0.1:17335 | CAT2 | Send a radio frequency broadcast on input 2 |
+| socket://127.0.0.1:17336 | PORT remote | Read the LCD with PORT remote selected instead of USB |
+| socket://127.0.0.1:17337 | PORT antenna | Send FA; and collect ASCII through the semicolon on supported stock setups |
+| COM20 or /dev/ttyUSB0 | OS serial device | Use the same calls with a separately configured serial endpoint |
+
+The socket URL is interpreted by the client library. No URL bytes are transmitted. The last row illustrates naming only. For simulator tests use loopback or a verified virtual pair. Opening a physical device can change its control lines. Neither example scans devices or falls back to hardware.
+
+### Python with pySerial
+
+Install the optional package in your client environment with **python -m pip install pyserial**. If your application calls `serial.Serial(device, ...)`, replace that constructor with `serial.serial_for_url(device, ...)`. This also accepts existing COM names. Keep the same write, read and close calls.
+
+~~~python
+import serial
+
+device = "socket://127.0.0.1:17332"
+with serial.serial_for_url(device, baudrate=9600, timeout=5) as port:
+    port.write(bytes.fromhex("55 55 55 55 55 01 80 80"))
+    reply = port.read(371)
+    if len(reply) != 371:
+        raise TimeoutError("Incomplete LCD reply")
+    print(reply[:8].hex(" "))
+~~~
+
+The with block closes the port. Run the [complete Python client](../examples/serial_lcd.py) from the extracted directory for checksum verification.
+
+~~~sh
+python examples/serial_lcd.py socket://127.0.0.1:17332
+~~~
+
+### C with a small byte-stream adapter
+
+Add [port.h](../examples/port.h) and [port.c](../examples/port.c) to your application. The adapter uses Winsock and Win32 on Windows or sockets and termios on Linux and macOS. Pass the same URL or serial name to port_open. The returned Port pointer belongs to the adapter. Keep existing packet assembly and checksums above this layer.
+
+| Existing operation | Adapter call |
+|---|---|
+| CreateFile or open | port_open(device, baud) |
+| WriteFile or write | port_write(port, buffer, count) |
+| ReadFile or read | port_read(port, buffer, count) |
+| CloseHandle or close | port_close(port) |
+
+The [complete C client](../examples/serial_lcd.c) loops until all eight request bytes have been sent and all 371 response bytes have arrived. A positive return value counts transferred bytes. Zero means timeout or EOF, and a negative value signals an error. Stop and close on either failure. For fixed-length messages advance the buffer by the returned count. For variable-length protocols retain any bytes after the terminator for the next message.
+
+Build and run using MinGW on Windows.
+
+~~~powershell
+gcc -std=c11 examples/serial_lcd.c examples/port.c -o serial_lcd.exe -lws2_32
+.\serial_lcd.exe socket://127.0.0.1:17332
+~~~
+
+On Linux or macOS use the system C compiler.
+
+~~~sh
+cc -std=c11 examples/serial_lcd.c examples/port.c -o serial_lcd
+./serial_lcd socket://127.0.0.1:17332
+~~~
+
+Both programs print **Verified LCD, first row** followed by 40 hexadecimal glyph codes. To test remote mode disable TCP, select **PORT remote instead of USB**, re-enable TCP and replace 17332 with 17336.
+
+### Switching the same code to CAT
+
+The connection API stays the same. Change the port and the bytes. The LCD example speaks the amplifier control protocol. A CAT client acts as a radio. With Icom selected on input 1, these examples send a 14.250 MHz CI-V broadcast. Run one at a time. A broadcast does not require a reply.
+
+~~~python
+import serial
+
+with serial.serial_for_url("socket://127.0.0.1:17334", timeout=5) as port:
+    port.write(bytes.fromhex("FE FE 00 A4 00 00 00 25 14 00 FD"))
+~~~
+
+~~~c
+#include "port.h"
+
+int main(void) {
+    const unsigned char civ[] = {0xfe,0xfe,0,0xa4,0,0,0,0x25,0x14,0,0xfd};
+    Port *port = port_open("socket://127.0.0.1:17334", 9600);
+    if (!port) return 1;
+    size_t sent = 0;
+    while (sent < sizeof civ) {
+        int n = port_write(port, civ + sent, sizeof civ - sent);
+        if (n <= 0) break;
+        sent += n;
+    }
+    port_close(port);
+    return sent == sizeof civ ? 0 : 1;
+}
+~~~
+
+For sustained tests keep the port open, read polls and supply replies as required. See the [two-radio example](../examples/three_ports.py). IO and AUX on 17338 and 17339 use [newline-delimited JSON](REAR-PANEL.md#json-lines).
+
+**Limits** — Raw sockets carry bytes only. They ignore the example baud argument and do not transmit DTR, RTS, parity or flow control. Use [LAB2](#lab2-framing) on USB for modem lines and clock frames. The C adapter uses blocking calls with a five-second I/O timeout and 8N1 on serial devices. Use the correct device speed when working with an OS serial endpoint. A program that can only open a named COM port still needs a [virtual COM pair](#raw-tcp-and-com-only-applications).
+
 
 ## Test your own client
 
