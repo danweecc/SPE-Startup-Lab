@@ -73,6 +73,19 @@ Add [port.h](../examples/port.h) and [port.c](../examples/port.c) to your applic
 
 The [complete C client](../examples/serial_lcd.c) loops until all eight request bytes have been sent and all 371 response bytes have arrived. A positive return value counts transferred bytes. Zero means timeout or EOF, and a negative value signals an error. Stop and close on either failure. For fixed-length messages advance the buffer by the returned count. For variable-length protocols retain any bytes after the terminator for the next message.
 
+### Visual C on Windows
+
+Install the Visual Studio 2022 **Desktop development with C++** workload or the equivalent Build Tools with a Windows SDK. Open **x64 Native Tools Command Prompt for VS 2022** in the extracted Startup Lab directory. Compile the two source files as C11 and link Winsock.
+
+~~~bat
+cl /nologo /TC /std:c11 /W4 /WX examples\serial_lcd.c examples\port.c /Fe:serial_lcd.exe /link Ws2_32.lib
+serial_lcd.exe socket://127.0.0.1:17332
+~~~
+
+For an existing Visual Studio project add port.c and port.h, set **C Language Standard** to C11 or later, and add **Ws2_32.lib** under **Linker → Input → Additional Dependencies**. Compile port.c as C. Use serial_lcd.c as a standalone test program, or keep your own main function and call the adapter from your code.
+
+### MinGW, Linux and macOS
+
 Build and run using MinGW on Windows.
 
 ~~~powershell
@@ -122,6 +135,14 @@ For sustained tests keep the port open, read polls and supply replies as require
 
 **Limits** — Raw sockets carry bytes only. They ignore the example baud argument and do not transmit DTR, RTS, parity or flow control. Use [LAB2](#lab2-framing) on USB for modem lines and clock frames. The C adapter uses blocking calls with a five-second I/O timeout and 8N1 on serial devices. Use the correct device speed when working with an OS serial endpoint. A program that can only open a named COM port still needs a [virtual COM pair](#raw-tcp-and-com-only-applications).
 
+
+## Automated client tests
+
+[Serial client qualification](https://github.com/danweecc/SPE-Startup-Lab/actions/workflows/serial-clients.yml) checks the published ZIP and SHA-256 on every release starting with v0.29.2. It also tests the checkout on relevant pushes and pull requests. Python 3.12 runs alongside GCC on Linux, Apple Clang on macOS and both MinGW GCC and Visual C on Windows.
+
+Each job boots the bundled 09_11_21_B_V3.pk2 firmware, verifies the Python and C LCD clients on USB and PORT remote, and checks that both CAT examples move the displayed band from 40 m to 20 m. Linux and macOS also replay fragmented LCD data through a virtual terminal. The tests allocate temporary loopback ports. They never open a physical serial device.
+
+To repeat locally from the project root, install the simulator requirements and pySerial, then run **python tests/serial_clients.py**. Use **python tests/serial_clients.py --cc cl** in a Visual Studio developer prompt for MSVC. The optional native simulator backend speeds up these tests.
 
 ## Test your own client
 

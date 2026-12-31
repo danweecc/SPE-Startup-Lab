@@ -168,6 +168,12 @@ Run both PIC32 applications on a virtual board, watch SPI2 and LCD activity and 
 
 ## Change history
 
+### 0.29.2 - Cross-platform serial client qualification
+
+- Added [Visual C build instructions](SERIAL-CLIENTS.md#visual-c-on-windows) for the C adapter and examples.
+- Added [automated release checks](SERIAL-CLIENTS.md#automated-client-tests) for Python, GCC, Clang and MSVC. The matrix verifies the published ZIP, USB and PORT remote LCD replies, and the effect of CAT1 frequency broadcasts on stock firmware.
+- No simulator, example or firmware changes since v0.29.1.
+
 ### 0.29.1 - COM-style Python and C clients
 
 - Use a serial device name or a socket URL with [pySerial or the included C adapter](SERIAL-CLIENTS.md#use-tcp-like-a-com-port-in-python-and-c). The guide includes LCD and CAT examples, compiler commands and handling for short reads.
